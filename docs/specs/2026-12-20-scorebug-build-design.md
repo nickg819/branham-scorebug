@@ -168,6 +168,7 @@ The hub, the control panel layout and the Stream Deck actions are built around a
 - Runs on Mac for the operator; built here on Windows; the user tests on their Mac.
 - NFHS rules as defaults; no shot clock.
 - Branham is always the home team: right plate (C), bottom row (B).
+- Design B shows the bonus as a small gold box with a black "B" next to the team name, not a BONUS tab. Design C keeps its BONUS tabs.
 - All game setup (logos, names, colors, settings) happens in a browser and ends in one download that is unzipped into one folder.
 - All animation details and timings as approved in the prototype, including the 5-second note hold.
 
