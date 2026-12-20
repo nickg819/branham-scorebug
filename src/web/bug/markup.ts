@@ -51,17 +51,22 @@ function monogram(t: TeamInfo): HTMLElement {
 	return el;
 }
 
-// hub paths only ('/logos/...'); '//host' and '/\host' would reach another host
-export const isHubPath = (url: string): boolean => /^\/(?![/\\])/.test(url);
+// hub paths ('/logos/...'); '//host' and '/\host' would reach another host
+const isHubPath = (url: string): boolean => /^\/(?![/\\])/.test(url);
+// browser-local images from the setup page preview; never the network
+const isLocalImage = (url: string): boolean => /^(blob:|data:image\/)/i.test(url);
 
-// the team logo, or the monogram when there is none, it is not a hub path, or it fails to load (never a broken image)
+// URL parsing strips tabs and line breaks, so '/\t/host' would become '//host'
+export const isLogoUrl = (url: string): boolean => !/[\t\r\n]/.test(url) && (isHubPath(url) || isLocalImage(url));
+
+// the team logo, or the monogram when there is none, it is not allowed, or it fails to load (never a broken image)
 export function logoEl(t: TeamInfo, version: string): HTMLElement {
-	if (!t.logo || !isHubPath(t.logo)) return monogram(t);
+	if (!t.logo || !isLogoUrl(t.logo)) return monogram(t);
 	const img = document.createElement('img');
 	img.className = 'logo';
 	img.alt = '';
 	img.addEventListener('error', () => img.replaceWith(monogram(t)), { once: true });
-	// hub logo URLs stay the same across packs; the version defeats the image cache
-	img.src = `${t.logo}?v=${version}`;
+	// hub logo URLs stay the same across packs; the version defeats the image cache (blob and data URLs are unique)
+	img.src = isHubPath(t.logo) ? `${t.logo}?v=${version}` : t.logo;
 	return img;
 }

@@ -1,0 +1,86 @@
+/* Game setup page. Same look family as the OBS control panel. Classes carry an s- prefix because bug.css,
+   loaded here for the preview, styles bare .logo, .name, .tab, .b and .c. */
+
+:root { --bg: #1b1c20; --card: #25262d; --line: #3a3c47; --ink: #e9e9ee; --dim: #9a9caa; --gold: #f5c518;
+  --go: #1f7a44; --warn: #f5c518; --err: #ff9a8a; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+h1, h2, h3, .s-btn, .seg button { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; }
+h1 { margin: 0; font-size: 34px; font-weight: 700; letter-spacing: .5px; }
+h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: .5px; }
+h3 { margin: 6px 0 0; font-size: 15px; font-weight: 700; letter-spacing: 1.5px; color: var(--dim); text-transform: uppercase; }
+p { margin: 0; }
+
+.s-header { padding: 20px 24px 4px; display: grid; gap: 4px; max-width: 1600px; margin: 0 auto; }
+.s-header p { color: var(--dim); }
+.s-layout { display: grid; grid-template-columns: minmax(360px, 440px) minmax(0, 1fr); gap: 20px; padding: 16px 24px 40px;
+  max-width: 1600px; margin: 0 auto; align-items: start; }
+.s-form { display: grid; gap: 16px; min-width: 0; }
+.s-side { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; display: grid; gap: 16px; min-width: 0; }
+
+.s-card { background: var(--card); border-radius: 10px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.s-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.s-names > * { flex: 1 1 150px; }
+.s-field { display: grid; gap: 4px; min-width: 0; }
+.s-label { font-size: 14px; font-weight: 600; color: #c9cbd4; }
+.s-hint { font-size: 13px; color: var(--dim); }
+.s-inline { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; }
+.s-hidden { display: none; }
+
+.s-text, .s-select, .s-num { font: inherit; color: #fff; background: #16171b; border: 1px solid #4a4d5a; border-radius: 6px; padding: 6px 10px; min-width: 0; }
+.s-text[type="text"] { text-transform: uppercase; }
+.s-text::placeholder { text-transform: none; color: #6b6e7b; }
+.s-num { width: 72px; }
+.s-text:invalid:not(:placeholder-shown), .s-num:invalid { border-color: var(--err); }
+.s-select:disabled { opacity: .7; }
+
+.s-btn, .seg button { font-size: 17px; font-weight: 600; padding: 6px 12px; border: 0; border-radius: 6px; background: var(--line); color: #fff; cursor: pointer; }
+.s-btn:hover, .seg button:hover { background: #4a4d5a; }
+.s-btn.s-primary { background: var(--go); }
+.s-btn.s-primary:hover { background: #26934f; }
+.s-btn.s-big { font-size: 22px; padding: 10px 18px; justify-self: start; }
+:is(.s-btn, .s-text, .s-select, .s-num, .seg button, input):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.seg { display: inline-flex; border-radius: 6px; overflow: hidden; }
+.seg button { border-radius: 0; background: #33353f; }
+.seg button[aria-pressed="true"] { background: var(--gold); color: #0e0f13; }
+
+.s-msgs { display: grid; gap: 8px; }
+.s-msgs:empty { display: none; }
+.s-note { display: grid; gap: 8px; font-size: 14px; padding: 8px 10px; border-radius: 6px; background: #1d1e24; border-left: 3px solid #5a5d6b; }
+.s-note.warn { border-left-color: var(--warn); }
+.s-note.error { border-left-color: var(--err); color: #ffd2ca; }
+
+.s-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.s-fig { margin: 0; display: grid; gap: 4px; }
+.s-fig figcaption { font-size: 13px; color: var(--dim); text-align: center; }
+.s-check { aspect-ratio: 1; border-radius: 6px; display: grid; place-items: center; overflow: hidden;
+  background: repeating-conic-gradient(#3a3c47 0 25%, #2c2e36 0 50%) 0 0 / 16px 16px; }
+.s-logo-img { width: 86%; height: 86%; object-fit: contain; }
+.s-logo { display: grid; gap: 10px; }
+.s-slider { width: 120px; }
+.s-slider:disabled, .s-switch:disabled { opacity: .5; }
+
+.s-colors { display: grid; gap: 10px; }
+.s-color { width: 56px; height: 34px; padding: 2px; border: 1px solid #4a4d5a; border-radius: 6px; background: #16171b; cursor: pointer; }
+.s-swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+.s-btn.s-swatch { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,.6); }
+
+.s-rules { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; align-items: end; }
+
+.s-preview { display: grid; gap: 10px; }
+.s-frame { position: relative; width: 100%; max-width: 960px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px;
+  background: #111 url("js/gym.webp") center / cover no-repeat; }
+.s-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.s-keys { display: flex; gap: 14px; flex-wrap: wrap; }
+.s-keyfig { margin: 0; display: grid; gap: 4px; justify-items: center; }
+.s-key { width: 96px; height: 96px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.s-keyfig figcaption { font-size: 13px; color: var(--dim); }
+
+.s-download { max-width: 960px; }
+.s-filename { font-size: 15px; color: #c9cbd4; overflow-wrap: anywhere; }
+.s-how { font-size: 15px; color: var(--ink); }
+
+@media (max-width: 900px) {
+  .s-layout { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+  .s-side { position: static; max-height: none; }
+}

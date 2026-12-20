@@ -1,0 +1,74 @@
+import { parseGamePack } from '../../shared/gamepack';
+import type { GamePack } from '../../shared/types';
+import { h } from '../../web/control/dom';
+import { buildGamePack, packFileName } from '../pack';
+import { rememberTeam } from '../remembered';
+import { blobOf, bytesToDataUrl } from './image';
+import { toPack, type SetupModel } from './model';
+import { btn, note } from './ui';
+
+const HOW = 'Unzip it, then drag the Branham Scorebug Game folder into Documents and choose Replace.';
+const REVOKE_MS = 10000;
+
+export interface DownloadCard {
+	root: HTMLElement;
+	update(m: SetupModel): void;
+}
+
+function save(bytes: Uint8Array, name: string): void {
+	const url = URL.createObjectURL(blobOf(bytes, 'application/zip'));
+	const a = Object.assign(document.createElement('a'), { href: url, download: name });
+	document.body.append(a);
+	a.click();
+	a.remove();
+	window.setTimeout(() => URL.revokeObjectURL(url), REVOKE_MS); // Safari needs the URL a moment after click
+}
+
+// the opponent goes on the "Previous opponents" list; false when the browser would not store it
+function remember(m: SetupModel, pack: GamePack): boolean {
+	const logo = m.teams.away.logo;
+	return rememberTeam({ ...pack.teams.away, logo: null }, logo ? bytesToDataUrl(logo.bytes) : null);
+}
+
+class Card implements DownloadCard {
+	readonly root: HTMLElement;
+	private model: SetupModel | null = null;
+	private readonly fileName = h('p', 's-filename');
+	private readonly status = h('div', 's-msgs');
+
+	constructor(private readonly form: HTMLFormElement, private readonly onSaved: () => void) {
+		const go = btn('Download game pack', () => this.download(), 's-primary s-big');
+		this.root = h('section', 's-card s-download', h('h2', '', 'Download'), this.fileName, go, h('p', 's-how', HOW), this.status);
+	}
+
+	update(m: SetupModel): void {
+		this.model = m;
+		this.fileName.textContent = packFileName(toPack(m), m.game.date, m.game.level);
+	}
+
+	private download(): void {
+		const m = this.model;
+		if (!m) return;
+		if (!this.form.reportValidity()) return this.say(note('Fill in the highlighted field first.', 'error'));
+		try {
+			const pack = toPack(m);
+			const check = parseGamePack(pack);
+			if (!check.ok) return this.say(note(`Please fix: ${check.errors.join('; ')}.`, 'error'));
+			const name = packFileName(pack, m.game.date, m.game.level);
+			save(buildGamePack(pack, { home: m.teams.home.logo?.bytes ?? null, away: m.teams.away.logo?.bytes ?? null }), name);
+			const kept = remember(m, pack);
+			this.say(note(`Downloaded ${name}.`), ...(kept ? [] : [note('This browser could not remember this opponent for next time. The game pack is not affected.')]));
+			this.onSaved();
+		} catch {
+			this.say(note('The game pack could not be made. Reload the page and try again.', 'error'));
+		}
+	}
+
+	private say(...notes: HTMLElement[]): void {
+		this.status.replaceChildren(...notes);
+	}
+}
+
+export function downloadCard(form: HTMLFormElement, onSaved: () => void): DownloadCard {
+	return new Card(form, onSaved);
+}

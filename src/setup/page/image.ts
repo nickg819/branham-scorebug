@@ -1,0 +1,96 @@
+import { classifyBackground, removeBackground, roundedBadge, trimAndSquare, type BackgroundKind, type RGBAImage } from '../logo';
+import type { LogoResult } from './model';
+
+const MAX_SIDE = 1024;
+const OUT_SIDE = 512;
+
+export interface Decoded {
+	img: RGBAImage;
+	svg: boolean;
+	originalUrl: string; // object URL of the file as picked; the caller revokes it
+}
+
+export interface CleanOptions {
+	remove: boolean;
+	tolerance: number;
+	badge: boolean;
+}
+
+export type Background = ReturnType<typeof classifyBackground>;
+
+function canvas(w: number, h: number): { c: HTMLCanvasElement; g: CanvasRenderingContext2D } {
+	const c = document.createElement('canvas');
+	c.width = w;
+	c.height = h;
+	const g = c.getContext('2d', { willReadFrequently: true });
+	if (!g) throw new Error('This browser cannot draw images.');
+	return { c, g };
+}
+
+// raster files are only scaled down; SVG has no fixed size, so it is drawn at the full working size
+function drawSize(el: HTMLImageElement, svg: boolean): [number, number] {
+	const w = el.naturalWidth || MAX_SIDE, h = el.naturalHeight || MAX_SIDE;
+	const k = svg ? MAX_SIDE / Math.max(w, h) : Math.min(1, MAX_SIDE / Math.max(w, h));
+	return [Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))];
+}
+
+export async function decodeFile(file: File): Promise<Decoded> {
+	const svg = file.type === 'image/svg+xml' || /\.svg$/i.test(file.name);
+	const originalUrl = URL.createObjectURL(file);
+	try {
+		const el = new Image();
+		el.src = originalUrl;
+		await el.decode();
+		const [w, h] = drawSize(el, svg);
+		const { g } = canvas(w, h);
+		g.drawImage(el, 0, 0, w, h);
+		return { img: { width: w, height: h, data: g.getImageData(0, 0, w, h).data }, svg, originalUrl };
+	} catch (err) {
+		URL.revokeObjectURL(originalUrl);
+		throw err;
+	}
+}
+
+export const classify = (img: RGBAImage): Background => classifyBackground(img);
+
+export const defaultRemove = (kind: BackgroundKind): boolean => kind === 'solid';
+
+export function cleanLogo(src: RGBAImage, bg: Background, o: CleanOptions): RGBAImage {
+	const cut = o.remove && bg.color ? removeBackground(src, bg.color, o.tolerance) : src;
+	const square = trimAndSquare(cut, OUT_SIDE);
+	return o.badge ? roundedBadge(square) : square;
+}
+
+export function toPng(img: RGBAImage): Promise<LogoResult> {
+	const { c, g } = canvas(img.width, img.height);
+	g.putImageData(new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), 0, 0);
+	return new Promise((resolve, reject) => {
+		c.toBlob((blob) => {
+			if (!blob) return reject(new Error('The logo could not be saved as PNG.'));
+			blob.arrayBuffer().then((buf) => resolve({ bytes: new Uint8Array(buf), url: URL.createObjectURL(blob) }), reject);
+		}, 'image/png');
+	});
+}
+
+// slice() copies into a plain ArrayBuffer, which Blob requires
+export const blobOf = (bytes: Uint8Array, type: string): Blob => new Blob([bytes.slice()], { type });
+
+// a PNG already prepared (Branham's logo, a remembered opponent)
+export function pngResult(bytes: Uint8Array): LogoResult {
+	return { bytes, url: URL.createObjectURL(blobOf(bytes, 'image/png')) };
+}
+
+export function revoke(r: { url: string } | null): void {
+	if (r) URL.revokeObjectURL(r.url);
+}
+
+export function bytesToDataUrl(bytes: Uint8Array): string {
+	let bin = '';
+	for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+	return `data:image/png;base64,${btoa(bin)}`;
+}
+
+export function dataUrlToBytes(url: string): Uint8Array {
+	const bin = atob(url.slice(url.indexOf(',') + 1));
+	return Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
+}

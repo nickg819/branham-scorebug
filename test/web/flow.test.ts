@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { PageFlow, reconcile } from '../../src/web/bug/flow';
 import { parseMessage } from '../../src/web/client';
-import { isHubPath } from '../../src/web/bug/markup';
+import { isLogoUrl } from '../../src/web/bug/markup';
 
 describe('PageFlow', () => {
 	it('enters on the first state only', () => {
@@ -59,13 +59,22 @@ describe('parseMessage', () => {
 	});
 });
 
-describe('isHubPath', () => {
-	it('allows hub paths only', () => {
-		expect(isHubPath('/logos/away.png')).toBe(true);
-		expect(isHubPath('https://example.com/logo.png')).toBe(false);
-		expect(isHubPath('//example.com/logo.png')).toBe(false);
-		expect(isHubPath('/\\example.com/logo.png')).toBe(false);
-		expect(isHubPath('data:image/png;base64,AAAA')).toBe(false);
-		expect(isHubPath('logos/away.png')).toBe(false);
+describe('isLogoUrl', () => {
+	it('allows hub paths and local blob or data images only', () => {
+		expect(isLogoUrl('/logos/away.png')).toBe(true);
+		expect(isLogoUrl('blob:http://127.0.0.1:8790/0b6f3c2e-1d2a-4f5b-9c1e-2a3b4c5d6e7f')).toBe(true);
+		expect(isLogoUrl('data:image/png;base64,AAAA')).toBe(true);
+		expect(isLogoUrl('https://example.com/logo.png')).toBe(false);
+		expect(isLogoUrl('http://example.com/logo.png')).toBe(false);
+		expect(isLogoUrl('//example.com/logo.png')).toBe(false);
+		expect(isLogoUrl('/\\example.com/logo.png')).toBe(false);
+		expect(isLogoUrl('data:text/html,<b>x</b>')).toBe(false);
+		expect(isLogoUrl('logos/away.png')).toBe(false);
+	});
+
+	it('rejects tabs and line breaks, which URL parsing strips', () => {
+		expect(isLogoUrl('/\t/example.com/logo.png')).toBe(false);
+		expect(isLogoUrl('/logos/away.png\n')).toBe(false);
+		expect(isLogoUrl('/\r/example.com/logo.png')).toBe(false);
 	});
 });
