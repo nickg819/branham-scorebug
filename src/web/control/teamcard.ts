@@ -2,7 +2,8 @@ import { timeoutTotals, inBonus } from '../../shared/rules';
 import type { BonusMode, GameState, Team, TimeoutKind } from '../../shared/types';
 import { button, card, h, label, row, segmented, type Panel, type Post } from './dom';
 import { field } from './field';
-import { SCORE_RANGE, checkInt } from './validate';
+import { SCORE_RANGE } from '../../shared/limits';
+import { checkInt } from './validate';
 
 const MODES: [BonusMode, string][] = [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']];
 const SCORE_STEPS = [1, 2, 3, -1];

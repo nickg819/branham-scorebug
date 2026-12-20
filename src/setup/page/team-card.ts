@@ -1,4 +1,5 @@
 import { h } from '../../web/control/dom';
+import { NAME_MAX, SHORT_MAX } from '../../shared/limits';
 import type { Team } from '../../shared/types';
 import type { RGBAImage } from '../logo';
 import { rememberedTeams, type Remembered } from '../remembered';
@@ -40,8 +41,8 @@ function rememberedLogo(dataUrl: string | null): LogoResult | null {
 class Card implements TeamCard {
 	readonly root: HTMLElement;
 	private shortByHand: boolean;
-	private readonly name = textInput(30, 'e.g. WILLOW GLEN', (v) => this.setName(v));
-	private readonly short = textInput(6, 'e.g. WG', (v) => this.setShort(v));
+	private readonly name = textInput(NAME_MAX, 'e.g. WILLOW GLEN', (v) => this.setName(v));
+	private readonly short = textInput(SHORT_MAX, 'e.g. WG', (v) => this.setShort(v));
 	private readonly logo: LogoPanel;
 	private readonly colors: ColorsPanel;
 	private readonly previous = select([], (v) => this.pickPrevious(Number(v)));

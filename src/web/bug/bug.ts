@@ -1,5 +1,5 @@
 import { NOTE_UP_MS } from '../../shared/constants';
-import { clockRemaining, fmtClock, inBonus, other, periodLabel } from '../../shared/rules';
+import { inBonus, other, periodLabel, shownClock } from '../../shared/rules';
 import type { Design, GameEvent, GameState, Team, TeamInfo, TimeoutKind } from '../../shared/types';
 import { BACK, Timers, all, anim, must, quiet } from './anim';
 import { DESIGNS, type DesignSpec } from './designs';
@@ -55,10 +55,9 @@ export class Bug {
 		this.noteKey = noteKey;
 	}
 
-	// clock text only; the clamp guards against clock skew running it past the hub's value
+	// clock text only
 	tick(now: number): void {
-		const c = this.state.clock;
-		must('.time', this.root).textContent = fmtClock(Math.min(c.remainingMs, clockRemaining(c, now)));
+		must('.time', this.root).textContent = shownClock(this.state.clock, now);
 	}
 
 	private renderTeam(s: GameState, team: Team): void {

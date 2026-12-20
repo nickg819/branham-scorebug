@@ -1,3 +1,4 @@
+import { NEUTRAL_COLORS } from '../../shared/constants';
 import type { GameState, Team } from '../../shared/types';
 import { Timers, anim, must } from './anim';
 import type { DesignSpec } from './designs';
@@ -7,8 +8,6 @@ export interface NoteContent {
 	text: string;
 	team: Team | null;
 }
-
-const NEUTRAL = { color: '#4a4d5a', dark: '#2a2c33', accent: '#ffffff' };
 
 // note bar (C), info strip (B) and event cell (C); the hub owns when the operator's note hides
 export class Notes {
@@ -54,7 +53,7 @@ export class Notes {
 	}
 
 	private colors(team: Team | null): { color: string; dark: string; accent: string } {
-		return team && this.state ? this.state.teams[team] : NEUTRAL;
+		return team && this.state ? this.state.teams[team] : NEUTRAL_COLORS;
 	}
 
 	private setBar(c: NoteContent | null): void {

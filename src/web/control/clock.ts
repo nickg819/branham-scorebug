@@ -1,4 +1,4 @@
-import { clockRemaining, fmtClock, periodLabel } from '../../shared/rules';
+import { periodLabel, shownClock } from '../../shared/rules';
 import type { GameState } from '../../shared/types';
 import { button, card, h, label, row, type Panel, type Post } from './dom';
 import { field } from './field';
@@ -21,11 +21,8 @@ export function clockPanel(post: Post): ClockPanel {
 		row(label('Set clock'), set.root),
 		row(label('Period'), button('<', () => post({ type: 'period', step: -1 })), per, button('Next >', () => post({ type: 'period', step: 1 }))),
 	);
-	// clamp guards against clock skew running past the hub's value, as on the bug page
 	const tick = (now: number): void => {
-		if (!state) return;
-		const c = state.clock;
-		face.textContent = fmtClock(Math.min(c.remainingMs, clockRemaining(c, now)));
+		if (state) face.textContent = shownClock(state.clock, now);
 	};
 	return {
 		root,

@@ -1,4 +1,5 @@
 import { must } from '../web/bug/anim';
+import { loadFonts } from '../web/fonts';
 import { downloadCard } from './page/download';
 import { gameCard } from './page/game-card';
 import { pngResult } from './page/image';
@@ -8,7 +9,6 @@ import { teamCard } from './page/team-card';
 
 // Game setup page: everything stays in this browser; the only output is the downloaded game pack.
 const PREVIEW_MS = 100;
-const WEIGHTS = [500, 600, 700, 800];
 const BRANHAM_LOGO = 'js/branham.png'; // copied from the plugin's default pack by the build
 
 const model = initialModel();
@@ -58,7 +58,4 @@ form.append(away.root, home.root, gameCard(model.game, changed));
 side.append(preview.root, download.root, preview.keysRoot);
 
 // fonts first, so names in the preview are fitted with the real font
-Promise.all(WEIGHTS.map((w) => document.fonts.load(`${w} 40px "Barlow Condensed"`)))
-	.catch((err: unknown) => console.error('setup: fonts failed to load', err))
-	.then(loadBranhamLogo)
-	.finally(redraw);
+void loadFonts('setup').then(loadBranhamLogo).finally(redraw);

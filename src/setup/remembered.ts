@@ -1,3 +1,4 @@
+import { NAME_MAX, SHORT_MAX } from '../shared/limits';
 import type { TeamInfo } from '../shared/types';
 
 // Opponents set up before in this browser; a convenience only, the game pack is the source of truth.
@@ -5,8 +6,6 @@ export const REMEMBER_KEY = 'branham-setup-teams-v1';
 const MAX = 20;
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const PNG_DATA = 'data:image/png;base64,';
-const NAME_MAX = 30; // the game pack limits
-const SHORT_MAX = 6;
 
 export type Store = Pick<Storage, 'getItem' | 'setItem'>;
 export interface Remembered {

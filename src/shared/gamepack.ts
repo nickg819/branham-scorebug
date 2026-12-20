@@ -1,4 +1,5 @@
-import { BRANHAM, NFHS } from './constants';
+import { BRANHAM, NEUTRAL_COLORS, NFHS } from './constants';
+import { NAME_MAX, RULE_RANGES, SHORT_MAX, type RuleNumKey } from './limits';
 import { freshGame } from './rules';
 import type { Design, GamePack, GameState, PackTeamInfo, Rules, Team } from './types';
 
@@ -12,26 +13,22 @@ export const DEFAULT_PACK: GamePack = {
 	rules: { ...NFHS },
 	teams: {
 		home: { name: BRANHAM.name, short: BRANHAM.short, color: BRANHAM.color, dark: BRANHAM.dark, accent: BRANHAM.accent, logo: 'logos/home.png' },
-		away: { name: 'VISITORS', short: 'VIS', color: '#4a4d5a', dark: '#2a2c33', accent: '#ffffff', logo: null },
+		away: { name: 'VISITORS', short: 'VIS', ...NEUTRAL_COLORS, logo: null },
 	},
 };
 
 type Obj = Record<string, unknown>;
-type NumKey = Exclude<keyof Rules, 'foulReset'>;
 
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 const HEX = /^#[0-9a-fA-F]{6}$/;
-const RANGES: Record<NumKey, [number, number]> = {
-	periods: [1, 8], periodMin: [1, 20], otMin: [1, 10], to60: [0, 9], to30: [0, 9], otTimeouts: [0, 3], bonusAt: [1, 20],
-};
 const LOGOS = ['logos/home.png', 'logos/away.png'] as const;
 
 function checkRules(raw: unknown, errors: string[]): Rules {
 	const src: Obj = isObj(raw) ? raw : {};
 	if (raw !== undefined && !isObj(raw)) errors.push('rules must be an object');
 	const rules: Rules = { ...NFHS };
-	for (const key of Object.keys(RANGES) as NumKey[]) {
-		const [lo, hi] = RANGES[key];
+	for (const key of Object.keys(RULE_RANGES) as RuleNumKey[]) {
+		const [lo, hi] = RULE_RANGES[key];
 		const v = src[key] ?? NFHS[key];
 		if (typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi) rules[key] = v;
 		else errors.push(`rules.${key} must be ${lo}-${hi}`);
@@ -68,8 +65,8 @@ function checkTeam(raw: unknown, side: Team, errors: string[]): PackTeamInfo {
 	const t: Obj = isObj(raw) ? raw : {};
 	if (!isObj(raw)) errors.push(`${path} is required`);
 	return {
-		name: checkText(t.name, `${path}.name`, 30, errors),
-		short: checkText(t.short, `${path}.short`, 6, errors),
+		name: checkText(t.name, `${path}.name`, NAME_MAX, errors),
+		short: checkText(t.short, `${path}.short`, SHORT_MAX, errors),
 		color: checkColor(t.color, `${path}.color`, errors),
 		dark: checkColor(t.dark, `${path}.dark`, errors),
 		accent: checkColor(t.accent, `${path}.accent`, errors),

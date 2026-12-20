@@ -1,6 +1,6 @@
+import { NOTE_MAX } from '../../shared/limits';
 import type { GameState, Team } from '../../shared/types';
 import { button, card, h, label, row, segmented, type Panel, type Post } from './dom';
-import { NOTE_MAX } from './validate';
 
 type NoteTeam = Team | 'none';
 const COLORS: [NoteTeam, string][] = [['home', 'Branham'], ['away', 'Opponent'], ['none', 'None']];

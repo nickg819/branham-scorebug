@@ -62,3 +62,8 @@ export function clockRemaining(c: Clock, now: number): number {
 	if (c.runningSince === null) return c.remainingMs;
 	return Math.max(0, c.remainingMs - (now - c.runningSince));
 }
+
+// clock text for pages; the clamp guards against clock skew running it past the hub's value
+export function shownClock(c: Clock, now: number): string {
+	return fmtClock(Math.min(c.remainingMs, clockRemaining(c, now)));
+}

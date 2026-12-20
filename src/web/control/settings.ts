@@ -1,9 +1,10 @@
 import type { GameState, Rules } from '../../shared/types';
 import { button, h, type Panel, type Post } from './dom';
 import { field, type Field } from './field';
-import { SETTING_RANGES, checkInt, type NumKey } from './validate';
+import { RULE_RANGES, type RuleNumKey } from '../../shared/limits';
+import { checkInt } from './validate';
 
-const LABELS: Record<NumKey, string> = {
+const LABELS: Record<RuleNumKey, string> = {
 	periods: 'Periods in regulation',
 	periodMin: 'Minutes per period',
 	otMin: 'Minutes per overtime',
@@ -21,10 +22,10 @@ function foulResetSelect(post: Post): HTMLSelectElement {
 }
 
 export function settingsPanel(post: Post): Panel {
-	const fields = new Map<NumKey, Field>();
+	const fields = new Map<RuleNumKey, Field>();
 	const grid = h('div', 'settings');
-	(Object.keys(SETTING_RANGES) as NumKey[]).forEach((key) => {
-		const f = field('', (t) => checkInt(t, ...SETTING_RANGES[key]), (value) => post({ type: 'setting', key, value }));
+	(Object.keys(RULE_RANGES) as RuleNumKey[]).forEach((key) => {
+		const f = field('', (t) => checkInt(t, ...RULE_RANGES[key]), (value) => post({ type: 'setting', key, value }));
 		fields.set(key, f);
 		grid.append(h('span', 'slabel', LABELS[key]), f.root);
 	});

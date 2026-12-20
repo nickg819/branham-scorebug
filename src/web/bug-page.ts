@@ -3,10 +3,10 @@ import { must } from './bug/anim';
 import { Bug, mountBug } from './bug/bug';
 import { connect } from './client';
 import { PageFlow, reconcile } from './bug/flow';
+import { loadFonts } from './fonts';
 
 const SHINE_MS = 25000;
 const CLOCK_MS = 100;
-const WEIGHTS = [500, 600, 700, 800];
 
 const stage = must('#stage');
 const flow = new PageFlow();
@@ -58,6 +58,4 @@ window.addEventListener('obsSourceVisibleChanged', (e) => {
 });
 
 // fonts first, so names are fitted and the entrance never swaps fonts mid-play
-Promise.all(WEIGHTS.map((w) => document.fonts.load(`${w} 40px "Barlow Condensed"`)))
-	.catch((err: unknown) => console.error('scorebug: fonts failed to load', err))
-	.finally(start);
+void loadFonts('scorebug').then(start);
