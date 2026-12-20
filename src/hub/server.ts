@@ -218,13 +218,11 @@ async function closeServer(srv: http.Server | null): Promise<void> {
 }
 
 export function createHub(o: HubOptions): Hub {
-	const now = o.now ?? Date.now;
 	const log: Log = o.log ?? ((m, e) => console.error(m, e));
-	const core = new Core(o, now, log);
+	const core = new Core(o, o.now ?? Date.now, log);
 	let server: http.Server | null = null;
 	let timers: NodeJS.Timeout[] = [];
 	let stopped = false;
-
 	async function start(): Promise<number> {
 		await core.load();
 		if (stopped) throw new Error('scorebug: hub stopped before it started');
@@ -234,7 +232,6 @@ export function createHub(o: HubOptions): Hub {
 		timers = startTimers(core, log, o.packPollMs ?? PACK_POLL_MS);
 		return port;
 	}
-
 	async function stop(): Promise<void> {
 		stopped = true;
 		timers.forEach(clearInterval);
