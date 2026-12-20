@@ -119,6 +119,20 @@ describe('actionFor', () => {
 describe('font size', () => {
 	it('keeps main text inside the key', async () => {
 		const { mainSize } = await import('../../src/plugin/keys');
-		for (const t of ['HIDDEN', 'SENIOR NIGHT', '59.9', '52']) expect(mainSize(t) * 0.6 * t.length).toBeLessThanOrEqual(128);
+		for (const t of ['HIDDEN', 'SENIOR NIGHT', '59.9', '52']) expect(mainSize(t) * 0.62 * t.length).toBeLessThanOrEqual(128);
+	});
+
+	it('fits top and bottom labels, 26 at most', async () => {
+		const { labelSize } = await import('../../src/plugin/keys');
+		for (const t of ['PIONEERS FOUL', 'WILDCAT 60s', 'MUSTANGS FOUL', 'COUGARS FOUL1', 'STOPPED', '+1']) {
+			expect(labelSize(t) * 0.62 * t.length).toBeLessThanOrEqual(128);
+			expect(labelSize(t)).toBeLessThanOrEqual(26);
+		}
+		expect(labelSize('CLOCK')).toBe(26);
+	});
+
+	it('draws long labels smaller than 26', () => {
+		const svg = decodeURIComponent(renderKeySvg({ bg: '#000000', fg: '#ffffff', top: 'PIONEERS FOUL', main: '3', bottom: 'RUNNING' }));
+		expect(svg).toMatch(/font-size="1\d"[^>]*>PIONEERS FOUL</);
 	});
 });

@@ -15,7 +15,7 @@ const LABELS: Record<NumKey, string> = {
 
 function foulResetSelect(post: Post): HTMLSelectElement {
 	const sel = h('select', '');
-	sel.append(...(['quarter', 'half'] as const).map((v) => new Option(v, v)));
+	sel.append(new Option('Quarter', 'quarter'), new Option('Half', 'half'));
 	sel.addEventListener('change', () => post({ type: 'setting', key: 'foulReset', value: sel.value }));
 	return sel;
 }

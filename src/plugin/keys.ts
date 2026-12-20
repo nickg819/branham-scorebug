@@ -61,16 +61,19 @@ const label = (fg: string, y: number, size: number, text: string): string =>
 	`<text x="72" y="${y}" font-size="${size}" fill="${fg}" ${FONT}>${esc(text)}</text>`;
 
 const USABLE = 128;
+const CHAR_EM = 0.62; // Arial's average character width; the key may fall back to Arial
 
-// long main text shrinks so it stays inside the key
-export const mainSize = (t: string): number => Math.max(12, Math.min(64, Math.floor(USABLE / (0.6 * Math.max(1, t.length)))));
+// long text shrinks so it stays inside the key
+const fitSize = (t: string, max: number): number => Math.max(12, Math.min(max, Math.floor(USABLE / (CHAR_EM * Math.max(1, t.length)))));
+export const mainSize = (t: string): number => fitSize(t, 64);
+export const labelSize = (t: string): number => fitSize(t, 26);
 
 export function renderKeySvg(k: KeySpec): string {
 	const frame = k.highlight ? `<rect x="4" y="4" width="136" height="136" fill="none" stroke="${k.highlight}" stroke-width="8"/>` : '';
 	const body = [
-		label(k.fg, 34, 26, k.top),
+		label(k.fg, 34, labelSize(k.top), k.top),
 		label(k.fg, 94, mainSize(k.main), k.main),
-		k.bottom ? label(k.highlight ?? k.fg, 130, 26, k.bottom) : '',
+		k.bottom ? label(k.highlight ?? k.fg, 130, labelSize(k.bottom), k.bottom) : '',
 	].join('');
 	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144"><rect width="144" height="144" fill="${esc(k.bg)}"/>${frame}${body}</svg>`;
 	return `data:image/svg+xml,${encodeURIComponent(svg)}`;
