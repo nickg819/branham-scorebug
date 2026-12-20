@@ -1,0 +1,33 @@
+/* Guide and checklist pages. Same colors and fonts as the setup page. */
+:root { --bg: #1b1c20; --card: #25262d; --line: #3a3c47; --ink: #e9e9ee; --dim: #9a9caa; --gold: #f5c518; --go: #1f7a44; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+h1, h2, h3, .g-btn { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; }
+h1 { margin: 0; font-size: 36px; font-weight: 700; }
+h2 { margin: 0 0 8px; font-size: 26px; font-weight: 700; }
+p, ol, ul { margin: 0 0 10px; }
+a { color: var(--gold); }
+code { background: #16171b; padding: 1px 6px; border-radius: 4px; font-size: .92em; overflow-wrap: anywhere; }
+.g-page { max-width: 820px; margin: 0 auto; padding: 24px 20px 48px; display: grid; gap: 16px; }
+.g-nav { display: flex; flex-wrap: wrap; gap: 16px; font-size: 15px; }
+.g-lead { color: var(--dim); }
+.g-card { background: var(--card); border-radius: 10px; padding: 18px 20px; }
+.g-card ol, .g-card ul { padding-left: 24px; }
+.g-card li { margin-bottom: 8px; }
+.g-note { border: 1px solid var(--line); background: #1d1e24; padding: 8px 12px; border-radius: 6px; font-size: 15px; margin-top: 10px; }
+.g-btn { display: inline-block; font-size: 20px; font-weight: 600; padding: 8px 16px; border-radius: 6px; background: var(--go); color: #fff; text-decoration: none; }
+.g-btn[aria-disabled="true"] { background: var(--line); color: var(--ink); cursor: default; }
+.g-note::before { content: "Note: "; font-weight: 700; }
+.g-check { list-style: none; padding-left: 0 !important; }
+.g-check li { display: flex; gap: 12px; align-items: baseline; }
+.g-check li::before { content: ""; flex: none; width: 16px; height: 16px; border: 2px solid var(--dim); border-radius: 3px; transform: translateY(2px); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+@media print {
+	html, body { background: #fff; color: #000; font-size: 13pt; }
+	.g-page { padding: 0; gap: 8px; }
+	.g-card { background: none; border: 1px solid #000; padding: 10px 14px; break-inside: avoid; }
+	.g-nav, .g-lead { display: none; }
+	code { background: none; }
+	.g-check li::before { border-color: #000; }
+	a { color: #000; }
+}

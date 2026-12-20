@@ -84,3 +84,7 @@ p { margin: 0; }
   .s-layout { grid-template-columns: minmax(0, 1fr); padding: 12px; }
   .s-side { position: static; max-height: none; }
 }
+
+.g-nav { display: flex; flex-wrap: wrap; gap: 16px; font-size: 15px; }
+.g-nav a { color: var(--gold); }
+.g-nav a[aria-disabled="true"] { color: var(--dim); }

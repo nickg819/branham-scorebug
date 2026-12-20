@@ -7,3 +7,4 @@ dist/
 *.streamDeckPlugin
 logs/
 *.log
+mockups/.impeccable/

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Branham Scorebug: setup guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="js/fonts/fonts.css">
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<main class="g-page">
+  <nav class="g-nav" aria-label="Pages"><a href="index.html">Game setup</a><a href="checklist.html">Game-day checklist</a></nav>
+  <h1>Setup guide</h1>
+  <p class="g-lead">Steps 1 to 5 are done once. Steps 6 to 8 are done for every game. Written for a Mac. Windows notes are marked.</p>
+
+  <section class="g-card">
+    <h2>1. Check your software</h2>
+    <ol>
+      <li>Open OBS Studio and choose <strong>OBS Studio &gt; About OBS Studio</strong>. The version must be 31 or newer. If it is older, download the current version from obsproject.com and install it.</li>
+      <li>Open the Stream Deck app and choose <strong>Stream Deck &gt; About Stream Deck</strong>. The version must be 7.1 or newer. Update it from elgato.com if it is older.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h2>2. Install the plugin</h2>
+    <ol>
+      <li>Download the plugin file: <a class="g-btn" data-release href="#">Download the plugin</a></li>
+      <li>Double-click <code>com.branham.scorebug.streamDeckPlugin</code> in your Downloads folder. The Stream Deck app opens and asks to install it. Click <strong>Install</strong>.</li>
+      <li>If the app offers to add the Branham profile, click <strong>Install</strong> again. The profile fills a 15-key Stream Deck MK.2 with the Branham keys.</li>
+      <li>If you use a different Stream Deck model, or you skipped the profile, drag keys onto your own layout. In the actions list on the right, open the <strong>Branham Scorebug</strong> category and drag Score, Foul, Timeout, Game Clock, Next Period, Show/Hide Bug, Note and Double Foul onto the keys you want.</li>
+    </ol>
+    <p class="g-note">Windows: the plugin file is in your Downloads folder. Double-click it the same way.</p>
+  </section>
+
+  <section class="g-card">
+    <h2>3. Add the bug to OBS</h2>
+    <ol>
+      <li>Open the Stream Deck app first. It normally starts when you log in, so this is already done most days.</li>
+      <li>In OBS, open the scene you stream with. In the Sources box, click <strong>+</strong> and choose <strong>Browser</strong>.</li>
+      <li>Name it <code>Scorebug</code> and click <strong>OK</strong>.</li>
+      <li>In the URL box, enter <code>http://127.0.0.1:41530/bug</code>. Set Width to <code>1920</code> and Height to <code>1080</code>.</li>
+      <li>Clear the check box <strong>Shutdown source when not visible</strong>.</li>
+      <li>Clear the check box <strong>Refresh browser when scene becomes active</strong>.</li>
+      <li>Click <strong>OK</strong>. The bug appears when you load a game and show it.</li>
+    </ol>
+    <p class="g-note">If the bug stays blank, OBS was opened before the Stream Deck app. Right-click the Scorebug source in the Sources box and choose <strong>Refresh</strong>.</p>
+  </section>
+
+  <section class="g-card">
+    <h2>4. Add the control panel to OBS</h2>
+    <ol>
+      <li>In the OBS menu bar, open <strong>Docks &gt; Custom Browser Docks</strong>.</li>
+      <li>In the Dock Name box, enter <code>Scorebug</code>.</li>
+      <li>In the URL box, enter <code>http://127.0.0.1:41530/control</code>.</li>
+      <li>Click <strong>Apply</strong>, then <strong>Close</strong>. The control panel opens as a dock. Drag its title bar to place it next to the preview.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h2>5. Allow access to Documents</h2>
+    <ol>
+      <li>The first time a game pack is in your Documents folder, macOS asks whether Stream Deck can access it. Click <strong>Allow</strong>.</li>
+      <li>If you clicked Don't Allow, open <strong>System Settings &gt; Privacy &amp; Security &gt; Files and Folders</strong>, find Stream Deck and turn on <strong>Documents Folder</strong>.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h2>6. Make the game pack</h2>
+    <ol>
+      <li>Open the <a href="index.html">game setup page</a> in Safari, Chrome or Firefox. Everything you enter stays on your computer and nothing is uploaded.</li>
+      <li>Enter the opponent's name, short name and colors, and add their logo. Check the preview of the bug.</li>
+      <li>Click <strong>Download game pack</strong>. The file is named like <code>Branham vs Willow Glen 2027-01-09.zip</code> and goes to your Downloads folder.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h2>7. Put the pack in Documents</h2>
+    <ol>
+      <li>Open your Downloads folder and double-click the zip file. A folder named <code>Branham Scorebug Game</code> appears next to it.</li>
+      <li>Drag the <code>Branham Scorebug Game</code> folder into your Documents folder.</li>
+      <li>If last game's folder is there, macOS asks what to do. Click <strong>Replace</strong>. The folder holds only the current game, so nothing is lost.</li>
+    </ol>
+    <p class="g-note">Windows: the pack goes in <code>Documents\Branham Scorebug Game</code>. If you use Extract All, Windows may create a folder inside a folder. Either works, so you can drag the outer folder.</p>
+  </section>
+
+  <section class="g-card">
+    <h2>8. Load the game</h2>
+    <ol>
+      <li>Look at the control panel in OBS. It shows "New game pack found" with the two team names.</li>
+      <li>Click <strong>Load</strong>. This starts a new game: scores, fouls, timeouts and the clock reset. Click <strong>Not now</strong> to keep the current game.</li>
+      <li>Check that the teams, colors and logos on the bug match the setup page preview.</li>
+      <li>Use the <a href="checklist.html">game-day checklist</a> before you go live.</li>
+    </ol>
+    <p class="g-note">If the message does not appear within a few seconds, check that the folder is named exactly <code>Branham Scorebug Game</code> and sits directly in Documents. If the panel lists errors, fix them on the setup page and download the pack again.</p>
+  </section>
+
+  <section class="g-card">
+    <h2>Where the plugin keeps its data</h2>
+    <p>The plugin copies each loaded pack into its own folder, so the game does not depend on Documents once it is loaded. On a Mac that folder is <code>~/Library/Application Support/Branham Scorebug/</code>. On Windows it is <code>%APPDATA%\Branham Scorebug\</code>.</p>
+  </section>
+</main>
+<script src="release.js"></script>
+</body>
+</html>
