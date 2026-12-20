@@ -141,6 +141,12 @@ describe('period', () => {
 		expect(back.period).toBe(4);
 		expect(back.clock.remainingMs).toBe(480000);
 	});
+	it('-1 at period 1 changes nothing and emits nothing', () => {
+		const s = running(game(), 123000, 0);
+		const r = run(s, { type: 'period', step: -1 }, 5000);
+		expect(r.state).toBe(s);
+		expect(r.events).toEqual([]);
+	});
 	it('-1 out of OT caps timeouts to the new totals', () => {
 		const s = run({ ...game(), period: 4 }, { type: 'period', step: 1 }).state;
 		const back = run(s, { type: 'period', step: -1 }).state;

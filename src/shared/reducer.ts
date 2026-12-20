@@ -90,6 +90,7 @@ function foulsResetAt(rules: Rules, next: number): boolean {
 
 const period: Handler<'period'> = (s, a) => {
 	const next = Math.max(1, s.period + a.step);
+	if (next === s.period) return done(s);
 	let n: GameState = { ...s, period: next, clock: { remainingMs: periodMs(s.rules, next), runningSince: null } };
 	if (a.step > 0 && foulsResetAt(s.rules, next)) n = patchBoth(n, () => ({ fouls: 0 }));
 	if (a.step > 0 && next > s.rules.periods) n = patchBoth(n, t => ({ to60: t.to60 + s.rules.otTimeouts }));
