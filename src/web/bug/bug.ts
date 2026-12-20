@@ -1,0 +1,241 @@
+import { NOTE_UP_MS } from '../../shared/constants';
+import { clockRemaining, fmtClock, inBonus, other, periodLabel } from '../../shared/rules';
+import type { Design, GameEvent, GameState, Team, TeamInfo, TimeoutKind } from '../../shared/types';
+import { BACK, Timers, all, anim, must, quiet } from './anim';
+import { DESIGNS, type DesignSpec } from './designs';
+import { buildCallout, floatPoints, playCallout } from './events';
+import { countUp, fitText, stopCount } from './fit';
+import { SKELETON, logoEl, pipsHTML } from './markup';
+import { Notes } from './note';
+import { TEAM_ORDER, sideOf } from './sides';
+
+const DOT = '\u00b7';
+const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 'S'}`;
+
+// one bug on screen, drawn from GameState; no network here (the setup page previews with it)
+export class Bug {
+	readonly design: Design;
+	private readonly d: DesignSpec;
+	private readonly timers = new Timers();
+	private readonly notes: Notes;
+	private s: GameState | null = null;
+	private teamsKey = '';
+	private noteKey = '';
+	private logoVersion = '';
+	private shown: Partial<Record<Team, number>> = {};
+	private pips: Partial<Record<Team, string>> = {};
+
+	constructor(readonly root: HTMLElement, design: Design) {
+		this.design = design;
+		this.d = DESIGNS[design];
+		root.className = `bug ${design}`;
+		root.innerHTML = SKELETON[design];
+		this.notes = new Notes(root, this.d, this.timers);
+	}
+
+	private teamEl(team: Team, sel: string): HTMLElement {
+		return must(`[data-team="${team}"] ${sel}`, this.root);
+	}
+
+	private get state(): GameState {
+		if (!this.s) throw new Error('scorebug: bug used before render');
+		return this.s;
+	}
+
+	render(s: GameState, now: number): void {
+		this.s = s;
+		this.notes.state = s;
+		this.applyTeams(s.teams);
+		must('.per', this.root).textContent = periodLabel(s.period, s.rules.periods, this.d.perLong);
+		this.tick(now);
+		TEAM_ORDER.forEach((team) => this.renderTeam(s, team));
+		const noteKey = `${s.note.until !== null}|${s.note.text}|${s.note.team}`;
+		if (noteKey !== this.noteKey) this.notes.sync();
+		this.noteKey = noteKey;
+	}
+
+	// clock text only; the clamp guards against clock skew running it past the hub's value
+	tick(now: number): void {
+		const c = this.state.clock;
+		must('.time', this.root).textContent = fmtClock(Math.min(c.remainingMs, clockRemaining(c, now)));
+	}
+
+	private renderTeam(s: GameState, team: Team): void {
+		const t = s.scores[team];
+		if (this.shown[team] !== t.score) {
+			const score = this.teamEl(team, '.score');
+			stopCount(score);
+			score.textContent = String(t.score);
+			this.shown[team] = t.score;
+		}
+		const pips = pipsHTML(s, team);
+		if (this.pips[team] !== pips) this.teamEl(team, '.pips').innerHTML = pips;
+		this.pips[team] = pips;
+		this.teamEl(team, '.fouls').textContent = `FOULS ${t.fouls}`;
+		must(this.d.bonusSel(sideOf(this.design, team)), this.root).classList.toggle('on', inBonus(s, team));
+	}
+
+	// names, logos and team colors; only when the teams change (a new game pack)
+	private applyTeams(teams: Record<Team, TeamInfo>): void {
+		const key = JSON.stringify(teams);
+		if (key === this.teamsKey) return;
+		this.teamsKey = key;
+		this.logoVersion = String(Date.now());
+		TEAM_ORDER.forEach((team) => {
+			const t = teams[team];
+			this.root.style.setProperty(`--${team}`, t.color);
+			this.root.style.setProperty(`--${team}-dark`, t.dark);
+			this.root.style.setProperty(`--${team}-accent`, t.accent);
+			this.teamEl(team, '.name').textContent = t.name;
+			this.teamEl(team, '.logo').replaceWith(logoEl(t, this.logoVersion));
+		});
+		this.fitNames();
+		void document.fonts.ready.then(() => this.fitNames());
+	}
+
+	private fitNames(): void {
+		all('.name', this.root).forEach((el) => fitText(el, this.d.nameMin));
+	}
+
+	// visible with no animation (design swap, static preview)
+	show(): void {
+		this.root.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+		this.clearCallout();
+		this.root.style.visibility = 'visible';
+		this.timers.clear('enter');
+		this.notes.entering = false;
+		this.notes.sync();
+	}
+
+	enter(): void {
+		this.root.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+		this.clearCallout();
+		this.root.style.visibility = 'visible';
+		this.d.enter(this.root);
+		this.popIn();
+		// the note bar waits until the entrance has played out
+		this.notes.entering = true;
+		this.notes.sync();
+		this.timers.set('enter', () => {
+			this.notes.entering = false;
+			this.notes.sync();
+		}, 1300);
+	}
+
+	private popIn(): void {
+		all('.logo', this.root).forEach((logo, i) => anim(logo, [
+			{ transform: 'scale(0) rotate(-14deg)' }, { transform: 'scale(1.15) rotate(3deg)', offset: 0.7 }, { transform: 'none' },
+		], { duration: 520, delay: 520 + i * 110, easing: 'ease-out' }));
+		all('.pips i', this.root).forEach((pip, i) => anim(pip, [{ transform: 'scaleX(0)' }, { transform: 'none' }],
+			{ duration: 220, delay: 760 + (i % 8) * 70 }));
+		TEAM_ORDER.forEach((team, i) => countUp(this.teamEl(team, '.score'), 0, this.state.scores[team].score, 800, 600 + i * 100));
+		this.shine(1100);
+	}
+
+	shine(delay = 0): void {
+		all('.fx .shine', this.root).forEach((s, i) => anim(s, [{ transform: 'translateX(-120%)' }, { transform: 'translateX(320%)' }],
+			{ duration: 900, delay: delay + i * 120, easing: 'ease-in-out' }));
+	}
+
+	exit(): void {
+		this.clearCallout();
+		this.notes.reset();
+		quiet(this.d.exit(this.root).finished.then(() => {
+			if (!this.s?.visible) this.root.style.visibility = 'hidden';
+		}));
+	}
+
+	// one-off animation for a hub event; s is the state that came with it (already rendered)
+	play(e: GameEvent, s: GameState): void {
+		this.s = s;
+		this.notes.state = s;
+		switch (e.type) {
+			case 'scored': return this.scored(e.team, e.from, e.to);
+			case 'fouled': return this.fouled(e.team);
+			case 'doubleFoul': return this.doubleFoul();
+			case 'timeout': return this.timeoutUsed(e.team, e.kind);
+			case 'periodChanged': return this.notes.showStrip(null);
+			case 'periodOver': return this.notes.showStrip(e.message);
+			case 'enter': return this.enter();
+			case 'exit': return this.exit();
+		}
+	}
+
+	private scored(team: Team, from: number, to: number): void {
+		const el = this.teamEl(team, '.score');
+		countUp(el, from, to, 750);
+		anim(el, [{ transform: 'scale(1.35)' }, { transform: 'none' }], { duration: 750, easing: BACK });
+		this.teamEl(team, '.flash').animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 1000, easing: 'ease-out' });
+		if (to - from === 3) this.threeCallout(team);
+		else if (to > from) floatPoints(el, to - from, this.d.floatBeside);
+	}
+
+	private threeCallout(team: Team): void {
+		this.clearCallout();
+		this.root.classList.add('callout-up');
+		this.timers.set('callout', () => this.root.classList.remove('callout-up'), 2040); // as the wipe-off starts
+		const t = this.state.teams[team];
+		const c = buildCallout(t, logoEl(t, this.logoVersion));
+		must(this.d.calloutHost, this.root).appendChild(c);
+		playCallout(c);
+	}
+
+	private clearCallout(): void {
+		this.timers.clear('callout');
+		this.root.classList.remove('callout-up');
+		this.root.querySelector('.callout')?.remove();
+	}
+
+	private timeoutUsed(team: Team, kind: TimeoutKind): void {
+		const pip = all(`[data-team="${team}"] .pips i.used.p${kind}`, this.root)[0];
+		pip?.animate([{ opacity: 1, transform: 'scaleY(2.4)' }, { opacity: 0.22, transform: 'none' }], { duration: 700 });
+		const t = this.state.scores[team];
+		const left = t.to60 + t.to30;
+		const name = this.state.teams[team].name;
+		if (this.d.eventCell) this.notes.showEvent('TIMEOUT', team, 4000);
+		const text = this.d.eventCell ? `${name} ${DOT} ${plural(left, 'TIMEOUT')} LEFT` : `TIMEOUT ${DOT} ${name} ${DOT} ${left} LEFT`;
+		this.notes.event(text, team, NOTE_UP_MS);
+	}
+
+	private punchFouls(team: Team, easing?: string): void {
+		const opts: KeyframeAnimationOptions = easing ? { duration: 700, easing } : { duration: 700 };
+		anim(this.teamEl(team, '.fouls'), [{ transform: 'scale(1.7)', color: 'var(--bonus)' }, { transform: 'none' }], opts);
+	}
+
+	// the foul that reaches the bonus line says who is in the bonus instead of the foul count
+	private fouled(team: Team): void {
+		const s = this.state;
+		const opp = other(team);
+		const n = s.scores[team].fouls;
+		this.punchFouls(team, 'ease-out');
+		const bonusNow = n === s.rules.bonusAt && s.scores[opp].bonus === 'auto';
+		if (bonusNow) this.notes.event(`${s.teams[opp].name} IN THE BONUS`, opp, NOTE_UP_MS);
+		else this.notes.event(`FOUL ${DOT} ${s.teams[team].name} ${DOT} ${plural(n, 'TEAM FOUL')}`, team, NOTE_UP_MS);
+	}
+
+	private doubleFoul(): void {
+		TEAM_ORDER.forEach((team) => this.punchFouls(team));
+		this.notes.event('DOUBLE FOUL', null, NOTE_UP_MS);
+	}
+
+	destroy(): void {
+		this.timers.clearAll();
+		this.root.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+		this.root.remove();
+	}
+}
+
+export interface MountOptions {
+	animate: boolean;
+}
+
+// builds a bug for s.design inside el (a 1920x1080 stage), draws s, and shows it if s.visible
+export function mountBug(el: HTMLElement, s: GameState, opts: MountOptions): Bug {
+	const root = document.createElement('div');
+	el.appendChild(root);
+	const bug = new Bug(root, s.design);
+	bug.render(s, Date.now());
+	if (s.visible && opts.animate) bug.enter();
+	else if (s.visible) bug.show();
+	return bug;
+}
