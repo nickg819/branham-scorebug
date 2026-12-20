@@ -1,0 +1,20 @@
+{
+	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+	"UUID": "com.branham.scorebug",
+	"Name": "Branham Scorebug",
+	"Version": "0.1.0.0",
+	"Author": "Branham Broadcast",
+	"Description": "Scorebug controller for Branham High School basketball broadcasts.",
+	"Icon": "imgs/plugin",
+	"Category": "Branham Scorebug",
+	"CategoryIcon": "imgs/category",
+	"CodePath": "bin/plugin.js",
+	"SDKVersion": 2,
+	"Nodejs": { "Version": "24" },
+	"Software": { "MinimumVersion": "7.1" },
+	"OS": [
+		{ "Platform": "mac", "MinimumVersion": "13" },
+		{ "Platform": "windows", "MinimumVersion": "10" }
+	],
+	"Actions": []
+}
