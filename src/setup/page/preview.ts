@@ -1,3 +1,4 @@
+import { NOTE_UP_MS } from '../../shared/constants';
 import type { GameState, Team } from '../../shared/types';
 import { keySpecFor, renderKeySvg, type KeyKind, type KeySettings } from '../../plugin/keys';
 import { Bug, mountBug } from '../../web/bug/bug';
@@ -6,6 +7,7 @@ import { previewState, type SampleScore, type SetupModel } from './model';
 import { btn } from './ui';
 
 const STAGE_W = 1920;
+const SAMPLE_NOTE = 'Senior night';
 const KEYS: [KeyKind, KeySettings, string][] = [
 	['score', { team: 'away', delta: 2 }, 'Opponent score'],
 	['score', { team: 'home', delta: 2 }, 'Branham score'],
@@ -28,6 +30,8 @@ class BugPreview implements Preview {
 	private bug: Bug | null = null;
 	private model: SetupModel | null = null;
 	private score: SampleScore = { home: 42, away: 38 };
+	private noteUntil: number | null = null; // the sample note, timed as the hub times one on air
+	private noteTimer = 0;
 
 	constructor() {
 		this.frame.append(this.stage);
@@ -36,6 +40,7 @@ class BugPreview implements Preview {
 			btn('Play entrance', () => this.bug?.enter()),
 			btn('+3 opponent', () => this.three('away')),
 			btn('+3 Branham', () => this.three('home')),
+			btn('Show note', () => this.showNote()),
 			btn('Reset score', () => this.resetScore()));
 		this.root = h('div', 's-preview', this.frame, actions);
 		this.keysRoot = h('div', 's-preview', h('h3', '', 'Stream Deck keys'), this.keys);
@@ -46,7 +51,24 @@ class BugPreview implements Preview {
 	}
 
 	private state(): GameState | null {
-		return this.model ? previewState(this.model, this.score) : null;
+		if (!this.model) return null;
+		const s = previewState(this.model, this.score);
+		return this.noteUntil === null ? s : { ...s, note: { text: SAMPLE_NOTE, team: 'home', until: this.noteUntil } };
+	}
+
+	private redraw(): void {
+		if (this.model) this.update(this.model);
+	}
+
+	// up for NOTE_UP_MS, then hidden; a second press restarts the hold, a design switch redraws it
+	private showNote(): void {
+		window.clearTimeout(this.noteTimer);
+		this.noteUntil = Date.now() + NOTE_UP_MS;
+		this.redraw();
+		this.noteTimer = window.setTimeout(() => {
+			this.noteUntil = null;
+			this.redraw();
+		}, NOTE_UP_MS);
 	}
 
 	update(m: SetupModel): void {
@@ -72,7 +94,7 @@ class BugPreview implements Preview {
 
 	private resetScore(): void {
 		this.score = { home: 42, away: 38 };
-		if (this.model) this.update(this.model);
+		this.redraw();
 	}
 
 	private renderKeys(s: GameState): void {
