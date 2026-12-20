@@ -1,4 +1,4 @@
-// The one place the plugin download link is set. The controller fills in OWNER and REPO once the GitHub repository exists.
+// The one place the plugin download link is set. Set OWNER and REPO once the GitHub repository exists.
 (function () {
 	var OWNER = "";
 	var REPO = "";
