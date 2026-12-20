@@ -2,12 +2,15 @@ import { timeoutTotals } from '../../shared/rules';
 import type { Design, GameState, Team, TeamInfo } from '../../shared/types';
 import { TEAM_ORDER, sideOf } from './sides';
 
+// TOL (timeouts left) labels the pips so viewers do not read them as fouls; grouped so C's mirrored side keeps it before the pips
+const TOL = '<span class="tl"><span class="tol">TOL</span><div class="pips"></div></span>';
+
 // B shows bonus as a small gold box with a black B after the name (user request; the prototype had a BONUS tab).
 // B row and C slot carry their position class; team-specific text and logos are filled in by the Bug
 function bRow(team: Team): string {
 	return `<div class="b-row ${sideOf('b', team)}" data-team="${team}">
     <div class="chip"><i class="logo"></i></div>
-    <div class="mid"><div class="title"><div class="name"></div><span class="bonus-b">B</span></div><div class="meta"><div class="pips"></div><span class="fouls"></span></div></div>
+    <div class="mid"><div class="title"><div class="name"></div><span class="bonus-b">B</span></div><div class="meta">${TOL}<span class="fouls"></span></div></div>
     <span class="score num"></span><div class="fx"><i class="flash"></i><i class="shine"></i></div></div>`;
 }
 
@@ -16,7 +19,7 @@ function cSlot(team: Team): string {
 	return `<div class="c-slot ${side}" data-team="${team}"><span class="c-tab tab">BONUS</span>
     <div class="c-plate ${side}"><div class="in"><i class="logo"></i><span class="name"></span>
       <span class="score num"></span></div><div class="fx"><i class="flash"></i><i class="shine"></i></div></div>
-    <div class="c-meta"><div class="pips"></div><span class="fouls"></span></div></div>`;
+    <div class="c-meta">${TOL}<span class="fouls"></span></div></div>`;
 }
 
 const B = `<div class="b-box">

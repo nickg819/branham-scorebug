@@ -18,7 +18,8 @@
 .pips i { height: 5px; border-radius: 1px; background: var(--ta, #fff); transform-origin: left; }
 .pips i.used { opacity: .22; }
 .pips i.p30 { width: 9px !important; } /* 30-second timeouts draw shorter than 60-second ones */
-.fouls { font-size: 17px; font-weight: 700; letter-spacing: 1px; opacity: .85; white-space: nowrap; }
+.fouls, .tol { font-size: 17px; font-weight: 700; letter-spacing: 1px; opacity: .85; white-space: nowrap; }
+.tl { display: flex; align-items: center; gap: 6px; }
 .fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .fx .flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
 .fx .shine { position: absolute; top: 0; bottom: 0; width: 38%; left: 0; transform: translateX(-120%);
@@ -61,7 +62,7 @@
 .b-row .bonus-b.on { opacity: 1; }
 .b-row .meta { display: flex; align-items: center; gap: 10px; margin-top: 5px; }
 .b-row .pips i { width: 15px; height: 4px; }
-.b-row .fouls { font-size: 15px; }
+.b-row .fouls, .b-row .tol { font-size: 15px; }
 .b-row .score { position: relative; width: 82px; align-self: stretch; display: grid; place-items: center; font-size: 46px; font-weight: 800; background: var(--tc); }
 .b-side { width: 118px; border-radius: 0 4px 4px 0; background: #f4f4f6; color: var(--ink); display: flex; flex-direction: column;
   align-items: center; justify-content: center; }
