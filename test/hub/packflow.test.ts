@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHub, type Hub } from '../../src/hub/server';
+import type { SwapFs } from '../../src/hub/packwatch';
 import { DEFAULT_PACK } from '../../src/shared/gamepack';
 import type { GameState, HubMessage, HubMeta } from '../../src/shared/types';
 
@@ -12,7 +13,7 @@ const PNG = Buffer.from('89504e470d0a1a0a', 'hex');
 const packDir = () => path.join(tmp, 'pack');
 const dataDir = () => path.join(tmp, 'data');
 
-function make(extra: { packPollMs?: number } = { packPollMs: 40 }): Hub {
+function make(extra: { packPollMs?: number; packFs?: SwapFs } = { packPollMs: 40 }): Hub {
 	const hub = createHub({ dataDir: dataDir(), packDir: packDir(), staticDir: path.join(tmp, 'static'), port: 0, log: () => {}, ...extra });
 	hubs.push(hub);
 	return hub;
@@ -167,6 +168,38 @@ describe('pack flow', () => {
 		const again = make({ packPollMs: 40 });
 		await again.start();
 		expect(again.getState().teams.away.name).toBe('EAGLES');
+	});
+
+	it('does not load a pack that changed after the prompt; it re-prompts instead', async () => {
+		const hub = make();
+		const w = metaWatcher(hub);
+		const port = await hub.start();
+		await dropPack('First');
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toEqual({ title: 'First' }));
+		const before = hub.getState();
+		await dropPack('Second');
+		await act(port, 'loadPack');
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toEqual({ title: 'Second' }));
+		expect(hub.getState()).toEqual(before);
+		await act(port, 'loadPack');
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toBeNull());
+		expect(hub.getState().teams.away.name).toBe('EAGLES');
+	});
+
+	it('surfaces a failed load, keeps the prompt and the old game', async () => {
+		const { rename, rm: rmFs } = await import('node:fs/promises');
+		const fs: SwapFs = { rename: (a, b) => (a.endsWith('current.tmp') ? Promise.reject(new Error('EPERM')) : rename(a, b)), rm: (t) => rmFs(t, { recursive: true, force: true }) };
+		const hub = make({ packPollMs: 40, packFs: fs });
+		const w = metaWatcher(hub);
+		const port = await hub.start();
+		await dropPack();
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toBeTruthy());
+		await act(port, 'loadPack');
+		await vi.waitFor(() => expect(w.latest()?.packErrors).toEqual(['Could not load the game pack: EPERM']));
+		await new Promise((r) => setTimeout(r, 150));
+		expect(w.latest()?.pendingPack).toEqual({ title: 'Branham vs Eagles' });
+		expect(w.latest()?.packErrors).toHaveLength(1);
+		expect(hub.getState().teams.away.name).not.toBe('EAGLES');
 	});
 
 	it('defaults to a 2000 ms poll', async () => {

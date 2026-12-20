@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseGamePack } from '../shared/gamepack';
 
@@ -50,7 +50,16 @@ function missingLogos(parsed: ReturnType<typeof parseGamePack>, have: Set<string
 	return LOGOS.filter((l) => named.includes(l) && !have.has(l)).map((l) => `${l} is missing`);
 }
 
-export async function findPack(packDir: string): Promise<FoundPack | null> {
+export async function findPack(packDir: string, onError?: (err: unknown) => void): Promise<FoundPack | null> {
+	try {
+		return await readPack(packDir);
+	} catch (err) {
+		onError?.(err); // a file vanishing mid-read is transient; the next poll retries
+		return null;
+	}
+}
+
+async function readPack(packDir: string): Promise<FoundPack | null> {
 	const dir = await locate(packDir);
 	if (!dir) return null;
 	const json = await readFile(path.join(dir, GAME));
@@ -66,11 +75,22 @@ export async function findPack(packDir: string): Promise<FoundPack | null> {
 	return { dir, hash: hash.digest('hex'), parsed };
 }
 
-// built in current.tmp and swapped in, so a half-copied pack is never served
-export async function copyPackIn(found: FoundPack, dataDir: string): Promise<void> {
-	const tmp = path.join(dataDir, 'current.tmp');
+export interface SwapFs {
+	rename(from: string, to: string): Promise<void>;
+	rm(target: string): Promise<void>;
+}
+
+const realFs: SwapFs = { rename, rm: (t) => rm(t, { recursive: true, force: true }) };
+const exists = (p: string): Promise<boolean> => stat(p).then(() => true, () => false);
+
+// a crash mid-swap leaves current.old; put it back if current is gone
+export async function restoreCurrent(dataDir: string, fs: SwapFs = realFs): Promise<void> {
 	const cur = path.join(dataDir, 'current');
-	await rm(tmp, { recursive: true, force: true });
+	const old = path.join(dataDir, 'current.old');
+	if (!(await exists(cur)) && (await exists(old))) await fs.rename(old, cur);
+}
+
+async function stageCopy(found: FoundPack, tmp: string): Promise<void> {
 	await mkdir(path.join(tmp, 'logos'), { recursive: true });
 	await copyFile(path.join(found.dir, GAME), path.join(tmp, GAME));
 	for (const l of LOGOS) {
@@ -79,6 +99,27 @@ export async function copyPackIn(found: FoundPack, dataDir: string): Promise<voi
 		});
 	}
 	await writeFile(path.join(tmp, 'pack.hash'), found.hash, 'utf8');
-	await rm(cur, { recursive: true, force: true });
-	await rename(tmp, cur);
+}
+
+// current -> current.old, tmp -> current; a failed second step puts the old one back
+async function swapIn(fs: SwapFs, dataDir: string, log?: (m: string, e?: unknown) => void): Promise<void> {
+	const [tmp, cur, old] = ['current.tmp', 'current', 'current.old'].map((n) => path.join(dataDir, n));
+	const had = await exists(cur);
+	if (had) await fs.rename(cur, old);
+	try {
+		await fs.rename(tmp, cur);
+	} catch (err) {
+		if (had) await fs.rename(old, cur);
+		throw err;
+	}
+	await fs.rm(old).catch((err: unknown) => log?.('scorebug: could not remove current.old', err));
+}
+
+// built in current.tmp and swapped in, so a half-copied pack is never served
+export async function copyPackIn(found: FoundPack, dataDir: string, fs: SwapFs = realFs, log?: (m: string, e?: unknown) => void): Promise<void> {
+	await restoreCurrent(dataDir, fs);
+	await fs.rm(path.join(dataDir, 'current.tmp'));
+	await fs.rm(path.join(dataDir, 'current.old'));
+	await stageCopy(found, path.join(dataDir, 'current.tmp'));
+	await swapIn(fs, dataDir, log);
 }

@@ -1,8 +1,8 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { copyPackIn, findPack } from '../../src/hub/packwatch';
+import { copyPackIn, findPack, restoreCurrent, type SwapFs } from '../../src/hub/packwatch';
 import { DEFAULT_PACK } from '../../src/shared/gamepack';
 
 let tmp: string;
@@ -101,5 +101,59 @@ describe('copyPackIn', () => {
 		expect(await readFile(path.join(cur, 'pack.hash'), 'utf8')).toBe(f!.hash);
 		await expect(readFile(path.join(cur, 'stale.txt'))).rejects.toThrow();
 		await expect(readFile(path.join(data, 'current.tmp', 'game.json'))).rejects.toThrow();
+	});
+});
+
+describe('copyPackIn swap safety', () => {
+	const real: SwapFs = { rename, rm: (t) => rm(t, { recursive: true, force: true }) };
+	const readTitle = async (dir: string) => JSON.parse(await readFile(path.join(dir, 'current', 'game.json'), 'utf8')).title as string;
+
+	async function seed(): Promise<{ data: string; found: NonNullable<Awaited<ReturnType<typeof findPack>>> }> {
+		const data = path.join(tmp, 'data');
+		await mkdir(path.join(data, 'current'), { recursive: true });
+		await writeFile(path.join(data, 'current', 'game.json'), JSON.stringify({ title: 'OLD' }));
+		await writePack(path.join(tmp, 'src'));
+		return { data, found: (await findPack(path.join(tmp, 'src')))! };
+	}
+
+	it('keeps the old current/ when the second rename fails', async () => {
+		const { data, found } = await seed();
+		const fs: SwapFs = { ...real, rename: (a, b) => (a.endsWith('current.tmp') ? Promise.reject(new Error('EPERM')) : rename(a, b)) };
+		await expect(copyPackIn(found, data, fs)).rejects.toThrow('EPERM');
+		expect(await readTitle(data)).toBe('OLD');
+	});
+
+	it('keeps the old current/ when it cannot be moved aside', async () => {
+		const { data, found } = await seed();
+		const fs: SwapFs = { ...real, rename: () => Promise.reject(new Error('EBUSY')) };
+		await expect(copyPackIn(found, data, fs)).rejects.toThrow('EBUSY');
+		expect(await readTitle(data)).toBe('OLD');
+	});
+
+	it('succeeds when cleanup of current.old fails, and logs it', async () => {
+		const { data, found } = await seed();
+		const logs: string[] = [];
+		let swapped = false;
+		const flaky: SwapFs = {
+			rename: async (a, b) => { await rename(a, b); swapped = swapped || a.endsWith('current.tmp'); },
+			rm: (t) => (swapped && t.endsWith('current.old') ? Promise.reject(new Error('EBUSY')) : real.rm(t)),
+		};
+		await copyPackIn(found, data, flaky, (m) => logs.push(m));
+		expect(await readTitle(data)).toBe('Branham vs Eagles');
+		expect(logs).toHaveLength(1);
+	});
+
+	it('restores current.old when current is missing, and drops a stale current.tmp', async () => {
+		const data = path.join(tmp, 'data');
+		await mkdir(path.join(data, 'current.old'), { recursive: true });
+		await writeFile(path.join(data, 'current.old', 'game.json'), JSON.stringify({ title: 'OLD' }));
+		await restoreCurrent(data);
+		expect(await readTitle(data)).toBe('OLD');
+		await mkdir(path.join(data, 'current.tmp'), { recursive: true });
+		await writeFile(path.join(data, 'current.tmp', 'junk'), 'x');
+		await writePack(path.join(tmp, 'src'));
+		await copyPackIn((await findPack(path.join(tmp, 'src')))!, data);
+		await expect(readFile(path.join(data, 'current', 'junk'))).rejects.toThrow();
+		expect(await readTitle(data)).toBe('Branham vs Eagles');
 	});
 });

@@ -1,12 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { packToGame, parseGamePack } from '../shared/gamepack';
-import type { GameState, HubMeta } from '../shared/types';
-import { copyPackIn, findPack } from './packwatch';
+import type { GamePack, GameState, HubMeta } from '../shared/types';
+import { copyPackIn, findPack, type FoundPack, type SwapFs } from './packwatch';
 
 export interface FlowDeps {
 	dataDir: string;
 	packDir: string;
+	fs?: SwapFs;
 	log: (msg: string, err?: unknown) => void;
 	meta: Pick<HubMeta, 'pendingPack' | 'packErrors'>;
 	isVisible: () => boolean;
@@ -20,67 +21,99 @@ export interface PackFlow {
 	poll(): Promise<void>;
 	load(): Promise<void>;
 	dismiss(): void;
+	// resolves when queued work has finished
+	idle(): Promise<void>;
 }
 
 async function loadedHash(dataDir: string): Promise<string | null> {
 	try { return (await readFile(path.join(dataDir, 'current', 'pack.hash'), 'utf8')).trim(); } catch { return null; }
 }
 
-export function createPackFlow(d: FlowDeps): PackFlow {
-	let dismissed: string | null = null;
-	let pendingHash: string | null = null;
-	let polling = false;
-	let chain: Promise<void> = Promise.resolve();
+interface FlowState {
+	dismissed: string | null;
+	pendingHash: string | null;
+	loadError: { hash: string; msg: string } | null;
+	polling: boolean;
+	chain: Promise<void>;
+	seenErrors: Set<string>;
+}
 
-	function setMeta(pending: HubMeta['pendingPack'], errors: string[]): void {
-		const same = d.meta.pendingPack?.title === pending?.title && d.meta.packErrors.join('\n') === errors.join('\n');
-		if (same) return;
-		d.meta.pendingPack = pending;
-		d.meta.packErrors = errors;
-		d.publish();
-	}
-
-	async function check(): Promise<void> {
-		const f = await findPack(d.packDir);
-		const pending = f && f.parsed.ok && f.hash !== dismissed && f.hash !== (await loadedHash(d.dataDir));
-		pendingHash = pending && f ? f.hash : null;
-		if (!f) return setMeta(null, []);
-		if (!f.parsed.ok) return setMeta(null, f.parsed.errors);
-		setMeta(pending ? { title: f.parsed.pack.title } : null, []);
-	}
-
-	const run = (fn: () => Promise<void>, what: string): Promise<void> => {
-		chain = chain.then(fn).catch((err) => d.log(`scorebug: pack ${what} failed`, err));
-		return chain;
+// one log line per distinct read error
+function logOnce(d: FlowDeps, st: FlowState): (err: unknown) => void {
+	return (err) => {
+		const msg = err instanceof Error ? err.message : String(err);
+		if (st.seenErrors.has(msg)) return;
+		st.seenErrors.add(msg);
+		d.log('scorebug: pack read failed', err);
 	};
+}
 
+function setMeta(d: FlowDeps, pending: HubMeta['pendingPack'], errors: string[]): void {
+	const same = d.meta.pendingPack?.title === pending?.title && d.meta.packErrors.join('\n') === errors.join('\n');
+	if (same) return;
+	d.meta.pendingPack = pending;
+	d.meta.packErrors = errors;
+	d.publish();
+}
+
+async function check(d: FlowDeps, st: FlowState): Promise<void> {
+	const f = await findPack(d.packDir, logOnce(d, st));
+	const pending = f && f.parsed.ok && f.hash !== st.dismissed && f.hash !== (await loadedHash(d.dataDir));
+	st.pendingHash = pending && f ? f.hash : null;
+	if (!f) return setMeta(d, null, []);
+	if (!f.parsed.ok) return setMeta(d, null, f.parsed.errors);
+	const failed = st.loadError?.hash === f.hash ? [st.loadError.msg] : [];
+	setMeta(d, pending ? { title: f.parsed.pack.title } : null, pending ? failed : []);
+}
+
+async function swapAndReplace(d: FlowDeps, st: FlowState, f: FoundPack, pack: GamePack): Promise<void> {
+	try {
+		await copyPackIn(f, d.dataDir, d.fs, d.log);
+	} catch (err) {
+		const reason = err instanceof Error ? err.message : String(err);
+		st.loadError = { hash: f.hash, msg: `Could not load the game pack: ${reason}` };
+		d.log('scorebug: pack load failed', err);
+		return setMeta(d, d.meta.pendingPack, [st.loadError.msg]);
+	}
+	st.pendingHash = null;
+	st.loadError = null;
+	d.meta.pendingPack = null;
+	d.meta.packErrors = [];
+	d.replaceState({ ...packToGame(pack), visible: d.isVisible() });
+}
+
+// loads only the pack the operator was shown; a changed pack re-prompts instead
+async function doLoad(d: FlowDeps, st: FlowState): Promise<void> {
+	if (!d.meta.pendingPack || !st.pendingHash) return;
+	const f = await findPack(d.packDir, logOnce(d, st));
+	if (!f || !f.parsed.ok || f.hash !== st.pendingHash) return check(d, st);
+	await swapAndReplace(d, st, f, f.parsed.pack);
+}
+
+function dismiss(d: FlowDeps, st: FlowState): void {
+	if (!d.meta.pendingPack) return;
+	st.dismissed = st.pendingHash;
+	setMeta(d, null, []);
+}
+
+export function createPackFlow(d: FlowDeps): PackFlow {
+	const st: FlowState = { dismissed: null, pendingHash: null, loadError: null, polling: false, chain: Promise.resolve(), seenErrors: new Set() };
+	const run = (fn: () => Promise<void>, what: string): Promise<void> => {
+		st.chain = st.chain.then(fn).catch((err) => d.log(`scorebug: pack ${what} failed`, err));
+		return st.chain;
+	};
 	// never two polls at once; a poll queued behind a load still runs
-	function poll(): Promise<void> {
-		if (polling) return chain;
-		polling = true;
-		return run(check, 'poll').finally(() => { polling = false; });
-	}
-
-	async function doLoad(): Promise<void> {
-		if (!d.meta.pendingPack) return;
-		const f = await findPack(d.packDir);
-		if (!f || !f.parsed.ok) return;
-		await copyPackIn(f, d.dataDir);
-		pendingHash = null;
-		d.meta.pendingPack = null;
-		d.meta.packErrors = [];
-		d.replaceState({ ...packToGame(f.parsed.pack), visible: d.isVisible() });
-	}
-
-	const load = (): Promise<void> => run(doLoad, 'load');
-
-	function dismiss(): void {
-		if (!d.meta.pendingPack) return;
-		dismissed = pendingHash;
-		setMeta(null, []);
-	}
-
-	return { poll, load, dismiss };
+	const poll = (): Promise<void> => {
+		if (st.polling) return st.chain;
+		st.polling = true;
+		return run(() => check(d, st), 'poll').finally(() => { st.polling = false; });
+	};
+	return {
+		poll,
+		load: () => run(() => doLoad(d, st), 'load'),
+		dismiss: () => dismiss(d, st),
+		idle: () => st.chain,
+	};
 }
 
 // the pack last loaded, so a wiped state.json still comes back as that game

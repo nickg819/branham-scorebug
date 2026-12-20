@@ -7,6 +7,7 @@ import { reduce } from '../shared/reducer';
 import type { Action, GameState, HubMeta } from '../shared/types';
 import { guardRequest, isJson } from './guard';
 import { createPackFlow, currentPackState } from './packflow';
+import { restoreCurrent, type SwapFs } from './packwatch';
 import { createSaveQueue } from './savequeue';
 import { createBroker } from './sse';
 import { send, sendFile, safeJoin } from './staticfiles';
@@ -18,6 +19,7 @@ export interface HubOptions {
 	staticDir: string;
 	port: number;
 	packPollMs?: number;
+	packFs?: SwapFs; // test seam for the pack swap
 	now?: () => number;
 	log?: (msg: string, err?: unknown) => void;
 }
@@ -87,7 +89,7 @@ function createCore(o: HubOptions, now: () => number, log: Log) {
 	}
 
 	const flow = createPackFlow({
-		dataDir: o.dataDir, packDir: o.packDir, log, meta, replaceState, publish, isVisible: () => state.visible,
+		dataDir: o.dataDir, packDir: o.packDir, fs: o.packFs, log, meta, replaceState, publish, isVisible: () => state.visible,
 	});
 
 	function dispatch(a: Action): void {
@@ -102,8 +104,11 @@ function createCore(o: HubOptions, now: () => number, log: Log) {
 	}
 
 	return {
-		broker, saves, dispatch, fullMeta, poll: flow.poll,
-		load: async () => { state = await initialState(o.dataDir); },
+		broker, saves, dispatch, fullMeta, poll: flow.poll, idle: flow.idle,
+		load: async () => {
+			await restoreCurrent(o.dataDir).catch((err) => log('scorebug: could not restore current pack', err));
+			state = await initialState(o.dataDir);
+		},
 		getState: () => state,
 		onChange: (fn: Listener) => void listeners.push(fn),
 	};
@@ -204,6 +209,7 @@ export function createHub(o: HubOptions): Hub {
 	async function stop(): Promise<void> {
 		timers.forEach(clearInterval);
 		timers = [];
+		await core.idle();
 		core.broker.closeAll();
 		const srv = server;
 		server = null;
