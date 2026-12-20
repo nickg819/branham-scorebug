@@ -172,7 +172,7 @@ describe('pack flow', () => {
 	});
 
 	it('does not load a pack that changed after the prompt; it re-prompts instead', async () => {
-		const hub = make();
+		const hub = make({ packPollMs: 400 }); // slow poll: the change must not be seen before loadPack arrives
 		const w = metaWatcher(hub);
 		const port = await hub.start();
 		await dropPack('First');

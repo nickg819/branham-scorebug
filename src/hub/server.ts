@@ -213,6 +213,10 @@ function startTimers(core: Core, log: Log, packMs: number): NodeJS.Timeout[] {
 	];
 }
 
+async function closeServer(srv: http.Server | null): Promise<void> {
+	if (srv) await new Promise<void>((r) => { srv.close(() => r()); srv.closeAllConnections(); });
+}
+
 export function createHub(o: HubOptions): Hub {
 	const now = o.now ?? Date.now;
 	const log: Log = o.log ?? ((m, e) => console.error(m, e));
@@ -239,7 +243,7 @@ export function createHub(o: HubOptions): Hub {
 		core.broker.closeAll();
 		const srv = server;
 		server = null;
-		if (srv) await new Promise<void>((r) => { srv.close(() => r()); srv.closeAllConnections(); });
+		await closeServer(srv);
 		await core.saves.drain();
 	}
 

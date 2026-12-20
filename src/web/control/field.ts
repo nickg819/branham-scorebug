@@ -7,6 +7,10 @@ export interface Field {
 	setValue(v: string): void;
 }
 
+function textField(placeholder: string, inputMode: 'numeric' | 'text'): HTMLInputElement {
+	return Object.assign(h('input', 'num-in'), { type: 'text', inputMode, placeholder });
+}
+
 // a draft input with a Set button; posts only after check passes, else shows the error inline
 export function field(
 	placeholder: string,
@@ -14,10 +18,7 @@ export function field(
 	onSet: (value: number) => void,
 	inputMode: 'numeric' | 'text' = 'numeric',
 ): Field {
-	const input = h('input', 'num-in');
-	input.type = 'text';
-	input.inputMode = inputMode;
-	input.placeholder = placeholder;
+	const input = textField(placeholder, inputMode);
 	const err = h('span', 'err');
 	err.setAttribute('role', 'alert');
 	const submit = (): void => {
