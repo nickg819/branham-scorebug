@@ -87,3 +87,14 @@ export type GameEvent =
 	| { type: 'scored'; team: Team; from: number; to: number } | { type: 'fouled'; team: Team } | { type: 'doubleFoul' }
 	| { type: 'timeout'; team: Team; kind: TimeoutKind } | { type: 'periodChanged' } | { type: 'periodOver'; message: string }
 	| { type: 'enter' } | { type: 'exit' };
+
+// serverNow lets pages correct for clock skew; pendingPack and packErrors are filled by the pack watcher
+export interface HubMeta {
+	serverNow: number;
+	pendingPack: { title: string } | null;
+	packErrors: string[];
+}
+
+export type HubMessage =
+	| { kind: 'state'; state: GameState; meta: HubMeta }
+	| { kind: 'event'; event: GameEvent };

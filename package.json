@@ -5,6 +5,7 @@
   "scripts": {
     "test": "vitest run",
     "build": "rollup -c",
+    "dev:hub": "rollup -c && node dist/dev-hub.js",
     "link": "streamdeck link com.branham.scorebug.sdPlugin",
     "validate": "streamdeck validate com.branham.scorebug.sdPlugin"
   },

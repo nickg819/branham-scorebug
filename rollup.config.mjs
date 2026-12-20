@@ -27,6 +27,7 @@ const browserBundle = (input, file) => ({
 });
 
 const entries = [
+	nodeBundle("scripts/dev-hub.ts", "dist/dev-hub.js"),
 	nodeBundle("src/plugin/plugin.ts", `${SD}/bin/plugin.js`),
 	browserBundle("src/web/bug-page.ts", `${SD}/static/js/bug.js`),
 	browserBundle("src/web/control-page.ts", `${SD}/static/js/control.js`),
