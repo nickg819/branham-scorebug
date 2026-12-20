@@ -1,0 +1,13 @@
+import type { Rules, TeamInfo } from './types';
+
+export const HUB_PORT = 41530;
+
+// Note bar: showing takes NOTE_IN_MS, then holds NOTE_HOLD_MS, then plays in reverse
+export const NOTE_IN_MS = 810;
+export const NOTE_HOLD_MS = 5000;
+export const NOTE_UP_MS = NOTE_IN_MS + NOTE_HOLD_MS;
+
+// NFHS: 4 x 8 min, 4 min OT, 3 x 60s + 2 x 30s timeouts, +1 60s per OT, bonus at 5th team foul
+export const NFHS: Rules = { periods: 4, periodMin: 8, otMin: 4, to60: 3, to30: 2, otTimeouts: 1, bonusAt: 5, foulReset: 'quarter' };
+
+export const BRANHAM: TeamInfo = { name: 'BRANHAM', short: 'BRH', color: '#151d41', dark: '#0b1029', accent: '#ffffff', logo: '/logos/home.png' };
