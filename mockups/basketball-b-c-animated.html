@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Branham Scorebug: Basketball B and C, Animated</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --home: #151d41; --home-dark: #0b1029; --home-accent: #ffffff;
+    --away: #c4122f; --away-dark: #8c0c20; --away-accent: #f5b41a;
+    --ink: #0e0f13; --bonus: #f5c518;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; background: #1b1c20; color: #e9e9ee; padding: 32px 0 64px; }
+  header, .mock { width: 960px; margin: 0 auto; }
+  header h1 { font-size: 34px; font-weight: 700; }
+  header p { font-size: 18px; color: #a9abb6; margin-top: 6px; font-weight: 500; }
+  .mock { margin-top: 40px; }
+  .mock h2 { font-size: 26px; font-weight: 700; }
+  .mock p.note { font-size: 17px; color: #b8bac4; margin: 4px 0 12px; font-weight: 500; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .controls button { font: 600 17px "Barlow Condensed", sans-serif; letter-spacing: .5px; padding: 7px 14px; border: 0; border-radius: 4px;
+    background: #2d2f38; color: #fff; cursor: pointer; }
+  .controls button:hover { background: #3c3f4b; }
+  .controls button.home { background: var(--home); box-shadow: inset 0 -3px 0 #fff; }
+  .controls button.away { background: var(--away); box-shadow: inset 0 -3px 0 var(--away-accent); }
+
+  .frame { width: 960px; height: 540px; overflow: hidden; border-radius: 6px; position: relative; }
+  .stage { width: 1920px; height: 1080px; transform: scale(.5); transform-origin: 0 0; position: relative;
+    background: radial-gradient(ellipse at 50% 15%, rgba(255,255,255,.18), transparent 55%),
+      repeating-linear-gradient(90deg, #b98a55 0 70px, #c39561 70px 140px, #ad7e4b 140px 210px); }
+  .stage::before { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(#262a33 0 30%, transparent 30%),
+      radial-gradient(ellipse 520px 260px at 50% 100%, transparent 248px, rgba(255,255,255,.85) 250px 256px, transparent 258px); }
+  .stage::after { content: ""; position: absolute; left: 0; right: 0; top: 30%; height: 8px; background: rgba(255,255,255,.85); }
+
+  /* shared bug pieces */
+  .bug { position: absolute; z-index: 2; visibility: hidden; }
+  .logo { display: block; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+  .num { font-variant-numeric: tabular-nums; }
+  .name { white-space: nowrap; }
+  .pips { display: flex; gap: 5px; }
+  .pips i { height: 5px; border-radius: 1px; background: #fff; transform-origin: left; }
+  .pips i.used { opacity: .22; }
+  .away .pips i { background: var(--away-accent); }
+  .fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .fx .flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+  .fx .shine { position: absolute; top: 0; bottom: 0; width: 38%; left: 0; transform: translateX(-120%);
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.38), transparent); }
+  .float { position: absolute; z-index: 6; font-size: 34px; font-weight: 800; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.6); pointer-events: none; }
+  .tab { clip-path: inset(100% 0 0 0); transition: clip-path .32s cubic-bezier(.2,.8,.2,1); }
+  .tab.on { clip-path: inset(0 0 0 0); }
+
+  /* three-pointer callout over the bug */
+  .callout { position: absolute; z-index: 10; display: flex; align-items: center; justify-content: center; gap: 18px; padding: 0 34px;
+    color: #fff; font-weight: 800; white-space: nowrap; visibility: hidden; }
+  .callout .big { font-size: 1.45em; line-height: 1; }
+  .callout .logo { height: 1.5em; width: auto; }
+
+  /* ---------- B: compact corner box ---------- */
+  .b { left: 64px; top: 52px; }
+  .b-box { position: relative; display: flex; border-radius: 4px; box-shadow: 0 8px 22px rgba(0,0,0,.45); }
+  .b-rows { width: 400px; background: rgba(14,15,19,.9); border-radius: 4px 0 0 4px; }
+  .b-row.home .chip { border-top-left-radius: 4px; } .b-row.away .chip { border-bottom-left-radius: 4px; }
+  .b-row { position: relative; display: flex; align-items: center; height: 64px; }
+  .b-row + .b-row { border-top: 1px solid rgba(255,255,255,.1); }
+  .b-row .chip { width: 70px; align-self: stretch; display: grid; place-items: center; }
+  .b-row.home .chip { background: linear-gradient(135deg, var(--home), var(--home-dark)); }
+  .b-row.away .chip { background: linear-gradient(135deg, var(--away), var(--away-dark)); }
+  .b-row .logo { width: 56px; height: 56px; }
+  .b-row .mid { flex: 1; padding-left: 14px; }
+  .b-row .name { font-size: 33px; font-weight: 700; letter-spacing: 1px; line-height: 1; }
+  .b-row .pips { margin-top: 7px; } .b-row .pips i { width: 16px; height: 4px; }
+  .b-row .score { position: relative; width: 80px; align-self: stretch; display: grid; place-items: center; font-size: 46px; font-weight: 800; }
+  .b-row.home .score { background: var(--home); }
+  .b-row.away .score { background: var(--away); }
+  .b-side { width: 120px; border-radius: 0 4px 4px 0; background: #f4f4f6; color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .b-side .per { font-size: 24px; font-weight: 700; color: #555a66; }
+  .b-side .time { font-size: 44px; font-weight: 800; line-height: 1; }
+  .b-side .shot { margin-top: 6px; font-size: 20px; font-weight: 800; background: var(--ink); color: var(--bonus); padding: 1px 10px; border-radius: 2px; }
+  .b-info { margin-top: 6px; width: 520px; height: 38px; display: flex; align-items: center; padding: 0 16px; gap: 12px;
+    background: #fff; color: var(--ink); font-size: 23px; font-weight: 800; letter-spacing: 1.5px; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+  .b-info .dot { width: 14px; height: 14px; border-radius: 2px; }
+  .b .callout { inset: 0; font-size: 54px; border-radius: 4px; }
+
+  /* ---------- C: angled bottom-center ---------- */
+  .c { left: 50%; bottom: 52px; transform: translateX(-50%); }
+  .c-row { position: relative; display: flex; align-items: flex-end; }
+  .c-slot { position: relative; }
+  .c-plate { position: relative; width: 440px; height: 78px; transform: skewX(-14deg); box-shadow: 0 8px 22px rgba(0,0,0,.45); }
+  .c-plate > .in { position: relative; z-index: 1; transform: skewX(14deg); display: flex; align-items: center; height: 100%; padding: 0 22px; gap: 14px; }
+  .c-plate.home { background: linear-gradient(100deg, var(--home-dark), var(--home) 70%); border-bottom: 7px solid #fff; }
+  .c-plate.away { background: linear-gradient(260deg, var(--away-dark), var(--away) 70%); border-bottom: 7px solid var(--away-accent); }
+  .c-plate.away > .in { flex-direction: row-reverse; }
+  .c-plate .logo { width: 94px; height: 94px; margin-top: -20px; }
+  .c-plate .name { flex: 1; font-size: 40px; font-weight: 700; letter-spacing: 1.5px; color: #fff; }
+  .c-plate.away .name { text-align: right; }
+  .c-plate .score { position: relative; font-size: 62px; font-weight: 800; color: #fff; min-width: 80px; text-align: center; }
+  .c-slot .pips { position: absolute; bottom: -19px; } .c-slot .pips i { width: 26px; height: 6px; }
+  .c-slot.home .pips { left: 36px; } .c-slot.away .pips { right: 36px; }
+  .c-tab { position: absolute; z-index: 5; top: -38px; padding: 4px 14px; background: var(--bonus); color: var(--ink);
+    font-size: 21px; font-weight: 800; letter-spacing: 2px; }
+  .c-slot.home .c-tab { left: 140px; } .c-slot.away .c-tab { right: 140px; }
+  .c-center { position: relative; z-index: 3; width: 214px; height: 108px; margin: 0 -18px; background: #0f1015;
+    clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; }
+  .c-center .per { font-size: 24px; font-weight: 700; color: #b8bac4; letter-spacing: 1px; }
+  .c-center .time { font-size: 56px; font-weight: 800; line-height: 1; }
+  .c-center .shot { font-size: 20px; font-weight: 800; color: var(--bonus); margin-top: 2px; }
+  .c-banner { position: absolute; left: 50%; bottom: 124px; transform: translateX(-50%); white-space: nowrap; background: #fff; color: var(--ink);
+    font-size: 30px; font-weight: 800; letter-spacing: 3px; padding: 8px 34px; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+  .c .callout { left: -4px; right: -4px; bottom: 0; height: 108px; font-size: 62px; transform: skewX(-14deg); }
+  .c .callout > * { transform: skewX(14deg); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Branham Scorebug: Basketball B and C, Animated</h1>
+  <p>Live mockups at half size on a 1920×1080 frame. The clock runs. Use the buttons to try each animation. In OBS the entrance plays when the source is added or switched visible.</p>
+</header>
+
+<section class="mock" data-design="b">
+  <h2>B. Compact corner box</h2>
+  <p class="note">Wipes in from the left, clock panel drops in, logos pop, scores count up. Bonus, fouls and timeouts slide out in a strip underneath.</p>
+  <div class="frame"><div class="stage">
+    <div class="bug b">
+      <div class="b-box">
+        <div class="b-rows">
+          <div class="b-row home" data-team="home">
+            <div class="chip"><img class="logo" src="logos/branham-cut.png" alt=""></div>
+            <div class="mid"><div class="name">BRANHAM</div><div class="pips"></div></div>
+            <span class="score num">0</span><div class="fx"><i class="flash"></i><i class="shine"></i></div>
+          </div>
+          <div class="b-row away" data-team="away">
+            <div class="chip"><img class="logo" src="logos/willow-glen-cut.png" alt=""></div>
+            <div class="mid"><div class="name">WILLOW GLEN</div><div class="pips"></div></div>
+            <span class="score num">0</span><div class="fx"><i class="flash"></i><i class="shine"></i></div>
+          </div>
+        </div>
+        <div class="b-side"><span class="per">3RD</span><span class="time num">4:32</span><span class="shot num">14</span></div>
+      </div>
+      <div class="b-info tab"><i class="dot"></i><span class="txt"></span></div>
+    </div>
+  </div></div>
+  <div class="controls"></div>
+</section>
+
+<section class="mock" data-design="c">
+  <h2>C. Angled center plates</h2>
+  <p class="note">Clock block rises, team plates slide out from behind it, light sweeps across. Bonus tabs pop above the plates; timeouts and end-of-quarter banners rise over the clock.</p>
+  <div class="frame"><div class="stage">
+    <div class="bug c">
+      <div class="c-banner tab"><span class="txt"></span></div>
+      <div class="c-row">
+        <div class="c-slot home" data-team="home">
+          <span class="c-tab tab">BONUS</span>
+          <div class="c-plate home"><div class="in">
+            <img class="logo" src="logos/branham-cut.png" alt=""><span class="name">BRANHAM</span><span class="score num">0</span></div>
+            <div class="fx"><i class="flash"></i><i class="shine"></i></div></div>
+          <div class="pips"></div>
+        </div>
+        <div class="c-center"><span class="per">3RD QTR</span><span class="time num">4:32</span><span class="shot num">SHOT 14</span></div>
+        <div class="c-slot away" data-team="away">
+          <span class="c-tab tab">BONUS</span>
+          <div class="c-plate away"><div class="in">
+            <img class="logo" src="logos/willow-glen-cut.png" alt=""><span class="name">WILLOW GLEN</span><span class="score num">0</span></div>
+            <div class="fx"><i class="flash"></i><i class="shine"></i></div></div>
+          <div class="pips"></div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+  <div class="controls"></div>
+</section>
+
+<script>
+const EASE = 'cubic-bezier(.2,.8,.2,1)';
+const BACK = 'cubic-bezier(.34,1.56,.64,1)';
+const TEAMS = {
+  home: { name: 'BRANHAM', color: '#151d41', dark: '#0b1029', accent: '#ffffff', logo: 'logos/branham-cut.png' },
+  away: { name: 'WILLOW GLEN', color: '#c4122f', dark: '#8c0c20', accent: '#f5b41a', logo: 'logos/willow-glen-cut.png' },
+};
+const TIMEOUTS = 5;
+
+const anim = (el, frames, opts) => el.animate(frames, { fill: 'backwards', easing: EASE, ...opts });
+const fmtClock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+function countUp(el, from, to, duration, delay = 0) {
+  const start = performance.now() + delay;
+  const id = (el.countId = (el.countId || 0) + 1); // a newer count on this element wins
+  const step = now => {
+    if (el.countId !== id) return;
+    const t = Math.min(1, Math.max(0, (now - start) / duration));
+    el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - t, 3)));
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function popLogos(root, delay) {
+  root.querySelectorAll('.bug > * .logo').forEach((logo, i) => anim(logo, [
+    { transform: 'scale(0) rotate(-14deg)' }, { transform: 'scale(1.15) rotate(3deg)', offset: .7 }, { transform: 'none' },
+  ], { duration: 520, delay: delay + i * 110, easing: 'ease-out' }));
+}
+
+function fillPips(root, delay) {
+  root.querySelectorAll('.pips i').forEach((pip, i) => anim(pip, [{ transform: 'scaleX(0)' }, { transform: 'none' }],
+    { duration: 220, delay: delay + (i % TIMEOUTS) * 70 }));
+}
+
+function shine(root, delay = 0) {
+  root.querySelectorAll('.fx .shine').forEach((s, i) => anim(s, [{ transform: 'translateX(-120%)' }, { transform: 'translateX(320%)' }],
+    { duration: 900, delay: delay + i * 120, easing: 'ease-in-out' }));
+}
+
+/* C plates unfold outward from behind the clock block. Extra room top and bottom keeps logos, tabs and pips visible. */
+const C_REVEAL = {
+  home: [{ clipPath: 'inset(-80px 0 -40px 100%)', transform: 'translateX(60px)' }, { clipPath: 'inset(-80px 0 -40px 0)', transform: 'none' }],
+  away: [{ clipPath: 'inset(-80px 100% -40px 0)', transform: 'translateX(-60px)' }, { clipPath: 'inset(-80px 0 -40px 0)', transform: 'none' }],
+};
+
+/* Design-specific entrance and exit. Each returns nothing; the shared parts run in Bug.enter(). */
+const DESIGNS = {
+  b: {
+    enter(root) {
+      anim(root.querySelector('.b-box'), [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 560 });
+      anim(root.querySelector('.b-side'), [{ transform: 'translateY(-105%)' }, { transform: 'none' }], { duration: 420, delay: 380, easing: BACK });
+      root.querySelectorAll('.b-row .mid').forEach((m, i) => anim(m, [{ transform: 'translateX(-30px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+        { duration: 380, delay: 200 + i * 100 }));
+    },
+    exit(root) {
+      root.querySelector('.b-info').classList.remove('on');
+      return root.querySelector('.b-box').animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 100% 0 0)' }],
+        { duration: 340, easing: 'ease-in', fill: 'forwards' });
+    },
+  },
+  c: {
+    enter(root) {
+      anim(root.querySelector('.c-center'), [{ transform: 'translateY(130%)' }, { transform: 'none' }], { duration: 460, easing: BACK });
+      anim(root.querySelector('.c-slot.home'), C_REVEAL.home, { duration: 520, delay: 260 });
+      anim(root.querySelector('.c-slot.away'), C_REVEAL.away, { duration: 520, delay: 260 });
+    },
+    exit(root) {
+      root.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+      const out = { duration: 320, easing: 'ease-in', fill: 'forwards' };
+      root.querySelector('.c-slot.home').animate([...C_REVEAL.home].reverse(), out);
+      root.querySelector('.c-slot.away').animate([...C_REVEAL.away].reverse(), out);
+      return root.querySelector('.c-center').animate([{ transform: 'none' }, { transform: 'translateY(130%)' }], { ...out, delay: 180 });
+    },
+  },
+};
+
+class Bug {
+  constructor(section) {
+    this.kind = section.dataset.design;
+    this.root = section.querySelector('.bug');
+    this.state = { home: 52, away: 48, clock: 272, shot: 14, running: true, homeTO: 3, awayTO: 2, bonus: { home: false, away: false } };
+    this.renderPips();
+    this.buildControls(section.querySelector('.controls'));
+    setInterval(() => this.tick(), 1000);
+    setInterval(() => this.visible && shine(this.root), 25000);
+    this.enter();
+  }
+  q(sel) { return this.root.querySelector(sel); }
+  scoreEl(team) { return this.root.querySelector(`[data-team="${team}"] .score`); }
+
+  enter() {
+    this.root.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    this.root.querySelector('.callout')?.remove();
+    this.root.style.visibility = 'visible';
+    this.visible = true;
+    DESIGNS[this.kind].enter(this.root);
+    popLogos(this.root, 520);
+    fillPips(this.root, 760);
+    countUp(this.scoreEl('home'), 0, this.state.home, 800, 600);
+    countUp(this.scoreEl('away'), 0, this.state.away, 800, 700);
+    shine(this.root, 1100);
+  }
+
+  exit() {
+    this.visible = false;
+    this.root.querySelector('.callout')?.remove();
+    DESIGNS[this.kind].exit(this.root).finished.then(() => { if (!this.visible) this.root.style.visibility = 'hidden'; }).catch(() => {});
+  }
+
+  renderPips() {
+    ['home', 'away'].forEach(team => {
+      const left = this.state[`${team}TO`];
+      this.root.querySelector(`[data-team="${team}"] .pips`).innerHTML =
+        Array.from({ length: TIMEOUTS }, (_, i) => `<i class="${i < left ? '' : 'used'}"></i>`).join('');
+    });
+  }
+
+  tick() {
+    const s = this.state;
+    if (!s.running || s.clock === 0) return;
+    s.clock -= 1;
+    s.shot = s.shot > 0 ? s.shot - 1 : 35;
+    this.q('.time').textContent = fmtClock(s.clock);
+    this.q('.shot').textContent = this.kind === 'c' ? `SHOT ${s.shot}` : s.shot;
+  }
+
+  score(team, pts) {
+    const el = this.scoreEl(team);
+    const from = this.state[team];
+    this.state[team] += pts;
+    countUp(el, from, this.state[team], 380);
+    anim(el, [{ transform: 'scale(1.35)' }, { transform: 'none' }], { duration: 420, easing: BACK });
+    const fx = this.root.querySelector(`[data-team="${team}"] .flash`);
+    fx.animate([{ opacity: .55 }, { opacity: 0 }], { duration: 600, easing: 'ease-out' });
+    if (pts === 3) this.threeCallout(team); else this.floatPoints(el, pts);
+  }
+
+  floatPoints(el, pts) {
+    const f = document.createElement('span');
+    f.className = 'float';
+    f.textContent = `+${pts}`;
+    // Sit beside the score, not inside it: the count-up rewrites the score's text every frame.
+    f.style.left = `${el.offsetLeft + el.offsetWidth / 2}px`;
+    f.style.top = `${el.offsetTop - 6}px`;
+    el.parentElement.appendChild(f);
+    f.animate([{ transform: 'translate(-50%, 0)', opacity: 1 }, { transform: 'translate(-50%, -46px)', opacity: 0 }],
+      { duration: 900, easing: 'ease-out' }).finished.then(() => f.remove()).catch(() => {});
+  }
+
+  threeCallout(team) {
+    const t = TEAMS[team];
+    this.root.querySelector('.callout')?.remove();
+    const c = document.createElement('div');
+    c.className = 'callout';
+    c.style.background = `linear-gradient(100deg, ${t.dark}, ${t.color} 60%)`;
+    c.style.boxShadow = `inset 0 -8px 0 ${t.accent}, 0 8px 22px rgba(0,0,0,.45)`;
+    c.innerHTML = `<img class="logo" src="${t.logo}" alt=""><span class="big">+3</span><span>${t.name}</span>`;
+    this.q(this.kind === 'c' ? '.c-row' : '.b-box').appendChild(c);
+    c.style.visibility = 'visible';
+    const base = this.kind === 'c' ? 'skewX(-14deg)' : 'none';
+    c.animate([
+      { clipPath: 'inset(0 100% 0 0)', transform: base }, { clipPath: 'inset(0 0 0 0)', transform: base, offset: .12 },
+      { clipPath: 'inset(0 0 0 0)', transform: base, offset: .85 }, { clipPath: 'inset(0 0 0 100%)', transform: base },
+    ], { duration: 2400, easing: EASE }).finished.then(() => c.remove()).catch(() => {});
+    anim(c.querySelector('.big'), [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.2)', offset: .6 }, { transform: 'none', opacity: 1 }],
+      { duration: 500, delay: 200, easing: 'ease-out' });
+  }
+
+  toggleBonus(team) {
+    const s = this.state.bonus;
+    s[team] = !s[team];
+    if (this.kind === 'c') return this.root.querySelector(`.c-slot.${team} .c-tab`).classList.toggle('on', s[team]);
+    this.showInfo(s[team] ? `${TEAMS[team].name} IN THE BONUS` : null, team);
+  }
+
+  showInfo(text, team, ms) {
+    const strip = this.kind === 'c' ? this.q('.c-banner') : this.q('.b-info');
+    if (!text) return strip.classList.remove('on');
+    strip.querySelector('.txt').textContent = text;
+    const dot = strip.querySelector('.dot');
+    if (dot) dot.style.background = TEAMS[team].color;
+    strip.classList.add('on');
+    if (ms) setTimeout(() => strip.classList.remove('on'), ms);
+  }
+
+  timeout(team) {
+    const key = `${team}TO`;
+    if (this.state[key] === 0) return;
+    this.state[key] -= 1;
+    this.state.running = false;
+    this.renderPips();
+    const pips = this.root.querySelectorAll(`[data-team="${team}"] .pips i`);
+    pips[this.state[key]].animate([{ opacity: 1, transform: 'scaleY(2.4)' }, { opacity: .22, transform: 'none' }], { duration: 700 });
+    this.showInfo(`TIMEOUT · ${TEAMS[team].name}`, team, 4000);
+  }
+
+  buildControls(box) {
+    const buttons = [
+      ['Replay entrance', () => this.enter()],
+      ['Hide (exit)', () => this.exit()],
+      ['Branham +2', () => this.score('home', 2), 'home'],
+      ['Branham +3', () => this.score('home', 3), 'home'],
+      ['Willow Glen +1', () => this.score('away', 1), 'away'],
+      ['Willow Glen +3', () => this.score('away', 3), 'away'],
+      ['Branham bonus', () => this.toggleBonus('home'), 'home'],
+      ['Willow Glen timeout', () => this.timeout('away'), 'away'],
+      ['Start / stop clock', () => { this.state.running = !this.state.running; }],
+    ];
+    buttons.forEach(([label, fn, cls]) => {
+      const b = document.createElement('button');
+      b.textContent = label;
+      if (cls) b.className = cls;
+      b.addEventListener('click', fn);
+      box.appendChild(b);
+    });
+  }
+}
+
+document.querySelectorAll('[data-design]').forEach(section => new Bug(section));
+</script>
+</body>
+</html>

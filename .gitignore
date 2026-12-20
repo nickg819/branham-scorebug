@@ -1,0 +1,7 @@
+node_modules/
+com.branham.scorebug.sdPlugin/bin/
+com.branham.scorebug.sdPlugin/static/js/
+com.branham.scorebug.sdPlugin/logs/
+site/js/
+dist/
+*.streamDeckPlugin

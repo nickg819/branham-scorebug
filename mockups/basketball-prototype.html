@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Branham Scorebug: Basketball Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --home: #151d41; --home-dark: #0b1029; --home-accent: #ffffff;
+    --away: #c4122f; --away-dark: #8c0c20; --away-accent: #f5b41a;
+    --ink: #0e0f13; --bonus: #f5c518;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; background: #1b1c20; color: #e9e9ee;
+    display: flex; gap: 28px; align-items: flex-start; padding: 24px; }
+
+  /* ================= control panel (becomes the OBS dock) ================= */
+  .panel { width: 440px; flex: none; position: sticky; top: 24px; display: grid; gap: 12px; }
+  .panel h1 { font-size: 26px; font-weight: 700; }
+  .card { background: #25262d; border-radius: 8px; padding: 12px 14px; display: grid; gap: 10px; }
+  .card h2 { font-size: 15px; font-weight: 700; letter-spacing: 1.5px; color: #9a9caa; text-transform: uppercase;
+    display: flex; align-items: center; gap: 8px; }
+  .card h2 .sw { width: 14px; height: 14px; border-radius: 3px; }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .row .lbl { width: 78px; font-size: 17px; color: #b8bac4; font-weight: 600; }
+  .row .big { font-size: 38px; font-weight: 800; min-width: 64px; font-variant-numeric: tabular-nums; }
+  button, .seg label { font: 600 17px "Barlow Condensed", sans-serif; padding: 6px 12px; border: 0; border-radius: 5px;
+    background: #3a3c47; color: #fff; cursor: pointer; }
+  button:hover { background: #4a4d5a; }
+  button.go { background: #1f7a44; } button.go.stop { background: #a32a2a; }
+  button.warn { background: #5a2a2a; }
+  input[type=number], input[type=text], select { font: 600 18px "Barlow Condensed", sans-serif; width: 64px; padding: 5px 8px;
+    border-radius: 5px; border: 1px solid #4a4d5a; background: #16171b; color: #fff; }
+  select { width: auto; }
+  .seg { display: inline-flex; border-radius: 5px; overflow: hidden; }
+  .seg input { display: none; }
+  .seg label { border-radius: 0; background: #33353f; }
+  .seg input:checked + label { background: var(--bonus); color: var(--ink); }
+  .clockface { font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 110px; }
+  details summary { cursor: pointer; font-size: 15px; font-weight: 700; letter-spacing: 1.5px; color: #9a9caa; text-transform: uppercase; }
+  details[open] summary { margin-bottom: 10px; }
+  .settings { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; font-size: 17px; color: #c9cad3; }
+
+  /* ================= previews ================= */
+  .previews { display: grid; gap: 22px; }
+  .previews h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .frame { width: 960px; height: 540px; overflow: hidden; border-radius: 6px; position: relative; }
+  /* Preview only: a frame from a real Branham broadcast stands in for the camera feed (OBS supplies the real one). */
+  .stage { width: 1920px; height: 1080px; transform: scale(.5); transform-origin: 0 0; position: relative;
+    background: #1b1c20 url("backgrounds/gym-palo-alto.webp") center / cover no-repeat; }
+
+  /* shared bug pieces */
+  .bug { position: absolute; z-index: 2; visibility: hidden; }
+  .logo { display: block; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+  .num { font-variant-numeric: tabular-nums; }
+  .name { white-space: nowrap; }
+  .pips { display: flex; gap: 5px; }
+  .pips i { height: 5px; border-radius: 1px; background: #fff; transform-origin: left; }
+  .pips i.used { opacity: .22; }
+  .pips i.p30 { width: 9px !important; } /* 30-second timeouts draw shorter than 60-second ones */
+  .away .pips i { background: var(--away-accent); }
+  .fouls { font-size: 17px; font-weight: 700; letter-spacing: 1px; opacity: .85; white-space: nowrap; }
+  .fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .fx .flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+  .fx .shine { position: absolute; top: 0; bottom: 0; width: 38%; left: 0; transform: translateX(-120%);
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.38), transparent); }
+  .float { position: absolute; z-index: 6; line-height: 40px; font-size: 34px; font-weight: 800; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.6); pointer-events: none; }
+  .tab { clip-path: inset(100% 0 0 0); transition: clip-path .32s cubic-bezier(.2,.8,.2,1); }
+  .tab.on { clip-path: inset(0 0 0 0); }
+  .callout { position: absolute; z-index: 10; visibility: hidden; }
+  /* While a +3 callout is up, the scoreboard under it fades away so no edge, logo or tab peeks out. */
+  .b-box > :not(.callout), .c-row > :not(.callout), .b-info, .c-banner { transition: opacity .18s ease; }
+  .bug.callout-up .b-box > :not(.callout), .bug.callout-up .c-row > :not(.callout),
+  .bug.callout-up .b-info, .bug.callout-up .c-banner { opacity: 0; }
+  .bug.callout-up .b-box { box-shadow: none; }
+  .callout .shape { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 18px;
+    color: #fff; font-weight: 800; white-space: nowrap; }
+  .callout .big { font-size: 1.45em; line-height: 1; }
+  .callout .ring { width: 1.7em; height: 1.7em; border-radius: 50%; border: 4px solid #fff; display: grid; place-items: center;
+    background: rgba(0,0,0,.25); box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  .callout .logo { height: 1.3em; width: 1.3em; }
+
+  /* ---------- B: compact corner box ---------- */
+  .b { left: 64px; top: 52px; }
+  .b-box { position: relative; display: flex; border-radius: 4px; box-shadow: 0 8px 22px rgba(0,0,0,.45); }
+  .b-rows { width: 410px; background: rgba(14,15,19,.9); border-radius: 4px 0 0 4px; }
+  .b-row { position: relative; display: flex; align-items: center; height: 66px; }
+  .b-row + .b-row { border-top: 1px solid rgba(255,255,255,.1); }
+  .b-row .chip { width: 72px; align-self: stretch; display: grid; place-items: center; }
+  .b-row.home .chip { background: linear-gradient(135deg, var(--home), var(--home-dark)); border-top-left-radius: 4px; }
+  .b-row.away .chip { background: linear-gradient(135deg, var(--away), var(--away-dark)); border-bottom-left-radius: 4px; }
+  .b-row .logo { width: 52px; height: 52px; }
+  .b-row .mid { flex: 1; min-width: 0; padding-left: 14px; }
+  .b-row .name { overflow: hidden; font-size: 33px; font-weight: 700; letter-spacing: 1px; line-height: 1; }
+  .b-row .meta { display: flex; align-items: center; gap: 10px; margin-top: 5px; }
+  .b-row .pips i { width: 15px; height: 4px; }
+  .b-row .fouls { font-size: 15px; }
+  .b-row .score { position: relative; width: 82px; align-self: stretch; display: grid; place-items: center; font-size: 46px; font-weight: 800; }
+  .b-row.home .score { background: var(--home); }
+  .b-row.away .score { background: var(--away); }
+  .b-side { width: 118px; border-radius: 0 4px 4px 0; background: #f4f4f6; color: var(--ink); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; }
+  .b-side .per { font-size: 25px; font-weight: 700; color: #555a66; }
+  .b-side .time { font-size: 46px; font-weight: 800; line-height: 1; }
+  .b-tags { position: absolute; left: 100%; top: 0; display: grid; grid-template-rows: 66px 67px; overflow: hidden; padding-right: 10px; }
+  .b-tag { align-self: center; height: 36px; padding: 0 12px; display: flex; align-items: center; background: var(--bonus); color: var(--ink);
+    font-size: 20px; font-weight: 800; letter-spacing: 1.5px; border-radius: 0 3px 3px 0; transform: translateX(-105%);
+    transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+  .b-tag.on { transform: none; }
+  .b-info { margin-top: 6px; width: 528px; height: 38px; display: flex; align-items: center; padding: 0 16px; gap: 12px;
+    background: #fff; color: var(--ink); font-size: 23px; font-weight: 800; letter-spacing: 1.5px; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+  .b-info .dot { width: 14px; height: 14px; border-radius: 2px; }
+  .b .callout { inset: 0; font-size: 54px; }
+  .b .callout .shape { border-radius: 4px; }
+
+  /* ---------- C: angled bottom-center, mirrored plates ---------- */
+  .c { left: 50%; bottom: 60px; transform: translateX(-50%); }
+  .c-row { position: relative; display: flex; align-items: flex-end; }
+  .c-slot { position: relative; z-index: 1; } /* plates and logos stand in front of the note bar */
+  .c-plate { position: relative; width: 490px; height: 78px; box-shadow: 0 8px 22px rgba(0,0,0,.45); }
+  .c-plate.home { transform: skewX(-14deg); background: linear-gradient(100deg, var(--home-dark), var(--home) 70%); border-bottom: 7px solid #fff; }
+  .c-plate.away { transform: skewX(14deg); background: linear-gradient(260deg, var(--away-dark), var(--away) 70%); border-bottom: 7px solid var(--away-accent); }
+  .c-plate > .in { position: relative; z-index: 1; display: flex; align-items: center; height: 100%; padding: 0 28px; gap: 14px; }
+  .c-plate.home > .in { transform: skewX(14deg); padding-right: 52px; }
+  .c-plate.away > .in { transform: skewX(-14deg); flex-direction: row-reverse; padding-left: 52px; }
+  .c-plate .logo { width: 96px; height: 96px; margin-top: -26px; } /* both logos break out above the plate */
+  .c-plate .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 40px; font-weight: 700; letter-spacing: 1.5px; color: #fff; }
+  .c-plate.away .name { text-align: right; }
+  .c-plate .score { position: relative; font-size: 62px; font-weight: 800; color: #fff; min-width: 80px; text-align: center; }
+  .c-meta { position: absolute; bottom: -27px; display: flex; align-items: center; gap: 12px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+  .c-slot.home .c-meta { left: 40px; } .c-slot.away .c-meta { right: 40px; flex-direction: row-reverse; }
+  .c-meta .pips i { width: 24px; height: 6px; }
+  .c-tab { position: absolute; z-index: 5; top: -38px; padding: 4px 14px; background: var(--bonus); color: var(--ink);
+    font-size: 21px; font-weight: 800; letter-spacing: 2px; }
+  .c-slot.home .c-tab { left: 140px; } .c-slot.away .c-tab { right: 140px; }
+  .c-center { position: relative; z-index: 3; width: 214px; height: 100px; margin: 0 -40px; background: #0f1015;
+    clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; }
+  .c-center .per { font-size: 24px; font-weight: 700; color: #b8bac4; letter-spacing: 1px; }
+  .c-center .time { font-size: 58px; font-weight: 800; line-height: 1; }
+  /* Event cell: sits on top of the clock block and continues its slant (12% of 214px per 100px of height) */
+  .c-event { position: absolute; z-index: 2; left: 50%; bottom: 100px; width: 163px; height: 44px; transform: translateX(-50%);
+    clip-path: polygon(6.5% 0, 93.5% 0, 100% 100%, 0 100%); pointer-events: none; transition: bottom .36s ease-in-out .2s; }
+  .c.note-up .c-event { transition-delay: 0s; }
+  /* Note bar: spans the tops of both plates and continues their slant (14deg, so 12.5px in over its 50px height).
+     The clock block (z-index 3) stands in front of its lower edge, so the text sits in the band above the clock. */
+  .c-note { position: absolute; z-index: 0; left: 10px; right: 10px; bottom: 78px; height: 50px; pointer-events: none;
+    clip-path: polygon(12.5px 0, calc(100% - 12.5px) 0, 100% 100%, 0 100%); }
+  .c-note .in { position: absolute; inset: 0; background: #111318; border-top: 3px solid var(--nca, #fff); transform: translateY(101%);
+    transition: transform .36s ease-in-out .2s; }
+  .c-note .sweep { position: absolute; inset: 0; transform-origin: left;
+    background: linear-gradient(90deg, var(--ncd) 0%, var(--nc) 36%, rgba(17,19,24,0) 64%); }
+  .c-note[data-side="away"] .sweep { transform-origin: right; background: linear-gradient(270deg, var(--ncd) 0%, var(--nc) 36%, rgba(17,19,24,0) 64%); }
+  .c-note[data-side="none"] .sweep { transform-origin: center; background: radial-gradient(ellipse at center, var(--nc), rgba(17,19,24,0) 70%); }
+  .c-note .txt { position: relative; display: block; text-align: center; padding-top: 2px; font-size: 25px; line-height: 24px;
+    font-weight: 800; letter-spacing: 3px; color: #fff; white-space: nowrap; opacity: 0; transition: opacity .36s ease-in-out; }
+  .c.note-up .c-note .in { transform: none; }
+  .c.note-up .c-note .txt { opacity: 1; transition-delay: .45s; }
+  /* While the note bar is up the logos slide out to straddle the plate ends (about half over the edge), the names follow,
+     and the tabs above lift clear of the bar. */
+  .c-plate .logo, .c-plate .name { transition: translate .36s ease-in-out .45s; }
+  .c.note-up .c-plate .logo, .c.note-up .c-plate .name { transition-delay: 0s; }
+  .c.note-up .c-plate.home .logo { translate: -78px 0; } .c.note-up .c-plate.away .logo { translate: 78px 0; }
+  .c.note-up .c-plate.home .name { translate: -64px 0; } .c.note-up .c-plate.away .name { translate: 64px 0; }
+  .c-tab { transition: clip-path .32s cubic-bezier(.2,.8,.2,1), translate .36s ease-in-out .2s; }
+  .c.note-up .c-tab { translate: 0 -50px; transition-delay: 0s, 0s; }
+  .c.note-up .c-event { bottom: 128px; }
+  .c-banner { transition: clip-path .32s cubic-bezier(.2,.8,.2,1), bottom .36s ease-in-out .2s, opacity .18s ease; }
+  .c.note-up .c-banner { bottom: 182px; transition-delay: 0s; }
+  .c-event .fill { height: 100%; display: flex; align-items: center; justify-content: center; background: var(--ev, #fff); box-shadow: inset 0 -4px 0 var(--ev-accent, #fff); color: #fff;
+    font-size: 26px; font-weight: 800; letter-spacing: 3px; transform: translateY(100%); transition: transform .36s ease-in-out; }
+  .c-event.on .fill { transform: none; }
+  .c-banner { position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); white-space: nowrap; background: #fff; color: var(--ink);
+    font-size: 30px; font-weight: 800; letter-spacing: 3px; padding: 8px 34px; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+  .c .callout { left: -14px; right: -14px; bottom: 0; height: 100px; font-size: 60px; }
+  .c .callout .shape { clip-path: polygon(25px 0, calc(100% - 25px) 0, 100% 100%, 0 100%); }
+</style>
+</head>
+<body>
+
+<aside class="panel" id="panel">
+  <h1>Scorebug Control</h1>
+  <div class="card">
+    <div class="row"><button id="btnShow">Hide bug</button><button id="btnReplay">Replay entrance</button></div>
+  </div>
+  <div class="card">
+    <h2>Clock and period</h2>
+    <div class="row"><span class="clockface" id="clockFace">8:00</span><button class="go" id="btnRun">Start</button>
+      <button data-nudge="-1000">−1s</button><button data-nudge="1000">+1s</button></div>
+    <div class="row"><span class="lbl">Set clock</span><input type="text" id="clockIn" placeholder="8:00"><button id="btnSetClock">Set</button></div>
+    <div class="row"><span class="lbl">Period</span><button id="btnPrev">◀</button><span class="big" id="perFace" style="font-size:28px">1ST</span>
+      <button id="btnNext">Next period ▶</button></div>
+  </div>
+  <div id="teamCards"></div>
+  <div class="card">
+    <div class="row"><button id="btnDouble">Double foul (both +1)</button><button id="btnResetFouls">Reset fouls</button></div>
+  </div>
+  <div class="card">
+    <h2>Note bar</h2>
+    <div class="row"><input type="text" id="noteText" maxlength="40" placeholder="Type a note, e.g. NEXT SCORE WINS" style="flex:1;width:auto"></div>
+    <div class="row"><span class="lbl">Color</span><span class="seg" id="noteColors"></span></div>
+    <div class="row"><button class="go" id="btnSaveNote">Save note</button><button id="btnHideNote">Hide note</button>
+      <span class="fouls" id="noteState"></span></div>
+  </div>
+  <div class="card">
+    <details>
+      <summary>Game rules and limits</summary>
+      <div class="settings" id="settings"></div>
+      <div class="row" style="margin-top:10px"><button id="btnNfhs">Use NFHS rules</button></div>
+    </details>
+  </div>
+  <div class="card"><div class="row"><button class="warn" id="btnReset">Reset game…</button></div></div>
+</aside>
+
+<main class="previews">
+  <section><h2>B. Compact corner box</h2>
+    <div class="frame"><div class="stage">
+      <div class="bug b" id="bugB">
+        <div class="b-box">
+          <div class="b-rows"></div>
+          <div class="b-side"><span class="per"></span><span class="time num"></span></div>
+          <div class="b-tags"><span class="b-tag" data-tag="home">BONUS</span><span class="b-tag" data-tag="away">BONUS</span></div>
+        </div>
+        <div class="b-info tab"><i class="dot"></i><span class="txt"></span></div>
+      </div>
+    </div></div>
+  </section>
+  <section><h2>C. Angled center plates</h2>
+    <div class="frame"><div class="stage">
+      <div class="bug c" id="bugC">
+        <div class="c-banner tab"><span class="txt"></span></div>
+        <div class="c-row"></div>
+      </div>
+    </div></div>
+  </section>
+</main>
+
+<script>
+/* ===================== data ===================== */
+const TEAMS = {
+  home: { name: 'BRANHAM', color: '#151d41', dark: '#0b1029', accent: '#ffffff', logo: 'logos/branham-trim.png' },
+  away: { name: 'WILLOW GLEN', color: '#c4122f', dark: '#8c0c20', accent: '#f5b41a', logo: 'logos/willow-glen-trim.png' },
+};
+const SIDES = ['home', 'away'];
+const other = team => (team === 'home' ? 'away' : 'home');
+const STORE = 'branham-scorebug-proto-v2'; // v2: 60/30-second timeouts
+const SETTING_FIELDS = [
+  ['periods', 'Periods in regulation', 'number'],
+  ['periodMin', 'Minutes per period', 'number'],
+  ['otMin', 'Minutes per overtime', 'number'],
+  ['to60', '60-second timeouts per team', 'number'],
+  ['to30', '30-second timeouts per team', 'number'],
+  ['otTimeouts', 'Extra 60-second timeouts per overtime', 'number'],
+  ['bonusAt', 'Bonus (2 free throws) at team foul #', 'number'],
+  ['foulReset', 'Team fouls reset each', ['quarter', 'half']],
+];
+
+/* NFHS 2025-26 (unchanged for 2026-27): four 8-minute quarters, 4-minute overtimes, three 60-second and two 30-second
+   timeouts plus one more 60-second timeout per overtime, two free throws from the 5th team foul (no one-and-one),
+   team fouls reset after the 1st, 2nd and 3rd quarters and carry into overtime. */
+const NFHS = { periods: 4, periodMin: 8, otMin: 4, to60: 3, to30: 2, otTimeouts: 1, bonusAt: 5, foulReset: 'quarter' };
+function freshGame(settings = { ...NFHS }) {
+  const team = () => ({ score: 0, fouls: 0, to60: settings.to60, to30: settings.to30, bonus: 'auto' });
+  return { settings, period: 1, clockMs: settings.periodMin * 60000, running: false, visible: true, teams: { home: team(), away: team() },
+    note: { text: '', team: 'home', on: false } };
+}
+function demoGame() {
+  const g = freshGame();
+  Object.assign(g, { period: 3, clockMs: 4 * 60000 + 32000 });
+  Object.assign(g.teams.home, { score: 52, fouls: 3, to60: 2, to30: 1 });
+  Object.assign(g.teams.away, { score: 48, fouls: 5, to60: 1, to30: 1 });
+  return g;
+}
+let S = JSON.parse(localStorage.getItem(STORE) || 'null') || demoGame();
+S.running = false;
+S.note ??= { text: '', team: 'home', on: false }; // saves from before the note bar existed
+S.note.on = false; // a note never comes up on page load; the operator saves it to show it
+/* Note bar timing: showing takes NOTE_IN_MS (logos out .36s, bar up from .2s, text in from .45s, done at .81s).
+   Once fully up it holds for NOTE_HOLD_MS, then plays the same steps in reverse. */
+const NOTE_IN_MS = 810;
+const NOTE_HOLD_MS = 5000;
+const NOTE_UP_MS = NOTE_IN_MS + NOTE_HOLD_MS; // from the start of showing to the start of hiding
+
+/* ===================== helpers ===================== */
+const EASE = 'cubic-bezier(.2,.8,.2,1)';
+const BACK = 'cubic-bezier(.34,1.56,.64,1)';
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const anim = (el, frames, opts) => el.animate(frames, { fill: 'backwards', easing: EASE, ...opts });
+const quiet = p => p.catch(() => {}); // interrupted animations reject .finished
+
+function fmtClock(ms) {
+  if (ms >= 60000) { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+  return (Math.floor(ms / 100) / 10).toFixed(1);
+}
+function parseClock(text) {
+  const m = String(text).trim().match(/^(?:(\d+):)?(\d+(?:\.\d)?)$/);
+  return m ? Math.round(((+m[1] || 0) * 60 + +m[2]) * 1000) : null;
+}
+function periodLabel(p, long = false) {
+  const reg = S.settings.periods;
+  if (p > reg) return p - reg === 1 ? 'OT' : `${p - reg}OT`;
+  const ord = ['1ST', '2ND', '3RD', '4TH', '5TH', '6TH'][p - 1] || `${p}TH`;
+  return long ? `${ord} ${reg === 2 ? 'HALF' : 'QTR'}` : ord;
+}
+function inBonus(team) {
+  const mode = S.teams[team].bonus;
+  return mode === 'on' || (mode === 'auto' && S.teams[other(team)].fouls >= S.settings.bonusAt);
+}
+function countUp(el, from, to, duration, delay = 0) {
+  const start = performance.now() + delay;
+  const id = (el.countId = (el.countId || 0) + 1); // a newer count on this element wins
+  const step = now => {
+    if (el.countId !== id) return;
+    const t = Math.min(1, Math.max(0, (now - start) / duration));
+    el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - t, 3)));
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+/* Long team names shrink to fit their slot instead of being cut off. */
+function fitText(el, min = 24) {
+  el.style.fontSize = '';
+  let size = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > el.clientWidth && size > min) el.style.fontSize = `${--size}px`;
+}
+/* Timeouts the team has in all: regulation allotment plus the extra 60-second ones each overtime adds. */
+function timeoutTotals() {
+  const ots = Math.max(0, S.period - S.settings.periods);
+  return { to60: S.settings.to60 + ots * S.settings.otTimeouts, to30: S.settings.to30 };
+}
+function pipsHTML(team) {
+  const t = S.teams[team], tot = timeoutTotals();
+  const row = (left, total, cls) => Array.from({ length: total }, (_, i) => `<i class="${cls}${i < left ? '' : ' used'}"></i>`).join('');
+  return row(t.to60, tot.to60, 'p60') + row(t.to30, tot.to30, 'p30');
+}
+
+/* ===================== bug markup per design ===================== */
+function bRow(team) {
+  const t = TEAMS[team];
+  return `<div class="b-row ${team}" data-team="${team}">
+    <div class="chip"><img class="logo" src="${t.logo}" alt=""></div>
+    <div class="mid"><div class="name">${t.name}</div><div class="meta"><div class="pips"></div><span class="fouls"></span></div></div>
+    <span class="score num"></span><div class="fx"><i class="flash"></i><i class="shine"></i></div></div>`;
+}
+function cSlot(team) {
+  const t = TEAMS[team];
+  return `<div class="c-slot ${team}" data-team="${team}"><span class="c-tab tab">BONUS</span>
+    <div class="c-plate ${team}"><div class="in"><img class="logo" src="${t.logo}" alt=""><span class="name">${t.name}</span>
+      <span class="score num"></span></div><div class="fx"><i class="flash"></i><i class="shine"></i></div></div>
+    <div class="c-meta"><div class="pips"></div><span class="fouls"></span></div></div>`;
+}
+$('#bugB .b-rows').innerHTML = bRow('home') + bRow('away');
+$('#bugC .c-row').innerHTML = cSlot('home') + '<div class="c-center"><span class="per"></span><span class="time num"></span></div>' + cSlot('away')
+  + '<div class="c-event"><div class="fill"><span class="txt"></span></div></div>'
+  + '<div class="c-note" data-side="home"><div class="in"><i class="sweep"></i><span class="txt"></span></div></div>';
+
+/* C plates unfold outward from behind the clock block. Extra room top and bottom keeps logos, tabs and pips visible. */
+const C_REVEAL = {
+  home: [{ clipPath: 'inset(-80px 0 -40px 100%)', transform: 'translateX(60px)' }, { clipPath: 'inset(-80px 0 -40px 0)', transform: 'none' }],
+  away: [{ clipPath: 'inset(-80px 100% -40px 0)', transform: 'translateX(-60px)' }, { clipPath: 'inset(-80px 0 -40px 0)', transform: 'none' }],
+};
+const DESIGNS = {
+  b: {
+    perLong: false, calloutHost: '.b-box', strip: '.b-info', floatBeside: true,
+    bonusEl: (root, team) => $(`.b-tag[data-tag="${team}"]`, root),
+    enter(root) {
+      anim($('.b-box', root), [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 -200px 0 0)' }], { duration: 560 });
+      anim($('.b-side', root), [{ transform: 'translateY(-105%)' }, { transform: 'none' }], { duration: 420, delay: 380, easing: BACK });
+      $$('.b-row .mid', root).forEach((m, i) => anim(m, [{ transform: 'translateX(-30px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+        { duration: 380, delay: 200 + i * 100 }));
+    },
+    exit(root) {
+      return $('.b-box', root).animate([{ clipPath: 'inset(0 -200px 0 0)' }, { clipPath: 'inset(0 100% 0 0)' }], { duration: 340, easing: 'ease-in', fill: 'forwards' });
+    },
+  },
+  c: {
+    perLong: true, calloutHost: '.c-row', strip: '.c-banner', eventCell: '.c-event', noteBar: '.c-note',
+    bonusEl: (root, team) => $(`.c-slot.${team} .c-tab`, root),
+    enter(root) {
+      anim($('.c-center', root), [{ transform: 'translateY(130%)' }, { transform: 'none' }], { duration: 460, easing: BACK });
+      SIDES.forEach(team => anim($(`.c-slot.${team}`, root), C_REVEAL[team], { duration: 520, delay: 260 }));
+    },
+    exit(root) {
+      const out = { duration: 320, easing: 'ease-in', fill: 'forwards' };
+      SIDES.forEach(team => $(`.c-slot.${team}`, root).animate([...C_REVEAL[team]].reverse(), out));
+      return $('.c-center', root).animate([{ transform: 'none' }, { transform: 'translateY(130%)' }], { ...out, delay: 180 });
+    },
+  },
+};
+
+/* ===================== one bug on screen ===================== */
+class Bug {
+  constructor(root, kind) { this.root = root; this.d = DESIGNS[kind]; }
+  q(sel) { return $(sel, this.root); }
+  teamEl(team, sel) { return $(`[data-team="${team}"] ${sel}`, this.root); }
+
+  render() {
+    this.q('.per').textContent = periodLabel(S.period, this.d.perLong);
+    this.q('.time').textContent = fmtClock(S.clockMs);
+    SIDES.forEach(team => {
+      const t = S.teams[team];
+      const score = this.teamEl(team, '.score');
+      if (score.textContent !== String(t.score)) { score.countId = (score.countId || 0) + 1; score.textContent = t.score; }
+      this.teamEl(team, '.pips').innerHTML = pipsHTML(team);
+      this.teamEl(team, '.fouls').textContent = `FOULS ${t.fouls}`;
+      this.d.bonusEl(this.root, team).classList.toggle('on', inBonus(team));
+    });
+  }
+
+  enter() {
+    this.root.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    this.clearCallout();
+    this.root.style.visibility = 'visible';
+    this.d.enter(this.root);
+    this.popIn();
+    // The note bar waits until the entrance has played out.
+    this.entering = true;
+    this.syncNote();
+    clearTimeout(this.enterTimer);
+    this.enterTimer = setTimeout(() => { this.entering = false; this.syncNote(); }, 1300);
+  }
+  popIn() {
+    $$('.logo', this.root).forEach((logo, i) => anim(logo, [
+      { transform: 'scale(0) rotate(-14deg)' }, { transform: 'scale(1.15) rotate(3deg)', offset: .7 }, { transform: 'none' },
+    ], { duration: 520, delay: 520 + i * 110, easing: 'ease-out' }));
+    $$('.pips i', this.root).forEach((pip, i) => anim(pip, [{ transform: 'scaleX(0)' }, { transform: 'none' }],
+      { duration: 220, delay: 760 + (i % 8) * 70 }));
+    SIDES.forEach((team, i) => countUp(this.teamEl(team, '.score'), 0, S.teams[team].score, 800, 600 + i * 100));
+    this.shine(1100);
+  }
+  shine(delay = 0) {
+    $$('.fx .shine', this.root).forEach((s, i) => anim(s, [{ transform: 'translateX(-120%)' }, { transform: 'translateX(320%)' }],
+      { duration: 900, delay: delay + i * 120, easing: 'ease-in-out' }));
+  }
+  exit() {
+    this.clearCallout();
+    this.temp = null;
+    this.showStrip(null);
+    this.showEvent(null);
+    this.syncNote();
+    quiet(this.d.exit(this.root).finished.then(() => { if (!S.visible) this.root.style.visibility = 'hidden'; }));
+  }
+
+  scored(team, from, to) {
+    const el = this.teamEl(team, '.score');
+    countUp(el, from, to, 750);
+    anim(el, [{ transform: 'scale(1.35)' }, { transform: 'none' }], { duration: 750, easing: BACK });
+    this.teamEl(team, '.flash').animate([{ opacity: .55 }, { opacity: 0 }], { duration: 1000, easing: 'ease-out' });
+    if (to - from === 3) this.threeCallout(team); else if (to > from) this.floatPoints(el, to - from);
+  }
+  floatPoints(el, pts) {
+    const f = document.createElement('span');
+    f.className = 'float';
+    f.textContent = `+${pts}`;
+    // Sit beside the score, not inside it: the count-up rewrites the score's text every frame.
+    // B's rows are stacked, so there the float stays in its own row, just left of the score; C floats above the score.
+    const beside = this.d.floatBeside;
+    f.style.left = `${beside ? el.offsetLeft - 10 : el.offsetLeft + el.offsetWidth / 2}px`;
+    f.style.top = `${beside ? el.offsetTop + (el.offsetHeight - 40) / 2 : el.offsetTop - 6}px`;
+    el.parentElement.appendChild(f);
+    const x = beside ? '-100%' : '-50%', rise = beside ? [6, 0, -4, -14] : [8, -14, -24, -50];
+    quiet(f.animate([{ transform: `translate(${x}, ${rise[0]}px) scale(.6)`, opacity: 0, easing: 'ease-out' },
+      { transform: `translate(${x}, ${rise[1]}px) scale(1.1)`, opacity: 1, offset: .2 }, { transform: `translate(${x}, ${rise[2]}px)`, opacity: 1, offset: .7 },
+      { transform: `translate(${x}, ${rise[3]}px)`, opacity: 0 }], { duration: 1800, easing: 'linear' }).finished.then(() => f.remove()));
+  }
+  threeCallout(team) {
+    const t = TEAMS[team];
+    this.clearCallout();
+    this.root.classList.add('callout-up');
+    this.calloutTimer = setTimeout(() => this.root.classList.remove('callout-up'), 2040); // as the wipe-off starts
+    const c = document.createElement('div');
+    c.className = 'callout';
+    c.innerHTML = `<div class="shape" style="background:linear-gradient(100deg, ${t.dark}, ${t.color} 60%);box-shadow:inset 0 -8px 0 ${t.accent}">
+      <span class="ring"><img class="logo" src="${t.logo}" alt=""></span><span class="big">+3</span><span>${t.name}</span></div>`;
+    this.q(this.d.calloutHost).appendChild(c);
+    c.style.visibility = 'visible';
+    // Overall timing is linear so the wipe-in and wipe-off each take the same 360ms; easing lives on each segment.
+    quiet(c.animate([{ clipPath: 'inset(0 100% 0 0)', easing: 'ease-out' }, { clipPath: 'inset(0 0 0 0)', offset: .15 },
+      { clipPath: 'inset(0 0 0 0)', offset: .85, easing: 'ease-in' }, { clipPath: 'inset(0 0 0 100%)' }], { duration: 2400, easing: 'linear' }).finished.then(() => c.remove()));
+    anim($('.big', c), [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.2)', offset: .6 }, { transform: 'none', opacity: 1 }],
+      { duration: 500, delay: 200, easing: 'ease-out' });
+  }
+  clearCallout() {
+    clearTimeout(this.calloutTimer);
+    this.root.classList.remove('callout-up');
+    this.q('.callout')?.remove();
+  }
+  timeoutUsed(team, kind) {
+    const pip = $$(`[data-team="${team}"] .pips i.used.p${kind}`, this.root)[0];
+    pip?.animate([{ opacity: 1, transform: 'scaleY(2.4)' }, { opacity: .22, transform: 'none' }], { duration: 700 });
+    const t = S.teams[team], left = t.to60 + t.to30, name = TEAMS[team].name;
+    const leftText = `${left} TIMEOUT${left === 1 ? '' : 'S'} LEFT`;
+    if (this.d.eventCell) this.showEvent('TIMEOUT', team, 4000);
+    this.event(this.d.eventCell ? `${name} · ${leftText}` : `TIMEOUT · ${name} · ${left} LEFT`, team, NOTE_UP_MS);
+  }
+  /* A foul punches that team's foul count and says so; the one that reaches the bonus line says who is in the bonus instead. */
+  fouled(team) {
+    const opp = other(team), n = S.teams[team].fouls;
+    const fouls = this.teamEl(team, '.fouls');
+    anim(fouls, [{ transform: 'scale(1.7)', color: 'var(--bonus)' }, { transform: 'none' }], { duration: 700, easing: 'ease-out' });
+    const bonusNow = n === S.settings.bonusAt && S.teams[opp].bonus === 'auto';
+    if (bonusNow) this.event(`${TEAMS[opp].name} IN THE BONUS`, opp, NOTE_UP_MS);
+    else this.event(`FOUL · ${TEAMS[team].name} · ${n} TEAM FOUL${n === 1 ? '' : 'S'}`, team, NOTE_UP_MS);
+  }
+  /* Short-lived message (foul, timeout); when it expires the operator's note comes back, if one is set. */
+  event(text, team, ms) {
+    this.temp = { text, team };
+    clearTimeout(this.tempTimer);
+    this.tempTimer = setTimeout(() => { this.temp = null; this.syncNote(); }, ms);
+    this.syncNote();
+  }
+  noteContent() {
+    if (this.temp) return this.temp;
+    const n = S.note;
+    return n.on && n.text.trim() ? { text: n.text.trim().toUpperCase(), team: n.team === 'none' ? null : n.team } : null;
+  }
+  syncNote() {
+    const c = S.visible && !this.entering ? this.noteContent() : null;
+    if (this.d.noteBar) this.setBar(c);
+    else this.setStripNote(c);
+  }
+  setBar(c) {
+    const bar = this.q(this.d.noteBar), key = c && `${c.text}|${c.team}`;
+    if (!c) {
+      if (this.barKey) this.sweepOut = $('.sweep', bar).animate([{ transform: 'none' }, { transform: 'scaleX(0)' }],
+        { duration: 360, easing: 'ease-in-out', fill: 'forwards' });
+      this.barKey = null;
+      return this.root.classList.remove('note-up');
+    }
+    if (key === this.barKey) return;
+    this.sweepOut?.cancel();
+    const wasUp = this.root.classList.contains('note-up');
+    this.barKey = key;
+    bar.dataset.side = c.team || 'none';
+    bar.style.setProperty('--nc', c.team ? TEAMS[c.team].color : '#4a4d5a');
+    bar.style.setProperty('--ncd', c.team ? TEAMS[c.team].dark : '#2a2c33');
+    bar.style.setProperty('--nca', c.team ? TEAMS[c.team].accent : '#ffffff');
+    $('.txt', bar).textContent = c.text;
+    this.root.classList.add('note-up');
+    // Color sweeps in from the team's side and fades to black across the bar.
+    anim($('.sweep', bar), [{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 360, delay: wasUp ? 0 : 450, easing: 'ease-in-out' });
+    if (wasUp) anim($('.txt', bar), [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'ease-in-out' });
+  }
+  setStripNote(c) {
+    const strip = this.q(this.d.strip);
+    clearTimeout(this.stripTimer);
+    if (!c) return strip.classList.remove('on');
+    $('.txt', strip).textContent = c.text;
+    const dot = $('.dot', strip);
+    if (dot) dot.style.background = c.team ? TEAMS[c.team].color : 'var(--ink)';
+    strip.classList.add('on');
+  }
+  /* Label in the cell above the clock block, tinted for the team it is about. Only one of event cell and banner shows at a time. */
+  showEvent(text, team, ms) {
+    if (!this.d.eventCell) return;
+    const cell = this.q(this.d.eventCell);
+    clearTimeout(this.eventTimer);
+    if (!text) return cell.classList.remove('on');
+    this.showStrip(null);
+    $('.txt', cell).textContent = text;
+    cell.style.setProperty('--ev', TEAMS[team].color);
+    cell.style.setProperty('--ev-accent', TEAMS[team].accent);
+    cell.classList.add('on');
+    this.eventTimer = setTimeout(() => cell.classList.remove('on'), ms);
+  }
+  showStrip(text, team, ms) {
+    const strip = this.q(this.d.strip);
+    clearTimeout(this.stripTimer);
+    if (!text) {
+      strip.classList.remove('on');
+      if (!this.d.noteBar) this.syncNote();
+      return;
+    }
+    this.showEvent(null);
+    $('.txt', strip).textContent = text;
+    const dot = $('.dot', strip);
+    if (dot) dot.style.background = team ? TEAMS[team].color : 'var(--ink)';
+    strip.classList.add('on');
+    if (ms) this.stripTimer = setTimeout(() => this.showStrip(null), ms);
+  }
+}
+const BUGS = [new Bug($('#bugB'), 'b'), new Bug($('#bugC'), 'c')];
+document.fonts.ready.then(() => $$('.bug .name').forEach(el => fitText(el)));
+const allBugs = (method, ...args) => BUGS.forEach(b => b[method](...args));
+
+/* ===================== actions (what the operator does) ===================== */
+function update() {
+  localStorage.setItem(STORE, JSON.stringify(S));
+  allBugs('render');
+  renderPanel();
+}
+let noteTimer;
+const A = {
+  score(team, delta) {
+    const t = S.teams[team], from = t.score;
+    t.score = Math.max(0, from + delta);
+    update();
+    allBugs('scored', team, from, t.score);
+  },
+  setScore(team, value) { S.teams[team].score = Math.max(0, value | 0); update(); },
+  foul(team, delta) {
+    const t = S.teams[team], before = t.fouls;
+    t.fouls = Math.max(0, before + delta);
+    update();
+    if (t.fouls > before) allBugs('fouled', team);
+  },
+  setFouls(team, value) { S.teams[team].fouls = Math.max(0, value | 0); update(); },
+  doubleFoul() {
+    SIDES.forEach(team => S.teams[team].fouls++);
+    update();
+    BUGS.forEach(b => {
+      SIDES.forEach(team => anim(b.teamEl(team, '.fouls'), [{ transform: 'scale(1.7)', color: 'var(--bonus)' }, { transform: 'none' }], { duration: 700 }));
+      b.event('DOUBLE FOUL', null, NOTE_UP_MS);
+    });
+  },
+  note(patch) {
+    Object.assign(S.note, patch);
+    update();
+    allBugs('syncNote');
+    clearTimeout(noteTimer);
+    if (patch.on) noteTimer = setTimeout(() => A.note({ on: false }), NOTE_UP_MS); // a saved note takes itself down
+  },
+  resetFouls() { SIDES.forEach(team => { S.teams[team].fouls = 0; }); update(); },
+  bonus(team, mode) { S.teams[team].bonus = mode; update(); },
+  useTimeout(team, kind) {
+    const t = S.teams[team], key = `to${kind}`;
+    if (t[key] === 0) return;
+    t[key] -= 1;
+    S.running = false;
+    update();
+    allBugs('timeoutUsed', team, kind);
+  },
+  giveTimeout(team, kind) { const t = S.teams[team], key = `to${kind}`; t[key] = Math.min(timeoutTotals()[key], t[key] + 1); update(); },
+  setClock(ms) { if (ms !== null) { S.clockMs = ms; update(); } },
+  toggleClock() { S.running = !S.running && S.clockMs > 0; lastTick = performance.now(); update(); },
+  changePeriod(step) {
+    const next = Math.max(1, S.period + step);
+    if (step > 0) newPeriodFouls(next);
+    if (step > 0 && next > S.settings.periods) SIDES.forEach(team => { S.teams[team].to60 += S.settings.otTimeouts; });
+    S.period = next;
+    capTimeouts();
+    S.running = false;
+    S.clockMs = (next > S.settings.periods ? S.settings.otMin : S.settings.periodMin) * 60000;
+    SIDES.forEach(team => { if (S.teams[team].bonus === 'on') S.teams[team].bonus = 'auto'; });
+    allBugs('showStrip', null);
+    update();
+  },
+  toggleVisible() { S.visible = !S.visible; update(); allBugs(S.visible ? 'enter' : 'exit'); },
+  setting(key, value) { S.settings[key] = value; capTimeouts(); update(); },
+  nfhsRules() { S.settings = { ...NFHS }; capTimeouts(); update(); },
+  resetGame() { if (confirm('Reset scores, fouls, timeouts, period and clock? Rules settings are kept.')) { S = freshGame(S.settings); update(); allBugs('enter'); } },
+};
+function capTimeouts() {
+  const tot = timeoutTotals();
+  SIDES.forEach(team => { const t = S.teams[team]; t.to60 = Math.min(t.to60, tot.to60); t.to30 = Math.min(t.to30, tot.to30); });
+}
+/* Fouls carry into overtime. Otherwise they reset each quarter, or at the start of the second half. */
+function newPeriodFouls(next) {
+  const { periods, foulReset } = S.settings;
+  const resets = next <= periods && (foulReset === 'quarter' || next === periods / 2 + 1);
+  if (resets) SIDES.forEach(team => { S.teams[team].fouls = 0; });
+}
+
+/* ===================== clock ===================== */
+let lastTick = performance.now();
+setInterval(() => {
+  const now = performance.now();
+  if (S.running) {
+    S.clockMs = Math.max(0, S.clockMs - (now - lastTick));
+    if (S.clockMs === 0) periodOver();
+    BUGS.forEach(b => { b.q('.time').textContent = fmtClock(S.clockMs); });
+    $('#clockFace').textContent = fmtClock(S.clockMs);
+  }
+  lastTick = now;
+}, 100);
+setInterval(() => { if (S.running) localStorage.setItem(STORE, JSON.stringify(S)); }, 2000);
+setInterval(() => { if (S.visible) allBugs('shine'); }, 25000);
+
+function periodOver() {
+  S.running = false;
+  const { home, away } = S.teams;
+  const final = S.period >= S.settings.periods && home.score !== away.score;
+  const msg = final ? 'FINAL' : S.period === S.settings.periods ? 'END OF REGULATION' : `END OF ${periodLabel(S.period, true)}`;
+  allBugs('showStrip', msg);
+  update();
+}
+
+/* ===================== control panel ===================== */
+function teamCard(team) {
+  const t = TEAMS[team];
+  return `<div class="card" data-card="${team}">
+    <h2><span class="sw" style="background:${t.color};box-shadow:inset 0 -3px 0 ${t.accent}"></span>${t.name}</h2>
+    <div class="row"><span class="lbl">Score</span><input type="number" min="0" data-set="score">
+      <button data-score="1">+1</button><button data-score="2">+2</button><button data-score="3">+3</button><button data-score="-1">−1</button></div>
+    <div class="row"><span class="lbl">Fouls</span><input type="number" min="0" data-set="fouls">
+      <button data-foul="1">+ Foul</button><button data-foul="-1">−</button></div>
+    <div class="row"><span class="lbl">Bonus</span><span class="seg">${['auto', 'on', 'off'].map(m =>
+      `<input type="radio" name="bonus-${team}" id="bonus-${team}-${m}" value="${m}"><label for="bonus-${team}-${m}">${m[0].toUpperCase() + m.slice(1)}</label>`).join('')}</span>
+      <span class="fouls" data-bonus-state></span></div>
+    <div class="row"><span class="lbl">60-sec TO</span><span class="big" style="font-size:24px;min-width:56px" data-to="60"></span>
+      <button data-to-use="60">Use</button><button data-to-give="60">Give back</button></div>
+    <div class="row"><span class="lbl">30-sec TO</span><span class="big" style="font-size:24px;min-width:56px" data-to="30"></span>
+      <button data-to-use="30">Use</button><button data-to-give="30">Give back</button></div></div>`;
+}
+$('#teamCards').innerHTML = SIDES.map(teamCard).join('');
+$('#teamCards').style.cssText = 'display:grid;gap:12px';
+
+function wireTeamCard(team) {
+  const card = $(`[data-card="${team}"]`);
+  $$('[data-score]', card).forEach(b => b.onclick = () => A.score(team, +b.dataset.score));
+  $$('[data-foul]', card).forEach(b => b.onclick = () => A.foul(team, +b.dataset.foul));
+  $('[data-set="score"]', card).onchange = e => A.setScore(team, +e.target.value);
+  $('[data-set="fouls"]', card).onchange = e => A.setFouls(team, +e.target.value);
+  $$(`[name="bonus-${team}"]`, card).forEach(r => r.onchange = () => A.bonus(team, r.value));
+  $$('[data-to-use]', card).forEach(b => b.onclick = () => A.useTimeout(team, b.dataset.toUse));
+  $$('[data-to-give]', card).forEach(b => b.onclick = () => A.giveTimeout(team, b.dataset.toGive));
+}
+function buildSettings() {
+  $('#settings').innerHTML = SETTING_FIELDS.map(([key, label, type]) => `<label for="set-${key}">${label}</label>` + (Array.isArray(type)
+    ? `<select id="set-${key}">${type.map(o => `<option value="${o}">${o}</option>`).join('')}</select>`
+    : `<input type="number" min="1" id="set-${key}">`)).join('');
+  SETTING_FIELDS.forEach(([key, , type]) => {
+    $(`#set-${key}`).onchange = e => A.setting(key, Array.isArray(type) ? e.target.value : Math.max(1, +e.target.value | 0));
+  });
+}
+function renderPanel() {
+  $('#clockFace').textContent = fmtClock(S.clockMs);
+  $('#perFace').textContent = periodLabel(S.period);
+  $('#btnRun').textContent = S.running ? 'Stop' : 'Start';
+  $('#btnRun').classList.toggle('stop', S.running);
+  $('#btnShow').textContent = S.visible ? 'Hide bug' : 'Show bug';
+  SIDES.forEach(team => {
+    const card = $(`[data-card="${team}"]`), t = S.teams[team];
+    $('[data-set="score"]', card).value = t.score;
+    $('[data-set="fouls"]', card).value = t.fouls;
+    $(`#bonus-${team}-${t.bonus}`).checked = true;
+    $('[data-bonus-state]', card).textContent = inBonus(team) ? 'showing' : 'hidden';
+    const tot = timeoutTotals();
+    $('[data-to="60"]', card).textContent = `${t.to60} of ${tot.to60}`;
+    $('[data-to="30"]', card).textContent = `${t.to30} of ${tot.to30}`;
+  });
+  SETTING_FIELDS.forEach(([key]) => { const el = $(`#set-${key}`); if (document.activeElement !== el) el.value = S.settings[key]; });
+  $('#noteState').textContent = S.note.on ? 'showing' : 'hidden';
+}
+
+SIDES.forEach(wireTeamCard);
+buildSettings();
+$('#btnShow').onclick = A.toggleVisible;
+$('#btnReplay').onclick = () => { S.visible = true; update(); allBugs('enter'); };
+$('#btnRun').onclick = A.toggleClock;
+$$('[data-nudge]').forEach(b => b.onclick = () => A.setClock(Math.max(0, S.clockMs + +b.dataset.nudge)));
+$('#btnSetClock').onclick = () => A.setClock(parseClock($('#clockIn').value));
+$('#clockIn').onkeydown = e => { if (e.key === 'Enter') A.setClock(parseClock(e.target.value)); };
+$('#btnPrev').onclick = () => A.changePeriod(-1);
+$('#btnNext').onclick = () => A.changePeriod(1);
+$('#btnDouble').onclick = A.doubleFoul;
+$('#btnResetFouls').onclick = A.resetFouls;
+$('#btnReset').onclick = A.resetGame;
+$('#btnNfhs').onclick = A.nfhsRules;
+$('#noteColors').innerHTML = [['home', TEAMS.home.name], ['away', TEAMS.away.name], ['none', 'None']].map(([v, label]) =>
+  `<input type="radio" name="noteTeam" id="note-${v}" value="${v}"><label for="note-${v}">${label}</label>`).join('');
+/* The text box and color are a draft: nothing reaches the bug until Save note, which applies both and shows the note. */
+$('#noteText').value = S.note.text;
+$(`#note-${S.note.team}`).checked = true;
+const saveNote = () => A.note({ text: $('#noteText').value, team: $('[name="noteTeam"]:checked').value, on: true });
+$('#btnSaveNote').onclick = saveNote;
+$('#noteText').onkeydown = e => { if (e.key === 'Enter') saveNote(); };
+$('#btnHideNote').onclick = () => A.note({ on: false });
+
+update();
+if (S.visible) allBugs('enter');
+</script>
+</body>
+</html>
