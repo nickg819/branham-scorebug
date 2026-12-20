@@ -62,7 +62,7 @@ export function gameCard(g: GameDraft, onChange: () => void): HTMLElement {
 	date.addEventListener('input', () => { g.date = date.value; onChange(); });
 	const level = select(LEVELS, (v) => { g.level = v; onChange(); });
 	return section('Game',
-		h('div', 's-row', field('Sport', sport), field('Design', design.root)),
-		h('div', 's-row', field('Date', date, 'Optional, for the file name.'), field('Level', level, 'Optional.')),
+		h('div', 's-row', field('Design', design.root)),
+		h('div', 's-row', field('Sport', sport), field('Date', date, 'Optional, for the file name.'), field('Level', level, 'Optional.')),
 		h('h3', '', 'Rules'), h('p', 's-hint', 'NFHS defaults. Change them for JV or tournament rules.'), rulesBlock(g, onChange));
 }

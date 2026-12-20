@@ -22,12 +22,14 @@ p { margin: 0; }
 .s-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .s-names > * { flex: 1 1 150px; }
 .s-field { display: grid; gap: 4px; min-width: 0; }
+/* fields in a row line up at the top; a longer hint only grows its own field downward */
+.s-row > .s-field { align-self: flex-start; align-content: start; }
 .s-label { font-size: 14px; font-weight: 600; color: #c9cbd4; }
 .s-hint { font-size: 13px; color: var(--dim); }
 .s-inline { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; }
 .s-hidden { display: none; }
 
-.s-text, .s-select, .s-num { font: inherit; color: #fff; background: #16171b; border: 1px solid #4a4d5a; border-radius: 6px; padding: 6px 10px; min-width: 0; }
+.s-text, .s-select, .s-num { font: inherit; color: #fff; background: #16171b; border: 1px solid #4a4d5a; border-radius: 6px; padding: 6px 10px; min-width: 0; height: 38px; }
 .s-text[type="text"] { text-transform: uppercase; }
 .s-text::placeholder { text-transform: none; color: #6b6e7b; }
 .s-num { width: 72px; }
