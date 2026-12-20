@@ -12,6 +12,7 @@ export interface Rival {
 export interface ColorsPanel {
 	root: HTMLElement;
 	suggest(pixels: RGBAImage): void;
+	clearSuggestion(): void; // the logo is gone or came with no pixels
 	setHandSet(v: boolean): void;
 	sync(): void; // pickers and notes from the draft
 	refresh(): void; // notes only (the rival's color changed)
@@ -61,6 +62,12 @@ class Colors implements ColorsPanel {
 		this.sugg = suggestColors(pixels);
 		if (!this.handSet) this.applySuggestion();
 		else this.sync();
+	}
+
+	clearSuggestion(): void {
+		this.sugg = null;
+		this.darkened = false;
+		this.sync();
 	}
 
 	private applySuggestion(): void {

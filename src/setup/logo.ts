@@ -35,7 +35,8 @@ export function classifyBackground(img: RGBAImage): { kind: BackgroundKind; colo
   if (clear >= idx.length * 0.5) return { kind: 'transparent', color: null };
   const color: RGB = [0, 1, 2].map((c) => median(idx.map((p) => d[p * 4 + c]))) as RGB;
   const near = idx.filter((p) => dist(d, p * 4, color) <= 40).length;
-  return near >= idx.length * 0.9 ? { kind: 'solid', color } : { kind: 'busy', color: null };
+  // busy still carries the median, so the operator can try removing it by hand
+  return { kind: near >= idx.length * 0.9 ? 'solid' : 'busy', color };
 }
 
 // Mark pixels reachable from the border through pixels within `reach` of color.

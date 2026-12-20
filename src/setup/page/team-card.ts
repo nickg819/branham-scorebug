@@ -26,6 +26,17 @@ export function shortFromName(name: string): string {
 	return words.length > 1 ? words.map((w) => w[0]).join('').slice(0, 6) : (words[0] ?? '').slice(0, 3);
 }
 
+// a damaged stored logo falls back to no logo
+function rememberedLogo(dataUrl: string | null): LogoResult | null {
+	if (!dataUrl) return null;
+	try {
+		return pngResult(dataUrlToBytes(dataUrl));
+	} catch (err) {
+		console.warn('setup: remembered logo could not be read', err);
+		return null;
+	}
+}
+
 class Card implements TeamCard {
 	readonly root: HTMLElement;
 	private shortByHand: boolean;
@@ -70,6 +81,7 @@ class Card implements TeamCard {
 	private gotLogo(r: LogoResult | null, pixels: RGBAImage | null): void {
 		this.d.logo = r;
 		if (pixels) this.colors.suggest(pixels);
+		else this.colors.clearSuggestion();
 		this.onChange();
 	}
 
@@ -98,7 +110,7 @@ class Card implements TeamCard {
 		this.shortByHand = true;
 		this.colors.setHandSet(true);
 		this.colors.sync();
-		this.setLogo(r.logoDataUrl ? pngResult(dataUrlToBytes(r.logoDataUrl)) : null);
+		this.setLogo(rememberedLogo(r.logoDataUrl));
 		this.previous.value = '';
 	}
 }

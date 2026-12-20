@@ -5,6 +5,8 @@ export const REMEMBER_KEY = 'branham-setup-teams-v1';
 const MAX = 20;
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const PNG_DATA = 'data:image/png;base64,';
+const NAME_MAX = 30; // the game pack limits
+const SHORT_MAX = 6;
 
 export type Store = Pick<Storage, 'getItem' | 'setItem'>;
 export interface Remembered {
@@ -30,7 +32,9 @@ function toEntry(raw: unknown): Remembered | null {
 	if (!team || !isText(team.name) || !isText(team.short)) return null;
 	if (!isColor(team.color) || !isColor(team.dark) || !isColor(team.accent)) return null;
 	const logo = typeof logoDataUrl === 'string' && logoDataUrl.startsWith(PNG_DATA) ? logoDataUrl : null;
-	return { team: { name: team.name, short: team.short, color: team.color, dark: team.dark, accent: team.accent, logo: null }, logoDataUrl: logo };
+	const name = team.name.trim().slice(0, NAME_MAX);
+	const short = team.short.trim().slice(0, SHORT_MAX);
+	return { team: { name, short, color: team.color, dark: team.dark, accent: team.accent, logo: null }, logoDataUrl: logo };
 }
 
 export function rememberedTeams(store: Store | null = defaultStore()): Remembered[] {

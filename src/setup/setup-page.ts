@@ -45,6 +45,15 @@ async function loadBranhamLogo(): Promise<void> {
 }
 
 form.addEventListener('submit', (e) => e.preventDefault());
+
+// a file dropped outside a logo panel must not open in the tab and lose the setup
+for (const type of ['dragover', 'drop'] as const) {
+	window.addEventListener(type, (e) => {
+		if (e.defaultPrevented) return; // a logo panel took it
+		e.preventDefault();
+		if (e.dataTransfer) e.dataTransfer.dropEffect = 'none';
+	});
+}
 form.append(away.root, home.root, gameCard(model.game, changed));
 side.append(preview.root, download.root, preview.keysRoot);
 

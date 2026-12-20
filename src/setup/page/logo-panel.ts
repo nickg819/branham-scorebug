@@ -149,9 +149,10 @@ class Panel implements LogoPanel {
 	}
 
 	private renderControls(): void {
-		const solid = this.src?.bg.kind === 'solid';
-		this.remove.set(solid ? this.opts.remove : false, !solid);
-		this.slider.disabled = !solid || !this.opts.remove;
+		// a busy background can still be removed by hand; it starts off
+		const removable = Boolean(this.src?.bg.color);
+		this.remove.set(removable ? this.opts.remove : false, !removable);
+		this.slider.disabled = !removable || !this.opts.remove;
 		this.msg.replaceChildren(...this.messages());
 	}
 

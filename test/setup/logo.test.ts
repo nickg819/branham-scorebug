@@ -47,7 +47,10 @@ describe('classifyBackground', () => {
     for (let y = 0; y < 100; y++) {
       for (let x = 0; x < 100; x++) img.data.set([x * 2, 255 - x * 2, 128, 255], (y * 100 + x) * 4);
     }
-    expect(classifyBackground(img).kind).toBe('busy');
+    const r = classifyBackground(img);
+    expect(r.kind).toBe('busy');
+    // the border median, so the operator can still try removing it by hand
+    expect(r.color).toEqual([100, 157, 128]);
   });
 });
 

@@ -136,6 +136,15 @@ describe('remembered teams', () => {
 		expect(list[0].logoDataUrl).toBeNull();
 	});
 
+	it('caps stored names to the game pack limits', () => {
+		const s = new MemStore();
+		const long = { ...team('A'.repeat(40)), short: 'ABCDEFGHIJ' };
+		s.setItem(REMEMBER_KEY, JSON.stringify([{ team: long, logoDataUrl: null }]));
+		const [r] = rememberedTeams(s);
+		expect(r.team.name).toHaveLength(30);
+		expect(r.team.short).toBe('ABCDEF');
+	});
+
 	it('works without any storage', () => {
 		expect(rememberedTeams(null)).toEqual([]);
 		expect(rememberTeam(team('A'), null, null)).toBe(false);
