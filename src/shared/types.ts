@@ -24,6 +24,20 @@ export interface TeamInfo {
 	logo: string | null;
 }
 
+// logo is a path inside the pack folder, or null for the initials circle
+export interface PackTeamInfo extends Omit<TeamInfo, 'logo'> {
+	logo: 'logos/home.png' | 'logos/away.png' | null;
+}
+
+export interface GamePack {
+	version: 1;
+	sport: 'basketball';
+	design: Design;
+	title: string;
+	rules: Rules;
+	teams: Record<Team, PackTeamInfo>;
+}
+
 export interface TeamState {
 	score: number;
 	fouls: number;
