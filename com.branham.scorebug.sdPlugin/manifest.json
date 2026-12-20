@@ -10,11 +10,146 @@
 	"CategoryIcon": "imgs/category",
 	"CodePath": "bin/plugin.js",
 	"SDKVersion": 2,
-	"Nodejs": { "Version": "24" },
-	"Software": { "MinimumVersion": "7.1" },
+	"Nodejs": {
+		"Version": "24"
+	},
+	"Software": {
+		"MinimumVersion": "7.1"
+	},
 	"OS": [
-		{ "Platform": "mac", "MinimumVersion": "13" },
-		{ "Platform": "windows", "MinimumVersion": "10" }
+		{
+			"Platform": "mac",
+			"MinimumVersion": "13"
+		},
+		{
+			"Platform": "windows",
+			"MinimumVersion": "10"
+		}
 	],
-	"Actions": []
+	"Actions": [
+		{
+			"Name": "Score",
+			"UUID": "com.branham.scorebug.score",
+			"Icon": "imgs/actions/score",
+			"Tooltip": "Add or remove points for a team.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/score",
+					"ShowTitle": false
+				}
+			],
+			"PropertyInspectorPath": "ui/team-amount.html"
+		},
+		{
+			"Name": "Foul",
+			"UUID": "com.branham.scorebug.foul",
+			"Icon": "imgs/actions/foul",
+			"Tooltip": "Add or remove a team foul.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/foul",
+					"ShowTitle": false
+				}
+			],
+			"PropertyInspectorPath": "ui/team-amount.html"
+		},
+		{
+			"Name": "Timeout",
+			"UUID": "com.branham.scorebug.timeout",
+			"Icon": "imgs/actions/timeout",
+			"Tooltip": "Use a team timeout (60 or 30 seconds).",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/timeout",
+					"ShowTitle": false
+				}
+			],
+			"PropertyInspectorPath": "ui/team-kind.html"
+		},
+		{
+			"Name": "Game Clock",
+			"UUID": "com.branham.scorebug.clock",
+			"Icon": "imgs/actions/clock",
+			"Tooltip": "Start or stop the game clock.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/clock",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Next Period",
+			"UUID": "com.branham.scorebug.period",
+			"Icon": "imgs/actions/period",
+			"Tooltip": "Advance to the next period.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/period",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Show/Hide Bug",
+			"UUID": "com.branham.scorebug.visibility",
+			"Icon": "imgs/actions/visibility",
+			"Tooltip": "Show or hide the scorebug.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/visibility",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Note",
+			"UUID": "com.branham.scorebug.note",
+			"Icon": "imgs/actions/note",
+			"Tooltip": "Show a note on the scorebug.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/note",
+					"ShowTitle": false
+				}
+			],
+			"PropertyInspectorPath": "ui/note.html"
+		},
+		{
+			"Name": "Double Foul",
+			"UUID": "com.branham.scorebug.doublefoul",
+			"Icon": "imgs/actions/doublefoul",
+			"Tooltip": "Add a foul to both teams.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/doublefoul",
+					"ShowTitle": false
+				}
+			]
+		}
+	]
 }

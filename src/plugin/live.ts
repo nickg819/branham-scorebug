@@ -1,0 +1,66 @@
+import type { KeyAction } from '@elgato/streamdeck';
+import type { Hub } from '../hub/server';
+import { keySpecFor, renderKeySvg, type KeyKind, type KeySettings, type KeySpec } from './keys';
+
+interface Tracked { action: KeyAction<KeySettings>; kind: KeyKind; settings: KeySettings; last: string }
+
+const TICK_MS = 1000;
+const BUSY: KeySpec = { bg: '#1b1c20', fg: '#ffffff', top: 'PORT', main: 'BUSY' };
+
+// visible keys, the hub they read, and a cache so unchanged keys are not re-sent
+export class LiveKeys {
+	private hub: Hub | null = null;
+	private busy = false;
+	private readonly keys = new Map<string, Tracked>();
+
+	constructor(private readonly log: (msg: string, err?: unknown) => void) {}
+
+	attach(hub: Hub): void {
+		this.hub = hub;
+		hub.onChange(() => this.redrawAll());
+		setInterval(() => this.tick(), TICK_MS);
+	}
+
+	markBusy(): void {
+		this.busy = true;
+		this.redrawAll();
+	}
+
+	getHub(): Hub | null {
+		return this.hub;
+	}
+
+	track(action: KeyAction<KeySettings>, kind: KeyKind, settings: KeySettings): void {
+		this.keys.set(action.id, { action, kind, settings, last: '' });
+		this.draw(this.keys.get(action.id));
+	}
+
+	untrack(id: string): void {
+		this.keys.delete(id);
+	}
+
+	redrawAll(): void {
+		for (const t of this.keys.values()) this.draw(t);
+	}
+
+	// once a second, only clock keys change on their own
+	private tick(): void {
+		if (!this.hub || this.hub.getState().clock.runningSince === null) return;
+		for (const t of this.keys.values()) if (t.kind === 'clock') this.draw(t);
+	}
+
+	private spec(t: Tracked): KeySpec | null {
+		if (this.busy) return BUSY;
+		return this.hub ? keySpecFor(t.kind, t.settings, this.hub.getState(), Date.now()) : null;
+	}
+
+	private draw(t: Tracked | undefined): void {
+		if (!t) return;
+		const spec = this.spec(t);
+		if (!spec) return;
+		const svg = renderKeySvg(spec);
+		if (svg === t.last) return;
+		t.last = svg;
+		t.action.setImage(svg).catch((err: unknown) => this.log('scorebug: setImage failed', err));
+	}
+}
