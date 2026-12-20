@@ -5,3 +5,5 @@ com.branham.scorebug.sdPlugin/logs/
 site/js/
 dist/
 *.streamDeckPlugin
+logs/
+*.log
