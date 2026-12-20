@@ -6,6 +6,7 @@ import { DEFAULT_PACK, packToGame } from '../shared/gamepack';
 import { reduce } from '../shared/reducer';
 import type { Action, GameState, HubMeta } from '../shared/types';
 import { guardRequest, isJson } from './guard';
+import { createPackFlow, currentPackState } from './packflow';
 import { createSaveQueue } from './savequeue';
 import { createBroker } from './sse';
 import { send, sendFile, safeJoin } from './staticfiles';
@@ -16,6 +17,7 @@ export interface HubOptions {
 	packDir: string;
 	staticDir: string;
 	port: number;
+	packPollMs?: number;
 	now?: () => number;
 	log?: (msg: string, err?: unknown) => void;
 }
@@ -31,6 +33,7 @@ export interface Hub {
 const TICK_MS = 100;
 const SAVE_MS = 1000;
 const PING_MS = 15000;
+const PACK_POLL_MS = 2000;
 const MAX_BODY = 64 * 1024;
 
 function readBody(req: IncomingMessage): Promise<string | null> {
@@ -58,7 +61,7 @@ function notify(listeners: Listener[], state: GameState, m: HubMeta, log: Log): 
 
 async function initialState(dir: string): Promise<GameState> {
 	const saved = await loadState(dir);
-	return saved ? restoreState(saved) : packToGame(DEFAULT_PACK);
+	return saved ? restoreState(saved) : (await currentPackState(dir)) ?? packToGame(DEFAULT_PACK);
 }
 
 // owns game state: reduce, broadcast, notify, save
@@ -70,19 +73,36 @@ function createCore(o: HubOptions, now: () => number, log: Log) {
 	const saves = createSaveQueue(() => saveState(o.dataDir, state, now()), log);
 	const fullMeta = (): HubMeta => ({ ...meta, serverNow: now() });
 
-	function dispatch(a: Action): void {
-		const r = reduce(state, a, now());
-		if (r.state === state && r.events.length === 0) return;
-		state = r.state;
-		void saves.request();
-		r.events.forEach((event) => broker.broadcast({ kind: 'event', event }));
+	function publish(): void {
 		const m = fullMeta();
 		broker.broadcast({ kind: 'state', state, meta: m });
 		notify(listeners, state, m, log);
 	}
 
+	function replaceState(next: GameState): void {
+		state = next;
+		void saves.request();
+		if (next.visible) broker.broadcast({ kind: 'event', event: { type: 'enter' } });
+		publish();
+	}
+
+	const flow = createPackFlow({
+		dataDir: o.dataDir, packDir: o.packDir, log, meta, replaceState, publish, isVisible: () => state.visible,
+	});
+
+	function dispatch(a: Action): void {
+		if (a.type === 'loadPack') return void flow.load();
+		if (a.type === 'dismissPack') return flow.dismiss();
+		const r = reduce(state, a, now());
+		if (r.state === state && r.events.length === 0) return;
+		state = r.state;
+		void saves.request();
+		r.events.forEach((event) => broker.broadcast({ kind: 'event', event }));
+		publish();
+	}
+
 	return {
-		broker, saves, dispatch, fullMeta,
+		broker, saves, dispatch, fullMeta, poll: flow.poll,
 		load: async () => { state = await initialState(o.dataDir); },
 		getState: () => state,
 		onChange: (fn: Listener) => void listeners.push(fn),
@@ -151,7 +171,7 @@ function listen(o: HubOptions, core: Core, log: Log): { srv: http.Server; port: 
 	return { srv, port };
 }
 
-function startTimers(core: Core, log: Log): NodeJS.Timeout[] {
+function startTimers(core: Core, log: Log, packMs: number): NodeJS.Timeout[] {
 	return [
 		setInterval(() => {
 			try { core.dispatch({ type: 'tick' }); } catch (err) { log('scorebug: tick failed', err); }
@@ -161,6 +181,7 @@ function startTimers(core: Core, log: Log): NodeJS.Timeout[] {
 			else core.saves.flushIfDirty();
 		}, SAVE_MS),
 		setInterval(() => core.broker.ping(), PING_MS),
+		setInterval(() => void core.poll(), packMs),
 	];
 }
 
@@ -176,7 +197,7 @@ export function createHub(o: HubOptions): Hub {
 		const l = listen(o, core, log);
 		server = l.srv;
 		const port = await l.port;
-		timers = startTimers(core, log);
+		timers = startTimers(core, log, o.packPollMs ?? PACK_POLL_MS);
 		return port;
 	}
 

@@ -1,0 +1,179 @@
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createHub, type Hub } from '../../src/hub/server';
+import { DEFAULT_PACK } from '../../src/shared/gamepack';
+import type { GameState, HubMessage, HubMeta } from '../../src/shared/types';
+
+let tmp: string;
+let hubs: Hub[] = [];
+const PNG = Buffer.from('89504e470d0a1a0a', 'hex');
+const packDir = () => path.join(tmp, 'pack');
+const dataDir = () => path.join(tmp, 'data');
+
+function make(extra: { packPollMs?: number } = { packPollMs: 40 }): Hub {
+	const hub = createHub({ dataDir: dataDir(), packDir: packDir(), staticDir: path.join(tmp, 'static'), port: 0, log: () => {}, ...extra });
+	hubs.push(hub);
+	return hub;
+}
+
+async function dropPack(title = 'Branham vs Eagles', logo: Buffer = PNG, color = '#112233'): Promise<void> {
+	const away = { name: 'EAGLES', short: 'EAG', color, dark: '#001122', accent: '#ffffff', logo: 'logos/away.png' };
+	await mkdir(path.join(packDir(), 'logos'), { recursive: true });
+	await writeFile(path.join(packDir(), 'game.json'), JSON.stringify({ ...DEFAULT_PACK, title, teams: { home: DEFAULT_PACK.teams.home, away } }));
+	await writeFile(path.join(packDir(), 'logos', 'home.png'), PNG);
+	await writeFile(path.join(packDir(), 'logos', 'away.png'), logo);
+}
+
+function metaWatcher(hub: Hub): { latest: () => HubMeta | null; count: () => number } {
+	let last: HubMeta | null = null;
+	let n = 0;
+	hub.onChange((_s, m) => { last = m; n += 1; });
+	return { latest: () => last, count: () => n };
+}
+
+beforeEach(async () => { tmp = await mkdtemp(path.join(os.tmpdir(), 'pf-')); });
+afterEach(async () => {
+	await Promise.all(hubs.map((h) => h.stop()));
+	hubs = [];
+	await rm(tmp, { recursive: true, force: true });
+});
+
+const url = (port: number, p: string) => `http://127.0.0.1:${port}${p}`;
+const act = (port: number, type: string) =>
+	fetch(url(port, '/action'), { method: 'POST', body: JSON.stringify({ type }), headers: { 'Content-Type': 'application/json' } });
+
+describe('pack flow', () => {
+	it('prompts for a dropped pack and leaves the score alone', async () => {
+		const hub = make();
+		const w = metaWatcher(hub);
+		await hub.start();
+		hub.dispatch({ type: 'score', team: 'home', delta: 3 });
+		await dropPack();
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toEqual({ title: 'Branham vs Eagles' }));
+		expect(hub.getState().scores.home.score).toBe(3);
+		expect(w.latest()?.packErrors).toEqual([]);
+	});
+
+	it('loadPack resets scores, serves the new logo and clears the prompt', async () => {
+		const hub = make();
+		const w = metaWatcher(hub);
+		const port = await hub.start();
+		hub.dispatch({ type: 'score', team: 'home', delta: 3 });
+		await dropPack();
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toBeTruthy());
+		await act(port, 'loadPack');
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toBeNull());
+		const s = (await (await fetch(url(port, '/state'))).json()) as GameState;
+		expect(s.scores.home.score).toBe(0);
+		expect(s.teams.away.name).toBe('EAGLES');
+		const logo = await fetch(url(port, '/logos/away.png'));
+		expect(Buffer.from(await logo.arrayBuffer()).equals(PNG)).toBe(true);
+	});
+
+	it('keeps the bug hidden on load and sends enter when it was visible', async () => {
+		const hub = make();
+		const w = metaWatcher(hub);
+		const port = await hub.start();
+		const msgs: HubMessage[] = [];
+		const res = await fetch(url(port, '/events'));
+		const reader = res.body!.getReader();
+		void (async () => {
+			const dec = new TextDecoder();
+			for (;;) {
+				const { value, done } = await reader.read();
+				if (done) return;
+				for (const p of dec.decode(value).split('\n\n')) if (p.startsWith('data: ')) msgs.push(JSON.parse(p.slice(6)) as HubMessage);
+			}
+		})();
+		await dropPack();
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toBeTruthy());
+		await act(port, 'loadPack');
+		await vi.waitFor(() => expect(msgs.some((m) => m.kind === 'event' && m.event.type === 'enter')).toBe(true));
+		hub.dispatch({ type: 'visible', value: false });
+		await dropPack('Second game');
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toEqual({ title: 'Second game' }));
+		await act(port, 'loadPack');
+		await vi.waitFor(() => expect(hub.getState().teams.away.name).toBe('EAGLES'));
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toBeNull());
+		expect(hub.getState().visible).toBe(false);
+		await reader.cancel();
+	});
+
+	it('dismissPack clears the prompt and the same pack does not return', async () => {
+		const hub = make();
+		const w = metaWatcher(hub);
+		const port = await hub.start();
+		await dropPack();
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toBeTruthy());
+		await act(port, 'dismissPack');
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toBeNull());
+		await new Promise((r) => setTimeout(r, 200));
+		expect(w.latest()?.pendingPack).toBeNull();
+		await dropPack('Changed');
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toEqual({ title: 'Changed' }));
+	});
+
+	it('does not prompt for a pack already loaded', async () => {
+		const hub = make();
+		const w = metaWatcher(hub);
+		const port = await hub.start();
+		await dropPack();
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toBeTruthy());
+		await act(port, 'loadPack');
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toBeNull());
+		await new Promise((r) => setTimeout(r, 200));
+		expect(w.latest()?.pendingPack).toBeNull();
+	});
+
+	it('shows errors for a bad pack, changes nothing, and clears them when fixed or removed', async () => {
+		const hub = make();
+		const w = metaWatcher(hub);
+		await hub.start();
+		const before = hub.getState();
+		await dropPack('Bad', PNG, 'red');
+		await vi.waitFor(() => expect(w.latest()?.packErrors).toContain('teams.away.color must be #rrggbb'));
+		expect(w.latest()?.pendingPack).toBeNull();
+		expect(hub.getState()).toEqual(before);
+		await dropPack('Good');
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toEqual({ title: 'Good' }));
+		expect(w.latest()?.packErrors).toEqual([]);
+		await rm(packDir(), { recursive: true, force: true });
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toBeNull());
+	});
+
+	it('broadcasts only when meta changes', async () => {
+		const hub = make();
+		const w = metaWatcher(hub);
+		await hub.start();
+		await dropPack();
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toBeTruthy());
+		const n = w.count();
+		await new Promise((r) => setTimeout(r, 250));
+		expect(w.count()).toBe(n);
+	});
+
+	it('rebuilds state from current/ when state.json is gone', async () => {
+		const hub = make();
+		const w = metaWatcher(hub);
+		const port = await hub.start();
+		await dropPack();
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toBeTruthy());
+		await act(port, 'loadPack');
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toBeNull());
+		await hub.stop();
+		await rm(path.join(dataDir(), 'state.json'), { force: true });
+		const again = make({ packPollMs: 40 });
+		await again.start();
+		expect(again.getState().teams.away.name).toBe('EAGLES');
+	});
+
+	it('defaults to a 2000 ms poll', async () => {
+		const spy = vi.spyOn(globalThis, 'setInterval');
+		const hub = make({});
+		await hub.start();
+		expect(spy.mock.calls.some((c) => c[1] === 2000)).toBe(true);
+		spy.mockRestore();
+	});
+});
