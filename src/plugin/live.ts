@@ -13,7 +13,7 @@ export class LiveKeys {
 	private busy = false;
 	private readonly keys = new Map<string, Tracked>();
 
-	constructor(private readonly log: (msg: string, err?: unknown) => void) {}
+	constructor(readonly log: (msg: string, err?: unknown) => void) {}
 
 	attach(hub: Hub): void {
 		this.hub = hub;
@@ -54,13 +54,25 @@ export class LiveKeys {
 		return this.hub ? keySpecFor(t.kind, t.settings, this.hub.getState(), Date.now()) : null;
 	}
 
+	// bad settings on one key must never stop the others
+	private render(t: Tracked): string | null {
+		try {
+			const spec = this.spec(t);
+			return spec ? renderKeySvg(spec) : null;
+		} catch (err) {
+			this.log('scorebug: key render failed', err);
+			return renderKeySvg({ bg: '#1b1c20', fg: '#ffffff', top: t.kind.toUpperCase(), main: '?' });
+		}
+	}
+
 	private draw(t: Tracked | undefined): void {
 		if (!t) return;
-		const spec = this.spec(t);
-		if (!spec) return;
-		const svg = renderKeySvg(spec);
-		if (svg === t.last) return;
+		const svg = this.render(t);
+		if (!svg || svg === t.last) return;
 		t.last = svg;
-		t.action.setImage(svg).catch((err: unknown) => this.log('scorebug: setImage failed', err));
+		t.action.setImage(svg).catch((err: unknown) => {
+			t.last = '';
+			this.log('scorebug: setImage failed', err);
+		});
 	}
 }

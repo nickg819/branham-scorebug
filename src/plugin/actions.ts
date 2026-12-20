@@ -27,8 +27,13 @@ abstract class KeyBase extends SingletonAction<KeySettings> {
 
 	// keyDown only: one physical press is one dispatch
 	override async onKeyDown(ev: KeyDownEvent<KeySettings>): Promise<void> {
-		const hub = live?.getHub();
-		if (!hub || !pressKey(hub, this.kind, ev.payload.settings)) await ev.action.showAlert();
+		try {
+			const hub = live?.getHub();
+			if (hub && pressKey(hub, this.kind, ev.payload.settings)) return;
+		} catch (err) {
+			live?.log('scorebug: key press failed', err);
+		}
+		await ev.action.showAlert().catch((err: unknown) => live?.log('scorebug: showAlert failed', err));
 	}
 }
 

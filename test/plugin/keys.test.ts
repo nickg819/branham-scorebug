@@ -112,6 +112,13 @@ describe('actionFor', () => {
 	});
 
 	it('accepts numeric strings from the inspector', () => {
-		expect(actionFor('score', { team: 'home', delta: '2' as unknown as number })).toEqual({ type: 'score', team: 'home', delta: 2 });
+		expect(actionFor('score', { team: 'home', delta: '2' })).toEqual({ type: 'score', team: 'home', delta: 2 });
+	});
+});
+
+describe('font size', () => {
+	it('keeps main text inside the key', async () => {
+		const { mainSize } = await import('../../src/plugin/keys');
+		for (const t of ['HIDDEN', 'SENIOR NIGHT', '59.9', '52']) expect(mainSize(t) * 0.6 * t.length).toBeLessThanOrEqual(128);
 	});
 });

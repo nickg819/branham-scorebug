@@ -4,7 +4,7 @@ import type { Action, GameState, Team, TimeoutKind } from '../shared/types';
 
 export type KeyKind = 'score' | 'foul' | 'timeout' | 'clock' | 'period' | 'visibility' | 'note' | 'doubleFoul';
 
-export type KeySettings = { team?: Team; delta?: number; kind?: TimeoutKind; text?: string; noteTeam?: Team | 'none' };
+export type KeySettings = { team?: Team; delta?: number | string; kind?: TimeoutKind; text?: string; noteTeam?: Team | 'none' };
 
 export interface KeySpec { bg: string; fg: string; top: string; main: string; bottom?: string; highlight?: string }
 
@@ -16,14 +16,14 @@ const NOTE_CHARS = 12;
 const spec = (bg: string, top: string, main: string, bottom?: string, highlight?: string): KeySpec =>
 	({ bg, fg: WHITE, top, main, bottom, highlight });
 
-const signed = (d: number | undefined): string | undefined =>
+const signed = (d: number | string | undefined): string | undefined =>
 	d === undefined || Number.isNaN(Number(d)) ? undefined : Number(d) > 0 ? `+${Number(d)}` : String(Number(d));
 
 type Builder = (set: KeySettings, s: GameState, now: number) => KeySpec;
 
 // team-bound keys show a placeholder until the inspector sets a team
 const forTeam = (label: string, build: (t: Team, set: KeySettings, s: GameState) => KeySpec): Builder =>
-	(set, s) => (set.team ? build(set.team, set, s) : spec(NEUTRAL, label, '?'));
+	(set, s) => (set.team === 'home' || set.team === 'away' ? build(set.team, set, s) : spec(NEUTRAL, label, '?'));
 
 const BUILDERS: Record<KeyKind, Builder> = {
 	score: forTeam('SCORE', (t, set, s) => spec(s.teams[t].color, s.teams[t].short, String(s.scores[t].score), signed(set.delta))),
@@ -43,7 +43,7 @@ const BUILDERS: Record<KeyKind, Builder> = {
 	visibility: (_set, s) => spec(s.visible ? '#1f7a3a' : '#3a3b42', 'BUG', s.visible ? 'LIVE' : 'HIDDEN'),
 	note: (set, s) => {
 		const bg = set.noteTeam === 'home' || set.noteTeam === 'away' ? s.teams[set.noteTeam].color : NEUTRAL;
-		return spec(bg, 'NOTE', set.text ? set.text.slice(0, NOTE_CHARS) : 'NOTE');
+		return spec(bg, 'NOTE', typeof set.text === 'string' && set.text ? set.text.slice(0, NOTE_CHARS) : 'NOTE');
 	},
 	doubleFoul: () => spec(NEUTRAL, 'DOUBLE', 'FOUL'),
 };
@@ -60,8 +60,10 @@ const FONT = "font-family=\"'Barlow Condensed', Arial, sans-serif\" font-weight=
 const label = (fg: string, y: number, size: number, text: string): string =>
 	`<text x="72" y="${y}" font-size="${size}" fill="${fg}" ${FONT}>${esc(text)}</text>`;
 
+const USABLE = 128;
+
 // long main text shrinks so it stays inside the key
-const mainSize = (t: string): number => (t.length <= 3 ? 64 : t.length <= 6 ? 44 : 28);
+export const mainSize = (t: string): number => Math.max(12, Math.min(64, Math.floor(USABLE / (0.6 * Math.max(1, t.length)))));
 
 export function renderKeySvg(k: KeySpec): string {
 	const frame = k.highlight ? `<rect x="4" y="4" width="136" height="136" fill="none" stroke="${k.highlight}" stroke-width="8"/>` : '';
