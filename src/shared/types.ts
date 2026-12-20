@@ -57,3 +57,19 @@ export interface GameState {
 	visible: boolean;
 	note: Note;
 }
+
+export type Action =
+	| { type: 'score'; team: Team; delta: number } | { type: 'setScore'; team: Team; value: number }
+	| { type: 'foul'; team: Team; delta: number } | { type: 'setFouls'; team: Team; value: number }
+	| { type: 'doubleFoul' } | { type: 'resetFouls' } | { type: 'bonus'; team: Team; mode: BonusMode }
+	| { type: 'useTimeout'; team: Team; kind: TimeoutKind } | { type: 'giveTimeout'; team: Team; kind: TimeoutKind }
+	| { type: 'clockToggle' } | { type: 'clockSet'; ms: number } | { type: 'clockNudge'; ms: number }
+	| { type: 'period'; step: 1 | -1 } | { type: 'visible'; value?: boolean } | { type: 'replay' }
+	| { type: 'design'; value: Design } | { type: 'note'; text: string; team: Team | 'none' } | { type: 'hideNote' }
+	| { type: 'setting'; key: keyof Rules; value: number | string } | { type: 'nfhs' } | { type: 'resetGame' }
+	| { type: 'tick' } | { type: 'loadPack' } | { type: 'dismissPack' };
+
+export type GameEvent =
+	| { type: 'scored'; team: Team; from: number; to: number } | { type: 'fouled'; team: Team } | { type: 'doubleFoul' }
+	| { type: 'timeout'; team: Team; kind: TimeoutKind } | { type: 'periodChanged' } | { type: 'periodOver'; message: string }
+	| { type: 'enter' } | { type: 'exit' };
