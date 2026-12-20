@@ -6,9 +6,9 @@ import { DEFAULT_PACK, packToGame } from '../shared/gamepack';
 import { reduce } from '../shared/reducer';
 import type { Action, GameState, HubMeta } from '../shared/types';
 import { guardRequest, isJson } from './guard';
-import { createPackFlow, currentPackState } from './packflow';
+import { createPackFlow, currentPackState, type PackFlow } from './packflow';
 import { restoreCurrent, type SwapFs } from './packwatch';
-import { createSaveQueue } from './savequeue';
+import { createSaveQueue, type SaveQueue } from './savequeue';
 import { createBroker } from './sse';
 import { send, sendFile, safeJoin } from './staticfiles';
 import { loadState, restoreState, saveState } from './store';
@@ -61,60 +61,80 @@ function notify(listeners: Listener[], state: GameState, m: HubMeta, log: Log): 
 	}
 }
 
-async function initialState(dir: string): Promise<GameState> {
+// a damaged state.json must not keep the hub from starting
+async function initialState(dir: string, log: Log): Promise<GameState> {
 	const saved = await loadState(dir);
-	return saved ? restoreState(saved) : (await currentPackState(dir)) ?? packToGame(DEFAULT_PACK);
+	if (saved) {
+		try {
+			return restoreState(saved);
+		} catch (err) {
+			log('scorebug: state.json is damaged; starting from the game pack', err);
+		}
+	}
+	return (await currentPackState(dir)) ?? packToGame(DEFAULT_PACK);
 }
 
 // owns game state: reduce, broadcast, notify, save
-function createCore(o: HubOptions, now: () => number, log: Log) {
-	const broker = createBroker();
-	const meta: Omit<HubMeta, 'serverNow'> = { pendingPack: null, packErrors: [] };
-	const listeners: Listener[] = [];
-	let state: GameState = packToGame(DEFAULT_PACK);
-	const saves = createSaveQueue(() => saveState(o.dataDir, state, now()), log);
-	const fullMeta = (): HubMeta => ({ ...meta, serverNow: now() });
+class Core {
+	readonly broker = createBroker();
+	readonly saves: SaveQueue;
+	readonly flow: PackFlow;
+	private readonly meta: Omit<HubMeta, 'serverNow'> = { pendingPack: null, packErrors: [] };
+	private readonly listeners: Listener[] = [];
+	private state: GameState = packToGame(DEFAULT_PACK);
+	private ready = false; // no save until load() has restored the saved game
 
-	function publish(): void {
-		const m = fullMeta();
-		broker.broadcast({ kind: 'state', state, meta: m });
-		notify(listeners, state, m, log);
+	constructor(private readonly o: HubOptions, private readonly now: () => number, private readonly log: Log) {
+		this.saves = createSaveQueue(() => (this.ready ? saveState(o.dataDir, this.state, now()) : Promise.resolve()), log);
+		this.flow = createPackFlow({
+			dataDir: o.dataDir, packDir: o.packDir, fs: o.packFs, log, meta: this.meta,
+			replaceState: (next) => this.replaceState(next), publish: () => this.publish(), isVisible: () => this.state.visible,
+		});
 	}
 
-	function replaceState(next: GameState): void {
-		state = next;
-		void saves.request();
-		if (next.visible) broker.broadcast({ kind: 'event', event: { type: 'enter' } });
-		publish();
+	fullMeta(): HubMeta {
+		return { ...this.meta, serverNow: this.now() };
 	}
 
-	const flow = createPackFlow({
-		dataDir: o.dataDir, packDir: o.packDir, fs: o.packFs, log, meta, replaceState, publish, isVisible: () => state.visible,
-	});
-
-	function dispatch(a: Action): void {
-		if (a.type === 'loadPack') return void flow.load();
-		if (a.type === 'dismissPack') return flow.dismiss();
-		const r = reduce(state, a, now());
-		if (r.state === state && r.events.length === 0) return;
-		state = r.state;
-		void saves.request();
-		r.events.forEach((event) => broker.broadcast({ kind: 'event', event }));
-		publish();
+	getState(): GameState {
+		return this.state;
 	}
 
-	return {
-		broker, saves, dispatch, fullMeta, poll: flow.poll, idle: flow.idle,
-		load: async () => {
-			await restoreCurrent(o.dataDir).catch((err) => log('scorebug: could not restore current pack', err));
-			state = await initialState(o.dataDir);
-		},
-		getState: () => state,
-		onChange: (fn: Listener) => void listeners.push(fn),
-	};
+	onChange(fn: Listener): void {
+		this.listeners.push(fn);
+	}
+
+	async load(): Promise<void> {
+		await restoreCurrent(this.o.dataDir).catch((err) => this.log('scorebug: could not restore current pack', err));
+		this.state = await initialState(this.o.dataDir, this.log);
+		this.ready = true;
+	}
+
+	dispatch(a: Action): void {
+		if (a.type === 'loadPack') return void this.flow.load();
+		if (a.type === 'dismissPack') return this.flow.dismiss();
+		const r = reduce(this.state, a, this.now());
+		if (r.state === this.state && r.events.length === 0) return;
+		this.state = r.state;
+		void this.saves.request();
+		r.events.forEach((event) => this.broker.broadcast({ kind: 'event', event }));
+		this.publish();
+	}
+
+	private publish(): void {
+		const m = this.fullMeta();
+		this.broker.broadcast({ kind: 'state', state: this.state, meta: m });
+		notify(this.listeners, this.state, m, this.log);
+	}
+
+	private replaceState(next: GameState): void {
+		this.state = next;
+		void this.saves.request();
+		if (next.visible) this.broker.broadcast({ kind: 'event', event: { type: 'enter' } });
+		this.publish();
+	}
 }
 
-type Core = ReturnType<typeof createCore>;
 
 async function handleAction(core: Core, req: IncomingMessage, res: ServerResponse): Promise<void> {
 	if (!isJson(req)) return send(res, 415, 'json only');
@@ -142,6 +162,10 @@ async function handlePage(o: HubOptions, res: ServerResponse, name: string): Pro
 	if (!(await sendFile(res, path.join(o.staticDir, name), true))) send(res, 404, 'not found');
 }
 
+const PAGES: Record<string, string> = {
+	'/': 'index.html', '/bug': 'bug.html', '/bug/': 'bug.html', '/control': 'control.html', '/control/': 'control.html',
+};
+
 async function route(o: HubOptions, core: Core, port: number, req: IncomingMessage, res: ServerResponse): Promise<void> {
 	if (guardRequest(req, port)) return send(res, 403, 'forbidden');
 	const p = (req.url ?? '/').split('?')[0];
@@ -149,8 +173,7 @@ async function route(o: HubOptions, core: Core, port: number, req: IncomingMessa
 	if (req.method !== 'GET') return send(res, 404, 'not found');
 	if (p === '/events') return core.broker.add(req, res, { kind: 'state', state: core.getState(), meta: core.fullMeta() });
 	if (p === '/state') return send(res, 200, JSON.stringify(core.getState()), 'application/json', true);
-	if (p === '/bug') return handlePage(o, res, 'bug.html');
-	if (p === '/control') return handlePage(o, res, 'control.html');
+	if (Object.hasOwn(PAGES, p)) return handlePage(o, res, PAGES[p]);
 	if (p === '/logos/home.png' || p === '/logos/away.png') return handleLogo(o, res, p.slice(7));
 	if (p.startsWith('/static/')) return handleStatic(o, res, p.slice(8));
 	send(res, 404, 'not found');
@@ -186,19 +209,21 @@ function startTimers(core: Core, log: Log, packMs: number): NodeJS.Timeout[] {
 			else core.saves.flushIfDirty();
 		}, SAVE_MS),
 		setInterval(() => core.broker.ping(), PING_MS),
-		setInterval(() => void core.poll(), packMs),
+		setInterval(() => void core.flow.poll(), packMs),
 	];
 }
 
 export function createHub(o: HubOptions): Hub {
 	const now = o.now ?? Date.now;
 	const log: Log = o.log ?? ((m, e) => console.error(m, e));
-	const core = createCore(o, now, log);
+	const core = new Core(o, now, log);
 	let server: http.Server | null = null;
 	let timers: NodeJS.Timeout[] = [];
+	let stopped = false;
 
 	async function start(): Promise<number> {
 		await core.load();
+		if (stopped) throw new Error('scorebug: hub stopped before it started');
 		const l = listen(o, core, log);
 		server = l.srv;
 		const port = await l.port;
@@ -207,9 +232,10 @@ export function createHub(o: HubOptions): Hub {
 	}
 
 	async function stop(): Promise<void> {
+		stopped = true;
 		timers.forEach(clearInterval);
 		timers = [];
-		await core.idle();
+		await core.flow.idle();
 		core.broker.closeAll();
 		const srv = server;
 		server = null;
@@ -217,5 +243,5 @@ export function createHub(o: HubOptions): Hub {
 		await core.saves.drain();
 	}
 
-	return { start, stop, dispatch: core.dispatch, getState: core.getState, onChange: core.onChange };
+	return { start, stop, dispatch: (a) => core.dispatch(a), getState: () => core.getState(), onChange: (fn) => core.onChange(fn) };
 }

@@ -25,6 +25,14 @@ export interface PackFlow {
 	idle(): Promise<void>;
 }
 
+// logo URLs carry the pack hash, so a re-made pack with the same teams still redraws its logos
+export function packGame(pack: GamePack, hash: string | null): GameState {
+	const g = packToGame(pack);
+	const tag = (logo: string | null): string | null => (logo && hash ? `${logo}?p=${hash.slice(0, 8)}` : logo);
+	const teams = { home: { ...g.teams.home, logo: tag(g.teams.home.logo) }, away: { ...g.teams.away, logo: tag(g.teams.away.logo) } };
+	return { ...g, teams };
+}
+
 async function loadedHash(dataDir: string): Promise<string | null> {
 	try { return (await readFile(path.join(dataDir, 'current', 'pack.hash'), 'utf8')).trim(); } catch { return null; }
 }
@@ -79,7 +87,7 @@ async function swapAndReplace(d: FlowDeps, st: FlowState, f: FoundPack, pack: Ga
 	st.loadError = null;
 	d.meta.pendingPack = null;
 	d.meta.packErrors = [];
-	d.replaceState({ ...packToGame(pack), visible: d.isVisible() });
+	d.replaceState({ ...packGame(pack, f.hash), visible: d.isVisible() });
 }
 
 // loads only the pack the operator was shown; a changed pack re-prompts instead
@@ -120,7 +128,7 @@ export function createPackFlow(d: FlowDeps): PackFlow {
 export async function currentPackState(dataDir: string): Promise<GameState | null> {
 	try {
 		const parsed = parseGamePack(JSON.parse(await readFile(path.join(dataDir, 'current', 'game.json'), 'utf8')));
-		return parsed.ok ? packToGame(parsed.pack) : null;
+		return parsed.ok ? packGame(parsed.pack, await loadedHash(dataDir)) : null;
 	} catch {
 		return null;
 	}

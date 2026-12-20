@@ -184,7 +184,9 @@ describe('hub server', () => {
 		const bug = await fetch(url(port, '/bug'));
 		expect(await bug.text()).toBe('<p>bug</p>');
 		expect(bug.headers.get('cache-control')).toBe('no-store');
+		expect((await fetch(url(port, '/bug/'))).status).toBe(200);
 		expect((await fetch(url(port, '/control'))).status).toBe(404);
+		expect((await fetch(url(port, '/control/'))).status).toBe(404);
 		const css = await fetch(url(port, '/static/a.css'));
 		expect(css.headers.get('content-type')).toContain('text/css');
 		expect((await fetch(url(port, '/nothing'))).status).toBe(404);
@@ -197,6 +199,44 @@ describe('hub server', () => {
 		await mkdir(path.join(tmp, 'current', 'logos'), { recursive: true });
 		await writeFile(path.join(tmp, 'current', 'logos', 'away.png'), 'png');
 		expect(await (await fetch(url(port, '/logos/away.png'))).text()).toBe('png');
+	});
+
+	it('serves a two-link index at /', async () => {
+		const { mkdir, writeFile } = await import('node:fs/promises');
+		await mkdir(path.join(tmp, 'static'), { recursive: true });
+		await writeFile(path.join(tmp, 'static', 'index.html'), '<a href="/bug">Bug</a><a href="/control">Control</a>');
+		const port = await make().start();
+		const res = await fetch(url(port, '/'));
+		expect(res.status).toBe(200);
+		expect(res.headers.get('content-type')).toContain('text/html');
+		expect(await res.text()).toContain('href="/control"');
+	});
+
+	it('falls back to the pack game when state.json is shallow-valid but malformed', async () => {
+		const { writeFile } = await import('node:fs/promises');
+		await writeFile(path.join(tmp, 'state.json'), JSON.stringify({ savedAt: 1, state: { version: 1 } }));
+		const logs: string[] = [];
+		const hub = createHub({ dataDir: tmp, packDir: path.join(tmp, 'pack'), staticDir: tmp, port: 0, log: (m) => logs.push(m) });
+		hubs.push(hub);
+		await hub.start();
+		expect(hub.getState().teams.home.name).toBe('BRANHAM');
+		expect(hub.getState().clock.runningSince).toBeNull();
+		expect(logs.some((m) => m.includes('state.json'))).toBe(true);
+	});
+
+	it('never saves over state.json when stopped before start finished', async () => {
+		const { readFile } = await import('node:fs/promises');
+		const a = make();
+		const port = await a.start();
+		await post(port, JSON.stringify({ type: 'score', team: 'home', delta: 7 }));
+		await a.stop();
+		const before = await readFile(path.join(tmp, 'state.json'), 'utf8');
+		const b = make();
+		const starting = b.start().catch(() => null);
+		b.dispatch({ type: 'score', team: 'away', delta: 1 });
+		await b.stop();
+		await starting;
+		expect(await readFile(path.join(tmp, 'state.json'), 'utf8')).toBe(before);
 	});
 
 	it('rejects start() with EADDRINUSE when the port is taken', async () => {

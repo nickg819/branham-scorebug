@@ -66,7 +66,7 @@ export function logoEl(t: TeamInfo, version: string): HTMLElement {
 	img.className = 'logo';
 	img.alt = '';
 	img.addEventListener('error', () => img.replaceWith(monogram(t)), { once: true });
-	// hub logo URLs stay the same across packs; the version defeats the image cache (blob and data URLs are unique)
-	img.src = isHubPath(t.logo) ? `${t.logo}?v=${version}` : t.logo;
+	// the version defeats the image cache for hub logos (blob and data URLs are unique)
+	img.src = isHubPath(t.logo) ? `${t.logo}${t.logo.includes('?') ? '&' : '?'}v=${version}` : t.logo;
 	return img;
 }

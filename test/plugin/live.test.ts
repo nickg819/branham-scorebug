@@ -48,4 +48,18 @@ describe('LiveKeys', () => {
 		live.redrawAll();
 		expect(calls).toBe(2);
 	});
+
+	it('shows PORT BUSY only when the port is taken, else HUB ERROR', () => {
+		const shown = (err: unknown): string => {
+			const live = new LiveKeys(() => undefined);
+			const k = fakeKey('k');
+			live.track(k.action, 'clock', {});
+			live.markFailed(err);
+			return decodeURIComponent(k.images.at(-1) ?? '');
+		};
+		expect(shown(Object.assign(new Error('x'), { code: 'EADDRINUSE' }))).toContain('>BUSY<');
+		const other = shown(new TypeError('bad state'));
+		expect(other).toContain('>ERROR<');
+		expect(other).not.toContain('BUSY');
+	});
 });

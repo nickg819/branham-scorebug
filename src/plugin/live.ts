@@ -6,11 +6,12 @@ interface Tracked { action: KeyAction<KeySettings>; kind: KeyKind; settings: Key
 
 const TICK_MS = 1000;
 const BUSY: KeySpec = { bg: '#1b1c20', fg: '#ffffff', top: 'PORT', main: 'BUSY' };
+const FAILED: KeySpec = { bg: '#1b1c20', fg: '#ffffff', top: 'HUB', main: 'ERROR' };
 
 // visible keys, the hub they read, and a cache so unchanged keys are not re-sent
 export class LiveKeys {
 	private hub: Hub | null = null;
-	private busy = false;
+	private failed: KeySpec | null = null;
 	private readonly keys = new Map<string, Tracked>();
 
 	constructor(readonly log: (msg: string, err?: unknown) => void) {}
@@ -21,8 +22,9 @@ export class LiveKeys {
 		setInterval(() => this.tick(), TICK_MS);
 	}
 
-	markBusy(): void {
-		this.busy = true;
+	// the hub did not start: PORT BUSY when another program holds the port, else HUB ERROR
+	markFailed(err: unknown): void {
+		this.failed = (err as NodeJS.ErrnoException | null)?.code === 'EADDRINUSE' ? BUSY : FAILED;
 		this.redrawAll();
 	}
 
@@ -50,7 +52,7 @@ export class LiveKeys {
 	}
 
 	private spec(t: Tracked): KeySpec | null {
-		if (this.busy) return BUSY;
+		if (this.failed) return this.failed;
 		return this.hub ? keySpecFor(t.kind, t.settings, this.hub.getState(), Date.now()) : null;
 	}
 

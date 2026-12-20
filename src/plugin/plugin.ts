@@ -27,7 +27,7 @@ async function main(): Promise<void> {
 		log(`hub: listening on 127.0.0.1:${port}`);
 	} catch (err) {
 		log('hub: failed to start', err);
-		live.markBusy();
+		live.markFailed(err);
 	}
 	for (const sig of ['SIGINT', 'SIGTERM'] as const) {
 		process.once(sig, () => void hub.stop().catch((err: unknown) => log('hub: stop failed', err)).finally(() => process.exit(0)));

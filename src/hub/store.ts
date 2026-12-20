@@ -34,9 +34,18 @@ export async function loadState(dir: string): Promise<SavedState | null> {
 	}
 }
 
-// clock comes back paused at what it showed at save time; a showing note is hidden
+const PARTS = ['rules', 'teams', 'scores', 'clock', 'note'] as const;
+
+// isSaved only checks the version; a hand-edited or damaged file can still lack parts
+function checkShape(s: GameState): void {
+	for (const k of PARTS) if (typeof s[k] !== 'object' || s[k] === null) throw new Error(`state.json has no ${k}`);
+	for (const t of ['home', 'away'] as const) if (!s.teams[t] || !s.scores[t]) throw new Error(`state.json has no ${t} team`);
+}
+
+// clock comes back paused at what it showed at save time; a showing note is hidden. Throws on a damaged state
 export function restoreState(saved: SavedState): GameState {
 	const { state, savedAt } = saved;
+	checkShape(state);
 	return {
 		...state,
 		clock: { remainingMs: clockRemaining(state.clock, savedAt), runningSince: null },

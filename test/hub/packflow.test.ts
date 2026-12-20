@@ -168,6 +168,7 @@ describe('pack flow', () => {
 		const again = make({ packPollMs: 40 });
 		await again.start();
 		expect(again.getState().teams.away.name).toBe('EAGLES');
+		expect(again.getState().teams.away.logo).toMatch(/^\/logos\/away\.png\?p=[0-9a-f]{8}$/);
 	});
 
 	it('does not load a pack that changed after the prompt; it re-prompts instead', async () => {
@@ -200,6 +201,25 @@ describe('pack flow', () => {
 		expect(w.latest()?.pendingPack).toEqual({ title: 'Branham vs Eagles' });
 		expect(w.latest()?.packErrors).toHaveLength(1);
 		expect(hub.getState().teams.away.name).not.toBe('EAGLES');
+	});
+
+	it('gives a re-made pack with new logo bytes a new logo URL', async () => {
+		const hub = make();
+		const w = metaWatcher(hub);
+		const port = await hub.start();
+		const loadDropped = async (logo: Buffer): Promise<string | null> => {
+			await dropPack('Branham vs Eagles', logo);
+			await vi.waitFor(() => expect(w.latest()?.pendingPack).toBeTruthy());
+			await act(port, 'loadPack');
+			await vi.waitFor(() => expect(w.latest()?.pendingPack).toBeNull());
+			return hub.getState().teams.away.logo;
+		};
+		const first = await loadDropped(PNG);
+		const second = await loadDropped(Buffer.concat([PNG, PNG]));
+		expect(first).toMatch(/^\/logos\/away\.png\?p=[0-9a-f]{8}$/);
+		expect(second).toMatch(/^\/logos\/away\.png\?p=[0-9a-f]{8}$/);
+		expect(second).not.toBe(first);
+		expect((await fetch(url(port, second ?? ''))).status).toBe(200);
 	});
 
 	it('defaults to a 2000 ms poll', async () => {

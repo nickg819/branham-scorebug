@@ -1,8 +1,8 @@
-import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { copyPackIn, findPack, restoreCurrent, type SwapFs } from '../../src/hub/packwatch';
+import { DOCS_DENIED, LOGO_MAX_BYTES, copyPackIn, findPack, restoreCurrent, type SwapFs } from '../../src/hub/packwatch';
 import { DEFAULT_PACK } from '../../src/shared/gamepack';
 
 let tmp: string;
@@ -83,6 +83,45 @@ describe('findPack', () => {
 		await writeFile(path.join(tmp, 'game.json'), packJson({ title: 'Other' }));
 		const c = (await findPack(tmp))?.hash;
 		expect(new Set([a, b, c]).size).toBe(3);
+	});
+});
+
+describe('findPack read errors', () => {
+	const failWith = (code: string) => () => Promise.reject(Object.assign(new Error(code), { code }));
+
+	it('turns a denied Documents folder into a pack error', async () => {
+		for (const code of ['EPERM', 'EACCES']) {
+			const f = await findPack(tmp, undefined, failWith(code));
+			expect(f?.parsed).toEqual({ ok: false, errors: [DOCS_DENIED] });
+		}
+	});
+
+	it('treats a missing folder as no pack, with no error', async () => {
+		const errors: unknown[] = [];
+		expect(await findPack(tmp, (e) => errors.push(e), failWith('ENOENT'))).toBeNull();
+		expect(errors).toEqual([]);
+	});
+
+	it('rejects a logo larger than the cap', async () => {
+		await writePack(tmp, packJson(), ['home']);
+		await writeFile(path.join(tmp, 'logos', 'away.png'), Buffer.alloc(LOGO_MAX_BYTES + 1));
+		const f = await findPack(tmp);
+		expect(f?.parsed).toEqual({ ok: false, errors: ['logos/away.png is larger than 5 MB'] });
+	});
+
+	it('rejects a logo that is not a regular file', async () => {
+		await writePack(tmp, packJson(), ['home']);
+		await mkdir(path.join(tmp, 'logos', 'away.png'));
+		const f = await findPack(tmp);
+		expect(f?.parsed).toEqual({ ok: false, errors: ['logos/away.png is not a regular file'] });
+	});
+
+	it.skipIf(process.platform === 'win32')('does not follow a symlinked logo', async () => {
+		await writePack(tmp, packJson(), ['home']);
+		await writeFile(path.join(tmp, 'elsewhere.png'), PNG);
+		await symlink(path.join(tmp, 'elsewhere.png'), path.join(tmp, 'logos', 'away.png'));
+		const f = await findPack(tmp);
+		expect(f?.parsed).toEqual({ ok: false, errors: ['logos/away.png is not a regular file'] });
 	});
 });
 

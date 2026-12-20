@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { copyFile, lstat, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
+import type { Dirent } from 'node:fs';
 import path from 'node:path';
 import { parseGamePack } from '../shared/gamepack';
 
@@ -9,31 +10,58 @@ export interface FoundPack {
 	parsed: ReturnType<typeof parseGamePack>;
 }
 
+export type ListDir = (dir: string) => Promise<Dirent[]>;
+
 const GAME = 'game.json';
 const LOGOS = ['logos/home.png', 'logos/away.png'] as const;
+export const LOGO_MAX_BYTES = 5 * 1024 * 1024;
 
-async function readNames(dir: string): Promise<{ files: string[]; folders: string[] } | null> {
+// macOS asks once for Documents access; a denial shows up here as EPERM or EACCES
+export const DOCS_DENIED = 'Stream Deck is not allowed to read your Documents folder. Open System Settings > Privacy & Security > '
+	+ 'Files and Folders, turn on Documents Folder for Stream Deck, then quit and reopen Stream Deck.';
+
+class DeniedError extends Error {}
+
+const errCode = (err: unknown): string | undefined => (err as NodeJS.ErrnoException | null)?.code;
+const listDir: ListDir = (dir) => readdir(dir, { withFileTypes: true });
+
+// null when the folder does not exist
+async function readNames(dir: string, list: ListDir): Promise<{ files: string[]; folders: string[] } | null> {
+	let all: Dirent[];
 	try {
-		const all = await readdir(dir, { withFileTypes: true });
-		const visible = all.filter((e) => !e.name.startsWith('.') && e.name !== '__MACOSX');
-		return { files: all.filter((e) => e.isFile()).map((e) => e.name), folders: visible.filter((e) => e.isDirectory()).map((e) => e.name) };
-	} catch {
-		return null;
+		all = await list(dir);
+	} catch (err) {
+		const code = errCode(err);
+		if (code === 'ENOENT') return null;
+		throw code === 'EPERM' || code === 'EACCES' ? new DeniedError(DOCS_DENIED) : err;
 	}
+	const visible = all.filter((e) => !e.name.startsWith('.') && e.name !== '__MACOSX');
+	return { files: all.filter((e) => e.isFile()).map((e) => e.name), folders: visible.filter((e) => e.isDirectory()).map((e) => e.name) };
 }
 
 // game.json in the folder, else in its only visible subfolder
-async function locate(packDir: string): Promise<string | null> {
-	const top = await readNames(packDir);
+async function locate(packDir: string, list: ListDir): Promise<string | null> {
+	const top = await readNames(packDir, list);
 	if (!top) return null;
 	if (top.files.includes(GAME)) return packDir;
 	if (top.folders.length !== 1) return null;
 	const inner = path.join(packDir, top.folders[0]);
-	return (await readNames(inner))?.files.includes(GAME) ? inner : null;
+	return (await readNames(inner, list))?.files.includes(GAME) ? inner : null;
 }
 
-async function readOptional(file: string): Promise<Buffer | null> {
-	try { return await readFile(file); } catch { return null; }
+type LogoRead = { buf: Buffer } | { error: string } | null;
+
+// a regular file under the cap; symlinks and folders are refused, a missing file is null
+async function readLogo(dir: string, name: string): Promise<LogoRead> {
+	const file = path.join(dir, name);
+	const st = await lstat(file).catch((err: unknown) => {
+		if (errCode(err) === 'ENOENT') return null;
+		throw err;
+	});
+	if (!st) return null;
+	if (!st.isFile()) return { error: `${name} is not a regular file` };
+	if (st.size > LOGO_MAX_BYTES) return { error: `${name} is larger than 5 MB` };
+	return { buf: await readFile(file) };
 }
 
 function parseJson(buf: Buffer): ReturnType<typeof parseGamePack> {
@@ -50,28 +78,33 @@ function missingLogos(parsed: ReturnType<typeof parseGamePack>, have: Set<string
 	return LOGOS.filter((l) => named.includes(l) && !have.has(l)).map((l) => `${l} is missing`);
 }
 
-export async function findPack(packDir: string, onError?: (err: unknown) => void): Promise<FoundPack | null> {
+// list is a test seam for the directory read
+export async function findPack(packDir: string, onError?: (err: unknown) => void, list: ListDir = listDir): Promise<FoundPack | null> {
 	try {
-		return await readPack(packDir);
+		return await readPack(packDir, list);
 	} catch (err) {
+		if (err instanceof DeniedError) return { dir: packDir, hash: 'denied', parsed: { ok: false, errors: [err.message] } };
 		onError?.(err); // a file vanishing mid-read is transient; the next poll retries
 		return null;
 	}
 }
 
-async function readPack(packDir: string): Promise<FoundPack | null> {
-	const dir = await locate(packDir);
+async function readPack(packDir: string, list: ListDir): Promise<FoundPack | null> {
+	const dir = await locate(packDir, list);
 	if (!dir) return null;
 	const json = await readFile(path.join(dir, GAME));
 	const hash = createHash('sha1').update(json);
-	const have = new Set<string>();
+	const have = new Set<string>(); // present, readable or not
+	const bad: string[] = [];
 	for (const l of LOGOS) {
-		const buf = await readOptional(path.join(dir, l));
-		if (buf) { have.add(l); hash.update(l).update(buf); }
+		const r = await readLogo(dir, l);
+		if (r) have.add(l);
+		if (r && 'error' in r) bad.push(r.error);
+		else if (r) hash.update(l).update(r.buf);
 	}
 	let parsed = parseJson(json);
-	const missing = missingLogos(parsed, have);
-	if (missing.length) parsed = { ok: false, errors: missing };
+	const errors = [...bad, ...missingLogos(parsed, have)];
+	if (errors.length) parsed = { ok: false, errors };
 	return { dir, hash: hash.digest('hex'), parsed };
 }
 
