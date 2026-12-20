@@ -1,0 +1,43 @@
+import { button, h } from './dom';
+import type { Checked } from './validate';
+
+export interface Field {
+	root: HTMLElement;
+	input: HTMLInputElement;
+	setValue(v: string): void;
+}
+
+// a draft input with a Set button; posts only after check passes, else shows the error inline
+export function field(
+	placeholder: string,
+	check: (text: string) => Checked,
+	onSet: (value: number) => void,
+	inputMode: 'numeric' | 'text' = 'numeric',
+): Field {
+	const input = h('input', 'num-in');
+	input.type = 'text';
+	input.inputMode = inputMode;
+	input.placeholder = placeholder;
+	const err = h('span', 'err');
+	err.setAttribute('role', 'alert');
+	const submit = (): void => {
+		const r = check(input.value);
+		err.textContent = r.ok ? '' : r.error;
+		if (r.ok) onSet(r.value);
+	};
+	input.addEventListener('keydown', (e) => {
+		if (e.key === 'Enter') submit();
+	});
+	input.addEventListener('input', () => {
+		err.textContent = '';
+	});
+	const root = h('span', 'field', input, button('Set', submit, 'set'), err);
+	return {
+		root,
+		input,
+		// never overwrite what the operator is typing
+		setValue(v) {
+			if (document.activeElement !== input) input.value = v;
+		},
+	};
+}

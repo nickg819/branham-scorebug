@@ -1,0 +1,41 @@
+import type { GameState, Rules } from '../../shared/types';
+import { button, h, type Panel, type Post } from './dom';
+import { field, type Field } from './field';
+import { SETTING_RANGES, checkInt, type NumKey } from './validate';
+
+const LABELS: Record<NumKey, string> = {
+	periods: 'Periods in regulation',
+	periodMin: 'Minutes per period',
+	otMin: 'Minutes per overtime',
+	to60: '60-sec timeouts per team',
+	to30: '30-sec timeouts per team',
+	otTimeouts: 'Extra 60-sec per overtime',
+	bonusAt: 'Bonus at team foul #',
+};
+
+function foulResetSelect(post: Post): HTMLSelectElement {
+	const sel = h('select', '');
+	sel.append(...(['quarter', 'half'] as const).map((v) => new Option(v, v)));
+	sel.addEventListener('change', () => post({ type: 'setting', key: 'foulReset', value: sel.value }));
+	return sel;
+}
+
+export function settingsPanel(post: Post): Panel {
+	const fields = new Map<NumKey, Field>();
+	const grid = h('div', 'settings');
+	(Object.keys(SETTING_RANGES) as NumKey[]).forEach((key) => {
+		const f = field('', (t) => checkInt(t, ...SETTING_RANGES[key]), (value) => post({ type: 'setting', key, value }));
+		fields.set(key, f);
+		grid.append(h('span', 'slabel', LABELS[key]), f.root);
+	});
+	const reset = foulResetSelect(post);
+	grid.append(h('span', 'slabel', 'Team fouls reset each'), reset);
+	const root = h('details', 'card', h('summary', '', 'Game rules and limits'), grid, h('div', 'row', button('Use NFHS rules', () => post({ type: 'nfhs' }))));
+	return {
+		root,
+		update(s: GameState) {
+			fields.forEach((f, key) => f.setValue(String(s.rules[key as keyof Rules])));
+			if (document.activeElement !== reset) reset.value = s.rules.foulReset;
+		},
+	};
+}

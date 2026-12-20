@@ -1,0 +1,17 @@
+import type { Design, GameState } from '../../shared/types';
+import { button, h, row, segmented, type Panel, type Post } from './dom';
+
+const DESIGNS: [Design, string][] = [['b', 'Design B'], ['c', 'Design C']];
+
+export function topPanel(post: Post): Panel {
+	const show = button('Hide bug', () => post({ type: 'visible' }));
+	const design = segmented(DESIGNS, (value) => post({ type: 'design', value }));
+	const root = h('section', 'card', row(show, button('Replay entrance', () => post({ type: 'replay' }))), row(design.root));
+	return {
+		root,
+		update(s: GameState) {
+			show.textContent = s.visible ? 'Hide bug' : 'Show bug';
+			design.set(s.design);
+		},
+	};
+}
