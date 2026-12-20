@@ -7,7 +7,8 @@ export interface Client {
 
 const RETRY_MS = 1000;
 
-function parse(data: string): HubMessage | null {
+// one SSE data line -> a hub message, or null when it is not one
+export function parseMessage(data: string): HubMessage | null {
 	try {
 		const m: unknown = JSON.parse(data);
 		const kind = typeof m === 'object' && m !== null ? (m as { kind?: unknown }).kind : undefined;
@@ -32,7 +33,7 @@ export function connect(onMessage: (m: HubMessage) => void, onStatus?: (up: bool
 	const open = (): void => {
 		const es = new EventSource('/events');
 		es.onmessage = (e: MessageEvent<string>) => {
-			const m = parse(e.data);
+			const m = parseMessage(e.data);
 			if (!m) return;
 			if (m.kind === 'state') offset = m.meta.serverNow - Date.now();
 			onMessage(m);

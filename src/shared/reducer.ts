@@ -115,7 +115,11 @@ const setting: Handler<'setting'> = (s, a) => {
 };
 
 const nfhs: Handler<'nfhs'> = s => done(clampTimeouts({ ...s, rules: { ...NFHS } }));
-const resetGame: Handler<'resetGame'> = s => done(freshGame({ ...s.rules }, { ...s.teams }, s.design));
+// a reset replays the entrance when the bug is visible, as the prototype did
+const resetGame: Handler<'resetGame'> = s => {
+	const fresh = freshGame({ ...s.rules }, { ...s.teams }, s.design);
+	return done(fresh, fresh.visible ? [{ type: 'enter' }] : []);
+};
 const unchanged = (s: GameState): ReduceResult => done(s);
 
 function periodOverMessage(s: GameState): string {

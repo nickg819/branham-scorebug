@@ -217,6 +217,12 @@ describe('settings and reset', () => {
 		expect(r.design).toBe('c');
 		expect(r.teams.away).toEqual(AWAY);
 	});
+	it('resetGame shows the bug and replays the entrance', () => {
+		const hidden = run(game(), { type: 'visible', value: false }).state;
+		const r = run(hidden, { type: 'resetGame' });
+		expect(r.state.visible).toBe(true);
+		expect(r.events).toEqual([{ type: 'enter' }]);
+	});
 	it('loadPack and dismissPack are no-ops', () => {
 		const s = game();
 		expect(run(s, { type: 'loadPack' })).toEqual({ state: s, events: [] });

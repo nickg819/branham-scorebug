@@ -24,6 +24,7 @@ export class Bug {
 	private logoVersion = '';
 	private shown: Partial<Record<Team, number>> = {};
 	private pips: Partial<Record<Team, string>> = {};
+	private live = false;
 
 	constructor(readonly root: HTMLElement, design: Design) {
 		this.design = design;
@@ -97,20 +98,33 @@ export class Bug {
 		all('.name', this.root).forEach((el) => fitText(el, this.d.nameMin));
 	}
 
-	// visible with no animation (design swap, static preview)
-	show(): void {
+	private cancelAnimations(): void {
 		this.root.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+	}
+
+	// stops whatever is playing and puts the bug on screen
+	private reveal(): void {
+		this.cancelAnimations();
 		this.clearCallout();
 		this.root.style.visibility = 'visible';
+		this.live = true;
+	}
+
+	// true from enter() or show() until exit(); an entrance in progress counts as on screen
+	get onScreen(): boolean {
+		return this.live;
+	}
+
+	// visible with no animation (design swap, static preview)
+	show(): void {
+		this.reveal();
 		this.timers.clear('enter');
 		this.notes.entering = false;
 		this.notes.sync();
 	}
 
 	enter(): void {
-		this.root.getAnimations({ subtree: true }).forEach((a) => a.cancel());
-		this.clearCallout();
-		this.root.style.visibility = 'visible';
+		this.reveal();
 		this.d.enter(this.root);
 		this.popIn();
 		// the note bar waits until the entrance has played out
@@ -138,6 +152,7 @@ export class Bug {
 	}
 
 	exit(): void {
+		this.live = false;
 		this.clearCallout();
 		this.notes.reset();
 		quiet(this.d.exit(this.root).finished.then(() => {
@@ -220,7 +235,7 @@ export class Bug {
 
 	destroy(): void {
 		this.timers.clearAll();
-		this.root.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+		this.cancelAnimations();
 		this.root.remove();
 	}
 }

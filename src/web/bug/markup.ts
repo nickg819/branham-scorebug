@@ -51,14 +51,17 @@ function monogram(t: TeamInfo): HTMLElement {
 	return el;
 }
 
-// the team logo, or the monogram when there is none or it fails to load (never a broken image)
+// hub paths only ('/logos/...'); '//host' and '/\host' would reach another host
+export const isHubPath = (url: string): boolean => /^\/(?![/\\])/.test(url);
+
+// the team logo, or the monogram when there is none, it is not a hub path, or it fails to load (never a broken image)
 export function logoEl(t: TeamInfo, version: string): HTMLElement {
-	if (!t.logo) return monogram(t);
+	if (!t.logo || !isHubPath(t.logo)) return monogram(t);
 	const img = document.createElement('img');
 	img.className = 'logo';
 	img.alt = '';
 	img.addEventListener('error', () => img.replaceWith(monogram(t)), { once: true });
 	// hub logo URLs stay the same across packs; the version defeats the image cache
-	img.src = t.logo.startsWith('/') ? `${t.logo}?v=${version}` : t.logo;
+	img.src = `${t.logo}?v=${version}`;
 	return img;
 }
