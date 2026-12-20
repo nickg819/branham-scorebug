@@ -7,7 +7,8 @@
     "build": "rollup -c",
     "dev:hub": "rollup -c && node dist/dev-hub.js",
     "link": "streamdeck link com.branham.scorebug.sdPlugin",
-    "validate": "streamdeck validate com.branham.scorebug.sdPlugin"
+    "validate": "streamdeck validate com.branham.scorebug.sdPlugin",
+    "pack": "npm run build && streamdeck pack com.branham.scorebug.sdPlugin --output dist --force"
   },
   "keywords": [],
   "type": "module",
