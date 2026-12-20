@@ -1,8 +1,10 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import http from 'node:http';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createHub, type Hub } from '../../src/hub/server';
+import { safeJoin } from '../../src/hub/staticfiles';
 import type { GameState, HubMessage } from '../../src/shared/types';
 
 let tmp: string;
@@ -26,7 +28,20 @@ afterEach(async () => {
 });
 
 const url = (port: number, p: string) => `http://127.0.0.1:${port}${p}`;
-const post = (port: number, body: string) => fetch(url(port, '/action'), { method: 'POST', body });
+const post = (port: number, body: string) =>
+	fetch(url(port, '/action'), { method: 'POST', body, headers: { 'Content-Type': 'application/json' } });
+
+// raw request: no client-side path normalizing, caller controls headers
+function raw(port: number, p: string, headers: Record<string, string> = {}, method = 'GET', body?: string): Promise<number> {
+	return new Promise((resolve, reject) => {
+		const req = http.request({ host: '127.0.0.1', port, path: p, method, headers }, (res) => {
+			res.resume();
+			res.on('end', () => resolve(res.statusCode ?? 0));
+		});
+		req.on('error', reject);
+		req.end(body);
+	});
+}
 const getState = async (port: number) => (await (await fetch(url(port, '/state'))).json()) as GameState;
 
 async function readMessages(res: Response, count: number): Promise<HubMessage[]> {
@@ -87,9 +102,77 @@ describe('hub server', () => {
 	});
 
 	it('blocks path traversal under /static', async () => {
+		await mkdir(path.join(tmp, 'static'), { recursive: true });
+		await writeFile(path.join(tmp, 'static', 'ok.txt'), 'inside');
+		await writeFile(path.join(tmp, 'secret.txt'), 'outside');
 		const port = await make().start();
-		expect((await fetch(url(port, '/static/../package.json'))).status).toBe(404);
-		expect((await fetch(url(port, '/static/%2e%2e/%2e%2e/package.json'))).status).toBe(404);
+		expect(await raw(port, '/static/ok.txt')).toBe(200);
+		for (const p of ['/static/..%2fsecret.txt', '/static/..%5csecret.txt', '/static/%2e%2e/secret.txt', '/static/../secret.txt', '/static/%2e%2e%2fsecret.txt']) {
+			expect(await raw(port, p), p).toBe(404);
+		}
+	});
+
+	it('safeJoin stays inside the root', () => {
+		const root = path.join(tmp, 'static');
+		expect(safeJoin(root, 'a/b.css')).toBe(path.join(root, 'a', 'b.css'));
+		expect(safeJoin(root, '../x')).toBeNull();
+		expect(safeJoin(root, '..%2fx')).toBeNull();
+		expect(safeJoin(root, '%2e%2e/x')).toBeNull();
+		expect(safeJoin(root, '..\\x')).toBeNull();
+		expect(safeJoin(root, '%zz')).toBeNull();
+		expect(safeJoin(root, '')).toBeNull();
+	});
+
+	it('guards Host, Origin and content type', async () => {
+		const port = await make().start();
+		const json = { 'Content-Type': 'application/json' };
+		const body = JSON.stringify({ type: 'score', team: 'home', delta: 1 });
+		expect(await raw(port, '/action', { ...json, Host: 'evil.test' }, 'POST', body)).toBe(403);
+		expect(await raw(port, '/action', { ...json, Origin: 'http://evil.test' }, 'POST', body)).toBe(403);
+		expect(await raw(port, '/action', { 'Content-Type': 'text/plain' }, 'POST', body)).toBe(415);
+		expect(await raw(port, '/state', { Host: 'evil.test' })).toBe(403);
+		expect(await raw(port, '/events', { Host: 'evil.test' })).toBe(403);
+		expect(await raw(port, '/action', { ...json, Origin: `http://localhost:${port}`, Host: `localhost:${port}` }, 'POST', body)).toBe(204);
+		expect(await raw(port, '/action', { ...json, Origin: `http://127.0.0.1:${port}` }, 'POST', body)).toBe(204);
+		expect((await getState(port)).scores.home.score).toBe(2);
+	});
+
+	it('rejects invalid actions', async () => {
+		const port = await make().start();
+		expect((await post(port, JSON.stringify({ type: 'tick' }))).status).toBe(400);
+		expect((await post(port, JSON.stringify({ type: 'score', team: 'home', delta: 99 }))).status).toBe(400);
+	});
+
+	it('survives a throwing listener and still saves', async () => {
+		const hub = make();
+		hub.onChange(() => { throw new Error('boom'); });
+		const port = await hub.start();
+		expect((await post(port, JSON.stringify({ type: 'score', team: 'home', delta: 2 }))).status).toBe(204);
+		await hub.stop();
+		const again = make();
+		expect((await getState(await again.start())).scores.home.score).toBe(2);
+	});
+
+	it('retries a failed save while the clock is stopped', async () => {
+		const blocker = path.join(tmp, 'data');
+		await writeFile(blocker, 'a file where the data dir should be');
+		const logs: string[] = [];
+		const hub = createHub({ dataDir: blocker, packDir: tmp, staticDir: tmp, port: 0, log: (m) => logs.push(m) });
+		hubs.push(hub);
+		await hub.start();
+		hub.dispatch({ type: 'score', team: 'home', delta: 1 });
+		await new Promise((r) => setTimeout(r, 1300));
+		expect(logs.filter((m) => m.includes('save failed')).length).toBeGreaterThan(1);
+	});
+
+	it('drops disconnected SSE clients', async () => {
+		const port = await make().start();
+		const res = await fetch(url(port, '/events'));
+		await res.body!.cancel();
+		await new Promise((r) => setTimeout(r, 100));
+		const hub = hubs[hubs.length - 1];
+		hub.dispatch({ type: 'score', team: 'home', delta: 1 });
+		expect((await getState(port)).scores.home.score).toBe(1);
 	});
 
 	it('serves static files and 404s missing pages', async () => {

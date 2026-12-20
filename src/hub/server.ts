@@ -1,9 +1,13 @@
 import http from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
+import { parseAction } from '../shared/actions';
 import { DEFAULT_PACK, packToGame } from '../shared/gamepack';
 import { reduce } from '../shared/reducer';
-import type { Action, GameState, HubMessage, HubMeta } from '../shared/types';
+import type { Action, GameState, HubMeta } from '../shared/types';
+import { guardRequest, isJson } from './guard';
+import { createSaveQueue } from './savequeue';
+import { createBroker } from './sse';
 import { send, sendFile, safeJoin } from './staticfiles';
 import { loadState, restoreState, saveState } from './store';
 
@@ -43,155 +47,148 @@ function readBody(req: IncomingMessage): Promise<string | null> {
 	});
 }
 
-function parseAction(body: string | null): Action | null {
-	if (body === null) return null;
-	try {
-		const v: unknown = JSON.parse(body);
-		const type = typeof v === 'object' && v !== null ? (v as { type?: unknown }).type : undefined;
-		return typeof type === 'string' ? (v as Action) : null;
-	} catch {
-		return null;
+type Log = (msg: string, err?: unknown) => void;
+type Listener = (s: GameState, m: HubMeta) => void;
+
+function notify(listeners: Listener[], state: GameState, m: HubMeta, log: Log): void {
+	for (const fn of listeners) {
+		try { fn(state, m); } catch (err) { log('scorebug: onChange listener failed', err); }
 	}
 }
 
-export function createHub(o: HubOptions): Hub {
-	const now = o.now ?? Date.now;
-	const log = o.log ?? ((m: string, e?: unknown) => console.error(m, e));
+async function initialState(dir: string): Promise<GameState> {
+	const saved = await loadState(dir);
+	return saved ? restoreState(saved) : packToGame(DEFAULT_PACK);
+}
+
+// owns game state: reduce, broadcast, notify, save
+function createCore(o: HubOptions, now: () => number, log: Log) {
+	const broker = createBroker();
 	const meta: Omit<HubMeta, 'serverNow'> = { pendingPack: null, packErrors: [] };
-	const clients = new Set<ServerResponse>();
-	const listeners: Array<(s: GameState, m: HubMeta) => void> = [];
+	const listeners: Listener[] = [];
 	let state: GameState = packToGame(DEFAULT_PACK);
-	let server: http.Server | null = null;
-	let timers: NodeJS.Timeout[] = [];
-	let saving: Promise<void> | null = null;
-	let dirty = false;
-
+	const saves = createSaveQueue(() => saveState(o.dataDir, state, now()), log);
 	const fullMeta = (): HubMeta => ({ ...meta, serverNow: now() });
-	const write = (res: ServerResponse, m: HubMessage) => res.write(`data: ${JSON.stringify(m)}\n\n`);
-	const broadcast = (m: HubMessage) => clients.forEach((c) => write(c, m));
-
-	function save(): Promise<void> {
-		dirty = true;
-		if (saving) return saving;
-		saving = (async () => {
-			while (dirty) {
-				dirty = false;
-				try {
-					await saveState(o.dataDir, state, now());
-				} catch (err) {
-					log('scorebug: save failed, will retry', err);
-					break;
-				}
-			}
-		})().finally(() => {
-			saving = null;
-		});
-		return saving;
-	}
 
 	function dispatch(a: Action): void {
 		const r = reduce(state, a, now());
 		if (r.state === state && r.events.length === 0) return;
 		state = r.state;
-		r.events.forEach((event) => broadcast({ kind: 'event', event }));
+		void saves.request();
+		r.events.forEach((event) => broker.broadcast({ kind: 'event', event }));
 		const m = fullMeta();
-		broadcast({ kind: 'state', state, meta: m });
-		listeners.forEach((fn) => fn(state, m));
-		void save();
+		broker.broadcast({ kind: 'state', state, meta: m });
+		notify(listeners, state, m, log);
 	}
 
-	function handleEvents(req: IncomingMessage, res: ServerResponse): void {
-		res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
-		clients.add(res);
-		req.on('close', () => clients.delete(res));
-		write(res, { kind: 'state', state, meta: fullMeta() });
-	}
+	return {
+		broker, saves, dispatch, fullMeta,
+		load: async () => { state = await initialState(o.dataDir); },
+		getState: () => state,
+		onChange: (fn: Listener) => void listeners.push(fn),
+	};
+}
 
-	async function handleAction(req: IncomingMessage, res: ServerResponse): Promise<void> {
-		const action = parseAction(await readBody(req));
-		if (!action) return send(res, 400, 'bad action');
-		dispatch(action);
-		res.writeHead(204);
-		res.end();
-	}
+type Core = ReturnType<typeof createCore>;
 
-	async function handleLogo(res: ServerResponse, name: string): Promise<void> {
-		const rel = path.join('logos', name);
-		const dirs = [path.join(o.dataDir, 'current'), path.join(o.staticDir, 'default')];
-		for (const d of dirs) if (await sendFile(res, path.join(d, rel))) return;
-		send(res, 404, 'not found');
-	}
+async function handleAction(core: Core, req: IncomingMessage, res: ServerResponse): Promise<void> {
+	if (!isJson(req)) return send(res, 415, 'json only');
+	let raw: unknown = null;
+	try { raw = JSON.parse((await readBody(req)) ?? ''); } catch { /* stays null */ }
+	const action = parseAction(raw);
+	if (!action) return send(res, 400, 'bad action');
+	core.dispatch(action);
+	res.writeHead(204);
+	res.end();
+}
 
-	async function handleStatic(res: ServerResponse, rel: string): Promise<void> {
-		const file = safeJoin(o.staticDir, rel);
-		if (!file || !(await sendFile(res, file))) send(res, 404, 'not found');
-	}
+async function handleLogo(o: HubOptions, res: ServerResponse, name: string): Promise<void> {
+	const dirs = [path.join(o.dataDir, 'current'), path.join(o.staticDir, 'default')];
+	for (const d of dirs) if (await sendFile(res, path.join(d, 'logos', name))) return;
+	send(res, 404, 'not found');
+}
 
-	async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
-		const p = (req.url ?? '/').split('?')[0];
-		if (req.method === 'POST' && p === '/action') return handleAction(req, res);
-		if (req.method !== 'GET') return send(res, 404, 'not found');
-		if (p === '/events') return handleEvents(req, res);
-		if (p === '/state') return send(res, 200, JSON.stringify(state), 'application/json', true);
-		const page = p === '/bug' ? 'bug.html' : p === '/control' ? 'control.html' : null;
-		if (page) {
-			if (!(await sendFile(res, path.join(o.staticDir, page), true))) send(res, 404, 'not found');
-			return;
-		}
-		if (p === '/logos/home.png' || p === '/logos/away.png') return handleLogo(res, p.slice(7));
-		if (p.startsWith('/static/')) return handleStatic(res, p.slice(8));
-		send(res, 404, 'not found');
-	}
+async function handleStatic(o: HubOptions, res: ServerResponse, rel: string): Promise<void> {
+	const file = safeJoin(o.staticDir, rel);
+	if (!file || !(await sendFile(res, file))) send(res, 404, 'not found');
+}
 
-	async function loadInitial(): Promise<void> {
-		const saved = await loadState(o.dataDir);
-		state = saved ? restoreState(saved) : packToGame(DEFAULT_PACK);
-	}
+async function handlePage(o: HubOptions, res: ServerResponse, name: string): Promise<void> {
+	if (!(await sendFile(res, path.join(o.staticDir, name), true))) send(res, 404, 'not found');
+}
 
-	function listen(): Promise<number> {
-		const srv = http.createServer((req, res) => {
-			route(req, res).catch((err) => {
-				log('scorebug: request failed', err);
-				if (!res.headersSent) send(res, 500, 'error');
-				else res.end();
-			});
+async function route(o: HubOptions, core: Core, port: number, req: IncomingMessage, res: ServerResponse): Promise<void> {
+	if (guardRequest(req, port)) return send(res, 403, 'forbidden');
+	const p = (req.url ?? '/').split('?')[0];
+	if (req.method === 'POST' && p === '/action') return handleAction(core, req, res);
+	if (req.method !== 'GET') return send(res, 404, 'not found');
+	if (p === '/events') return core.broker.add(req, res, { kind: 'state', state: core.getState(), meta: core.fullMeta() });
+	if (p === '/state') return send(res, 200, JSON.stringify(core.getState()), 'application/json', true);
+	if (p === '/bug') return handlePage(o, res, 'bug.html');
+	if (p === '/control') return handlePage(o, res, 'control.html');
+	if (p === '/logos/home.png' || p === '/logos/away.png') return handleLogo(o, res, p.slice(7));
+	if (p.startsWith('/static/')) return handleStatic(o, res, p.slice(8));
+	send(res, 404, 'not found');
+}
+
+function listen(o: HubOptions, core: Core, log: Log): { srv: http.Server; port: Promise<number> } {
+	let bound = 0;
+	const srv = http.createServer((req, res) => {
+		route(o, core, bound, req, res).catch((err) => {
+			log('scorebug: request failed', err);
+			if (!res.headersSent) send(res, 500, 'error');
+			else res.end();
 		});
-		server = srv;
-		return new Promise((resolve, reject) => {
-			srv.once('error', reject);
-			srv.listen(o.port, '127.0.0.1', () => {
-				srv.off('error', reject);
-				resolve((srv.address() as { port: number }).port);
-			});
+	});
+	const port = new Promise<number>((resolve, reject) => {
+		srv.once('error', reject);
+		srv.listen(o.port, '127.0.0.1', () => {
+			srv.off('error', reject);
+			bound = (srv.address() as { port: number }).port;
+			resolve(bound);
 		});
-	}
+	});
+	return { srv, port };
+}
 
-	function startTimers(): void {
-		timers = [
-			setInterval(() => dispatch({ type: 'tick' }), TICK_MS),
-			setInterval(() => { if (state.clock.runningSince !== null) void save(); }, SAVE_MS),
-			setInterval(() => clients.forEach((c) => c.write(':\n\n')), PING_MS),
-		];
-	}
+function startTimers(core: Core, log: Log): NodeJS.Timeout[] {
+	return [
+		setInterval(() => {
+			try { core.dispatch({ type: 'tick' }); } catch (err) { log('scorebug: tick failed', err); }
+		}, TICK_MS),
+		setInterval(() => {
+			if (core.getState().clock.runningSince !== null) void core.saves.request();
+			else core.saves.flushIfDirty();
+		}, SAVE_MS),
+		setInterval(() => core.broker.ping(), PING_MS),
+	];
+}
+
+export function createHub(o: HubOptions): Hub {
+	const now = o.now ?? Date.now;
+	const log: Log = o.log ?? ((m, e) => console.error(m, e));
+	const core = createCore(o, now, log);
+	let server: http.Server | null = null;
+	let timers: NodeJS.Timeout[] = [];
 
 	async function start(): Promise<number> {
-		await loadInitial();
-		const port = await listen();
-		startTimers();
+		await core.load();
+		const l = listen(o, core, log);
+		server = l.srv;
+		const port = await l.port;
+		timers = startTimers(core, log);
 		return port;
 	}
 
 	async function stop(): Promise<void> {
 		timers.forEach(clearInterval);
 		timers = [];
-		clients.forEach((c) => c.end());
-		clients.clear();
+		core.broker.closeAll();
 		const srv = server;
 		server = null;
 		if (srv) await new Promise<void>((r) => { srv.close(() => r()); srv.closeAllConnections(); });
-		if (saving) await saving;
-		await save();
+		await core.saves.drain();
 	}
 
-	return { start, stop, dispatch, getState: () => state, onChange: (fn) => void listeners.push(fn) };
+	return { start, stop, dispatch: core.dispatch, getState: core.getState, onChange: core.onChange };
 }
