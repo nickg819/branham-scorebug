@@ -2,12 +2,24 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { parseGamePack, packToGame, DEFAULT_PACK, PACK_FOLDER } from '../../src/shared/gamepack';
 import { NFHS } from '../../src/shared/constants';
+import type { GamePack } from '../../src/shared/types';
 
-const clone = (): Record<string, any> => JSON.parse(JSON.stringify(DEFAULT_PACK));
+type Loose = Record<string, unknown>;
+const clone = (): GamePack => structuredClone(DEFAULT_PACK);
+// deliberately-invalid values are written through this untyped view
+const loose = (p: GamePack): Loose => p as unknown as Loose;
 
-function errorsFor(mutate: (p: Record<string, any>) => void): string[] {
+function setPath(obj: Loose, path: string, value: unknown): void {
+	const keys = path.split('.');
+	const last = keys.pop() as string;
+	const target = keys.reduce<Loose>((o, k) => o[k] as Loose, obj);
+	if (value === undefined) delete target[last];
+	else target[last] = value;
+}
+
+function errorsFor(path: string, value: unknown): string[] {
 	const p = clone();
-	mutate(p);
+	setPath(loose(p), path, value);
 	const r = parseGamePack(p);
 	if (r.ok) throw new Error('expected failure');
 	return r.errors;
@@ -33,10 +45,10 @@ describe('game pack', () => {
 
 	it('fills NFHS when rules are missing and fills partial rules', () => {
 		const p = clone();
-		delete p.rules;
+		delete (p as Partial<GamePack>).rules;
 		const r = parseGamePack(p);
 		expect(r.ok && r.pack.rules).toEqual(NFHS);
-		p.rules = { periods: 2, foulReset: 'half' };
+		setPath(loose(p), 'rules', { periods: 2, foulReset: 'half' });
 		const r2 = parseGamePack(p);
 		expect(r2.ok && r2.pack.rules).toEqual({ ...NFHS, periods: 2, foulReset: 'half' });
 	});
@@ -51,30 +63,31 @@ describe('game pack', () => {
 	});
 
 	it('rejects bad fields with specific messages', () => {
-		expect(errorsFor((p) => (p.teams.away.color = 'red'))).toContain('teams.away.color must be #rrggbb');
-		expect(errorsFor((p) => (p.teams.home.name = ''))).toContain('teams.home.name is required');
-		expect(errorsFor((p) => (p.teams.away.name = 'x'.repeat(31)))).toContain('teams.away.name is 30 characters at most');
-		expect(errorsFor((p) => (p.teams.away.short = 'TOOLONG'))).toContain('teams.away.short is 6 characters at most');
-		expect(errorsFor((p) => (p.rules = { periods: 9 }))).toContain('rules.periods must be 1-8');
-		expect(errorsFor((p) => (p.design = 'z'))).toContain('design must be b or c');
-		expect(errorsFor((p) => (p.version = 2))).toContain('version must be 1');
-		expect(errorsFor((p) => (p.teams.home.logo = 'x.png'))).toContain('teams.home.logo must be logos/home.png, logos/away.png or null');
+		expect(errorsFor('teams.away.color', 'red')).toContain('teams.away.color must be #rrggbb');
+		expect(errorsFor('teams.home.name', '')).toContain('teams.home.name is required');
+		expect(errorsFor('teams.away.name', 'x'.repeat(31))).toContain('teams.away.name is 30 characters at most');
+		expect(errorsFor('teams.away.short', 'TOOLONG')).toContain('teams.away.short is 6 characters at most');
+		expect(errorsFor('rules', { periods: 9 })).toContain('rules.periods must be 1-8');
+		expect(errorsFor('design', 'z')).toContain('design must be b or c');
+		expect(errorsFor('version', 2)).toContain('version must be 1');
+		expect(errorsFor('teams.home.logo', 'x.png')).toContain('teams.home.logo must be logos/home.png, logos/away.png or null');
 	});
 
 	it('rejects other bad fields', () => {
-		expect(errorsFor((p) => (p.sport = 'hockey'))).toContain('sport must be basketball');
-		expect(errorsFor((p) => (p.title = ''))).toContain('title is required');
-		expect(errorsFor((p) => (p.rules = { foulReset: 'game' }))).toContain('rules.foulReset must be quarter or half');
-		expect(errorsFor((p) => delete p.teams.home.short)).toContain('teams.home.short is required');
+		expect(errorsFor('sport', 'hockey')).toContain('sport must be basketball');
+		expect(errorsFor('title', '')).toContain('title is required');
+		expect(errorsFor('rules', { foulReset: 'game' })).toContain('rules.foulReset must be quarter or half');
+		expect(errorsFor('teams.home.short', undefined)).toContain('teams.home.short is required');
 	});
 
 	it('collects all errors and rejects non-objects', () => {
-		const errs = errorsFor((p) => {
-			p.version = 2;
-			p.design = 'z';
-			p.teams.away.color = 'red';
-		});
-		expect(errs.length).toBe(3);
+		const p = clone();
+		const l = loose(p);
+		setPath(l, 'version', 2);
+		setPath(l, 'design', 'z');
+		setPath(l, 'teams.away.color', 'red');
+		const r = parseGamePack(p);
+		expect(!r.ok && r.errors.length).toBe(3);
 		expect(parseGamePack(null).ok).toBe(false);
 		expect(parseGamePack('x').ok).toBe(false);
 	});
@@ -91,5 +104,16 @@ describe('game pack', () => {
 		expect(g.design).toBe('c');
 		expect(pack.pack.teams.home.logo).toBe('logos/home.png');
 		expect(g.rules).not.toBe(pack.pack.rules);
+	});
+
+	it('packToGame honors the named logo file, even cross-assigned', () => {
+		const p = clone();
+		p.teams.away.logo = 'logos/away.png';
+		p.teams.home.logo = 'logos/away.png';
+		const r = parseGamePack(p);
+		if (!r.ok) throw new Error('bad');
+		const g = packToGame(r.pack);
+		expect(g.teams.away.logo).toBe('/logos/away.png');
+		expect(g.teams.home.logo).toBe('/logos/away.png');
 	});
 });

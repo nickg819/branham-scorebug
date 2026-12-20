@@ -24,7 +24,7 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 const RANGES: Record<NumKey, [number, number]> = {
 	periods: [1, 8], periodMin: [1, 20], otMin: [1, 10], to60: [0, 9], to30: [0, 9], otTimeouts: [0, 3], bonusAt: [1, 20],
 };
-const LOGOS = ['logos/home.png', 'logos/away.png'];
+const LOGOS = ['logos/home.png', 'logos/away.png'] as const;
 
 function checkRules(raw: unknown, errors: string[]): Rules {
 	const src: Obj = isObj(raw) ? raw : {};
@@ -57,7 +57,8 @@ function checkColor(v: unknown, path: string, errors: string[]): string {
 
 function checkLogo(v: unknown, path: string, errors: string[]): PackTeamInfo['logo'] {
 	if (v === null || v === undefined) return null;
-	if (v === LOGOS[0] || v === LOGOS[1]) return v as PackTeamInfo['logo'];
+	const found = LOGOS.find((l) => l === v);
+	if (found) return found;
 	errors.push(`${path} must be logos/home.png, logos/away.png or null`);
 	return null;
 }
@@ -103,14 +104,14 @@ export function parseGamePack(raw: unknown): { ok: true; pack: GamePack } | { ok
 	return errors.length ? { ok: false, errors } : { ok: true, pack };
 }
 
-function hubLogo(logo: PackTeamInfo['logo'], side: Team): string | null {
-	return logo ? `/logos/${side}.png` : null;
+function hubLogo(logo: PackTeamInfo['logo']): string | null {
+	return logo ? `/${logo}` : null;
 }
 
 export function packToGame(pack: GamePack): GameState {
 	const teams = {
-		home: { ...pack.teams.home, logo: hubLogo(pack.teams.home.logo, 'home') },
-		away: { ...pack.teams.away, logo: hubLogo(pack.teams.away.logo, 'away') },
+		home: { ...pack.teams.home, logo: hubLogo(pack.teams.home.logo) },
+		away: { ...pack.teams.away, logo: hubLogo(pack.teams.away.logo) },
 	};
 	return freshGame({ ...pack.rules }, teams, pack.design);
 }
