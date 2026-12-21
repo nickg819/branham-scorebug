@@ -5,10 +5,10 @@ import { BACK, Timers, all, anim, must, quiet } from './anim';
 import { DESIGNS, type DesignSpec } from './designs';
 import { mountCallout } from './callout-name';
 import { buildCallout, floatPoints, playCallout } from './events';
-import { countUp, fitText, stopCount } from './fit';
+import { countUp, fitPlateNames, stopCount } from './fit';
 import { SKELETON, logoEl, pipsHTML } from './markup';
 import { Notes } from './note';
-import { TEAM_ORDER, sideOf } from './sides';
+import { TEAM_ORDER, nameIn, sideOf } from './sides';
 import { baseballBug } from './baseball/bug';
 import { footballBug } from './football/bug';
 import { SoccerBug } from './soccer/bug';
@@ -107,7 +107,7 @@ export class Bug implements ScoreBug {
 			const t = teams[team];
 			this.root.style.setProperty(`--${team}`, t.color);
 			this.root.style.setProperty(`--${team}-dark`, t.dark);
-			this.teamEl(team, '.name').textContent = t.name;
+			this.teamEl(team, '.name').textContent = nameIn(this.d.id, t);
 			this.teamEl(team, '.logo').replaceWith(logoEl(t, this.logoVersion));
 		});
 		this.fitNames();
@@ -115,7 +115,7 @@ export class Bug implements ScoreBug {
 	}
 
 	private fitNames(): void {
-		all('.name', this.root).forEach((el) => fitText(el, this.d.nameMin));
+		fitPlateNames(this.root);
 	}
 
 	private cancelAnimations(): void {

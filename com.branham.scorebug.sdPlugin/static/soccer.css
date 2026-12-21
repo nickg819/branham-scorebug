@@ -29,77 +29,48 @@
 /* Goal callout: covers the bug; the scoreboard under it fades (bug.css) so no edge or logo peeks out */
 .bug.soccer .callout .shine { position: absolute; top: 0; bottom: 0; width: 38%; left: 0; transform: translateX(-120%);
   background: linear-gradient(100deg, transparent, rgba(255,255,255,.38), transparent); }
-.bug.soccer .callout .shape { overflow: hidden; gap: .4em; background: linear-gradient(100deg, var(--td), var(--tc) 60%);
+.bug.soccer .callout .shape { overflow: hidden; background: linear-gradient(100deg, var(--td), var(--tc) 60%);
   box-shadow: 0 8px 22px rgba(0,0,0,.45); }
-.bug.soccer .callout .ring { flex: none; }
-.bug.soccer .callout .words { display: flex; align-items: baseline; gap: .4em; line-height: 1; }
-.bug.soccer .callout .big { display: flex; font-size: 1.5em; letter-spacing: .04em; }
-.bug.soccer .callout .big b { display: block; font-weight: 800; }
-.bug.soccer .callout .who { color: #fff; letter-spacing: .04em; }
 
 /* ---------- B: compact corner box (away row on top, home row below; clock cell at the box's end) ---------- */
-.bug.soccer.b { display: grid; }
-.bug.soccer .b-box { justify-self: start; box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 8px 22px rgba(0,0,0,.45); }
-.bug.soccer .b-rows { width: auto; min-width: 262px; }
+.bug.soccer .b-box { box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 8px 22px rgba(0,0,0,.45); }
 .bug.soccer .b-row { height: 56px; transition: height .32s cubic-bezier(.2,.8,.2,1); }
 .bug.soccer.pk-on .b-row { height: 74px; }
-.bug.soccer .b-row .chip { width: 62px; background: none; }
-.bug.soccer .b-row .logo { width: 44px; height: 44px; }
-.bug.soccer .b-row .logo.mono b { font-size: 18px; }
-.bug.soccer .b-row .mid { flex: 1 0 auto; min-width: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; padding: 0 14px 0 4px; }
+.bug.soccer .b-row .chip { background: none; }
+.bug.soccer .b-row .mid { flex: 1 0 auto; min-width: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; }
 .bug.soccer .b-row .l1 { display: flex; align-items: center; gap: 10px; }
 /* No underline under the short name (no two-color lines); the bottom padding keeps the row's height */
-.bug.soccer .b-row .name { position: relative; flex: none; min-width: auto; overflow: visible; font-size: 32px; font-weight: 700; letter-spacing: 1.5px;
-  line-height: 1; padding-bottom: 7px; margin-top: 7px; }
+.bug.soccer .b-row .name { position: relative; flex: none; min-width: auto; overflow: visible; padding-bottom: 7px; margin-top: 7px; }
 .bug.soccer .b-row .cards { display: flex; gap: 4px; }
 .bug.soccer .b-row .rc { width: 13px; height: 18px; }
-.bug.soccer .b-row .score { width: 66px; font-size: 42px; background: var(--paper); color: var(--ink); }
+.bug.soccer .b-row .score { background: var(--paper); color: var(--ink); }
 .bug.soccer .b-row.bottom .score { box-shadow: inset 0 1px 0 rgba(14,15,19,.16); }
-.bug.soccer .b-side { position: relative; z-index: 1; width: 112px; background: var(--clock); color: #fff; gap: 3px; padding: 0 6px; }
-.bug.soccer .b-side .per { font-size: 20px; color: #b8bac4; letter-spacing: 1px; white-space: nowrap; }
+.bug.soccer .b-side { position: relative; z-index: 1; background: var(--clock); color: #fff; }
+.bug.soccer .b-side .per { color: #b8bac4; letter-spacing: 1px; white-space: nowrap; }
 .bug.soccer .b-side .per:empty { display: none; }
-.bug.soccer .b-side .time { max-width: 100%; overflow: hidden; text-align: center; font-size: 42px; line-height: 1.1; white-space: nowrap; }
+.bug.soccer .b-side .time { max-width: 100%; overflow: hidden; text-align: center; line-height: 1.1; white-space: nowrap; }
 .bug.soccer .b-side.brk .time { font-size: 28px; letter-spacing: 1.5px; }
 /* Shootout total: a small cell beside each score that opens during PKs, so "1 | 4" reads as goals, then kicks made */
 .bug.soccer .b-row .pkt { width: 0; overflow: hidden; align-self: stretch; display: grid; place-items: center; background: #cfd1d8; color: var(--ink);
   font-size: 28px; font-weight: 800; transition: width .32s cubic-bezier(.2,.8,.2,1); }
 .bug.soccer.pk-on .b-row .pkt { width: 38px; }
 .bug.soccer .b-row.bottom .pkt { box-shadow: inset 0 1px 0 rgba(14,15,19,.16); }
-.bug.soccer .b-info { width: auto; gap: 0; white-space: nowrap; }
+.bug.soccer .b-info { gap: 0; }
 .bug.soccer .b-info.team { background: linear-gradient(100deg, var(--sd), var(--sc) 70%); color: #fff; padding-bottom: 3px;
   box-shadow: 0 6px 16px rgba(0,0,0,.35); }
-.bug.soccer.b .callout { font-size: 40px; }
-.bug.soccer.b .callout .shape { justify-content: flex-start; padding-left: 24px; gap: 20px; }
-.bug.soccer.b .callout .words { flex-direction: column; align-items: flex-start; gap: 4px; }
-.bug.soccer.b .callout .who { font-size: 28px; }
 
-/* ---------- C: angled bottom-center plates (away left, home right), slimmer than basketball ---------- */
-.bug.soccer .c-plate { --plate-logo: 78px; width: 552px; height: 62px; border-bottom-width: 5px; }
-.bug.soccer .c-plate > .in { padding: 0 24px; }
-.bug.soccer .c-plate.left > .in { padding-right: 50px; }
-.bug.soccer .c-plate.right > .in { padding-left: 50px; }
-.bug.soccer .c-plate .logo { margin-top: -22px; } /* both logos break out above the plate */
-.bug.soccer .c-plate .logo.mono b { font-size: 30px; }
-.bug.soccer .c-plate .name { font-size: 34px; }
-.bug.soccer .c-plate .score { font-size: 52px; min-width: 64px; }
+/* ---------- C: angled bottom-center plates (away left, home right) ---------- */
+.bug.soccer .c-plate { width: 582px; } /* room for the shootout total beside EVERGREEN VALLEY */
 .bug.soccer .c-plate .pkt { display: none; flex: none; width: 36px; height: 36px; place-items: center; border-radius: 2px; background: #fff; color: var(--ink);
   font-size: 26px; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
 .bug.soccer.pk-on .c-plate .pkt { display: grid; }
-.bug.soccer.pk-on .c-plate .in { gap: 10px; }
-.bug.soccer.pk-on .c-plate.left .logo { margin-right: 6px; }
-.bug.soccer.pk-on .c-plate.right .logo { margin-left: 6px; }
 /* Row under the plates: red cards, and the shootout kicks during PKs, on a thin dark strip that follows the plate slant.
    It drops out from under the plate only when it has something to show. */
-.bug.soccer .c-meta { height: 30px; gap: 14px; padding: 0 12px; clip-path: inset(0 -20px 100% -20px); transition: clip-path .32s cubic-bezier(.2,.8,.2,1); }
+.bug.soccer .c-meta { clip-path: inset(0 -20px 100% -20px); transition: clip-path .32s cubic-bezier(.2,.8,.2,1); }
 .bug.soccer .c-meta.on { clip-path: inset(0 -20px -10px -20px); }
 .bug.soccer .c-meta .cards { display: flex; gap: 5px; }
 .bug.soccer .c-meta .rc { width: 15px; height: 21px; }
-.bug.soccer .c-center { width: 196px; height: 84px; background: var(--clock); padding: 0 26px; }
-.bug.soccer .c-center .per { font-size: 20px; }
+.bug.soccer .c-center { background: var(--clock); padding: 0 26px; }
 .bug.soccer .c-center .per:empty { display: none; }
-.bug.soccer .c-center .time { max-width: 100%; overflow: hidden; text-align: center; font-size: 48px; line-height: 1.05; white-space: nowrap; }
+.bug.soccer .c-center .time { max-width: 100%; overflow: hidden; text-align: center; line-height: 1.05; white-space: nowrap; }
 .bug.soccer .c-center.brk .time { font-size: 34px; letter-spacing: 1.5px; }
-/* Note bar: spans the tops of the slimmer plates; the logos and names slide out while it is up */
-.bug.soccer .c-note { bottom: 62px; }
-.bug.soccer.c .callout { --ring: 1.7em; height: 84px; font-size: 42px; }
-.bug.soccer.c .callout .shape { clip-path: polygon(23px 0, calc(100% - 23px) 0, 100% 100%, 0 100%); }

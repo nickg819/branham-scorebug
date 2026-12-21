@@ -35,67 +35,75 @@
 .bug.callout-up .b-box > :not(.callout), .bug.callout-up .c-row > :not(.callout),
 .bug.callout-up .b-info, .bug.callout-up .c-banner { opacity: 0; }
 .bug.callout-up .b-box { box-shadow: none; }
-.callout .shape { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 18px;
+.callout .shape { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .4em;
   color: #fff; font-weight: 800; white-space: nowrap; }
-.callout .big { font-size: 1.45em; line-height: 1; }
-.callout .ring { width: var(--ring); height: var(--ring); border-radius: 50%; border: 4px solid #fff; display: grid; place-items: center;
+.callout .words { display: flex; align-items: baseline; gap: .4em; line-height: 1; }
+.callout .big { display: flex; font-size: 1.5em; letter-spacing: .04em; }
+.callout .big b { display: block; font-weight: 800; }
+.callout .who { letter-spacing: .04em; }
+.callout .ring { flex: none; width: var(--ring); height: var(--ring); border-radius: 50%; border: 4px solid #fff; display: grid; place-items: center;
   background: rgba(0,0,0,.25); box-shadow: 0 2px 8px rgba(0,0,0,.35); }
 .callout .logo { height: 1.3em; width: 1.3em; }
 /* a logo has its own circle: it fills the ring and tucks under its inner edge, so only one ring shows. The radius trims square logos from older packs */
 .callout img.logo { height: calc(var(--ring) - 6px); width: calc(var(--ring) - 6px); margin: -1px; border-radius: 50%; filter: none; }
 .callout .logo.mono b { font-size: .4em; }
 
+/* Type sizes, margins and padding below are the standard for every sport. A sport file sets only what is its own. */
+
 /* ---------- B: compact corner box (away row on top, home row below) ---------- */
-.b { left: 64px; top: 52px; }
-.b-box { position: relative; display: flex; border-radius: 4px; box-shadow: 0 8px 22px rgba(0,0,0,.45); }
-.b-rows { width: 410px; background: rgba(14,15,19,.9); border-radius: 4px 0 0 4px; }
+.b { left: 64px; top: 52px; display: grid; }
+.b-box { position: relative; justify-self: start; display: flex; border-radius: 4px; box-shadow: 0 8px 22px rgba(0,0,0,.45); }
+.b-rows { min-width: 262px; background: rgba(14,15,19,.9); border-radius: 4px 0 0 4px; }
 .b-row { position: relative; display: flex; align-items: center; height: 66px; }
 .b-row + .b-row { border-top: 1px solid rgba(255,255,255,.1); }
-.b-row .chip { width: 72px; align-self: stretch; display: grid; place-items: center; background: linear-gradient(135deg, var(--tc), var(--td)); }
+.b-row .chip { width: 62px; align-self: stretch; display: grid; place-items: center; background: linear-gradient(135deg, var(--tc), var(--td)); }
 .b-row.top .chip { border-top-left-radius: 4px; }
 .b-row.bottom .chip { border-bottom-left-radius: 4px; }
-.b-row .logo { width: 52px; height: 52px; }
-.b-row .logo.mono b { font-size: 21px; }
-.b-row .mid { flex: 1; min-width: 0; padding-left: 14px; }
+.b-row .logo { width: 44px; height: 44px; }
+.b-row .logo.mono b { font-size: 18px; }
+.b-row .mid { flex: 1; min-width: 0; padding: 0 14px 0 13px; } /* 22px from logo to name */
 .b-row .title { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.b-row .name { flex: 0 1 auto; min-width: 0; overflow: hidden; font-size: 33px; font-weight: 700; letter-spacing: 1px; line-height: 1; }
+.b-row .name { flex: 0 1 auto; min-width: 0; overflow: hidden; font-size: 32px; font-weight: 700; letter-spacing: 1.5px; line-height: 1; }
 /* Bonus in B: a small gold box with a black B after the name (user request; the prototype had a BONUS tab beside
-   the box). It always holds its space, so long names shrink to fit with it included. */
+   the box). It always holds its space, so the box keeps its width. */
 .b-row .bonus-b { flex: none; width: 28px; height: 28px; border-radius: 3px; display: grid; place-items: center; background: var(--bonus);
   color: var(--ink); font-size: 23px; font-weight: 800; line-height: 1; opacity: 0; transition: opacity .35s cubic-bezier(.2,.8,.2,1); }
 .b-row .bonus-b.on { opacity: 1; }
 .b-row .meta { display: flex; align-items: center; gap: 10px; margin-top: 5px; }
 .b-row .pips i { width: 15px; height: 4px; }
 .b-row .fouls, .b-row .tol { font-size: 15px; }
-.b-row .score { position: relative; width: 82px; align-self: stretch; display: grid; place-items: center; font-size: 46px; font-weight: 800; background: var(--tc); }
-.b-side { width: 118px; border-radius: 0 4px 4px 0; background: #f4f4f6; color: var(--ink); display: flex; flex-direction: column;
+.b-row .fouls { min-width: 57px; } /* two digits, so the box keeps its width */
+.b-row .score { position: relative; width: 66px; align-self: stretch; display: grid; place-items: center; font-size: 42px; font-weight: 800; background: var(--tc); }
+.b-side { width: 112px; padding: 0 6px; gap: 3px; border-radius: 0 4px 4px 0; background: #f4f4f6; color: var(--ink); display: flex; flex-direction: column;
   align-items: center; justify-content: center; }
-.b-side .per { font-size: 25px; font-weight: 700; color: #555a66; }
-.b-side .time { font-size: 46px; font-weight: 800; line-height: 1; }
-.b-info { margin-top: 6px; width: 528px; height: 38px; display: flex; align-items: center; padding: 0 16px; gap: 12px;
+.b-side .per { font-size: 20px; font-weight: 700; color: #555a66; }
+.b-side .time { font-size: 42px; font-weight: 800; line-height: 1; }
+.b-info { margin-top: 6px; white-space: nowrap; height: 38px; display: flex; align-items: center; padding: 0 16px; gap: 12px;
   background: #fff; color: var(--ink); font-size: 23px; font-weight: 800; letter-spacing: 1.5px; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
 .b-info .dot { width: 14px; height: 14px; border-radius: 2px; }
-.b .callout { inset: 0; font-size: 54px; }
-.b .callout .shape { border-radius: 4px; }
+.b .callout { inset: 0; font-size: 40px; }
+.b .callout .shape { border-radius: 4px; justify-content: flex-start; padding-left: 24px; gap: 20px; }
+.b .callout .words { flex-direction: column; align-items: flex-start; gap: 4px; }
+.b .callout .who { font-size: 28px; }
 
 /* ---------- C: angled bottom-center, mirrored plates (away left, home right) ---------- */
 .c { left: 50%; bottom: 60px; transform: translateX(-50%); }
 .c-row { position: relative; display: flex; align-items: flex-end; }
 .c-slot { position: relative; z-index: 1; } /* plates and logos stand in front of the note bar */
-.c-plate { --plate-logo: 96px; position: relative; width: 606px; height: 78px; box-shadow: 0 8px 22px rgba(0,0,0,.45); border-bottom: 7px solid transparent; }
+.c-plate { --plate-logo: 78px; position: relative; width: 524px; height: 62px; box-shadow: 0 8px 22px rgba(0,0,0,.45); border-bottom: 5px solid transparent; }
 .c-plate.left { transform: skewX(-14deg); background: linear-gradient(100deg, var(--td), var(--tc) 70%); }
 .c-plate.right { transform: skewX(14deg); background: linear-gradient(260deg, var(--td), var(--tc) 70%); }
 .c-plate.left, .c-plate.right { background-origin: border-box; } /* the plate color fills its bottom border too */
-.c-plate > .in { position: relative; z-index: 1; display: flex; align-items: center; height: 100%; padding: 0 28px; gap: 22px; }
-.c-plate.left > .in { transform: skewX(14deg); padding-right: 52px; }
-.c-plate.right > .in { transform: skewX(-14deg); flex-direction: row-reverse; padding-left: 52px; }
-.c-plate .logo { width: var(--plate-logo); height: var(--plate-logo); margin-top: -26px; } /* both logos break out above the plate */
-.c-plate .logo.mono b { font-size: 36px; }
-.c-plate .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 40px; font-weight: 700; letter-spacing: 1.5px; color: #fff; }
+.c-plate > .in { position: relative; z-index: 1; display: flex; align-items: center; height: 100%; padding: 0 24px; gap: 22px; }
+.c-plate.left > .in { transform: skewX(14deg); padding-right: 50px; }
+.c-plate.right > .in { transform: skewX(-14deg); flex-direction: row-reverse; padding-left: 50px; }
+.c-plate .logo { width: var(--plate-logo); height: var(--plate-logo); margin-top: -22px; } /* both logos break out above the plate */
+.c-plate .logo.mono b { font-size: 30px; }
+.c-plate .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 34px; font-weight: 700; letter-spacing: 1.5px; color: #fff; }
 .c-plate.left .name { text-align: right; } /* names sit beside the score */
-.c-plate .score { position: relative; font-size: 62px; font-weight: 800; color: #fff; min-width: 80px; text-align: center; }
+.c-plate .score { position: relative; font-size: 52px; font-weight: 800; color: #fff; min-width: 64px; text-align: center; }
 /* The padding holds the dark strip behind the row; offsets keep the text where it was. */
-.c-meta { position: absolute; bottom: -31px; display: flex; align-items: center; gap: 12px; padding: 4px 10px; isolation: isolate;
+.c-meta { position: absolute; bottom: -31px; height: 30px; display: flex; align-items: center; gap: 14px; padding: 0 12px; isolation: isolate;
   color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
 .c-meta::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(10,12,20,.78); }
 .c-slot.left .c-meta { left: 30px; }
@@ -105,19 +113,19 @@
 .c-meta .pips i { width: 24px; height: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.7); }
 .c-tab { position: absolute; z-index: 5; top: -38px; padding: 4px 14px; background: var(--bonus); color: var(--ink);
   font-size: 21px; font-weight: 800; letter-spacing: 2px; }
-.c-slot.left .c-tab { left: 140px; }
-.c-slot.right .c-tab { right: 140px; }
-.c-center { position: relative; z-index: 3; width: 214px; height: 100px; margin: 0 -40px; background: #0f1015;
+.c-slot.left .c-tab { left: 118px; }
+.c-slot.right .c-tab { right: 118px; }
+.c-center { position: relative; z-index: 3; width: 196px; height: 84px; margin: 0 -40px; background: #0f1015;
   clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; }
-.c-center .per { font-size: 24px; font-weight: 700; color: #b8bac4; letter-spacing: 1px; }
-.c-center .time { font-size: 58px; font-weight: 800; line-height: 1; }
-/* Event cell: sits on top of the clock block and continues its slant (12% of 214px per 100px of height) */
-.c-event { position: absolute; z-index: 2; left: 50%; bottom: 100px; width: 163px; height: 44px; transform: translateX(-50%);
-  clip-path: polygon(6.5% 0, 93.5% 0, 100% 100%, 0 100%); pointer-events: none; transition: bottom .36s ease-in-out .2s; }
+.c-center .per { font-size: 20px; font-weight: 700; color: #b8bac4; letter-spacing: 1px; }
+.c-center .time { font-size: 48px; font-weight: 800; line-height: 1; }
+/* Event cell: sits on top of the clock block and continues its slant (12% of 196px per 84px of height) */
+.c-event { position: absolute; z-index: 2; left: 50%; bottom: 84px; width: 149px; height: 40px; transform: translateX(-50%);
+  clip-path: polygon(7.5% 0, 92.5% 0, 100% 100%, 0 100%); pointer-events: none; transition: bottom .36s ease-in-out .2s; }
 .c.note-up .c-event { transition-delay: 0s; }
 /* Note bar: spans the tops of both plates and continues their slant (14deg, so 12.5px in over its 50px height).
    The clock block (z-index 3) stands in front of its lower edge, so the text sits in the band above the clock. */
-.c-note { position: absolute; z-index: 0; left: 10px; right: 10px; bottom: 78px; height: 50px; pointer-events: none;
+.c-note { position: absolute; z-index: 0; left: 10px; right: 10px; bottom: 62px; height: 50px; pointer-events: none;
   clip-path: polygon(12.5px 0, calc(100% - 12.5px) 0, 100% 100%, 0 100%); }
 .c-note .in { position: absolute; inset: 0; background: #111318; padding-top: 3px; transform: translateY(101%);
   transition: transform .36s ease-in-out .2s; }
@@ -129,7 +137,7 @@
   font-weight: 800; letter-spacing: 3px; color: #fff; white-space: nowrap; opacity: 0; transition: opacity .36s ease-in-out; }
 .c.note-up .c-note .in { transform: none; }
 .c.note-up .c-note .txt { opacity: 1; transition-delay: .45s; }
-/* While the note bar is up the logos slide out to straddle the plate ends (about a third over the edge), the names follow,
+/* While the note bar is up the logos slide out to straddle the plate ends (about a third over the edge), the names stay,
    and the tabs above lift clear of the bar. */
 .c-plate .logo { transition: translate .36s ease-in-out .45s; }
 .c.note-up .c-plate .logo { transition-delay: 0s; }
@@ -138,13 +146,13 @@
 .c.note-up .c-plate.right .logo { translate: calc(var(--plate-logo) * 2 / 3 - 2px) 0; }
 .c-tab { transition: clip-path .32s cubic-bezier(.2,.8,.2,1), translate .36s ease-in-out .2s; }
 .c.note-up .c-tab { translate: 0 -50px; transition-delay: 0s, 0s; }
-.c.note-up .c-event { bottom: 128px; }
+.c.note-up .c-event { bottom: 112px; }
 .c-banner { transition: clip-path .32s cubic-bezier(.2,.8,.2,1), bottom .36s ease-in-out .2s, opacity .18s ease; }
-.c.note-up .c-banner { bottom: 182px; transition-delay: 0s; }
+.c.note-up .c-banner { bottom: 162px; transition-delay: 0s; }
 .c-event .fill { height: 100%; display: flex; align-items: center; justify-content: center; background: var(--ev, #fff); color: #fff;
   font-size: 26px; font-weight: 800; letter-spacing: 3px; transform: translateY(100%); transition: transform .36s ease-in-out; }
 .c-event.on .fill { transform: none; }
-.c-banner { position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); white-space: nowrap; background: #fff; color: var(--ink);
+.c-banner { position: absolute; left: 50%; bottom: 104px; transform: translateX(-50%); white-space: nowrap; background: #fff; color: var(--ink);
   font-size: 30px; font-weight: 800; letter-spacing: 3px; padding: 8px 34px; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
-.c .callout { --ring: 86px; left: -14px; right: -14px; bottom: 0; height: 100px; font-size: 60px; }
-.c .callout .shape { clip-path: polygon(25px 0, calc(100% - 25px) 0, 100% 100%, 0 100%); }
+.c .callout { left: -14px; right: -14px; bottom: 0; height: 84px; font-size: 42px; }
+.c .callout .shape { clip-path: polygon(23px 0, calc(100% - 23px) 0, 100% 100%, 0 100%); }
