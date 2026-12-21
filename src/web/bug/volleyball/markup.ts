@@ -6,7 +6,7 @@ import { TEAM_ORDER, sideOf } from '../sides';
 // where both match. Team text and logos are filled in by the VolleyballBug. B rows show the short name, C plates the full name.
 const FX = '<div class="fx"><i class="flash"></i><i class="shine"></i></div>';
 
-// the serving team's drawn ball; every row holds its space, so the serve never moves a name
+// the serving team's drawn ball; every row holds its space, so the serve never moves a name; on a C plate that space is on the logo side
 const SERVE = `<span class="srv"><svg class="ball" viewBox="0 0 24 24" aria-hidden="true">
     <circle cx="12" cy="12" r="10.6" fill="#fff" stroke="#0e0f13" stroke-width="1.5"/>
     <path d="M12 12C12.6 7.6 11.4 4.2 8.6 1.9M12 12C8.2 13.7 5.6 16.4 4.6 19.8M12 12C15.9 14.6 19.2 15 22.2 14.2M12.3 1.5C16.2 4.6 17.6 8.6 16.9 13.4M2 9.6C5.6 9.2 9 10.1 12 12M13.8 22.3C11.4 19.2 10.4 15.7 12 12"
@@ -24,8 +24,8 @@ function bRow(team: Team): string {
 function cSlot(team: Team): string {
 	const side = sideOf('c', team);
 	return `<div class="c-slot ${side}" data-team="${team}"><span class="c-tab tab"></span>
-    <div class="c-plate ${side}"><div class="in"><i class="logo"></i><span class="name"></span>
-      ${SERVE}<span class="sw num"></span><span class="score num"></span></div>${FX}</div>
+    <div class="c-plate ${side}"><div class="in"><i class="logo"></i>${SERVE}
+      <span class="name"></span><span class="sw num"></span><span class="score num"></span></div>${FX}</div>
     <div class="c-meta"><span class="pips"></span><span class="lab">TIMEOUTS</span></div></div>`;
 }
 

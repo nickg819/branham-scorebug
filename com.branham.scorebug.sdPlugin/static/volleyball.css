@@ -4,7 +4,7 @@
 
 .bug.volleyball { --clock: #0f1015; --paper: #f4f4f6; --card-yellow: #f7d117; --card-red: #e0262f; }
 
-/* Serving team: a drawn volleyball beside the score. Only the server's ball shows. */
+/* Serving team: a drawn volleyball. Only the server's ball shows. */
 .bug.volleyball .srv { flex: none; display: grid; place-items: center; }
 .bug.volleyball .ball { display: block; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); transform: scale(0); transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
 .bug.volleyball .srv.on .ball { transform: none; }
