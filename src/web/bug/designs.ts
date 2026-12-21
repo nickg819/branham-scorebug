@@ -5,7 +5,6 @@ import type { Side } from './sides';
 export interface DesignSpec {
 	id: Design;
 	perLong: boolean;
-	nameMin: number; // fitText floor; B goes lower to make room for its bonus box
 	calloutHost: string;
 	strip: string;
 	floatBeside: boolean;
@@ -24,7 +23,7 @@ const C_REVEAL: Record<'left' | 'right', Keyframe[]> = {
 const C_PLATES = ['left', 'right'] as const;
 
 const B_SPEC: DesignSpec = {
-	id: 'b', perLong: false, nameMin: 18, calloutHost: '.b-box', strip: '.b-info', floatBeside: true, eventCell: null, noteBar: null,
+	id: 'b', perLong: false, calloutHost: '.b-box', strip: '.b-info', floatBeside: true, eventCell: null, noteBar: null,
 	bonusSel: (side) => `.b-row.${side} .bonus-b`,
 	enter(root) {
 		anim(must('.b-box', root), [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 -200px 0 0)' }], { duration: 560 });
@@ -39,7 +38,7 @@ const B_SPEC: DesignSpec = {
 };
 
 const C_SPEC: DesignSpec = {
-	id: 'c', perLong: true, nameMin: 19, calloutHost: '.c-row', strip: '.c-banner', floatBeside: false, eventCell: '.c-event', noteBar: '.c-note',
+	id: 'c', perLong: true, calloutHost: '.c-row', strip: '.c-banner', floatBeside: false, eventCell: '.c-event', noteBar: '.c-note',
 	bonusSel: (side) => `.c-slot.${side} .c-tab`,
 	enter(root) {
 		anim(must('.c-center', root), [{ transform: 'translateY(130%)' }, { transform: 'none' }], { duration: 460, easing: BACK });

@@ -1,14 +1,14 @@
 import { NOTE_UP_MS } from '../../shared/constants';
 import { inBonus, other, periodLabel, shownClock } from '../../shared/rules';
 import type { Design, GameEvent, GameState, BasketballState, Sport, Team, TeamInfo, TimeoutKind } from '../../shared/types';
-import { BACK, Timers, all, anim, must, quiet } from './anim';
+import { BACK, Held, Timers, all, anim, must, quiet } from './anim';
 import { DESIGNS, type DesignSpec } from './designs';
 import { mountCallout } from './callout-name';
 import { buildCallout, floatPoints, playCallout } from './events';
-import { countUp, fitText, stopCount } from './fit';
+import { countUp, fitPlateNames, stopCount } from './fit';
 import { SKELETON, logoEl, pipsHTML } from './markup';
 import { Notes } from './note';
-import { TEAM_ORDER, sideOf } from './sides';
+import { TEAM_ORDER, nameIn, sideOf } from './sides';
 import { baseballBug } from './baseball/bug';
 import { footballBug } from './football/bug';
 import { SoccerBug } from './soccer/bug';
@@ -46,6 +46,7 @@ export class Bug implements ScoreBug {
 	private shown: Partial<Record<Team, number>> = {};
 	private pips: Partial<Record<Team, string>> = {};
 	private live = false;
+	private readonly leaving = new Held();
 
 	constructor(readonly root: HTMLElement, design: Design) {
 		this.design = design;
@@ -107,7 +108,7 @@ export class Bug implements ScoreBug {
 			const t = teams[team];
 			this.root.style.setProperty(`--${team}`, t.color);
 			this.root.style.setProperty(`--${team}-dark`, t.dark);
-			this.teamEl(team, '.name').textContent = t.name;
+			this.teamEl(team, '.name').textContent = nameIn(this.d.id, t);
 			this.teamEl(team, '.logo').replaceWith(logoEl(t, this.logoVersion));
 		});
 		this.fitNames();
@@ -115,10 +116,11 @@ export class Bug implements ScoreBug {
 	}
 
 	private fitNames(): void {
-		all('.name', this.root).forEach((el) => fitText(el, this.d.nameMin));
+		fitPlateNames(this.root);
 	}
 
 	private cancelAnimations(): void {
+		this.leaving.cancel();
 		this.root.getAnimations({ subtree: true }).forEach((a) => a.cancel());
 	}
 
@@ -175,7 +177,9 @@ export class Bug implements ScoreBug {
 		this.live = false;
 		this.clearCallout();
 		this.notes.reset();
-		quiet(this.d.exit(this.root).finished.then(() => {
+		const out = this.d.exit(this.root);
+		this.leaving.keep(this.root);
+		quiet(out.finished.then(() => {
 			if (!this.s?.visible) this.root.style.visibility = 'hidden';
 		}));
 	}

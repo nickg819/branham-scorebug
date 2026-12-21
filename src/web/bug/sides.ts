@@ -1,4 +1,4 @@
-import type { Design, Team } from '../../shared/types';
+import type { Design, Team, TeamInfo } from '../../shared/types';
 
 export type Side = 'left' | 'right' | 'top' | 'bottom';
 
@@ -12,6 +12,9 @@ export const SIDES: Record<Design, Record<Team, Side>> = {
 export const TEAM_ORDER: readonly Team[] = ['away', 'home'];
 
 export const sideOf = (design: Design, team: Team): Side => SIDES[design][team];
+
+// B shows short names in a box that grows to hold them; C shows full names
+export const nameIn = (design: Design, t: TeamInfo): string => (design === 'b' ? t.short : t.name);
 
 // note bar sweep origin: the side of the team it is about, or 'none'
 export const noteSide = (design: Design, team: Team | null): Side | 'none' => (team ? sideOf(design, team) : 'none');

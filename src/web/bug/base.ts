@@ -1,9 +1,9 @@
 import type { CoreState, Design, GameEvent, GameState, Sport, Team, TeamInfo } from '../../shared/types';
-import { BACK, Timers, all, anim, must, quiet } from './anim';
+import { BACK, Held, Timers, all, anim, must, quiet } from './anim';
 import type { ScoreBug } from './bug';
 import { countUp, stopCount } from './fit';
 import { logoEl } from './markup';
-import { TEAM_ORDER } from './sides';
+import { TEAM_ORDER, nameIn } from './sides';
 import { StripNotes } from './strip-notes';
 import { mountCallout } from './callout-name';
 import { type CalloutTiming, buildWordCallout, playWordCallout } from './word-callout';
@@ -49,6 +49,7 @@ export abstract class BugBase<S extends CoreState> implements ScoreBug {
 	private noteKey = '';
 	private logoVersion = '';
 	private live = false;
+	private readonly leaving = new Held();
 	private landing = false;
 
 	constructor(readonly root: HTMLElement, design: Design, private readonly parts: BugParts) {
@@ -69,7 +70,7 @@ export abstract class BugBase<S extends CoreState> implements ScoreBug {
 
 	// the team's name as the bug writes it
 	protected nameFor(t: TeamInfo): string {
-		return t.name;
+		return nameIn(this.design, t);
 	}
 
 	// takes the state: teams and logos when they change, the note bar when the operator's note changes
@@ -173,6 +174,7 @@ export abstract class BugBase<S extends CoreState> implements ScoreBug {
 	abstract play(e: GameEvent, s: GameState): void;
 
 	private cancelAnimations(): void {
+		this.leaving.cancel();
 		this.root.getAnimations({ subtree: true }).forEach((a) => a.cancel());
 	}
 
@@ -218,7 +220,9 @@ export abstract class BugBase<S extends CoreState> implements ScoreBug {
 		this.live = false;
 		this.clearCallout();
 		this.notes.reset();
-		quiet(this.parts.spec.exit(this.root).finished.then(() => {
+		const out = this.parts.spec.exit(this.root);
+		this.leaving.keep(this.root);
+		quiet(out.finished.then(() => {
 			if (!this.s?.visible) this.root.style.visibility = 'hidden';
 		}));
 	}

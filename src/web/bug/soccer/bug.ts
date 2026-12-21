@@ -1,10 +1,10 @@
 import { NOTE_UP_MS } from '../../../shared/constants';
 import { leader, made, periodOf } from '../../../shared/soccer/rules';
 import { clockView, isCorrection, pkSlotClasses } from '../../../shared/soccer/view';
-import type { Design, GameEvent, GameState, SoccerState, Team, TeamInfo } from '../../../shared/types';
+import type { Design, GameEvent, GameState, SoccerState, Team } from '../../../shared/types';
 import { BACK, all, anim, must } from '../anim';
 import { BugBase } from '../base';
-import { fitText } from '../fit';
+import { fitPlateNames, fitText } from '../fit';
 import { TEAM_ORDER } from '../sides';
 import { GOAL_TIMING } from '../word-callout';
 import { SOCCER_DESIGNS, type SoccerDesignSpec } from './designs';
@@ -16,7 +16,6 @@ type Carded = Extract<GameEvent, { type: 'carded' }>;
 
 const POP: Keyframe[] = [{ transform: 'scale(0)' }, { transform: 'scale(1.3)', offset: 0.6 }, { transform: 'none' }];
 const CARD_IN: Keyframe[] = [{ transform: 'translateY(-16px) rotate(-20deg) scale(1.7)', opacity: 0 }, { transform: 'none', opacity: 1 }];
-const NAME_MIN = 19; // fits EVERGREEN VALLEY beside the shootout total
 const BREAK_MIN = 16; // fitText floor for break labels in the clock cell
 
 // one soccer bug on screen, drawn from SoccerState; no network here
@@ -31,11 +30,6 @@ export class SoccerBug extends BugBase<SoccerState> {
 		const spec = SOCCER_DESIGNS[design];
 		super(root, design, { spec, skeleton: SOCCER_SKELETON[design], cls: 'soccer' });
 		this.d = spec;
-	}
-
-	// B shows short names in a box that grows to hold them
-	protected override nameFor(t: TeamInfo): string {
-		return this.design === 'b' ? t.short : t.name;
 	}
 
 	render(s: GameState, now: number): void {
@@ -82,9 +76,8 @@ export class SoccerBug extends BugBase<SoccerState> {
 		this.root.querySelector(`[data-team="${team}"] .c-meta`)?.classList.toggle('on', t.reds > 0 || pk);
 	}
 
-	// C plate names shrink to fit; B shows short names in a box that grows to hold them
 	protected fitNames(): void {
-		all('.c-plate .name', this.root).forEach((el) => fitText(el, NAME_MIN));
+		fitPlateNames(this.root);
 	}
 
 	// logos, red markers and shootout slots pop in, the scores count up, then one shine
