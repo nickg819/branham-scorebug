@@ -3,7 +3,7 @@ import { batting, runs } from '../../../shared/baseball/rules';
 import type { BaseballState } from '../../../shared/baseball/types';
 import { stateBlock } from '../../../shared/baseball/view';
 import { NOTE_UP_MS } from '../../../shared/constants';
-import type { Design, GameEvent, GameState, StripText, Team, TeamInfo } from '../../../shared/types';
+import type { Design, GameEvent, GameState, StripText, Team } from '../../../shared/types';
 import { BACK, all, anim, must } from '../anim';
 import { BugBase } from '../base';
 import type { BugFactory } from '../bug';
@@ -36,11 +36,6 @@ export class BaseballBug extends BugBase<BaseballState> {
 		const spec = BASEBALL_DESIGNS[design];
 		super(root, design, { spec, skeleton: BASEBALL_SKELETON[design], cls: 'baseball' });
 		this.d = spec;
-	}
-
-	// B shows short names in a box that grows to hold them
-	protected override nameFor(t: TeamInfo): string {
-		return this.design === 'b' ? t.short : t.name;
 	}
 
 	render(s: GameState, now: number): void {
