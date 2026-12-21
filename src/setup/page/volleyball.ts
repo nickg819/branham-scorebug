@@ -1,4 +1,5 @@
 import { ADDED } from '../../shared/added-sports';
+import { VB_NFHS } from '../../shared/volleyball/constants';
 import { h } from '../../web/control/dom';
 import { needs, type SportSetup } from './sport-setup';
 
@@ -10,7 +11,7 @@ export const volleyballSetup: SportSetup<'volleyball'> = {
 	hint: needs('Volleyball needs'),
 	modes: [],
 	modeOf: () => '',
-	fresh: () => ({}),
+	fresh: () => VB_NFHS,
 	setMode: (r) => r,
 	setLevel: (r) => r,
 	rulesHint: '',
