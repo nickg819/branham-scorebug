@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { clockView, downOpen, heroView, isCorrection } from '../../src/shared/football/view';
+import { clockView, downOpen, heroView, inPlay, isCorrection } from '../../src/shared/football/view';
 import { freshFootball } from '../../src/shared/football/periods';
 import { FB_CIF } from '../../src/shared/football/constants';
 import { BRANHAM } from '../../src/shared/constants';
@@ -7,7 +7,7 @@ import type { Ball, FbPeriod, FootballMode, FootballState } from '../../src/shar
 import type { TeamInfo } from '../../src/shared/types';
 
 const AWAY: TeamInfo = { name: 'WILLOW GLEN', short: 'WG', color: '#aa0000', dark: '#550000', accent: '#ffffff', logo: null };
-const SHORTS = { home: 'BRH', away: 'WG' };
+const SHORTS = { home: 'BHS', away: 'WG' };
 const NOW = 1_000_000;
 
 // Branham ball, 3rd and 4 on the Willow Glen 35, 6:42 left in the 2nd
@@ -49,8 +49,8 @@ describe('heroView', () => {
 
 	it('names the special downs', () => {
 		expect(main({ phase: 'kickoff' })).toEqual({ main: 'KICKOFF', spot: '' });
-		expect(main({ phase: 'freekick', p: 20 })).toEqual({ main: 'FREE KICK', spot: 'BRH 20' });
-		expect(main({ phase: 'freekick', p: 20 }, 'flag')).toEqual({ main: 'SAFETY KICK', spot: 'BRH 20' });
+		expect(main({ phase: 'freekick', p: 20 })).toEqual({ main: 'FREE KICK', spot: 'BHS 20' });
+		expect(main({ phase: 'freekick', p: 20 }, 'flag')).toEqual({ main: 'SAFETY KICK', spot: 'BHS 20' });
 		expect(main({ phase: 'try1', p: 97 })).toEqual({ main: 'PAT', spot: 'WG 3' });
 		expect(main({ phase: 'try2', p: 70 }, 'flag')).toEqual({ main: '2-PT TRY', spot: 'WG 10' });
 	});
@@ -64,6 +64,13 @@ describe('heroView', () => {
 		expect(at('HT')).toBeNull();
 		expect(at('FT')).toBeNull();
 		expect(at('OT1')).not.toBeNull();
+	});
+});
+
+describe('inPlay', () => {
+	it('is true in quarters and overtime only', () => {
+		const at = (period: FbPeriod): boolean => inPlay(sample({ period }));
+		expect([at('Q1'), at('OT2'), at('HT'), at('FT')]).toEqual([true, true, false, false]);
 	});
 });
 

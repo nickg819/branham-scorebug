@@ -57,7 +57,7 @@ export function otSeries(f: Field, off: Team, otSpot: number): Ball {
 	return { ...newSeries(f, off, f.len - otSpot), ltg: f.len };
 }
 
-// 'WG 35', 'BRH 22', '50' or 'MIDFIELD'
+// 'WG 35', 'BHS 22', '50' or 'MIDFIELD'
 export function spotText(f: Field, b: Ball, shorts: Record<Team, string>): string {
 	const half = f.len / 2;
 	const p = Math.round(b.p);

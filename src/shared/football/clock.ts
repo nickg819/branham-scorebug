@@ -81,7 +81,7 @@ export const twoMinute: FbHandler<'twoMinute'> = (s, _a, now) => {
 	return done(stopClock(s, now), [hero('2:00 TIMEOUT', null, HERO_EVENT_MS), strip('TWO-MINUTE TIMEOUT', null)]);
 };
 
-// auto clears the latch so it is checked again at once
+// switching to auto from another mode clears the latch, so it is checked again at once
 export const runningClock: FbHandler<'runningClock'> = (s, a) => {
 	if (a.mode === s.rc.mode) return done(s);
 	const next = { ...s, rc: { mode: a.mode, latched: a.mode === 'auto' ? false : s.rc.latched } };

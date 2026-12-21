@@ -8,10 +8,11 @@ export interface FootballDesignSpec extends BugSpec {
 	clock: string; // the clock cell; takes .brk for labels and .rc-on for the running clock line
 	hero: string; // the down bar or down cell
 	spotPrefix: string;
+	kickSpot: boolean; // the spot shows on a free kick or safety kick too; it is always the kicking team's 20
 }
 
 const B_SPEC: FootballDesignSpec = {
-	id: 'b', clock: '.b-side', hero: '.b-down', spotPrefix: 'BALL ON ', calloutHost: '.b-box', strip: '.b-info', noteBar: null,
+	id: 'b', clock: '.b-side', hero: '.b-down', spotPrefix: 'BALL ON ', kickSpot: true, calloutHost: '.b-box', strip: '.b-info', noteBar: null,
 	enter(root) {
 		BASKETBALL.b.enter(root);
 		// the down bar's text follows the two team rows
@@ -22,7 +23,7 @@ const B_SPEC: FootballDesignSpec = {
 };
 
 const C_SPEC: FootballDesignSpec = {
-	id: 'c', clock: '.c-center', hero: '.c-down', spotPrefix: '', calloutHost: '.c-row', strip: null, noteBar: '.c-note',
+	id: 'c', clock: '.c-center', hero: '.c-down', spotPrefix: '', kickSpot: false, calloutHost: '.c-row', strip: null, noteBar: '.c-note',
 	enter(root) {
 		BASKETBALL.c.enter(root);
 		// ends wherever the state puts it: a hidden cell stays down

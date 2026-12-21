@@ -1,7 +1,7 @@
 import type { Design, Team } from '../../../shared/types';
 import { TEAM_ORDER, sideOf } from '../sides';
 
-// Football keeps the prototype's class names; football.css scopes every rule under .bug.football and overrides bug.css where both match.
+// Football keeps the prototype's class names. The shared sizes live in bug.css; football.css adds only what is football's own, under .bug.football.
 // Team text and logos are filled in by the FootballBug. B rows show the short name, C plates the full name.
 const FX = '<div class="fx"><i class="flash"></i><i class="shine"></i></div>';
 

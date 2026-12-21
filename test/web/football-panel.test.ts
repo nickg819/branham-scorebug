@@ -89,7 +89,7 @@ describe('controls the hub would refuse', () => {
 });
 
 const NAMES = { home: 'BRANHAM', away: 'WILLOW GLEN' };
-const SHORTS = { home: 'BRH', away: 'WG' };
+const SHORTS = { home: 'BHS', away: 'WG' };
 
 describe('situationLine', () => {
 	it('says who has the ball, the down and the spot', () => {

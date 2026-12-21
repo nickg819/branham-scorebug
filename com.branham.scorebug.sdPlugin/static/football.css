@@ -16,7 +16,7 @@
 .bug.football .flag-g::after { content: ""; position: absolute; left: -.1em; top: -.1em; width: .26em; height: .26em; border-radius: 50%; background: #2a2a2a; }
 
 /* Clock cell */
-.bug.football .per { color: #b8bac4; letter-spacing: 1px; white-space: nowrap; }
+.bug.football .b-side .per { color: #b8bac4; letter-spacing: 1px; white-space: nowrap; }
 .bug.football .per:empty, .bug.football .no-to .c-meta, .bug.football .no-to .meta { display: none; }
 .bug.football .time { max-width: 100%; overflow: hidden; text-align: center; white-space: nowrap; }
 .bug.football .rc { display: none; color: var(--bonus); font-size: 13px; font-weight: 800; letter-spacing: 1.5px; line-height: 1; white-space: nowrap; }
@@ -42,8 +42,9 @@
 
 /* ---------- B: compact corner box (away row on top, home row below; clock cell at the end; down bar under both) ---------- */
 .bug.football .b-box { flex-direction: column; box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 8px 22px rgba(0,0,0,.45); }
+.bug.football.callout-up .b-box { box-shadow: none; } /* no empty frame behind the score message */
 .bug.football .b-top { display: flex; }
-.bug.football .b-rows { min-width: 326px; background: rgba(14,15,19,.92); } /* holds TOUCHDOWN in the score message */
+.bug.football .b-rows { min-width: 326px; } /* holds TOUCHDOWN in the score message */
 /* the box's bottom corners move to the rows while the down bar is closed */
 .bug.football .b-rows, .bug.football .b-side { transition: border-radius .32s cubic-bezier(.2,.8,.2,1); }
 .bug.football:not(.down-off) .b-rows { border-bottom-left-radius: 0; }
@@ -71,7 +72,7 @@
 .bug.football .c-plate.left .poss { margin-left: auto; }
 .bug.football .c-plate.right .poss { margin-right: auto; }
 .bug.football .c-slot.right .c-meta .pips { flex-direction: row-reverse; }
-.bug.football .c-center { width: 250px; background: var(--clock); }
+.bug.football .c-center { width: 250px; }
 /* the running clock line fits under the standard sizes with tighter lines */
 .bug.football .c-center.rc-on .per { line-height: 20px; }
 .bug.football .c-center.rc-on .time { line-height: 44px; }

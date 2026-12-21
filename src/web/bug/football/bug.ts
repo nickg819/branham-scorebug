@@ -2,7 +2,7 @@ import { NOTE_UP_MS } from '../../../shared/constants';
 import { HERO_EVENT_MS } from '../../../shared/football/constants';
 import { timeoutsFor } from '../../../shared/football/periods';
 import type { FootballState } from '../../../shared/football/types';
-import { clockView, heroView, isCorrection } from '../../../shared/football/view';
+import { clockView, inPlay, isCorrection } from '../../../shared/football/view';
 import type { Design, GameEvent, GameState, Team } from '../../../shared/types';
 import { BACK, all, anim, must } from '../anim';
 import { BugBase } from '../base';
@@ -23,6 +23,7 @@ export class FootballBug extends BugBase<FootballState> {
 	private readonly d: FootballDesignSpec;
 	private readonly hero: HeroCell;
 	private clockKey = '';
+	private timeoutStrip = -1; // the notes.posted number of the last timeout's strip
 	private shown: Partial<Record<Team, number>> = {};
 	private pips: Partial<Record<Team, string>> = {};
 
@@ -36,8 +37,10 @@ export class FootballBug extends BugBase<FootballState> {
 	render(s: GameState, now: number): void {
 		if (s.sport !== 'football') return;
 		const corrected = isCorrection(this.s, s);
+		const newPeriod = this.s !== null && this.s.period !== s.period;
 		this.begin(s);
 		if (corrected) this.dropMessages();
+		else if (newPeriod) this.dropTimeout();
 		this.tick(now);
 		TEAM_ORDER.forEach((team) => this.renderTeam(s, team));
 		this.hero.render(s, this.onScreen);
@@ -47,6 +50,12 @@ export class FootballBug extends BugBase<FootballState> {
 	private dropMessages(): void {
 		this.notes.reset();
 		this.hero.reset();
+	}
+
+	// a new period ends the event layer and a timeout's strip; other strips run out on their own
+	private dropTimeout(): void {
+		this.hero.reset();
+		if (this.notes.posted === this.timeoutStrip) this.notes.reset();
 	}
 
 	// clock cell; OT and FINAL shrink to fit it
@@ -74,7 +83,7 @@ export class FootballBug extends BugBase<FootballState> {
 		}
 		this.shown[team] = score;
 		this.renderPips(team, pipsHTML(to, timeoutsFor(s.rules, s.period)));
-		const hasBall = s.ball.off === team && heroView(s, { home: '', away: '' }) !== null;
+		const hasBall = s.ball.off === team && inPlay(s);
 		must(`[data-team="${team}"]`, this.root).classList.toggle('has-ball', hasBall);
 	}
 
@@ -150,6 +159,7 @@ export class FootballBug extends BugBase<FootballState> {
 	}
 
 	private heroEvent(e: HeroEvent, ms: number): void {
+		if (ms === HERO_EVENT_MS) this.timeoutStrip = this.notes.posted + 1; // only timeouts hold this long; their strip comes next
 		if (this.state.visible) this.hero.event(e, ms);
 	}
 

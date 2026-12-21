@@ -5,7 +5,7 @@ import type { Ball } from '../../src/shared/football/types';
 
 const F = FIELDS.football;
 const FL = FIELDS.flag;
-const SHORTS = { home: 'BRH', away: 'WG' } as const;
+const SHORTS = { home: 'BHS', away: 'WG' } as const;
 const ball = (o: Partial<Ball>): Ball => ({ off: 'home', p: 65, ltg: 69, down: 2, phase: 'downs', ...o });
 const foul = (name: string, yards: number, team: 'home' | 'away', effect: Foul['effect'] = 'none'): Foul => ({ name, yards, team, effect });
 
@@ -39,14 +39,14 @@ describe('field data', () => {
 
 describe('spotText', () => {
 	it('names the side of the field', () => {
-		expect(spotText(F, ball({ p: 22 }), SHORTS)).toBe('BRH 22');
+		expect(spotText(F, ball({ p: 22 }), SHORTS)).toBe('BHS 22');
 		expect(spotText(F, ball({ p: 65 }), SHORTS)).toBe('WG 35');
 		expect(spotText(F, ball({ p: 50 }), SHORTS)).toBe('50');
-		expect(spotText(F, ball({ off: 'away', p: 65 }), SHORTS)).toBe('BRH 35');
+		expect(spotText(F, ball({ off: 'away', p: 65 }), SHORTS)).toBe('BHS 35');
 	});
 	it('flag midfield and own side', () => {
 		expect(spotText(FL, ball({ p: 40 }), SHORTS)).toBe('MIDFIELD');
-		expect(spotText(FL, ball({ p: 14 }), SHORTS)).toBe('BRH 14');
+		expect(spotText(FL, ball({ p: 14 }), SHORTS)).toBe('BHS 14');
 	});
 });
 

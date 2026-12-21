@@ -21,7 +21,7 @@ export class HeroCell {
 	private shown = '';
 	private temp: HeroEvent | null = null;
 
-	constructor(private readonly root: HTMLElement, private readonly spec: Pick<FootballDesignSpec, 'hero' | 'spotPrefix'>, private readonly timers: Timers) {
+	constructor(private readonly root: HTMLElement, private readonly spec: Pick<FootballDesignSpec, 'hero' | 'spotPrefix' | 'kickSpot'>, private readonly timers: Timers) {
 		this.el = must(spec.hero, root);
 	}
 
@@ -29,7 +29,8 @@ export class HeroCell {
 	render(s: FootballState, rise: boolean): void {
 		this.s = s;
 		const v = heroView(s, { home: s.teams.home.short, away: s.teams.away.short });
-		if (v) this.setText(v.main, v.spot && this.spec.spotPrefix + v.spot, rise);
+		const spot = v?.spot && (this.spec.kickSpot || s.ball.phase !== 'freekick') ? this.spec.spotPrefix + v.spot : '';
+		if (v) this.setText(v.main, spot, rise);
 		this.sync();
 	}
 

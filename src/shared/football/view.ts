@@ -20,7 +20,8 @@ export function clockView(s: FootballState, now: number): FbClockView {
 	return { per: otNum(s.period) ? 'OVERTIME' : '', time: label, brk: true, rc };
 }
 
-const inPlay = (s: FootballState): boolean => isPlayPeriod(s.period) || otNum(s.period) > 0;
+// a quarter or overtime: there is a ball and a down
+export const inPlay = (s: FootballState): boolean => isPlayPeriod(s.period) || otNum(s.period) > 0;
 
 // the down cell: down and distance or the special down, and the spot; null in breaks
 export function heroView(s: FootballState, shorts: Record<Team, string>): { main: string; spot: string } | null {
