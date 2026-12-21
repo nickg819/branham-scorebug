@@ -105,7 +105,7 @@ interface SportPart {
 function sportPart(g: GameDraft, onChange: () => void): SportPart {
 	const rules = h('div', 's-rulesbox');
 	const rulesNote = h('p', 's-hint', rulesHint(g.sport));
-	const row = h('div', 's-row');
+	const row = h('div', 's-row s-sportrow');
 	const mode = modeField(g, () => { part.showRules(); onChange(); });
 	const part: SportPart = {
 		row, rulesNote, rules,
@@ -123,7 +123,6 @@ function sportPart(g: GameDraft, onChange: () => void): SportPart {
 		onChange();
 	});
 	sport.value = g.sport;
-	sport.classList.add('s-sport');
 	part.showRules();
 	row.prepend(h('label', 's-field', h('span', 's-label', 'Sport'), sport));
 	return part;
@@ -149,9 +148,9 @@ export function gameCards(g: GameDraft, onChange: () => void): { game: HTMLEleme
 		if (isAdded(g.sport)) part.showRules(); // a level can set the picked sport's rules
 		onChange();
 	});
+	const when = h('div', 's-row', field('Date', date, 'Optional, for the file name.'), field('Level', level, 'Optional.'));
 	const game = section('Game',
-		part.row,
-		h('div', 's-row', field('Date', date, 'Optional, for the file name.'), field('Level', level, 'Optional.')),
+		h('div', 's-match', part.row, when),
 		h('div', 's-row', field('Design', designPicker(g, onChange))));
 	return { game, rules: section('Rules', part.rulesNote, part.rules) };
 }
