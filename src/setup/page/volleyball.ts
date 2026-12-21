@@ -11,7 +11,7 @@ export const volleyballSetup: SportSetup<'volleyball'> = {
 	hint: needs('Volleyball needs'),
 	modes: [],
 	modeOf: () => '',
-	fresh: () => VB_NFHS,
+	fresh: () => ({ ...VB_NFHS }),
 	setMode: (r) => r,
 	setLevel: (r) => r,
 	rulesHint: '',

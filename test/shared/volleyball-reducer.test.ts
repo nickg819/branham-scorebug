@@ -121,6 +121,12 @@ describe('serve', () => {
 		expect(r.state).toBe(s);
 		expect(r.events).toEqual([]);
 	});
+	it('does nothing between sets, returning the same state', () => {
+		const s = at([set(25, 20)]);
+		const r = run(s, { type: 'serve', team: 'away' });
+		expect(r.state).toBe(s);
+		expect(r.events).toEqual([]);
+	});
 	it('unpoint clears a manual correction and falls back to the last rally', () => {
 		const s = { ...at([{ ...set(2, 1), serve: 'away' as Team }]) };
 		const r = run(s, { type: 'unpoint', team: 'away' });
@@ -181,11 +187,17 @@ describe('cards', () => {
 		expect(r.state.sets).toBe(b.sets);
 		expect(r.events.map((e) => e.type)).toEqual(['strip']);
 	});
-	it('coach names the bench only when there is no player name', () => {
+	it('coach always names the bench, even with a player name typed', () => {
 		const bare = run(fresh(), { type: 'vbCard', team: 'away', kind: 'red', player: '', coach: true });
 		expect(eventsOf(bare.events, 'rally')[0].say?.text).toBe('RED CARD \u00b7 WILLOW GLEN COACH \u00b7 POINT BRANHAM');
 		const named = run(fresh(), { type: 'vbCard', team: 'away', kind: 'yellow', player: '7 k. wu', coach: true });
-		expect(eventsOf(named.events, 'strip')[0].text).toBe('YELLOW CARD \u00b7 7 K. WU');
+		expect(eventsOf(named.events, 'strip')[0].text).toBe('YELLOW CARD \u00b7 WILLOW GLEN COACH');
+	});
+	it('coach leaves the pending name alone', () => {
+		const s = { ...fresh(), pending: { home: '', away: '12 P. DIAZ' } };
+		const r = run(s, { type: 'vbCard', team: 'away', kind: 'yellow', player: '', coach: true });
+		expect(eventsOf(r.events, 'strip')[0].text).toBe('YELLOW CARD \u00b7 WILLOW GLEN COACH');
+		expect(r.state.pending.away).toBe('12 P. DIAZ');
 	});
 	it('use and clear the pending name', () => {
 		const s = { ...fresh(), pending: { home: '', away: '12 P. DIAZ' } };
@@ -346,6 +358,11 @@ describe('rules and resets', () => {
 		const s = { ...fresh({ ...VB_NFHS, bestOf: 3, setPts: 21, winBy: 1, toSec: 30 }) };
 		const r = run(s, { type: 'nfhs' });
 		expect(r.state.rules).toEqual({ ...VB_NFHS, bestOf: 3 });
+	});
+	it('nfhs gives the game its own rules object', () => {
+		const r = run(fresh({ ...VB_NFHS, setPts: 21 }), { type: 'nfhs' });
+		expect(r.state.rules).toEqual(VB_NFHS);
+		expect(r.state.rules).not.toBe(VB_NFHS);
 	});
 	it('resetGame keeps the rules and starts set 1', () => {
 		const s = { ...at([set(25, 20), set(3, 2)], { ...VB_NFHS, bestOf: 3 }), pending: { home: 'x', away: '' } };

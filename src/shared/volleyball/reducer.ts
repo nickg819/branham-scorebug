@@ -83,8 +83,8 @@ const vbCall: Handler<'vbCall'> = (s, a, now) => {
 
 const vbCard: Handler<'vbCard'> = (s, a, now) => {
 	const spec = CARD_SPEC[a.kind];
-	const { name, state } = takeName(s, a.team, a.player);
-	const who = name || (a.coach ? `${s.teams[a.team].name} COACH` : s.teams[a.team].name);
+	const { name, state } = a.coach ? { name: '', state: s } : takeName(s, a.team, a.player);
+	const who = a.coach ? `${s.teams[a.team].name} COACH` : name || s.teams[a.team].name;
 	const scores = spec.point && phaseOf(s) === 'play';
 	const text = cardText(a.kind, who, scores ? s.teams[other(a.team)].name : null);
 	if (scores) return rally(state, other(a.team), now, { text, team: a.team, glyphs: spec.glyphs });
@@ -117,7 +117,7 @@ const sub: Handler<'sub'> = (s, a) => {
 
 const serve: Handler<'serve'> = (s, a) => {
 	const set = s.sets[s.cur];
-	if (server(set) === a.team) return done(s);
+	if (phaseOf(s) !== 'play' || server(set) === a.team) return done(s);
 	return done(patchSet(s, set.log.length ? { serve: a.team } : { first: a.team }));
 };
 
