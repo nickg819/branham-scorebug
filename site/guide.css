@@ -27,8 +27,9 @@ code { background: #16171b; padding: 1px 6px; border-radius: 4px; font-size: .92
 .g-btn[aria-disabled="true"] { background: var(--line); color: var(--ink); cursor: default; }
 .g-note::before { content: "Note: "; font-weight: 700; }
 .g-check { list-style: none; padding-left: 0 !important; }
-.g-check li { display: flex; gap: 12px; align-items: baseline; }
-.g-check li::before { content: ""; flex: none; width: 16px; height: 16px; border: 2px solid var(--dim); border-radius: 3px; transform: translateY(2px); }
+.g-check li { position: relative; padding-left: 28px; }
+.g-check li::before { content: ""; position: absolute; left: 0; top: .3em; width: 16px; height: 16px; border: 2px solid var(--dim); border-radius: 3px; }
+.g-check code { white-space: nowrap; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 @media print {
 	html, body { background: #fff; color: #000; font-size: 13pt; }
