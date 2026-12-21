@@ -152,6 +152,70 @@
 			]
 		},
 		{
+			"Name": "Call",
+			"UUID": "com.branham.scorebug.call",
+			"Icon": "imgs/actions/call",
+			"Tooltip": "Volleyball: a point for a team with the call (ace, kill or block).",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/call",
+					"ShowTitle": false
+				}
+			],
+			"PropertyInspectorPath": "ui/team-call.html"
+		},
+		{
+			"Name": "Volleyball Card",
+			"UUID": "com.branham.scorebug.vbcard",
+			"Icon": "imgs/actions/vbcard",
+			"Tooltip": "Volleyball: show a card for a team.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/vbcard",
+					"ShowTitle": false
+				}
+			],
+			"PropertyInspectorPath": "ui/team-vbcard.html"
+		},
+		{
+			"Name": "Sub",
+			"UUID": "com.branham.scorebug.sub",
+			"Icon": "imgs/actions/sub",
+			"Tooltip": "Volleyball: count a substitution for a team.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/sub",
+					"ShowTitle": false
+				}
+			],
+			"PropertyInspectorPath": "ui/team-sub.html"
+		},
+		{
+			"Name": "Serve",
+			"UUID": "com.branham.scorebug.serve",
+			"Icon": "imgs/actions/serve",
+			"Tooltip": "Volleyball: set the serving team.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/serve",
+					"ShowTitle": false
+				}
+			],
+			"PropertyInspectorPath": "ui/team.html"
+		},
+		{
 			"Name": "Card",
 			"UUID": "com.branham.scorebug.card",
 			"Icon": "imgs/actions/card",
