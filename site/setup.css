@@ -106,10 +106,6 @@ p { margin: 0; }
   .s-side { position: static; max-height: none; }
 }
 
-.g-nav { display: flex; flex-wrap: wrap; gap: 16px; font-size: 15px; }
-.g-nav a { color: var(--gold); }
-.g-nav a[aria-disabled="true"] { color: var(--dim); }
-
 /* the preview keeps its on-air motion; elsewhere reduced motion keeps changes to color and opacity */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
