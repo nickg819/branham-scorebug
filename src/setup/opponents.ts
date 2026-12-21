@@ -74,7 +74,7 @@ export const PRESETS: Preset[] = [
 	{ id: 'santa-clara', name: 'SANTA CLARA', short: 'SCL', school: 'Santa Clara High', mascot: 'Bruins', city: 'Santa Clara',
 		colors: ['#0090ff', '#ffb000'], plate: '#0090ff', accent: '#ffb000' },
 	{ id: 'andrew-hill', name: 'ANDREW HILL', short: 'AH', school: 'Andrew P. Hill High', mascot: 'Falcons', city: 'San Jose',
-		colors: ['#000000', '#fbb426', '#57585c'], plate: '#fbb426', accent: W },
+		colors: ['#000000', '#fbb426', '#57585c'], plate: '#57585c', accent: '#fbb426' },
 	{ id: 'james-lick', name: 'JAMES LICK', short: 'JL', school: 'James Lick High', mascot: 'Comets', city: 'San Jose',
 		colors: ['#336633', W, '#000000'], plate: '#336633', accent: W },
 	{ id: 'watsonville', name: 'WATSONVILLE', short: 'WAT', school: 'Watsonville High', mascot: 'Wildcatz', city: 'Watsonville',

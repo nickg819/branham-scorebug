@@ -248,7 +248,15 @@ def hillsdale():
 
 
 def san_mateo():
-    head_crop(flat(load('san-mateo/maxpreps-san-mateo.gif')), 130, 112, 50, 'san-mateo', 10)
+    # the crest's interlocking SM, printed in gold, in the athletics logo's orange with its black outline
+    im = flat(load('san-mateo/SanMateoHighLogoCrest.jpg')).crop((482, 889, 2090, 2931)).reduce(2).filter(ImageFilter.GaussianBlur(1.2))
+    r, g, b = im.split()
+    gold = ImageChops.multiply(r.point(lambda v: 255 if v > 170 else 0), ImageChops.subtract(r, b).point(lambda v: 255 if v > 90 else 0))
+    gold = ImageOps.expand(gold.filter(ImageFilter.MedianFilter(7)), 60, 0)
+    letters, outline = (ramp(m.filter(ImageFilter.GaussianBlur(4)), 128, 5) for m in (gold, grow(gold, 34)))
+    rgb = Image.new('RGB', gold.size, (0, 0, 0))
+    rgb.paste((235, 86, 42), mask=letters)
+    save(rgb, outline, 'san-mateo')
 
 
 def homestead():
