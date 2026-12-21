@@ -195,6 +195,11 @@ describe('pressKey in volleyball', () => {
 		expect(pressKey(h, 'sub', { team: 'home', step: -1 })).toBe(true);
 		expect(pressKey(h, 'sub', { team: 'home', step: -1 })).toBe(false);
 	});
+	it('score -1 takes a point back', async () => {
+		const h = await startHub(demo());
+		expect(pressKey(h, 'score', { team: 'home', delta: -1 })).toBe(true);
+		expect(vb(h).sets[2].log.filter((t) => t === 'home')).toHaveLength(18);
+	});
 	it('a serve for the team already serving changes nothing', async () => {
 		const h = await startHub(demo());
 		expect(pressKey(h, 'serve', { team: 'home' })).toBe(false);

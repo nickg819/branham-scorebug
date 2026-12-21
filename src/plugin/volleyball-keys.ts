@@ -86,7 +86,10 @@ function action(kind: KeyKind, set: KeySettings): unknown {
 		case 'period': return { type: 'period', step: 1 };
 		case 'call': return isCall(set.call) ? withTeam(set, { type: 'vbCall', call: set.call, player: '' }) : null;
 		case 'vbCard': return isCard(set.vbCard) ? withTeam(set, { type: 'vbCard', kind: set.vbCard, player: '', coach: false }) : null;
-		case 'sub': return stepOf(set) === null ? null : withTeam(set, { type: 'sub', step: stepOf(set) });
+		case 'sub': {
+			const step = stepOf(set);
+			return step === null ? null : withTeam(set, { type: 'sub', step });
+		}
 		case 'serve': return withTeam(set, { type: 'serve' });
 		default: return null;
 	}

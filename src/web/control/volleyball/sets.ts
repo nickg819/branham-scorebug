@@ -3,7 +3,7 @@ import { phaseOf } from '../../../shared/volleyball/rules';
 import type { VolleyballState } from '../../../shared/volleyball/types';
 import { button, card, h, label, nameBy, row, segmented, type ClockPanel, type Post } from '../dom';
 import { field } from '../field';
-import { checkClock } from '../validate';
+import { checkCountdown } from '../validate';
 import { needsToss, serveHint, serving, setLine, timerText } from './view';
 
 const HISTS: ['auto' | 'on' | 'off', string][] = [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']];
@@ -19,7 +19,7 @@ function setSelect(post: Post): { root: HTMLSelectElement; update(s: VolleyballS
 			if (root.options.length !== s.rules.bestOf) {
 				root.replaceChildren(...Array.from({ length: s.rules.bestOf }, (_, i) => new Option(`Set ${i + 1}`, String(i))));
 			}
-			root.value = String(s.cur);
+			if (document.activeElement !== root) root.value = String(s.cur);
 		},
 	};
 }
@@ -47,7 +47,7 @@ function timerRow(post: Post): TimerRow {
 }
 
 function breakRow(post: Post): { root: HTMLElement; enable(on: boolean): void } {
-	const set = field('5:00', checkClock, (ms) => post({ type: 'clockSet', ms }), 'text');
+	const set = field('5:00', checkCountdown, (ms) => post({ type: 'clockSet', ms }), 'text');
 	const lbl = label('Set break');
 	nameBy(set.input, lbl);
 	return { root: row(lbl, set.root), enable: set.enable };

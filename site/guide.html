@@ -171,14 +171,14 @@
   <header class="g-group-h"><h2 id="g-volleyball">Running a volleyball match</h2><p>Use these during a volleyball broadcast. Basketball and soccer work as before.</p></header>
 
   <section class="g-card">
-    <h3>Volleyball keys and profile <span class="g-when g-every">Volleyball</span></h3>
-    <p>On an MK.2, the Stream Deck app offers a profile named <strong>Branham Volleyball MK2</strong>. Opponent keys are on the left and Branham keys are on the right, as on the bug. With another model, drag these keys from the <strong>Branham Scorebug</strong> category:</p>
+    <h3>Volleyball keys <span class="g-when g-every">Volleyball</span></h3>
+    <p>On an MK.2, the <strong>Branham Scorebug</strong> layout has a folder for each sport, and the volleyball folder has two pages. Page 1 has the game keys in the top row (Back, Game Clock, Next Period, Show/Hide Bug and the key that opens page 2). Under them is the opponent's row, then Branham's row at the bottom, each with Score +1, Ace, Kill, Block and Score -1. Page 2 has the rarer keys: Sub -1 for each team and Note in the top row, then the opponent's and Branham's rows with Timeout, Serve, Sub +1, a yellow card and a red card. With another model, drag these keys from the <strong>Branham Scorebug</strong> category:</p>
     <ul>
       <li><strong>Score</strong>: set to +1, it gives the team a point. Set to -1, it takes back that team's latest point. Any other amount does nothing, and the key reads USE +1/-1.</li>
-      <li><strong>Call</strong>: pick a team and Ace, Kill or Block. It gives the team a point and shows the call on the bug.</li>
+      <li><strong>Volleyball Call</strong>: pick a team and Ace, Kill or Block. It gives the team a point and shows the call on the bug.</li>
       <li><strong>Volleyball Card</strong>: pick a team and Yellow, Red, Disqualify, Delay warning or Delay penalty. The key shows the team's short name and the card in its color.</li>
-      <li><strong>Sub</strong>: pick a team and +1 or -1. It counts a substitution, and the key shows how many the team has used this set, such as 15/18.</li>
-      <li><strong>Serve</strong>: pick a team. It sets the server, and the key has a white frame while that team serves.</li>
+      <li><strong>Volleyball Sub</strong>: pick a team and +1 or -1. It counts a substitution, and the key shows how many the team has used this set, such as 15/18.</li>
+      <li><strong>Volleyball Serve</strong>: pick a team. It sets the server, and the key has a white frame while that team serves.</li>
       <li><strong>Timeout</strong>: pick a team. It starts one of that team's timeouts, and the key shows how many are left this set.</li>
       <li><strong>Game Clock</strong>: it starts and pauses the countdown between sets, and ends a timeout that is running. During play the key shows the set number.</li>
       <li><strong>Next Period</strong>: it starts the next set once a set is over. During play it does nothing and the key flashes the alert. The key reads NEXT SET between sets.</li>
@@ -190,7 +190,7 @@
     <h3>Points, calls and player names <span class="g-when g-every">Volleyball</span></h3>
     <ol>
       <li>Every rally is one point for the team that wins it. Press the team's Score key set to +1, or <strong>Point +1</strong> on the team's card in the control panel. The bug adds the point and moves the serve to that team.</li>
-      <li>To show how the point was won, press the team's Call key, or <strong>Ace +1</strong>, <strong>Kill +1</strong> or <strong>Block +1</strong> on the team's card. A call already gives the point, so do not also press Point +1. The bug shows a message such as ACE with the team's name.</li>
+      <li>To show how the point was won, press the team's Volleyball Call key, or <strong>Ace +1</strong>, <strong>Kill +1</strong> or <strong>Block +1</strong> on the team's card. A call already gives the point, so do not also press Point +1. The bug shows a message such as ACE with the team's name.</li>
       <li>To show a player, type the player's number and name in the <strong>Player</strong> box on that team's card before you press the call, for example <code>8 J. Smith</code>. The box holds 22 characters. The next call or card for that team uses the name and then clears the box. With nothing typed, the bug shows the team's name instead.</li>
       <li>When a point wins a set, the bug shows the set result, and when it wins the match it shows the match result. The set count updates on its own.</li>
       <li>To take a point away, press the Score key set to -1, or <strong>-1</strong> on the team's card. It removes that team's latest point. If that reopens a set that had ended, the countdown between sets stops.</li>
@@ -213,7 +213,7 @@
       <li>Press the team's Timeout key, or <strong>Timeout</strong> on the team's card. The center of the bug shows the timeout countdown, and a message names the team and how many timeouts it has left.</li>
       <li>The countdown ends by itself at 0:00. It also ends when a point is scored, when you press <strong>End timeout</strong> in the control panel, or when you press the Game Clock key.</li>
       <li>Each team has 2 timeouts of 60 seconds a set by default. The setup page changes both numbers. The Timeout button is off while a timeout is running, between sets, and when the team has none left.</li>
-      <li>If you pressed a timeout by mistake, press <strong>Give back</strong> on the team's card to return it.</li>
+      <li>If you pressed a timeout by mistake, press <strong>Give back</strong> on the team's card to return it. If that team's timeout is the one running, Give back also ends it and stops the countdown.</li>
     </ol>
   </section>
 
@@ -231,15 +231,15 @@
   <section class="g-card">
     <h3>Serve and the coin toss <span class="g-when g-every">Volleyball</span></h3>
     <ol>
-      <li>The serve follows the team that wins each rally, so you do not set it during play. To fix a mistake, press the team's Serve key, or the team's name under <strong>Serving</strong> in the control panel. This works only during play.</li>
-      <li>Before the deciding set, a coin toss picks the first server. Start the deciding set, then press the Serve key for the team that won the toss before the first rally. The control panel reminds you before and during that set.</li>
+      <li>The serve follows the team that wins each rally, so you do not set it during play. To fix a mistake, press the team's Volleyball Serve key, or the team's name under <strong>Serving</strong> in the control panel. This works only during play.</li>
+      <li>Before the deciding set, a coin toss picks the first server. After the toss, press the Volleyball Serve key for the team that will serve first, before the first rally. Nothing is needed if that team is already shown serving. The winner of the toss may choose to receive, so go by who serves. The control panel shows a reminder before that set starts and until its first rally.</li>
     </ol>
   </section>
 
   <section class="g-card">
     <h3>Substitutions <span class="g-when g-every">Volleyball</span></h3>
     <ol>
-      <li>Press the team's Sub key set to +1, or <strong>Sub +1</strong> on the team's card, for each substitution. The card shows how many the team has used this set. <strong>-1</strong> takes one back. Each team has 18 a set by default, and the count stops at the limit.</li>
+      <li>Press the team's Volleyball Sub key set to +1, or <strong>Sub +1</strong> on the team's card, for each substitution. The card shows how many the team has used this set. <strong>-1</strong> takes one back. Each team has 18 a set by default, and the count stops at the limit.</li>
       <li>When a team has three or fewer substitutions left, each +1 also shows a message with the count, such as BRANHAM &middot; SUB 15 OF 18.</li>
     </ol>
   </section>

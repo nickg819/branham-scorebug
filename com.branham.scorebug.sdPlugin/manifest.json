@@ -152,7 +152,7 @@
 			]
 		},
 		{
-			"Name": "Call",
+			"Name": "Volleyball Call",
 			"UUID": "com.branham.scorebug.call",
 			"Icon": "imgs/actions/call",
 			"Tooltip": "Volleyball: a point for a team with the call (ace, kill or block).",
@@ -184,7 +184,7 @@
 			"PropertyInspectorPath": "ui/team-vbcard.html"
 		},
 		{
-			"Name": "Sub",
+			"Name": "Volleyball Sub",
 			"UUID": "com.branham.scorebug.sub",
 			"Icon": "imgs/actions/sub",
 			"Tooltip": "Volleyball: count a substitution for a team.",
@@ -200,7 +200,7 @@
 			"PropertyInspectorPath": "ui/team-sub.html"
 		},
 		{
-			"Name": "Serve",
+			"Name": "Volleyball Serve",
 			"UUID": "com.branham.scorebug.serve",
 			"Icon": "imgs/actions/serve",
 			"Tooltip": "Volleyball: set the serving team.",

@@ -2,7 +2,7 @@ import { coreHandlers, expireNote, restarted, runHandlers } from '../core';
 import type { CoreResult, HandlerMap } from '../core';
 import { toggleClock, withRemaining } from '../countdown';
 import { setPending, takeName } from '../pending';
-import { clockRemaining } from '../rules';
+import { clockRemaining, other } from '../rules';
 import type { Action, Clock, GameEvent, StripText, Team } from '../types';
 import { VB_NFHS } from './constants';
 import {
@@ -18,7 +18,6 @@ const STOPPED: Clock = { remainingMs: 0, runningSince: null };
 const SUB_WARN = 3;
 
 const done = (state: VolleyballState, events: GameEvent[] = []): VolleyballResult => ({ state, events });
-const other = (t: Team): Team => (t === 'home' ? 'away' : 'home');
 const strip = (text: string, team: Team, glyphs: StripText['glyphs'] = []): GameEvent => ({ type: 'strip', text, team, glyphs });
 
 function patchSet(s: VolleyballState, patch: Partial<VbSet>): VolleyballState {
@@ -43,6 +42,10 @@ function wonCallout(s: VolleyballState, winner: Team): NonNullable<VolleyballEve
 	return { word: ended ? 'MATCH' : `SET ${s.cur + 1}`, who: `${name} WINS ${tally}`.toUpperCase(), strip: { text, team: winner, glyphs: [] } };
 }
 
+// a set that just ended starts its break countdown
+const startBreak = (s: VolleyballState, now: number): VolleyballState =>
+	phaseOf(s) === 'break' ? { ...s, clock: { remainingMs: s.rules.breakMin * 60000, runningSince: now } } : s;
+
 // one rally to `team`; a point during play also ends any timeout and may end the set
 function rally(s: VolleyballState, team: Team, now: number, say: StripText | null = null): VolleyballResult {
 	if (phaseOf(s) !== 'play') return done(s);
@@ -50,7 +53,7 @@ function rally(s: VolleyballState, team: Team, now: number, say: StripText | nul
 	const sideOut = server(set) !== team;
 	const played = { ...patchSet(s, { log: [...set.log, team], serve: null }), timeout: null, clock: STOPPED };
 	const winner = setWinner(played.rules, played.sets[played.cur], played.cur);
-	const next = phaseOf(played) === 'break' ? { ...played, clock: { remainingMs: s.rules.breakMin * 60000, runningSince: now } } : played;
+	const next = startBreak(played, now);
 	const to = points(next.sets[next.cur], team);
 	return done(next, [{ type: 'rally', team, to, sideOut, say, won: winner ? wonCallout(next, winner) : null }]);
 }
@@ -59,17 +62,19 @@ const point: Handler<'point'> = (s, a, now) => rally(s, a.team, now);
 
 const score: Handler<'score'> = (s, a, now) => {
 	if (a.delta === 1) return rally(s, a.team, now);
-	return a.delta === -1 ? unpoint(s, a) : done(s);
+	return a.delta === -1 ? unpoint(s, a, now) : done(s);
 };
 
-// takes back the team's latest point; reopening a set stops the break countdown
-function unpoint(s: VolleyballState, a: { team: Team }): VolleyballResult {
+// takes back the team's latest point; reopening a set stops the break countdown, and ending one clears the timeout
+function unpoint(s: VolleyballState, a: { team: Team }, now: number): VolleyballResult {
 	const set = s.sets[s.cur];
 	const i = set.log.lastIndexOf(a.team);
 	if (i < 0) return done(s);
 	const log = set.log.filter((_, k) => k !== i);
 	const next = patchSet(s, { log, serve: null });
-	return done(phaseOf(s) !== 'play' && phaseOf(next) === 'play' ? { ...next, clock: STOPPED } : next);
+	if (phaseOf(s) !== 'play' && phaseOf(next) === 'play') return done({ ...next, clock: STOPPED });
+	if (phaseOf(s) === 'play' && phaseOf(next) !== 'play') return done(startBreak({ ...next, timeout: null, clock: STOPPED }, now));
+	return done(next);
 }
 
 const vbCall: Handler<'vbCall'> = (s, a, now) => {
@@ -99,7 +104,9 @@ const teamTimeout: Handler<'teamTimeout'> = (s, a, now) => {
 
 const teamTimeoutBack: Handler<'teamTimeoutBack'> = (s, a) => {
 	const to = s.sets[s.cur].to;
-	return to[a.team] === 0 ? done(s) : done(patchSet(s, { to: { ...to, [a.team]: to[a.team] - 1 } }));
+	if (to[a.team] === 0) return done(s);
+	const back = patchSet(s, { to: { ...to, [a.team]: to[a.team] - 1 } });
+	return done(s.timeout === a.team ? { ...back, timeout: null, clock: STOPPED } : back);
 };
 
 const endTimeout = (s: VolleyballState): VolleyballResult => (s.timeout ? done({ ...s, timeout: null, clock: STOPPED }) : done(s));

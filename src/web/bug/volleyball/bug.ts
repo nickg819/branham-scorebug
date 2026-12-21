@@ -131,7 +131,7 @@ export class VolleyballBug extends BugBase<VolleyballState> {
 		switch (e.type) {
 			case 'rally': return this.rally(e);
 			case 'teamTimeout': return this.timeoutCalled(e);
-			case 'strip': return this.notes.event({ text: e.text, team: e.team, glyphs: e.glyphs }, NOTE_UP_MS);
+			case 'strip': return this.state.visible ? this.notes.event({ text: e.text, team: e.team, glyphs: e.glyphs }, NOTE_UP_MS) : undefined;
 			case 'enter': return this.enter();
 			case 'exit': return this.exit();
 		}
@@ -158,6 +158,7 @@ export class VolleyballBug extends BugBase<VolleyballState> {
 	}
 
 	private timeoutCalled(e: TimeoutCalled): void {
+		if (!this.state.visible) return;
 		all(`[data-team="${e.team}"] .pips i.used`, this.root).at(-1)?.animate(
 			[{ backgroundColor: '#fff', transform: 'scaleY(2.4)' }, { backgroundColor: 'rgba(255,255,255,.25)', transform: 'none' }], { duration: 700 });
 		this.notes.event(timeoutStrip(e, this.state.teams[e.team], this.design), NOTE_UP_MS);

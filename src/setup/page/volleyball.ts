@@ -12,7 +12,7 @@ type NumKey = keyof typeof VB_RANGES;
 const NUM_FIELDS: Array<{ key: NumKey; label: string }> = [
 	{ key: 'setPts', label: 'Points per set' },
 	{ key: 'decPts', label: 'Deciding set points' },
-	{ key: 'cap', label: 'Point cap (0 for none)' },
+	{ key: 'cap', label: 'Cap past target (0 for none)' },
 	{ key: 'toPerSet', label: 'Timeouts per set' },
 	{ key: 'toSec', label: 'Timeout length (seconds)' },
 	{ key: 'breakMin', label: 'Minutes between sets' },

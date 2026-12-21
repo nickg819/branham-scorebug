@@ -23,7 +23,7 @@ export function teamLine(s: VolleyballState, team: Team): string {
 }
 
 export const timeoutLine = (s: VolleyballState, team: Team): string =>
-	`${s.rules.toPerSet - s.sets[s.cur].to[team]} of ${s.rules.toPerSet} left`;
+	`${Math.max(0, s.rules.toPerSet - s.sets[s.cur].to[team])} of ${s.rules.toPerSet} left`;
 
 // the hub ignores a timeout in a break, while another runs, or with none left
 export const canTimeout = (s: VolleyballState, team: Team): boolean =>
@@ -49,5 +49,5 @@ export function timerText(s: VolleyballState, now: number): string {
 	return phaseOf(s) === 'break' ? shownCountdown(s.clock, now) : '-';
 }
 
-// the serving team of the current set
-export const serving = (s: VolleyballState): Team => server(s.sets[s.cur]);
+// the serving team during play; between sets nobody is serving
+export const serving = (s: VolleyballState): Team | null => (phaseOf(s) === 'play' ? server(s.sets[s.cur]) : null);

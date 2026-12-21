@@ -91,6 +91,21 @@ describe('winning a set', () => {
 		expect(phaseOf(r.state)).toBe('play');
 		expect(r.state.clock).toEqual({ remainingMs: 0, runningSince: null });
 	});
+	it('taking back the opponent\'s point can end the set', () => {
+		const s = { ...at([set(25, 24)]), timeout: 'away' as Team, clock: { remainingMs: 60000, runningSince: 5 } };
+		const r = run(s, { type: 'unpoint', team: 'away' });
+		expect(phaseOf(r.state)).toBe('break');
+		expect(r.state.timeout).toBeNull();
+		expect(r.state.clock).toEqual({ remainingMs: 180000, runningSince: NOW });
+	});
+	it('taking back a point can end the deciding set and stops the clock', () => {
+		const rules = { ...VB_NFHS, bestOf: 3 as const };
+		const s = { ...at([set(25, 10), set(10, 25), set(15, 14)], rules), timeout: 'home' as Team, clock: { remainingMs: 60000, runningSince: 5 } };
+		const r = run(s, { type: 'unpoint', team: 'away' });
+		expect(phaseOf(r.state)).toBe('final');
+		expect(r.state.timeout).toBeNull();
+		expect(r.state.clock).toEqual({ remainingMs: 0, runningSince: null });
+	});
 	it('ends a running timeout', () => {
 		const s = { ...at([set(24, 20)]), timeout: 'away' as Team, clock: { remainingMs: 60000, runningSince: 5 } };
 		const r = run(s, point('home'));
@@ -284,6 +299,14 @@ describe('timeouts', () => {
 	it('endTimeout with none running does nothing', () => {
 		const s = fresh();
 		expect(run(s, { type: 'endTimeout' }).state).toBe(s);
+	});
+	it('giving back the running timeout ends it, and the other team\'s leaves it running', () => {
+		const s = run(fresh(), { type: 'teamTimeout', team: 'away' }).state;
+		const other = run({ ...s, sets: s.sets.map((x) => ({ ...x, to: { home: 1, away: 1 } })) }, { type: 'teamTimeoutBack', team: 'home' }).state;
+		expect(other.timeout).toBe('away');
+		const r = run(s, { type: 'teamTimeoutBack', team: 'away' }).state;
+		expect(r.timeout).toBeNull();
+		expect(r.clock).toEqual({ remainingMs: 0, runningSince: null });
 	});
 	it('can be given back, and not below 0', () => {
 		const used = run(fresh(), { type: 'teamTimeout', team: 'away' }).state;
