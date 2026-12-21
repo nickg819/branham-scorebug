@@ -62,7 +62,6 @@
 
 /* ---------- B: compact corner box (away row on top, home row below; game state at the box's end) ---------- */
 .bug.baseball .b-box { box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 8px 22px rgba(0,0,0,.45); }
-.bug.baseball.callout-up .b-box { box-shadow: none; } /* no empty outline while the callout wipes */
 .bug.baseball .b-row { height: 56px; }
 .bug.baseball .b-row .chip { background: none; }
 .bug.baseball .b-row .mid { flex: 1 0 auto; min-width: auto; display: flex; align-items: center; gap: 12px; }
