@@ -19,6 +19,8 @@ export type OnLogo = (r: LogoResult | null, pixels: RGBAImage | null) => void;
 export interface LogoPanel {
 	root: HTMLElement;
 	setPrepared(r: LogoResult | null): void;
+	load(f: File): Promise<void>; // as if picked: cleaned up, with its colors offered
+	showError(text: string): void;
 }
 
 function figure(caption: string): { root: HTMLElement; img: HTMLImageElement } {
@@ -85,7 +87,7 @@ class Panel implements LogoPanel {
 		if (f) void this.load(f);
 	}
 
-	private async load(f: File): Promise<void> {
+	async load(f: File): Promise<void> {
 		const run = ++this.run;
 		try {
 			const d = await decodeFile(f);
@@ -172,7 +174,7 @@ class Panel implements LogoPanel {
 			btn('Use a different file', () => this.file.click()), btn('Keep as a badge', () => this.change({ badge: true })));
 	}
 
-	private showError(text: string): void {
+	showError(text: string): void {
 		this.msg.replaceChildren(note(text, 'error'));
 	}
 }
