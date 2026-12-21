@@ -15,7 +15,10 @@ const isBaseball = (s: GameState): s is BaseballState => s.sport === 'baseball';
 
 // the cards top to bottom; the game has no clock
 export function baseballPanels(post: Post): PanelSet {
-	const bb = (p: Panel<BaseballState>): Panel<GameState> => forSport(isBaseball, p);
+	const bb = (p: Panel<BaseballState>): Panel<GameState> => {
+		p.root.classList.add('baseball-card');
+		return forSport(isBaseball, p);
+	};
 	const panels = [
 		topPanel(post), bb(inningPanel(post)), bb(pitchPanel(post)), bb(playPanel(post)),
 		bb(baseballTeamCard('away', post)), bb(baseballTeamCard('home', post)), bb(linePanel(post)),

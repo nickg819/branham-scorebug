@@ -49,3 +49,16 @@ export const countLine = (s: BaseballState): string => `${s.balls}-${s.strikes}`
 export const outsLine = (s: BaseballState): string => `${Math.min(3, s.outs)} OUT${s.outs === 1 ? '' : 'S'}`;
 
 export const namesOf = (s: BaseballState): Names => ({ home: s.teams.home.name, away: s.teams.away.name });
+
+// an accessible name that starts with the visible text
+export const buttonName = (visible: string, what: string, team: string): string =>
+	[visible, what, team].filter(Boolean).join(', ');
+
+// typed text in the Pitcher box outlasts a hub update only while the hub's pitcher is the one it was typed over
+export const keepDraft = (draft: boolean, was: string, now: string): boolean => draft && was === now;
+
+// leaving the box empty or as the hub has it ends the draft
+export const blurDraft = (value: string, hubName: string): boolean => {
+	const v = value.trim().toUpperCase();
+	return v !== '' && v !== hubName;
+};

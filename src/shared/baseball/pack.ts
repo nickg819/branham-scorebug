@@ -40,8 +40,9 @@ const TOP_CHECKS: [string, (v: unknown) => boolean][] = [
 ];
 
 const SIDE_CHECKS: [string, (t: Loose) => boolean][] = [
-	['line', (t) => Array.isArray(t.line)],
+	['line', (t) => Array.isArray(t.line) && t.line.every(isNum)],
 	['pitcher', (t) => isObj(t.pitcher)],
+	['pitcher name', (t) => isObj(t.pitcher) && typeof (t.pitcher as Loose).name === 'string'],
 	['hits', (t) => isNum(t.hits)],
 	['errors', (t) => isNum(t.errors)],
 	['pitches', (t) => isObj(t.pitcher) && isNum((t.pitcher as Loose).pitches)],
@@ -57,5 +58,6 @@ function checkSide(s: BaseballState, t: Team): void {
 // throws 'state.json has no ...' for a hand-edited or damaged file
 export function checkBaseballShape(s: BaseballState): void {
 	for (const [what, ok] of TOP_CHECKS) if (!ok((s as unknown as Loose)[what])) missing(what);
+	for (const key of Object.keys(BB_RANGES)) if (!isNum((s.rules as unknown as Loose)[key])) missing(`rules ${key}`);
 	for (const t of SIDES) checkSide(s, t);
 }

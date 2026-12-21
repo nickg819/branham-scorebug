@@ -2,7 +2,7 @@ import { atBat } from '../../../shared/baseball/rules';
 import type { BaseballAction, BaseballState, PlayKind } from '../../../shared/baseball/types';
 import { button, card, h, label, row, type Panel, type Post } from '../dom';
 import { playerBox } from '../playerbox';
-import { atBatLine, namesOf } from './view';
+import { atBatLine, buttonName, namesOf } from './view';
 
 const HITS: [PlayKind, string][] = [
 	['out', 'Out in play'], ['single', 'Single'], ['double', 'Double'], ['triple', 'Triple'], ['hr', 'Home run'],
@@ -14,7 +14,7 @@ type BaseIndex = Extract<BaseballAction, { type: 'base' }>['index'];
 
 function baseButton(index: BaseIndex, text: string, post: Post): HTMLButtonElement {
 	const b = button(text, () => post({ type: 'base', index }));
-	b.setAttribute('aria-label', `Runner on ${text}`);
+	b.setAttribute('aria-label', buttonName(text, 'runner on base', ''));
 	return b;
 }
 
@@ -31,6 +31,7 @@ export function playPanel(post: Post): Panel<BaseballState> {
 	const clear = button('Clear', () => post({ type: 'clearBases' }), 'sub');
 	const root = card(h('span', '', 'Play ', atBatEl), who, box.root, row(...plays.slice(0, 5)), row(...plays.slice(5)),
 		row(label('Bases'), ...bases, clear));
+	root.classList.add('baseball-play');
 	return {
 		root,
 		update(s) {

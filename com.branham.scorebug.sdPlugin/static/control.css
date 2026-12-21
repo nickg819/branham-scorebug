@@ -79,10 +79,11 @@ button.sub:hover { background: #2f3139; color: #fff; }
 /* volleyball dock */
 
 /* baseball dock */
-button.hot { background: var(--bonus); color: var(--ink); }
-button.hot:hover { background: #ffd84a; }
-.state.alert, .state.near { color: var(--bonus); }
-.state.at { color: #ff6b6b; }
+.baseball-card button.hot { background: var(--bonus); color: var(--ink); }
+.baseball-card button.hot:hover { background: #ffd84a; }
+.baseball-card .state.alert, .baseball-card .state.near { color: var(--bonus); }
+.baseball-card .state.at { color: #ff6b6b; }
+.baseball-play button[aria-pressed="true"] { background: var(--bonus); color: var(--ink); }
 .baseball-team .lbl { width: 52px; }
 .baseball-team .state { flex: 1 1 0; }
 .baseball-team .pc { flex: 1 1 100%; }

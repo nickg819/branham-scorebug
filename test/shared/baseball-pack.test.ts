@@ -112,3 +112,20 @@ describe('baseball persistence', () => {
 		}
 	});
 });
+
+describe('baseball saved-state value types', () => {
+	const bad: [string, (s: Loose) => void][] = [
+		['state.json has no away pitcher name', (s) => { ((s.scores as { away: { pitcher: Loose } }).away.pitcher).name = 7; }],
+		['state.json has no home line', (s) => { (s.scores as { home: { line: unknown[] } }).home.line = [1, 'x']; }],
+		['state.json has no rules innings', (s) => { (s.rules as Loose).innings = '7'; }],
+		['state.json has no rules pitchLimit', (s) => { delete (s.rules as Loose).pitchLimit; }],
+	];
+	it.each(bad)('%s', (msg, damage) => {
+		const st = saved(midGame());
+		damage(st.state as unknown as Loose);
+		expect(() => restoreState(st)).toThrow(msg);
+	});
+	it('a good state still restores', () => {
+		expect(() => restoreState(saved(midGame()))).not.toThrow();
+	});
+});

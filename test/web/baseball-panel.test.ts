@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BB_DEFAULTS } from '../../src/shared/baseball/constants';
 import { freshBaseball } from '../../src/shared/baseball/rules';
 import type { BaseballRules, BaseballState } from '../../src/shared/baseball/types';
-import { atBatLine, endNote, pitchLine, runLine } from '../../src/web/control/baseball/view';
+import { atBatLine, blurDraft, buttonName, endNote, keepDraft, pitchLine, runLine } from '../../src/web/control/baseball/view';
 import { BRANHAM } from '../../src/shared/constants';
 import type { TeamInfo } from '../../src/shared/types';
 
@@ -75,5 +75,25 @@ describe('runLine', () => {
 		const s = game({});
 		const t = { ...s.scores.home, hits: 6, errors: 0 };
 		expect(runLine({ ...s, scores: { ...s.scores, home: t } }, 'home')).toBe('6 H, 0 E');
+	});
+});
+
+describe('buttonName', () => {
+	it('begins with the visible text', () => {
+		expect(buttonName('Run +1', '', 'BRANHAM')).toBe('Run +1, BRANHAM');
+		expect(buttonName('-1', 'run minus 1', 'BRANHAM')).toBe('-1, run minus 1, BRANHAM');
+	});
+});
+
+describe('pitcher draft', () => {
+	it('is dropped when the hub pitcher changes, kept otherwise', () => {
+		expect(keepDraft(true, '14 A. LEE', '14 A. LEE')).toBe(true);
+		expect(keepDraft(true, '14 A. LEE', '9 B. KIM')).toBe(false);
+		expect(keepDraft(false, '14 A. LEE', '14 A. LEE')).toBe(false);
+	});
+	it('ends on blur when the box is empty or matches the hub name', () => {
+		expect(blurDraft('', '14 A. LEE')).toBe(false);
+		expect(blurDraft(' 14 a. lee ', '14 A. LEE')).toBe(false);
+		expect(blurDraft('9 B. KIM', '14 A. LEE')).toBe(true);
 	});
 });
