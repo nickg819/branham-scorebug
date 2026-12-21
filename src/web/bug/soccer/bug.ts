@@ -222,6 +222,7 @@ export class SoccerBug implements ScoreBug {
 		countUp(el, e.from, e.to, 750);
 		anim(el, [{ transform: 'scale(1.35)' }, { transform: 'none' }], { duration: 750, easing: BACK });
 		this.teamEl(e.team, '.flash').animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 1000, easing: 'ease-out' });
+		if (this.state.period === 'FT') return; // the FINAL note stays the last word
 		this.notes.event(goalText(this.state.teams[e.team].name, e.player, e.minute), e.team, NOTE_UP_MS);
 	}
 
