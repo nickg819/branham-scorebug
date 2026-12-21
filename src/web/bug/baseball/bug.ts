@@ -11,7 +11,7 @@ import { fitText } from '../fit';
 import { TEAM_ORDER } from '../sides';
 import { BASEBALL_DESIGNS, type BaseballDesignSpec } from './designs';
 import { HR_TIMING, flipHalf, isCorrection, lineWait, settleHalf, stampK } from './events';
-import { BASEBALL_SKELETON, lineTable } from './markup';
+import { BASEBALL_SKELETON, lineKey, lineTable } from './markup';
 
 type Runs = Extract<GameEvent, { type: 'runs' | 'homer' }>;
 type Homer = Extract<GameEvent, { type: 'homer' }>;
@@ -29,6 +29,7 @@ export class BaseballBug extends BugBase<BaseballState> {
 	readonly sport = 'baseball';
 	private readonly d: BaseballDesignSpec;
 	private shown: Partial<Record<Team, number>> = {};
+	private lineShown = '';
 	private breakAnims: Animation[] = []; // the K stamp and the MID or END rise
 
 	constructor(root: HTMLElement, design: Design) {
@@ -91,7 +92,9 @@ export class BaseballBug extends BugBase<BaseballState> {
 
 	// up at once, or once the K stamp is over; a wait is dropped when the line score goes off or the bug leaves
 	private renderLine(s: BaseballState, now: number): void {
-		must('.lsw', this.root).replaceChildren(lineTable(s));
+		const key = lineKey(s);
+		if (key !== this.lineShown) must('.lsw', this.root).replaceChildren(lineTable(s));
+		this.lineShown = key;
 		const { classList } = must(this.d.lineHost, this.root);
 		const on = s.line.on && s.visible;
 		const wait = lineWait(s.line, now);
@@ -144,7 +147,8 @@ export class BaseballBug extends BugBase<BaseballState> {
 			case 'runs': return this.runsLand(e, true);
 			case 'homer': return this.homer(e);
 			case 'strikeout':
-				this.breakAnims.push(...stampK(gs, e.looking));
+				this.dropBreak(); // a new stamp takes over from the last
+				this.breakAnims = stampK(gs, e.looking);
 				return this.say(e.strip);
 			case 'halfOver':
 				this.breakAnims.push(...settleHalf(gs, e.afterK ? K_MS : 0));

@@ -6,6 +6,7 @@ import type { BaseballState } from '../../src/shared/baseball/types';
 import { BRANHAM, NOTE_UP_MS } from '../../src/shared/constants';
 import type { Action, TeamInfo } from '../../src/shared/types';
 import { HR_TIMING, isCorrection, lineWait } from '../../src/web/bug/baseball/events';
+import { lineKey } from '../../src/web/bug/baseball/markup';
 
 const AWAY: TeamInfo = { name: 'WILLOW GLEN', short: 'WG', color: '#aa0000', dark: '#550000', accent: '#ffffff', logo: null };
 const NOW = 50_000;
@@ -58,5 +59,23 @@ describe('isCorrection', () => {
 		expect(isCorrection(null, ahead)).toBe(false);
 		expect(isCorrection(ahead, after(ahead, run(1)))).toBe(false);
 		expect(isCorrection(ahead, after(ahead, { type: 'final' }))).toBe(false);
+	});
+});
+
+describe('lineKey', () => {
+	const s = at();
+
+	it('stays the same for a pitch, a runner, a note or a pitcher', () => {
+		const same = after(s, { type: 'pitch', kind: 'ball' }, { type: 'base', index: 1 }, { type: 'note', text: 'HI', team: 'none' },
+			{ type: 'pitchingChange', team: 'home', name: '9 LEE' });
+		expect(lineKey(same)).toBe(lineKey(s));
+	});
+
+	it('changes with a run, hit or error, the half, FINAL and a short name', () => {
+		const next: BaseballState[] = [
+			after(s, run(1)), after(s, { type: 'stat', team: 'away', key: 'hits', delta: 1 }), after(s, { type: 'stat', team: 'home', key: 'errors', delta: 1 }),
+			after(s, { type: 'period', step: 1 }), after(s, { type: 'final' }), { ...s, teams: { ...s.teams, away: { ...AWAY, short: 'WGN' } } },
+		];
+		next.forEach((n) => expect(lineKey(n)).not.toBe(lineKey(s)));
 	});
 });

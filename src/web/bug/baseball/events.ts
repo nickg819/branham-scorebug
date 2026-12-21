@@ -7,7 +7,11 @@ import type { CalloutTiming } from '../word-callout';
 
 export const HR_TIMING: CalloutTiming = { ms: HR_MS, wipeMs: WIPE_MS, letterMs: 55, whoDelay: 560, shineDelay: 820 };
 
-// ms until the line score may show: after a strikeout its hub time includes the K stamp's
+const RISE_MS = 420; // MID or END rises in
+const SETTLE_MS = 600; // the diamond and count come back
+const FLIP_MS = 380; // the arrow turns over
+
+// ms until the line score may show; it reads the K from the hub's until, which is one stamp later after a strikeout
 export function lineWait(line: BaseballState['line'], now: number): number {
 	if (!line.on || line.until === null) return 0;
 	return Math.min(K_MS, Math.max(0, line.until - NOTE_UP_MS - now));
@@ -37,12 +41,12 @@ export function stampK(gs: HTMLElement, looking: boolean): Animation[] {
 // third out: the inning rises back in as MID or END, and the cleared diamond and count settle
 export function settleHalf(gs: HTMLElement, delay: number): Animation[] {
 	return [
-		anim(must('.inn', gs), [{ transform: 'translateY(55%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay, easing: BACK }),
-		...all('.dia-col, .cnt', gs).map((el) => anim(el, [{ opacity: 0.2 }, { opacity: 1 }], { duration: 600, delay })),
+		anim(must('.inn', gs), [{ transform: 'translateY(55%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: RISE_MS, delay, easing: BACK }),
+		...all('.dia-col, .cnt', gs).map((el) => anim(el, [{ opacity: 0.2 }, { opacity: 1 }], { duration: SETTLE_MS, delay })),
 	];
 }
 
 // new half: the arrow turns over to the half now batting
 export function flipHalf(gs: HTMLElement): void {
-	anim(must('.inn', gs), [{ transform: 'rotateX(90deg)' }, { transform: 'none' }], { duration: 380, easing: BACK });
+	anim(must('.inn', gs), [{ transform: 'rotateX(90deg)' }, { transform: 'none' }], { duration: FLIP_MS, easing: BACK });
 }

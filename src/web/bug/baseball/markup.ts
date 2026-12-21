@@ -60,6 +60,10 @@ function teamRow(short: string, row: LineRow): HTMLTableRowElement {
 		cell('td', row.r, 'r'), cell('td', row.h, 'he'), cell('td', row.e, 'he')]);
 }
 
+// everything the line score shows; it is redrawn when this changes
+export const lineKey = (s: BaseballState): string =>
+	JSON.stringify([lineRows(s), s.inning, s.phase, TEAM_ORDER.map((team) => s.teams[team].short)]);
+
 // line score: runs by inning, then R H E
 export function lineTable(s: BaseballState): HTMLTableElement {
 	const rows = lineRows(s);
