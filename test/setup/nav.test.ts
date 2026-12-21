@@ -21,6 +21,12 @@ describe('site navigation', () => {
 		expect(page('index.html')).toContain('<h1>Setup guide</h1>');
 		expect(page('guide.html')).toContain('content="0; url=index.html"');
 	});
+	it('covers Production Truck in its own section, marked as untested', () => {
+		const truck = /<section class="g-group" id="production-truck"[\s\S]*?\n  <\/section>\n\n  <section class="g-card">\n    <h2>/.exec(page('index.html'))?.[0] ?? '';
+		expect(truck).toContain('They have not been tested with this bug yet.');
+		expect(truck).toContain('DistroAV NDI Output');
+		expect(page('index.html')).toContain('href="#production-truck"');
+	});
 	it('offers the plugin only in the one-time setup, which folds away', () => {
 		const once = /<details[^>]*id="once" open>([\s\S]*?)<\/details>/.exec(page('index.html'))?.[1] ?? '';
 		expect(once).toContain('data-release');

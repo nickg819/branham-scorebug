@@ -70,6 +70,7 @@
       <li>Click <strong>OK</strong>. The bug appears when you load a game and show it.</li>
     </ol>
     <p class="g-note">If the bug stays blank, OBS was opened before the Stream Deck app. Right-click the Scorebug source in the Sources box and choose <strong>Refresh</strong>.</p>
+    <p>If you stream with Hudl Production Truck, finish this one-time setup first, then see <a href="#production-truck">Send the bug to Hudl Production Truck</a>.</p>
   </section>
 
   <section class="g-card">
@@ -129,6 +130,44 @@
       <li>Use the <a href="checklist.html">game-day checklist</a> before you go live, then <a href="running.html">Running a game</a> during the broadcast.</li>
     </ol>
     <p class="g-note">If the message does not appear within a few seconds, check that the folder is named exactly <code>Branham Scorebug Game</code> and sits directly in Documents. If the panel lists errors, fix them on the setup page and download the pack again.</p>
+  </section>
+
+  </section>
+
+  <section class="g-group" id="production-truck" aria-labelledby="g-truck">
+  <header class="g-group-h"><h2 id="g-truck">Send the bug to Hudl Production Truck</h2><p>Only if you stream with Production Truck. The bug goes there from OBS over NDI, which carries video over a network.</p></header>
+
+  <section class="g-card">
+    <h3>Before you start: test this well before a game day</h3>
+    <p>These steps come from Hudl's and DistroAV's own instructions. They have not been tested with this bug yet. Two things could go wrong:</p>
+    <ul>
+      <li><strong>The background may not be transparent.</strong> Hudl does not say whether Production Truck keeps an overlay's transparency, and some OBS users have reported trouble with it over NDI. In your test, check that the camera picture shows all around the bug. If the bug sits on a solid background, it would cover the video, so do not use it on a stream.</li>
+      <li><strong>You may need two computers.</strong> Hudl's steps use one computer for OBS and one for Production Truck, both on the same network. Hudl does not say whether both can run on one Mac.</li>
+    </ul>
+  </section>
+
+  <section class="g-card">
+    <h3>On the computer running OBS, once</h3>
+    <ol>
+      <li>Check that OBS is version 31.1.1 or newer. This is slightly newer than the bug itself needs. Then quit OBS.</li>
+      <li>Install the <a href="https://ndi.link/NDIRedistV6Apple" target="_blank" rel="noopener">NDI Runtime for Mac</a>, version 6.3 or newer. On Windows, use the <a href="https://ndi.link/NDIRedistV6" target="_blank" rel="noopener">Windows version</a>.</li>
+      <li>Open the <a href="https://github.com/DistroAV/DistroAV/releases/latest" target="_blank" rel="noopener">DistroAV download page</a> and install the file that ends in <code>macos-universal.pkg</code>. On Windows, use the one that ends in <code>windows-x64-Installer.exe</code>. DistroAV is a free OBS plugin.</li>
+      <li>Open OBS. If macOS asks whether OBS can find devices on your local network, click <strong>Allow</strong>.</li>
+      <li>In the Sources box, right-click <strong>Scorebug</strong> and choose <strong>Filters</strong>. Click <strong>+</strong> and choose <strong>DistroAV NDI Output</strong>. Add it to the Scorebug source and not to the scene, so that only the bug is sent.</li>
+      <li>In the NDI name box, enter <code>Scorebug</code>, then click <strong>Apply changes</strong>.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>In Production Truck</h3>
+    <ol>
+      <li>On the other computer, keep OBS open with the Scorebug source visible in the current scene. OBS does not need to stream.</li>
+      <li>In Production Truck, click the gear icon to open the preferences, then click <strong>Overlay Input</strong>.</li>
+      <li>In the <strong>Source</strong> dropdown, choose the computer running OBS.</li>
+      <li>Click the <strong>Overlay</strong> button. The bug appears on the program feed and on the stream. It does not appear in the preview window.</li>
+      <li>Run the bug from the Stream Deck or the control panel as usual. Press <strong>Show/Hide Bug</strong> and confirm that the bug appears and leaves on the program feed.</li>
+    </ol>
+    <p class="g-note">For Hudl's version of these steps, see <a href="https://support.hudl.com/s/article/using-ndi-with-production-truck-1-hudl-tv?language=en_US" target="_blank" rel="noopener">NDI Integration</a>.</p>
   </section>
 
   </section>
