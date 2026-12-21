@@ -16,7 +16,7 @@ export function sportWatcher(onSwitch: (sport: Sport) => void): (s: GameState) =
 	};
 }
 
-// the SDK rejects until the manifest lists the profile: log it, never throw
+// switchToProfile resolves once the request is sent and does not check the manifest; a failed send is logged, never thrown
 export function switchDevices(
 	deviceIds: string[],
 	sport: Sport,
