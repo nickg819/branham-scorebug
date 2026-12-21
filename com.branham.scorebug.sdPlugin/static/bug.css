@@ -82,7 +82,7 @@
 .c { left: 50%; bottom: 60px; transform: translateX(-50%); }
 .c-row { position: relative; display: flex; align-items: flex-end; }
 .c-slot { position: relative; z-index: 1; } /* plates and logos stand in front of the note bar */
-.c-plate { --plate-logo: 96px; position: relative; width: 490px; height: 78px; box-shadow: 0 8px 22px rgba(0,0,0,.45); border-bottom: 7px solid transparent; }
+.c-plate { --plate-logo: 96px; position: relative; width: 606px; height: 78px; box-shadow: 0 8px 22px rgba(0,0,0,.45); border-bottom: 7px solid transparent; }
 .c-plate.left { transform: skewX(-14deg); background: linear-gradient(100deg, var(--td), var(--tc) 70%); }
 .c-plate.right { transform: skewX(14deg); background: linear-gradient(260deg, var(--td), var(--tc) 70%); }
 .c-plate.left, .c-plate.right { background-origin: border-box; } /* the plate color fills its bottom border too */

@@ -74,7 +74,7 @@
 .bug.soccer.b .callout .who { font-size: 28px; }
 
 /* ---------- C: angled bottom-center plates (away left, home right), slimmer than basketball ---------- */
-.bug.soccer .c-plate { --plate-logo: 78px; width: 450px; height: 62px; border-bottom-width: 5px; }
+.bug.soccer .c-plate { --plate-logo: 78px; width: 552px; height: 62px; border-bottom-width: 5px; }
 .bug.soccer .c-plate > .in { padding: 0 24px; }
 .bug.soccer .c-plate.left > .in { padding-right: 50px; }
 .bug.soccer .c-plate.right > .in { padding-left: 50px; }
