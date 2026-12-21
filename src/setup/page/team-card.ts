@@ -8,6 +8,7 @@ import { colorsPanel, type ColorsPanel, type Rival } from './colors-panel';
 import { blobOf, dataUrlToBytes, pngResult } from './image';
 import { logoPanel, type LogoPanel } from './logo-panel';
 import type { LogoResult, TeamDraft } from './model';
+import { fetchImage, logoJobs } from './pending';
 import { field, section, select, textInput } from './ui';
 
 export interface TeamCard {
@@ -42,8 +43,7 @@ function group(label: string, rows: Choice[], prefix: string): HTMLOptGroupEleme
 const pngFile = (data: Blob, name: string): File => new File([data], `${name}.png`, { type: 'image/png' });
 
 async function fetchLogo(p: Preset): Promise<File> {
-	const res = await fetch(presetLogoPath(p));
-	if (!res.ok) throw new Error(`${res.status}`);
+	const res = await fetchImage(presetLogoPath(p));
 	return pngFile(await res.blob(), p.id);
 }
 
@@ -67,7 +67,6 @@ class Card implements TeamCard {
 	private readonly colors: ColorsPanel;
 	private readonly picker = select([], (v) => this.pick(v));
 	private choices: Record<string, Choice[]> = {};
-	private logoRun = 0;
 
 	constructor(team: Team, private readonly d: TeamDraft, rival: Rival | null, private readonly onChange: () => void) {
 		this.shortByHand = d.info.short !== '';
@@ -137,17 +136,17 @@ class Card implements TeamCard {
 		this.picker.value = '';
 		if (!c) return;
 		if (c.kind === 'saved') this.fill(c.saved.team, () => this.savedLogo(c.saved));
-		else this.fill(presetTeam(c.preset), () => void this.presetLogo(c.preset));
+		else this.fill(presetTeam(c.preset), () => void logoJobs.track(this.presetLogo(c.preset)));
 	}
 
 	private fill(t: TeamInfo, loadLogo: () => void): void {
-		this.logoRun++;
 		Object.assign(this.d.info, t, { logo: null });
 		this.name.value = t.name;
 		this.short.value = t.short;
 		this.shortByHand = true;
 		this.colors.setHandSet(true);
 		this.colors.sync();
+		this.setLogo(null); // never the last school's logo beside the new name
 		loadLogo();
 		this.onChange();
 	}
@@ -163,16 +162,18 @@ class Card implements TeamCard {
 	}
 
 	// a missing logo falls back to the monogram; the team's names and colors stay
-	private async presetLogo(p: Preset): Promise<void> {
-		const run = this.logoRun;
+	private async presetLogo(p: Preset): Promise<boolean> {
+		const stamp = this.logo.stamp(); // a logo chosen meanwhile wins
+		this.logo.show('Loading the logo...', 'info');
 		try {
 			const f = await fetchLogo(p);
-			if (run === this.logoRun) await this.logo.load(f);
+			return stamp !== this.logo.stamp() || await this.logo.load(f);
 		} catch (err) {
-			if (run !== this.logoRun) return;
+			if (stamp !== this.logo.stamp()) return true;
 			console.warn('setup: preset logo not loaded', err);
 			this.setLogo(null);
-			this.logo.showError(`The ${p.school} logo could not be loaded. The bug shows a circle with the short name; you can choose a logo file instead.`);
+			this.logo.show(`The ${p.school} logo could not be loaded. The bug shows a circle with the short name; you can choose a logo file instead.`, 'error');
+			return false;
 		}
 	}
 }

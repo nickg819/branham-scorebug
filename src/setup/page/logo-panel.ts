@@ -3,7 +3,8 @@ import { circleFor, toRgb, type CircleColor } from '../colors';
 import { isMostlyLight, isSmall, paintCircle, type RGBAImage } from '../logo';
 import { cleanLogo, classify, decodeFile, defaultRemove, revoke, toPng, type Background, type CleanOptions } from './image';
 import type { LogoResult, TeamDraft } from './model';
-import { btn, note, toggle } from './ui';
+import { logoJobs } from './pending';
+import { btn, note, toggle, type Tone } from './ui';
 
 const ACCEPT = 'image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg';
 const SLIDER_MS = 120;
@@ -28,9 +29,10 @@ export interface LogoEvents {
 export interface LogoPanel {
 	root: HTMLElement;
 	setPrepared(r: LogoResult | null): void;
-	load(f: File): Promise<void>; // as if picked: cleaned up, with its colors offered
+	load(f: File): Promise<boolean>; // as if picked: cleaned up, with its colors offered; false when it failed
 	recolor(): void; // the team colors changed: a circle that uses them is painted again
-	showError(text: string): void;
+	stamp(): number; // changes whenever a logo is loaded, cleaned up or cleared
+	show(text: string, tone: Tone): void;
 }
 
 function figure(caption: string): { root: HTMLElement; img: HTMLImageElement } {
@@ -100,19 +102,28 @@ class Panel implements LogoPanel {
 		if (f) void this.load(f);
 	}
 
-	async load(f: File): Promise<void> {
+	load(f: File): Promise<boolean> {
+		return logoJobs.track(this.read(f));
+	}
+
+	private async read(f: File): Promise<boolean> {
 		const run = ++this.run;
 		try {
 			const d = await decodeFile(f);
-			if (run !== this.run) return URL.revokeObjectURL(d.originalUrl);
+			if (run !== this.run) {
+				URL.revokeObjectURL(d.originalUrl);
+				return true;
+			}
 			this.setOriginal(d.originalUrl);
 			const bg = classify(d.img);
 			this.src = { img: d.img, bg, svg: d.svg };
 			this.opts = { remove: defaultRemove(bg.kind), tolerance: 40, badge: false };
 			this.slider.value = '40';
-			await this.process();
+			return await this.process();
 		} catch {
-			if (run === this.run) this.showError('This file could not be read. Use a PNG, JPG, WebP or SVG file.');
+			if (run !== this.run) return true;
+			this.show('This file could not be read. Use a PNG, JPG, WebP or SVG file.', 'error');
+			return false;
 		}
 	}
 
@@ -124,24 +135,28 @@ class Panel implements LogoPanel {
 
 	private change(o: Partial<CleanOptions>): void {
 		this.opts = { ...this.opts, ...o };
-		void this.process();
+		void logoJobs.track(this.process());
 	}
 
-	private async process(): Promise<void> {
+	// false when the cleanup failed; a newer load or cleanup takes over from this one
+	private async process(): Promise<boolean> {
 		this.renderControls();
-		if (!this.src) return;
+		if (!this.src) return true;
 		const run = ++this.run;
 		try {
 			const pixels = cleanLogo(this.src.img, this.src.bg, this.opts);
 			const light = isMostlyLight(pixels);
 			const png = light ? await toPng(pixels) : null;
 			revoke(png);
-			if (run !== this.run) return;
+			if (run !== this.run) return true;
 			this.mark = { pixels, light, png: png?.bytes };
 			this.events.onMark(pixels);
 			await this.paint();
+			return true;
 		} catch {
-			if (run === this.run) this.showError('The logo could not be cleaned up. Try a different file.');
+			if (run !== this.run) return true;
+			this.show('The logo could not be cleaned up. Try a different file.', 'error');
+			return false;
 		}
 	}
 
@@ -158,10 +173,19 @@ class Panel implements LogoPanel {
 
 	recolor(): void {
 		if (!this.mark?.light || circleFor(true, this.info).color === this.circle?.color) return;
+		void logoJobs.track(this.repaint());
+	}
+
+	private async repaint(): Promise<boolean> {
 		const run = this.run;
-		this.paint().catch(() => {
-			if (run === this.run) this.showError('The circle behind the logo could not be painted. Try a different file.');
-		});
+		try {
+			await this.paint();
+			return true;
+		} catch {
+			if (run !== this.run) return true;
+			this.show('The circle behind the logo could not be painted. Try a different file.', 'error');
+			return false;
+		}
 	}
 
 	private setResult(r: LogoResult | null): void {
@@ -214,8 +238,12 @@ class Panel implements LogoPanel {
 			btn('Use a different file', () => this.file.click()), btn('Keep as a badge', () => this.change({ badge: true })));
 	}
 
-	showError(text: string): void {
-		this.msg.replaceChildren(note(text, 'error'));
+	stamp(): number {
+		return this.run;
+	}
+
+	show(text: string, tone: Tone): void {
+		this.msg.replaceChildren(note(text, tone));
 	}
 }
 

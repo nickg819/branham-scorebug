@@ -4,6 +4,7 @@ import { downloadCard } from './page/download';
 import { gameCard } from './page/game-card';
 import { pngResult } from './page/image';
 import { initialModel } from './page/model';
+import { fetchImage, logoJobs } from './page/pending';
 import { bugPreview } from './page/preview';
 import { teamCard } from './page/team-card';
 
@@ -34,13 +35,14 @@ const away = teamCard('away', model.teams.away, { color: () => model.teams.home.
 const cards = [away, home];
 const download = downloadCard(form, () => away.reloadRemembered());
 
-async function loadBranhamLogo(): Promise<void> {
+async function loadBranhamLogo(): Promise<boolean> {
 	try {
-		const res = await fetch(BRANHAM_LOGO);
-		if (!res.ok) throw new Error(`${res.status}`);
+		const res = await fetchImage(BRANHAM_LOGO);
 		home.setLogo(pngResult(new Uint8Array(await res.arrayBuffer())));
+		return true;
 	} catch (err) {
 		console.warn('setup: Branham logo not loaded', err);
+		return false;
 	}
 }
 
@@ -58,4 +60,4 @@ form.append(away.root, home.root, gameCard(model.game, changed));
 side.append(preview.root, download.root, preview.keysRoot);
 
 // fonts first, so names in the preview are fitted with the real font
-void loadFonts('setup').then(loadBranhamLogo).finally(redraw);
+void logoJobs.track(loadFonts('setup').then(loadBranhamLogo)).finally(redraw);

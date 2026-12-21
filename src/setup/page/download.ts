@@ -5,6 +5,7 @@ import { buildGamePack, packFileName } from '../pack';
 import { rememberTeam } from '../remembered';
 import { blobOf, bytesToDataUrl } from './image';
 import { toPack, type SetupModel } from './model';
+import { logoJobs } from './pending';
 import { btn, note } from './ui';
 
 const HOW = 'Unzip it, then drag the Branham Scorebug Game folder into Documents and choose Replace.';
@@ -36,10 +37,10 @@ class Card implements DownloadCard {
 	private model: SetupModel | null = null;
 	private readonly fileName = h('p', 's-filename');
 	private readonly status = h('div', 's-msgs');
+	private readonly go = btn('Download game pack', () => void this.download(), 's-primary s-big');
 
 	constructor(private readonly form: HTMLFormElement, private readonly onSaved: () => void) {
-		const go = btn('Download game pack', () => this.download(), 's-primary s-big');
-		this.root = h('section', 's-card s-download', h('h2', '', 'Download'), this.fileName, go, h('p', 's-how', HOW), this.status);
+		this.root = h('section', 's-card s-download', h('h2', '', 'Download'), this.fileName, this.go, h('p', 's-how', HOW), this.status);
 	}
 
 	update(m: SetupModel): void {
@@ -47,10 +48,23 @@ class Card implements DownloadCard {
 		this.fileName.textContent = packFileName(toPack(m), m.game.date, m.game.level);
 	}
 
-	private download(): void {
-		const m = this.model;
-		if (!m) return;
+	private async download(): Promise<void> {
+		if (!this.model) return;
 		if (!this.form.reportValidity()) return this.say(note('Fill in the highlighted field first.', 'error'));
+		if (logoJobs.busy && !(await this.logosReady())) return;
+		this.make(this.model);
+	}
+
+	private async logosReady(): Promise<boolean> {
+		this.go.disabled = true;
+		this.say(note('Waiting for the logos to finish loading...'));
+		const ok = await logoJobs.settled();
+		this.go.disabled = false;
+		if (!ok) this.say(note('A logo did not load, so no game pack was made. Check both logos, then download again.', 'error'));
+		return ok;
+	}
+
+	private make(m: SetupModel): void {
 		try {
 			const pack = toPack(m);
 			const check = parseGamePack(pack);
