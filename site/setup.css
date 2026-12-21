@@ -77,6 +77,7 @@ p { margin: 0; }
 .s-preview { display: grid; gap: 10px; }
 .s-frame { position: relative; width: 100%; max-width: 960px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px;
   background: #111 url("js/gym.webp") center / cover no-repeat; }
+.s-frame[data-sport="soccer"] { background-image: url("js/soccer-field.webp"); }
 .s-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
 .s-keys { display: flex; gap: 14px; flex-wrap: wrap; }
 .s-keyfig { margin: 0; display: grid; gap: 4px; justify-items: center; }

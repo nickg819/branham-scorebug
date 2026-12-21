@@ -32,9 +32,11 @@ const copySiteAssets = () => ({
 	writeBundle() {
 		const out = "site/js";
 		cpSync(`${SD}/static/bug.css`, `${out}/bug.css`);
+		cpSync(`${SD}/static/soccer.css`, `${out}/soccer.css`);
 		cpSync(`${SD}/static/fonts`, `${out}/fonts`, { recursive: true });
 		cpSync(`${SD}/static/default/logos/home.png`, `${out}/branham.png`);
 		cpSync("mockups/backgrounds/gym-palo-alto.webp", `${out}/gym.webp`);
+		cpSync("mockups/backgrounds/soccer-field.webp", `${out}/soccer-field.webp`);
 	},
 });
 
