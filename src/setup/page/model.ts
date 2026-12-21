@@ -1,10 +1,12 @@
 import { BRANHAM, NFHS, SOCCER_NFHS } from '../../shared/constants';
+import { isAdded } from '../../shared/added-sports';
 import { DEFAULT_PACK } from '../../shared/gamepack';
 import { freshGame } from '../../shared/rules';
 import { freshSoccerGame } from '../../shared/soccer/rules';
-import type { Design, GamePack, GameState, Rules, SoccerRules, Team, TeamInfo } from '../../shared/types';
+import type { AddedSport, Design, GamePack, GameState, Rules, SoccerRules, Sport, Team, TeamInfo } from '../../shared/types';
 import { packTitle } from '../pack';
-import { sportInfo, type OfferedSport, type Sample } from './sports';
+import type { RulesOf } from './sport-setup';
+import { SETUPS, addedSetup, sportInfo, type Sample } from './sports';
 
 export type { Sample } from './sports';
 
@@ -20,12 +22,13 @@ export interface TeamDraft {
 	logo: LogoResult | null;
 }
 
-// both sports' rules stay in the draft, so switching sport loses no edits
+// every sport's rules stay in the draft, so switching sport loses no edits
 export interface GameDraft {
-	sport: OfferedSport;
+	sport: Sport;
 	design: Design;
 	rules: Rules;
 	soccerRules: SoccerRules;
+	added: { [K in AddedSport]: RulesOf<K> };
 	date: string;
 	level: string;
 }
@@ -46,6 +49,25 @@ export function today(d = new Date()): string {
 	return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
+const freshAdded = (): GameDraft['added'] => ({
+	volleyball: SETUPS.volleyball.fresh(),
+	baseball: SETUPS.baseball.fresh(),
+	football: SETUPS.football.fresh(),
+});
+
+// the draft's rules for one added sport, with the sports unioned
+export const addedRules = (g: GameDraft, sport: AddedSport): RulesOf<AddedSport> => g.added[sport];
+
+export function setAddedRules(g: GameDraft, sport: AddedSport, rules: RulesOf<AddedSport>): void {
+	(g.added as Record<AddedSport, RulesOf<AddedSport>>)[sport] = rules;
+}
+
+// every added sport takes the level, so the order of Level and Sport does not matter
+export function pickLevel(g: GameDraft, level: string): void {
+	g.level = level;
+	for (const sport of Object.keys(g.added) as AddedSport[]) setAddedRules(g, sport, addedSetup(sport).setLevel(addedRules(g, sport), level));
+}
+
 export function initialModel(): SetupModel {
 	const away = DEFAULT_PACK.teams.away;
 	return {
@@ -53,7 +75,7 @@ export function initialModel(): SetupModel {
 			home: { info: { ...BRANHAM, logo: null }, logo: null },
 			away: { info: { ...away, name: '', short: '', logo: null }, logo: null },
 		},
-		game: { sport: 'basketball', design: DEFAULT_PACK.design, rules: { ...NFHS }, soccerRules: { ...SOCCER_NFHS }, date: today(), level: '' },
+		game: { sport: 'basketball', design: DEFAULT_PACK.design, rules: { ...NFHS }, soccerRules: { ...SOCCER_NFHS }, added: freshAdded(), date: today(), level: '' },
 	};
 }
 
@@ -66,23 +88,28 @@ function shownInfo(team: Team, d: TeamDraft): TeamInfo {
 	return { ...d.info, name, short, logo: d.logo?.url ?? null };
 }
 
+// both teams as the bug shows them
+export const shownTeams = (m: SetupModel): Record<Team, TeamInfo> => ({ home: shownInfo('home', m.teams.home), away: shownInfo('away', m.teams.away) });
+
 export function toPack(m: SetupModel): GamePack {
 	const team = (t: Team): GamePack['teams'][Team] => ({ ...shownInfo(t, m.teams[t]), logo: null });
 	const teams = { home: team('home'), away: team('away') };
 	const { sport, design, level } = m.game;
 	const title = packTitle(teams, level);
+	if (isAdded(sport)) return { version: 2, sport, design, title, rules: { ...addedRules(m.game, sport) }, teams } as GamePack; // the sport and its rules agree
 	if (sport === 'soccer') return { version: 2, sport, design, title, rules: { ...m.game.soccerRules }, teams };
 	return { version: 1, sport, design, title, rules: { ...m.game.rules }, teams };
 }
 
-export const sampleFor = (sport: OfferedSport): Sample => ({ ...sportInfo(sport).sample });
+export const sampleFor = (sport: Sport): Sample => ({ ...sportInfo(sport).sample });
 
 const SOCCER_CLOCK_MS = 23 * 60000 + 41000;
 const BASKETBALL_CLOCK_MS = 5 * 60000 + 24000;
 
 // a mid-game look for the preview: basketball 2nd period at 5:24, soccer 2nd half at 23:41; the clock is stopped
 export function previewState(m: SetupModel, sample: Sample): GameState {
-	const teams = { home: shownInfo('home', m.teams.home), away: shownInfo('away', m.teams.away) };
+	const teams = shownTeams(m);
+	if (isAdded(m.game.sport)) return addedSetup(m.game.sport).sample(addedRules(m.game, m.game.sport), teams, m.game.design);
 	if (m.game.sport === 'soccer') {
 		const s = freshSoccerGame({ ...m.game.soccerRules }, teams, m.game.design);
 		s.scores.home.score = sample.home;

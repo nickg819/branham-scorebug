@@ -26,26 +26,30 @@ const browserBundle = (input, file, extra = []) => ({
 	plugins: [nodeResolve({ browser: true }), commonjs(), ts(), ...extra],
 });
 
-// the setup page previews the real bug: same bug.css and fonts, served from site/ (no CDN), plus its sample images
-const copySiteAssets = () => ({
-	name: "copy-site-assets",
-	writeBundle() {
-		const out = "site/js";
-		cpSync(`${SD}/static/bug.css`, `${out}/bug.css`);
-		cpSync(`${SD}/static/soccer.css`, `${out}/soccer.css`);
-		cpSync(`${SD}/static/fonts`, `${out}/fonts`, { recursive: true });
-		cpSync(`${SD}/static/default/logos/home.png`, `${out}/branham.png`);
-		cpSync("mockups/backgrounds/gym-palo-alto.webp", `${out}/gym.webp`);
-		cpSync("mockups/backgrounds/soccer-field.webp", `${out}/soccer-field.webp`);
-	},
-});
+// stylesheets the bug, the dock and the setup page share; a sport branch adds no file here
+const STYLES = ["bug", "soccer", "volleyball", "baseball", "football"];
+
+// game stills kept out of git; each is copied only when it exists, and setup.css draws a field when it does not
+const STILLS = { "gym-palo-alto": "gym", "soccer-field": "soccer-field", volleyball: "volleyball", football: "football", "flag-football": "flag-football", softball: "softball", baseball: "baseball" };
+
+// the setup page previews the real bug: same stylesheets and fonts, served from site/ (no CDN), plus its sample images
+export function copySiteAssets(stills = "mockups/backgrounds", out = "site/js") {
+	for (const name of STYLES) cpSync(`${SD}/static/${name}.css`, `${out}/${name}.css`);
+	cpSync(`${SD}/static/fonts`, `${out}/fonts`, { recursive: true });
+	cpSync(`${SD}/static/default/logos/home.png`, `${out}/branham.png`);
+	for (const [from, to] of Object.entries(STILLS)) {
+		if (existsSync(`${stills}/${from}.webp`)) cpSync(`${stills}/${from}.webp`, `${out}/${to}.webp`);
+	}
+}
+
+const siteAssets = () => ({ name: "copy-site-assets", writeBundle: () => copySiteAssets() });
 
 const entries = [
 	nodeBundle("scripts/dev-hub.ts", "dist/dev-hub.js"),
 	nodeBundle("src/plugin/plugin.ts", `${SD}/bin/plugin.js`),
 	browserBundle("src/web/bug-page.ts", `${SD}/static/js/bug.js`),
 	browserBundle("src/web/control-page.ts", `${SD}/static/js/control.js`),
-	browserBundle("src/setup/setup-page.ts", "site/js/setup.js", [copySiteAssets()]),
+	browserBundle("src/setup/setup-page.ts", "site/js/setup.js", [siteAssets()]),
 ];
 
 export default entries.filter((e) => existsSync(e.input));

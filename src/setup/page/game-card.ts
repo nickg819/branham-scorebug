@@ -1,10 +1,11 @@
 import { NFHS, SOCCER_NFHS } from '../../shared/constants';
 import { RULE_RANGES, SOCCER_RANGES, type RuleNumKey } from '../../shared/limits';
+import { isAdded } from '../../shared/added-sports';
 import type { Design } from '../../shared/types';
 import { h, segmented } from '../../web/control/dom';
-import type { GameDraft } from './model';
-import { SPORTS, isSport, type OfferedSport } from './sports';
-import { btn, field, section, select } from './ui';
+import { addedRules, pickLevel, setAddedRules, type GameDraft } from './model';
+import { addedSetup, isSport, rulesHint, sportChoices, sportHint } from './sports';
+import { btn, field, numInput, section, select } from './ui';
 
 // the pack check (parseGamePack) has the final say
 const LABELS: Record<RuleNumKey, string> = {
@@ -19,25 +20,6 @@ const LABELS: Record<RuleNumKey, string> = {
 
 const DESIGNS: [Design, string][] = [['c', 'C: plates along the bottom'], ['b', 'B: box in the corner']];
 const LEVELS: [string, string][] = [['', 'None'], ['Varsity', 'Varsity'], ['JV', 'JV'], ['Frosh-Soph', 'Frosh-Soph'], ['Freshman', 'Freshman']];
-
-interface NumSpec {
-	range: [number, number];
-	get(): number;
-	set(v: number): void;
-}
-
-function numInput(spec: NumSpec, onChange: () => void): HTMLInputElement {
-	const [lo, hi] = spec.range;
-	const el = h('input', 's-num');
-	Object.assign(el, { type: 'number', min: String(lo), max: String(hi), step: '1', required: true, value: String(spec.get()) });
-	el.addEventListener('input', () => {
-		const v = Number(el.value);
-		if (el.value === '' || !Number.isInteger(v) || v < lo || v > hi) return; // the field shows as invalid; download checks it
-		spec.set(v);
-		onChange();
-	});
-	return el;
-}
 
 function basketballRules(g: GameDraft, onChange: () => void): HTMLElement {
 	const keys = Object.keys(LABELS) as RuleNumKey[];
@@ -79,35 +61,97 @@ function soccerRules(g: GameDraft, onChange: () => void): HTMLElement {
 		...inputs.map((i) => field(i.text, i.el)), h('div', 's-row', nfhs));
 }
 
-// one rules block per sport; the card swaps them when the sport changes
-const RULES_BLOCKS: Record<OfferedSport, (g: GameDraft, onChange: () => void) => HTMLElement> = {
-	basketball: basketballRules,
-	soccer: soccerRules,
-};
+// the rules block of the picked sport; an added sport draws its own and saves what it sets
+function rulesBlock(g: GameDraft, onChange: () => void): HTMLElement {
+	if (g.sport === 'basketball') return basketballRules(g, onChange);
+	if (g.sport === 'soccer') return soccerRules(g, onChange);
+	const sport = g.sport;
+	return addedSetup(sport).block(() => addedRules(g, sport), (r) => {
+		setAddedRules(g, sport, r);
+		onChange();
+	});
+}
 
-export function gameCard(g: GameDraft, onChange: () => void): HTMLElement {
+// the Mode dropdown beside Sport; it is in the page only while the picked sport has modes
+function modeField(g: GameDraft, redraw: () => void): { root: HTMLElement; show(row: HTMLElement): void } {
+	const pick = select([], (mode) => {
+		if (!isAdded(g.sport)) return;
+		const setup = addedSetup(g.sport);
+		setAddedRules(g, g.sport, setup.setMode(addedRules(g, g.sport), mode));
+		redraw();
+	});
+	const root = field('Mode', pick);
+	return {
+		root,
+		show(row) {
+			const id = g.sport;
+			const setup = isAdded(id) ? addedSetup(id) : null;
+			if (!isAdded(id) || !setup?.modes.length) return root.remove();
+			pick.replaceChildren(...setup.modes.map((m) => Object.assign(h('option', '', m.label), { value: m.mode })));
+			pick.value = setup.modeOf(addedRules(g, id));
+			row.append(root);
+		},
+	};
+}
+
+interface SportPart {
+	row: HTMLElement; // Sport, then Mode when the sport has modes
+	rulesNote: HTMLElement;
+	rules: HTMLElement;
+	showRules(): void;
+}
+
+// the Sport dropdown with the parts that follow the picked sport: hint, Mode, rules line and rules block
+function sportPart(g: GameDraft, onChange: () => void): SportPart {
 	const rules = h('div', 's-rulesbox');
-	const showRules = (): void => rules.replaceChildren(RULES_BLOCKS[g.sport](g, onChange));
-	const sport = select(SPORTS.map((s): [string, string] => [s.id, s.label]), (v) => {
+	const rulesNote = h('p', 's-hint', rulesHint(g.sport));
+	const row = h('div', 's-row');
+	const hint = h('span', 's-hint', sportHint(g.sport));
+	const mode = modeField(g, () => { part.showRules(); onChange(); });
+	const part: SportPart = {
+		row, rulesNote, rules,
+		showRules() {
+			rules.replaceChildren(rulesBlock(g, onChange));
+			rulesNote.textContent = rulesHint(g.sport);
+			rulesNote.hidden = rulesNote.textContent === '';
+			hint.textContent = sportHint(g.sport);
+			mode.show(row);
+		},
+	};
+	const sport = select(sportChoices().map((c): [string, string] => [c.id, c.label]), (v) => {
 		if (!isSport(v)) return;
 		g.sport = v;
-		showRules();
+		part.showRules();
 		onChange();
 	});
 	sport.value = g.sport;
+	part.showRules();
+	row.prepend(h('label', 's-field', h('span', 's-label', 'Sport'), sport, hint));
+	return part;
+}
+
+function designPicker(g: GameDraft, onChange: () => void): HTMLElement {
 	const design = segmented(DESIGNS, (v) => {
 		g.design = v;
 		design.set(v);
 		onChange();
 	});
 	design.set(g.design);
+	return design.root;
+}
+
+export function gameCard(g: GameDraft, onChange: () => void): HTMLElement {
+	const part = sportPart(g, onChange);
 	const date = Object.assign(h('input', 's-text'), { type: 'date', value: g.date });
 	date.addEventListener('input', () => { g.date = date.value; onChange(); });
-	const level = select(LEVELS, (v) => { g.level = v; onChange(); });
-	showRules();
+	const level = select(LEVELS, (v) => {
+		pickLevel(g, v);
+		if (isAdded(g.sport)) part.showRules(); // a level can set the picked sport's rules
+		onChange();
+	});
 	return section('Game',
-		h('div', 's-row', field('Sport', sport, 'Soccer needs Branham Scorebug plugin 1.1 or newer.')),
-		h('div', 's-row', field('Design', design.root)),
+		part.row,
+		h('div', 's-row', field('Design', designPicker(g, onChange))),
 		h('div', 's-row', field('Date', date, 'Optional, for the file name.'), field('Level', level, 'Optional.')),
-		h('h3', '', 'Rules'), h('p', 's-hint', 'NFHS defaults. Change them for JV or tournament rules.'), rules);
+		h('h3', '', 'Rules'), part.rulesNote, part.rules);
 }

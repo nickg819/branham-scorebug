@@ -1,16 +1,19 @@
+import { isAdded } from '../../shared/added-sports';
 import { NOTE_UP_MS } from '../../shared/constants';
 import { reduceSoccer } from '../../shared/soccer/reducer';
-import type { Action, GameState, Team } from '../../shared/types';
-import { keySpecFor, renderKeySvg, type KeyKind, type KeySettings } from '../../plugin/keys';
+import type { Action, AddedSport, GameEvent, GameState, Sport, Team } from '../../shared/types';
+import { keySpecFor, renderKeySvg } from '../../plugin/keys';
 import { type ScoreBug, mountBug } from '../../web/bug/bug';
 import { h } from '../../web/control/dom';
-import { previewState, sampleFor, type Sample, type SetupModel } from './model';
-import type { OfferedSport } from './sports';
+import { pressStep, syncKept, tickKept, type Kept, type Played } from './added-session';
+import { addedRules, previewState, sampleFor, shownTeams, type Sample, type SetupModel } from './model';
+import type { KeyDef, PreviewStep } from './sport-setup';
+import { addedSetup } from './sports';
 import { btn } from './ui';
 
 const STAGE_W = 1920;
 const SAMPLE_NOTE = 'Senior night';
-type KeyDef = [KeyKind, KeySettings, string];
+const TICK_MS = 250; // an added sport's countdowns run while it shows
 
 // what a preview button can do; each sport lists its own buttons and key faces
 interface Ctl {
@@ -24,7 +27,7 @@ interface Ctl {
 const SOCCER_GOAL = (team: Team): Action => ({ type: 'goal', team, player: '' });
 const OPPONENT_RED: Action = { type: 'card', team: 'away', kind: 'red', player: '', coach: false };
 
-const BUTTONS: Record<OfferedSport, [string, (c: Ctl) => void][]> = {
+const BUTTONS: Record<'basketball' | 'soccer', [string, (c: Ctl) => void][]> = {
 	basketball: [
 		['Play entrance', (c) => c.enter()],
 		['+3 opponent', (c) => c.three('away')],
@@ -42,7 +45,7 @@ const BUTTONS: Record<OfferedSport, [string, (c: Ctl) => void][]> = {
 	],
 };
 
-const KEYS: Record<OfferedSport, KeyDef[]> = {
+const KEYS: Record<'basketball' | 'soccer', KeyDef[]> = {
 	basketball: [
 		['score', { team: 'away', delta: 2 }, 'Opponent score'],
 		['score', { team: 'home', delta: 2 }, 'Branham score'],
@@ -71,8 +74,10 @@ class BugPreview implements Preview, Ctl {
 	private readonly actions = h('div', 's-row');
 	private bug: ScoreBug | null = null;
 	private model: SetupModel | null = null;
-	private sport: OfferedSport = 'basketball';
+	private sport: Sport = 'basketball';
 	private sample: Sample = sampleFor('basketball');
+	private kept: Kept | null = null; // an added sport's whole state, played forward by its buttons
+	private ticker = 0;
 	private noteUntil: number | null = null; // the sample note, timed as the hub times one on air
 	private noteTimer = 0;
 
@@ -89,10 +94,13 @@ class BugPreview implements Preview, Ctl {
 	}
 
 	private setButtons(): void {
-		this.actions.replaceChildren(...BUTTONS[this.sport].map(([text, run]) => btn(text, () => run(this))));
+		const sport = this.sport;
+		if (isAdded(sport)) this.actions.replaceChildren(...addedSetup(sport).buttons.map(([text, step]) => btn(text, () => this.step(step))));
+		else this.actions.replaceChildren(...BUTTONS[sport].map(([text, run]) => btn(text, () => run(this))));
 	}
 
 	private base(): GameState | null {
+		if (isAdded(this.sport)) return this.kept?.state ?? null;
 		return this.model && previewState(this.model, this.sample);
 	}
 
@@ -121,18 +129,67 @@ class BugPreview implements Preview, Ctl {
 	}
 
 	// a new sport starts from its own sample, with its own buttons and background
-	private switchSport(sport: OfferedSport): void {
+	private switchSport(sport: Sport): void {
 		this.bug?.destroy();
 		this.bug = null;
+		this.kept = null;
 		this.sport = sport;
 		this.sample = sampleFor(sport);
 		this.frame.dataset.sport = sport;
+		delete this.frame.dataset.mode;
 		this.setButtons();
+		this.setTicker(isAdded(sport));
+	}
+
+	// the timer runs only while an added sport shows
+	private setTicker(on: boolean): void {
+		window.clearInterval(this.ticker);
+		this.ticker = on ? window.setInterval(() => this.tick(), TICK_MS) : 0;
+	}
+
+	private tick(): void {
+		if (!this.kept || !this.bug) return;
+		const before = this.kept;
+		const played = tickKept(before, Date.now());
+		this.kept = played.kept;
+		this.bug.tick(Date.now());
+		if (played.kept.state !== before.state || played.events.length) this.show(played);
+	}
+
+	// draws the kept state and plays what the actions did
+	private show(played: Played): void {
+		const s = this.state();
+		if (!s || !this.bug) return;
+		this.bug.render(s, Date.now());
+		played.events.forEach((e: GameEvent) => this.bug?.play(e, s));
+		this.renderKeys(s);
+	}
+
+	private step(step: PreviewStep<AddedSport>): void {
+		if (step === 'entrance') return this.enter();
+		if (step === 'note') return this.showNote();
+		if (step === 'reset') return this.resetScore();
+		if (!this.kept) return;
+		const played = pressStep(this.kept, step, Date.now());
+		this.kept = played.kept;
+		this.show(played);
+	}
+
+	// the kept state follows the model: teams and design flow in, a changed rule or mode starts again
+	private syncAdded(m: SetupModel): void {
+		const sport = m.game.sport;
+		if (!isAdded(sport)) return;
+		const setup = addedSetup(sport);
+		this.kept = syncKept(this.kept, setup, addedRules(m.game, sport), shownTeams(m), m.game.design);
+		const mode = setup.modeOf(addedRules(m.game, sport));
+		if (mode) this.frame.dataset.mode = mode;
+		else delete this.frame.dataset.mode;
 	}
 
 	update(m: SetupModel): void {
 		this.model = m;
 		if (m.game.sport !== this.sport) this.switchSport(m.game.sport);
+		this.syncAdded(m);
 		const s = this.state();
 		if (!s) return;
 		if (!this.bug || this.bug.design !== s.design) {
@@ -167,12 +224,14 @@ class BugPreview implements Preview, Ctl {
 
 	resetScore(): void {
 		this.sample = sampleFor(this.sport);
+		this.kept = null; // an added sport starts again from sample()
 		this.redraw();
 	}
 
 	private renderKeys(s: GameState): void {
 		const now = Date.now();
-		this.keys.replaceChildren(...KEYS[this.sport].map(([kind, set, text]) => {
+		const defs: KeyDef[] = isAdded(this.sport) ? addedSetup(this.sport).keys : KEYS[this.sport];
+		this.keys.replaceChildren(...defs.map(([kind, set, text]) => {
 			const img = Object.assign(h('img', 's-key'), { src: renderKeySvg(keySpecFor(kind, set, s, now)), alt: text });
 			return h('figure', 's-keyfig', img, h('figcaption', '', text));
 		}));
