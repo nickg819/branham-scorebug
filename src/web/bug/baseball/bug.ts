@@ -22,7 +22,7 @@ const BASE_POP: Keyframe[] = [
 	{ transform: 'rotate(45deg) scale(0)' }, { transform: 'rotate(45deg) scale(1.35)', offset: 0.6 }, { transform: 'rotate(45deg)' },
 ];
 const MARKER_MS = 320;
-const NAME_MIN = 19; // fits EVERGREEN VALLEY beside the bat marker
+const NAME_MIN = 19; // only typed-in names longer than any listed school shrink
 
 // one baseball or softball bug on screen, drawn from BaseballState; no network here
 export class BaseballBug extends BugBase<BaseballState> {

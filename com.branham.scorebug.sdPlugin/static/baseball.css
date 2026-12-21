@@ -94,14 +94,11 @@
 .bug.baseball.b .callout .who { font-size: 28px; }
 
 /* ---------- C: angled bottom-center plates (away left, home right) around a wider game-state block ---------- */
-.bug.baseball .c-plate { --plate-logo: 78px; width: 440px; height: 62px; border-bottom-width: 5px; }
-.bug.baseball .c-plate > .in { padding: 0 24px; gap: 10px; }
+.bug.baseball .c-plate { --plate-logo: 78px; width: 564px; height: 62px; border-bottom-width: 5px; }
+.bug.baseball .c-plate > .in { padding: 0 24px; gap: 22px; }
 .bug.baseball .c-plate.left > .in { padding-right: 50px; }
 .bug.baseball .c-plate.right > .in { padding-left: 50px; }
 .bug.baseball .c-plate .logo { margin-top: -22px; } /* both logos break out above the plate */
-/* 22px between logo and name, 10px between the rest */
-.bug.baseball .c-plate.left .logo { margin-right: 12px; }
-.bug.baseball .c-plate.right .logo { margin-left: 12px; }
 .bug.baseball .c-plate .logo.mono b { font-size: 30px; }
 .bug.baseball .c-plate .name { font-size: 34px; }
 .bug.baseball .c-plate .score { font-size: 52px; min-width: 64px; }
