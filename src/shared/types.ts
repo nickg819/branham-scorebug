@@ -1,3 +1,7 @@
+import type { BaseballAction, BaseballEvent, BaseballPack, BaseballState } from './baseball/types';
+import type { FootballAction, FootballEvent, FootballPack, FootballState } from './football/types';
+import type { VolleyballAction, VolleyballEvent, VolleyballPack, VolleyballState } from './volleyball/types';
+
 export type Team = 'home' | 'away';
 export type BonusMode = 'auto' | 'on' | 'off';
 export type Design = 'b' | 'c';
@@ -47,7 +51,7 @@ export interface SoccerPack {
 	teams: Record<Team, PackTeamInfo>;
 }
 
-export type GamePack = BasketballPack | SoccerPack;
+export type GamePack = BasketballPack | SoccerPack | VolleyballPack | BaseballPack | FootballPack;
 
 export interface TeamState {
 	score: number;
@@ -70,7 +74,18 @@ export interface Note {
 	until: number | null;
 }
 
-export type Sport = 'basketball' | 'soccer';
+export type AddedSport = 'volleyball' | 'baseball' | 'football';
+export type Sport = 'basketball' | 'soccer' | AddedSport;
+export type SportState<K extends Sport> = Extract<GameState, { sport: K }>;
+export type SportPack<K extends Sport> = Extract<GamePack, { sport: K }>;
+
+// a strip is one line of text, tied to a team or not, with symbols before it
+export type Glyph = 'yellow' | 'red' | 'second' | 'flag';
+export interface StripText {
+	text: string;
+	team: Team | null;
+	glyphs: Glyph[];
+}
 
 export interface CoreState {
 	version: 1;
@@ -129,7 +144,7 @@ export interface SoccerState extends CoreState {
 	pending: Record<Team, string>;
 }
 
-export type GameState = BasketballState | SoccerState;
+export type GameState = BasketballState | SoccerState | VolleyballState | BaseballState | FootballState;
 
 export type Action =
 	| { type: 'score'; team: Team; delta: number } | { type: 'setScore'; team: Team; value: number }
@@ -144,7 +159,9 @@ export type Action =
 	| { type: 'goal'; team: Team; player: string } | { type: 'card'; team: Team; kind: CardKind; player: string; coach: boolean }
 	| { type: 'uncard'; team: Team; kind: 'yellow' | 'red' } | { type: 'pk'; team: Team; result: Kick } | { type: 'pkUndo'; team: Team }
 	| { type: 'setPeriod'; id: string } | { type: 'final' } | { type: 'player'; team: Team; player: string }
-	| { type: 'soccerSetting'; key: keyof SoccerRules; value: number | string };
+	| { type: 'soccerSetting'; key: keyof SoccerRules; value: number | string }
+	| { type: 'teamTimeout'; team: Team } | { type: 'teamTimeoutBack'; team: Team }
+	| VolleyballAction | BaseballAction | FootballAction;
 
 export type GameEvent =
 	| { type: 'scored'; team: Team; from: number; to: number } | { type: 'fouled'; team: Team } | { type: 'doubleFoul' }
@@ -152,7 +169,9 @@ export type GameEvent =
 	| { type: 'enter' } | { type: 'exit' }
 	| { type: 'goal'; team: Team; from: number; to: number; player: string; minute: number | null }
 	| { type: 'carded'; team: Team; kind: CardKind; player: string; coach: boolean; minute: number | null; playingWith: number | null }
-	| { type: 'pkKick'; team: Team; index: number } | { type: 'final' };
+	| { type: 'pkKick'; team: Team; index: number } | { type: 'final' }
+	| { type: 'teamTimeout'; team: Team; left: number } | ({ type: 'strip' } & StripText)
+	| VolleyballEvent | BaseballEvent | FootballEvent;
 
 // serverNow lets pages correct for clock skew; pendingPack and packErrors are filled by the pack watcher
 export interface HubMeta {

@@ -1,10 +1,11 @@
 import { NOTE_UP_MS } from '../../shared/constants';
 import { reduceSoccer } from '../../shared/soccer/reducer';
-import type { Action, GameState, Sport, Team } from '../../shared/types';
+import type { Action, GameState, Team } from '../../shared/types';
 import { keySpecFor, renderKeySvg, type KeyKind, type KeySettings } from '../../plugin/keys';
 import { type ScoreBug, mountBug } from '../../web/bug/bug';
 import { h } from '../../web/control/dom';
 import { previewState, sampleFor, type Sample, type SetupModel } from './model';
+import type { OfferedSport } from './sports';
 import { btn } from './ui';
 
 const STAGE_W = 1920;
@@ -23,7 +24,7 @@ interface Ctl {
 const SOCCER_GOAL = (team: Team): Action => ({ type: 'goal', team, player: '' });
 const OPPONENT_RED: Action = { type: 'card', team: 'away', kind: 'red', player: '', coach: false };
 
-const BUTTONS: Record<Sport, [string, (c: Ctl) => void][]> = {
+const BUTTONS: Record<OfferedSport, [string, (c: Ctl) => void][]> = {
 	basketball: [
 		['Play entrance', (c) => c.enter()],
 		['+3 opponent', (c) => c.three('away')],
@@ -41,7 +42,7 @@ const BUTTONS: Record<Sport, [string, (c: Ctl) => void][]> = {
 	],
 };
 
-const KEYS: Record<Sport, KeyDef[]> = {
+const KEYS: Record<OfferedSport, KeyDef[]> = {
 	basketball: [
 		['score', { team: 'away', delta: 2 }, 'Opponent score'],
 		['score', { team: 'home', delta: 2 }, 'Branham score'],
@@ -70,7 +71,7 @@ class BugPreview implements Preview, Ctl {
 	private readonly actions = h('div', 's-row');
 	private bug: ScoreBug | null = null;
 	private model: SetupModel | null = null;
-	private sport: Sport = 'basketball';
+	private sport: OfferedSport = 'basketball';
 	private sample: Sample = sampleFor('basketball');
 	private noteUntil: number | null = null; // the sample note, timed as the hub times one on air
 	private noteTimer = 0;
@@ -120,7 +121,7 @@ class BugPreview implements Preview, Ctl {
 	}
 
 	// a new sport starts from its own sample, with its own buttons and background
-	private switchSport(sport: Sport): void {
+	private switchSport(sport: OfferedSport): void {
 		this.bug?.destroy();
 		this.bug = null;
 		this.sport = sport;

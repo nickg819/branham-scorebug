@@ -47,7 +47,8 @@ function noteFace(set: KeySettings, s: GameState): KeySpec {
 export function keySpecFor(kind: KeyKind, settings: KeySettings, s: GameState, now: number): KeySpec {
 	if (s.sport === 'basketball') return BUILDERS[kind](settings, s, now);
 	const build = SOCCER_BUILDERS[kind];
-	return build ? build(settings, s, now) : kind === 'visibility' ? visibility(s) : noteFace(settings, s);
+	if (build && s.sport === 'soccer') return build(settings, s, now);
+	return kind === 'visibility' ? visibility(s) : noteFace(settings, s);
 }
 
 const esc = (t: string): string =>

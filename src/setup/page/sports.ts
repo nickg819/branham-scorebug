@@ -1,5 +1,8 @@
 import type { Sport } from '../../shared/types';
 
+// the sports this page offers; a sport joins when its rules block and preview exist
+export type OfferedSport = Extract<Sport, 'basketball' | 'soccer'>;
+
 // a made-up moment for the preview; awayReds is ignored by sports without cards
 export interface Sample {
 	home: number;
@@ -8,7 +11,7 @@ export interface Sample {
 }
 
 export interface SportInfo {
-	id: Sport;
+	id: OfferedSport;
 	label: string;
 	sample: Sample;
 }
@@ -19,8 +22,8 @@ export const SPORTS: SportInfo[] = [
 	{ id: 'soccer', label: 'Soccer', sample: { home: 1, away: 0, awayReds: 0 } },
 ];
 
-export function sportInfo(id: Sport): SportInfo {
+export function sportInfo(id: OfferedSport): SportInfo {
 	return SPORTS.find((s) => s.id === id) ?? SPORTS[0];
 }
 
-export const isSport = (v: string): v is Sport => SPORTS.some((s) => s.id === v);
+export const isSport = (v: string): v is OfferedSport => SPORTS.some((s) => s.id === v);

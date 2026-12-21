@@ -4,6 +4,7 @@ import { SOCCER_NFHS } from '../../src/shared/constants';
 import { fmtSoccerClock } from '../../src/shared/soccer/rules';
 import { initialModel, previewState, sampleFor, toPack } from '../../src/setup/page/model';
 import { SPORTS } from '../../src/setup/page/sports';
+import type { BasketballState } from '../../src/shared/types';
 
 // main's output for the untouched page, key order included
 const MAIN_PACK = '{"version":1,"sport":"basketball","design":"c","title":"Branham vs Visitors","rules":{"periods":4,"periodMin":8,"otMin":4,"to60":3,"to30":2,"otTimeouts":1,"bonusAt":5,"foulReset":"quarter"},"teams":{"home":{"name":"BRANHAM","short":"BRH","color":"#151d41","dark":"#0b1029","accent":"#ffffff","logo":null},"away":{"name":"VISITORS","short":"VIS","color":"#4a4d5a","dark":"#2a2c33","accent":"#ffffff","logo":null}}}';
@@ -57,7 +58,7 @@ describe('previewState', () => {
 	});
 
 	it('keeps the basketball preview: 2nd period at 5:24', () => {
-		const s = previewState(initialModel(), sampleFor('basketball'));
+		const s = previewState(initialModel(), sampleFor('basketball')) as BasketballState;
 		expect(s.sport).toBe('basketball');
 		expect(s.sport === 'basketball' && s.period).toBe(2);
 		expect([s.scores.home.score, s.scores.away.score]).toEqual([42, 38]);

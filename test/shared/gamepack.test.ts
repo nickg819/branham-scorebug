@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { parseGamePack, packToGame, DEFAULT_PACK, PACK_FOLDER } from '../../src/shared/gamepack';
 import { NFHS, SOCCER_NFHS } from '../../src/shared/constants';
 import { freshSoccerGame } from '../../src/shared/soccer/rules';
-import type { GamePack } from '../../src/shared/types';
+import type { BasketballPack, GamePack } from '../../src/shared/types';
 
 type Loose = Record<string, unknown>;
 const clone = (): GamePack => structuredClone(DEFAULT_PACK);
@@ -101,7 +101,7 @@ describe('game pack', () => {
 	it('packToGame builds a fresh game with hub logo paths', () => {
 		const pack = parseGamePack(clone());
 		if (!pack.ok) throw new Error('bad');
-		const g = packToGame(pack.pack);
+		const g = packToGame(pack.pack as BasketballPack);
 		expect(g.teams.home.logo).toBe('/logos/home.png');
 		expect(g.teams.away.logo).toBeNull();
 		expect(g.teams.away.name).toBe('VISITORS');

@@ -2,9 +2,9 @@ import { BRANHAM, NFHS, SOCCER_NFHS } from '../../shared/constants';
 import { DEFAULT_PACK } from '../../shared/gamepack';
 import { freshGame } from '../../shared/rules';
 import { freshSoccerGame } from '../../shared/soccer/rules';
-import type { Design, GamePack, GameState, Rules, SoccerRules, Sport, Team, TeamInfo } from '../../shared/types';
+import type { Design, GamePack, GameState, Rules, SoccerRules, Team, TeamInfo } from '../../shared/types';
 import { packTitle } from '../pack';
-import { sportInfo, type Sample } from './sports';
+import { sportInfo, type OfferedSport, type Sample } from './sports';
 
 export type { Sample } from './sports';
 
@@ -22,7 +22,7 @@ export interface TeamDraft {
 
 // both sports' rules stay in the draft, so switching sport loses no edits
 export interface GameDraft {
-	sport: Sport;
+	sport: OfferedSport;
 	design: Design;
 	rules: Rules;
 	soccerRules: SoccerRules;
@@ -75,7 +75,7 @@ export function toPack(m: SetupModel): GamePack {
 	return { version: 1, sport, design, title, rules: { ...m.game.rules }, teams };
 }
 
-export const sampleFor = (sport: Sport): Sample => ({ ...sportInfo(sport).sample });
+export const sampleFor = (sport: OfferedSport): Sample => ({ ...sportInfo(sport).sample });
 
 const SOCCER_CLOCK_MS = 23 * 60000 + 41000;
 const BASKETBALL_CLOCK_MS = 5 * 60000 + 24000;

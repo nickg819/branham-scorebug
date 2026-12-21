@@ -1,6 +1,8 @@
 import { PLAYERS_ON_FIELD, SOCCER_NFHS } from '../constants';
-import { expireNote, hideNote as coreHideNote, replay as coreReplay, setDesign, showNote, toggleVisible } from '../core';
-import type { CoreResult } from '../core';
+import { coreHandlers, expireNote, restarted, runHandlers } from '../core';
+import type { CoreResult, HandlerMap } from '../core';
+import { stopClock, toggleClock, withRemaining } from '../countdown';
+import { setPending, takeName } from '../pending';
 import { clockRemaining } from '../rules';
 import type { Action, CardKind, GameEvent, Kick, SoccerRules, SoccerState, SoccerTeamState, Team } from '../types';
 import {
@@ -16,25 +18,10 @@ function patchTeam(s: SoccerState, team: Team, patch: Partial<SoccerTeamState>):
 	return { ...s, scores: { ...s.scores, [team]: { ...s.scores[team], ...patch } } };
 }
 
-const withPending = (s: SoccerState, team: Team, text: string): SoccerState => ({ ...s, pending: { ...s.pending, [team]: text } });
-
-// the action's own name wins, else the team's pending name; either way pending is cleared
-function takeName(s: SoccerState, team: Team, typed: string): { name: string; state: SoccerState } {
-	const own = typed.trim();
-	return { name: (own || s.pending[team].trim()).toUpperCase(), state: withPending(s, team, '') };
-}
-
-function stopClock(s: SoccerState, now: number): SoccerState {
-	return { ...s, clock: { remainingMs: clockRemaining(s.clock, now), runningSince: null } };
-}
-
 const lengthMs = (s: SoccerState): number => periodMs(s.rules, periodOf(s));
 
-// keeps a running clock running from `now`, clamped to 0 and the period length
-function withRemaining(s: SoccerState, remainingMs: number, now: number): SoccerState {
-	const runningSince = s.clock.runningSince === null ? null : now;
-	return { ...s, clock: { remainingMs: Math.min(lengthMs(s), Math.max(0, remainingMs)), runningSince } };
-}
+// a running clock stays running; the time is clamped to 0 and the period length
+const setRemaining = (s: SoccerState, ms: number, now: number): SoccerState => withRemaining(s, ms, now, lengthMs(s));
 
 const goalFor = (s: SoccerState, team: Team, typed: string, now: number): SoccerResult => {
 	const from = s.scores[team].score;
@@ -87,7 +74,7 @@ const pkUndo: Handler<'pkUndo'> = (s, a) => {
 	return done(empty ? { ...next, pkFirst: null } : next);
 };
 
-const player: Handler<'player'> = (s, a) => (s.pending[a.team] === a.player ? done(s) : done(withPending(s, a.team, a.player)));
+const player: Handler<'player'> = (s, a) => (s.pending[a.team] === a.player ? done(s) : done(setPending(s, a.team, a.player)));
 
 // stops the clock and sets it to the new period's full length; entering FT ends the game
 function enter(s: SoccerState, id: string, now: number): SoccerResult {
@@ -110,23 +97,20 @@ const setPeriod: Handler<'setPeriod'> = (s, a, now) =>
 const final: Handler<'final'> = (s, _a, now) => enter(s, 'FT', now);
 
 const clockToggle: Handler<'clockToggle'> = (s, _a, now) => {
-	if (!isTimed(periodOf(s))) return done(s);
-	if (s.clock.runningSince !== null) return done(stopClock(s, now));
-	if (s.clock.remainingMs <= 0) return done(s);
-	return done({ ...s, clock: { remainingMs: s.clock.remainingMs, runningSince: now } });
+	return isTimed(periodOf(s)) ? done(toggleClock(s, now)) : done(s);
 };
 
-const clockSet: Handler<'clockSet'> = (s, a, now) => (isTimed(periodOf(s)) ? done(withRemaining(s, a.ms, now)) : done(s));
+const clockSet: Handler<'clockSet'> = (s, a, now) => (isTimed(periodOf(s)) ? done(setRemaining(s, a.ms, now)) : done(s));
 
 const clockNudge: Handler<'clockNudge'> = (s, a, now) =>
-	isTimed(periodOf(s)) ? done(withRemaining(s, clockRemaining(s.clock, now) + a.ms, now)) : done(s);
+	isTimed(periodOf(s)) ? done(setRemaining(s, clockRemaining(s.clock, now) + a.ms, now)) : done(s);
 
 // refuses rules that drop the current period; shortens a clock above the new length
 function applyRules(s: SoccerState, rules: SoccerRules, now: number): SoccerResult {
 	const next = { ...s, rules };
 	if (!soccerPeriods(rules).some((p) => p.id === s.period)) return done(s);
 	if (!isTimed(periodOf(next))) return done(next);
-	return done(withRemaining(next, clockRemaining(s.clock, now), now));
+	return done(setRemaining(next, clockRemaining(s.clock, now), now));
 }
 
 const soccerSetting: Handler<'soccerSetting'> = (s, a, now) => {
@@ -137,11 +121,7 @@ const soccerSetting: Handler<'soccerSetting'> = (s, a, now) => {
 
 const nfhs: Handler<'nfhs'> = (s, _a, now) => applyRules(s, { ...SOCCER_NFHS, gameType: s.rules.gameType }, now);
 
-// a reset replays the entrance when the bug is visible, as basketball does
-const resetGame: Handler<'resetGame'> = (s) => {
-	const fresh = freshSoccerGame({ ...s.rules }, { ...s.teams }, s.design);
-	return done(fresh, fresh.visible ? [{ type: 'enter' }] : []);
-};
+const resetGame: Handler<'resetGame'> = (s) => restarted(freshSoccerGame({ ...s.rules }, { ...s.teams }, s.design));
 
 // a running clock that reaches 0 holds at 0 with no event
 const tick: Handler<'tick'> = (s, _a, now) => {
@@ -150,21 +130,12 @@ const tick: Handler<'tick'> = (s, _a, now) => {
 	return done(expireNote(held, now));
 };
 
-const unchanged = (s: SoccerState): SoccerResult => done(s);
-const visible: Handler<'visible'> = (s, a) => toggleVisible(s, a.value);
-const replay: Handler<'replay'> = (s) => coreReplay(s);
-const design: Handler<'design'> = (s, a) => done(setDesign(s, a.value));
-const note: Handler<'note'> = (s, a, now) => done(showNote(s, a.text, a.team, now));
-const hideNote: Handler<'hideNote'> = (s) => done(coreHideNote(s));
-
-const HANDLERS: { [K in Action['type']]: Handler<K> } = {
+const HANDLERS: HandlerMap<SoccerState> = {
+	...coreHandlers<SoccerState>(),
 	score, goal, card, uncard, pk, pkUndo, player, setPeriod, final, period, clockToggle, clockSet, clockNudge,
-	soccerSetting, nfhs, resetGame, tick, visible, replay, design, note, hideNote,
-	setScore: unchanged, foul: unchanged, setFouls: unchanged, doubleFoul: unchanged, resetFouls: unchanged, bonus: unchanged,
-	useTimeout: unchanged, giveTimeout: unchanged, setting: unchanged, loadPack: unchanged, dismissPack: unchanged,
+	soccerSetting, nfhs, resetGame, tick,
 };
 
 export function reduceSoccer(s: SoccerState, a: Action, now: number): SoccerResult {
-	const handler = HANDLERS[a.type] as (s: SoccerState, a: Action, now: number) => SoccerResult;
-	return handler(s, a, now);
+	return runHandlers(HANDLERS, s, a, now);
 }

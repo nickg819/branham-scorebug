@@ -1,9 +1,9 @@
 import { NFHS, SOCCER_NFHS } from '../../shared/constants';
 import { RULE_RANGES, SOCCER_RANGES, type RuleNumKey } from '../../shared/limits';
-import type { Design, Sport } from '../../shared/types';
+import type { Design } from '../../shared/types';
 import { h, segmented } from '../../web/control/dom';
 import type { GameDraft } from './model';
-import { SPORTS, isSport } from './sports';
+import { SPORTS, isSport, type OfferedSport } from './sports';
 import { btn, field, section, select } from './ui';
 
 // the pack check (parseGamePack) has the final say
@@ -80,7 +80,7 @@ function soccerRules(g: GameDraft, onChange: () => void): HTMLElement {
 }
 
 // one rules block per sport; the card swaps them when the sport changes
-const RULES_BLOCKS: Record<Sport, (g: GameDraft, onChange: () => void) => HTMLElement> = {
+const RULES_BLOCKS: Record<OfferedSport, (g: GameDraft, onChange: () => void) => HTMLElement> = {
 	basketball: basketballRules,
 	soccer: soccerRules,
 };

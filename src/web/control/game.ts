@@ -4,6 +4,9 @@ import { button, card, row, type Panel, type Post } from './dom';
 const RESET_CONFIRM: Record<Sport, string> = {
 	basketball: 'Reset the game? Scores, fouls, timeouts, period and the clock go back to the start.',
 	soccer: 'Reset scores, cards, shootout, period and clock? Game rules are kept.',
+	volleyball: 'Reset all sets, scores, timeouts and substitutions? Game rules are kept.',
+	baseball: 'Reset runs, hits, errors, count, inning and pitchers? Game rules are kept.',
+	football: 'Reset scores, timeouts, ball, quarter and clock? Game rules are kept.',
 };
 
 // double foul, reset fouls and reset game; they never depend on state
