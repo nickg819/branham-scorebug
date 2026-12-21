@@ -9,7 +9,6 @@ export function buildGoalCallout(t: TeamInfo, logo: HTMLElement): HTMLElement {
 	c.className = 'callout';
 	c.style.setProperty('--tc', t.color);
 	c.style.setProperty('--td', t.dark);
-	c.style.setProperty('--ta', t.accent);
 	c.innerHTML = '<div class="shape"><i class="shine"></i><span class="ring"></span>'
 		+ `<span class="words"><span class="big">${[...'GOAL'].map((ch) => `<b>${ch}</b>`).join('')}</span><span class="who"></span></span></div>`;
 	must('.ring', c).append(logo);

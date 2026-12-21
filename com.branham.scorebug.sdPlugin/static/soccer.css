@@ -35,7 +35,7 @@
 .bug.soccer .callout .words { display: flex; align-items: baseline; gap: .4em; line-height: 1; }
 .bug.soccer .callout .big { display: flex; font-size: 1.5em; letter-spacing: .04em; }
 .bug.soccer .callout .big b { display: block; font-weight: 800; }
-.bug.soccer .callout .who { color: var(--ta); letter-spacing: .04em; }
+.bug.soccer .callout .who { color: #fff; letter-spacing: .04em; }
 
 /* ---------- B: compact corner box (away row on top, home row below; clock cell at the box's end) ---------- */
 .bug.soccer.b { display: grid; }

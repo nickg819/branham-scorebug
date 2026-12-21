@@ -6,11 +6,12 @@ import { freshGame } from '../../src/shared/rules';
 import type { TeamInfo } from '../../src/shared/types';
 import { keySpecFor, renderKeySvg, type KeyKind } from '../../src/plugin/keys';
 
-// User decision (December 20, 2026): no two-color lines near a team. The accent may color text, never draw a line.
+// User decision (December 20, 2026): no two-color lines near a team. The bug never uses the accent at all.
 
 const STATIC = 'com.branham.scorebug.sdPlugin/static';
-const CSS_FILES = [`${STATIC}/bug.css`, `${STATIC}/soccer.css`, `${STATIC}/control.css`, 'site/setup.css'];
-const ACCENT_VAR = /var\(--(?:ta|sa|na|nca|ev-accent|home-accent|away-accent)\b/;
+const BUG_CSS = [`${STATIC}/bug.css`, `${STATIC}/soccer.css`];
+const PAGE_CSS = [`${STATIC}/control.css`, 'site/setup.css'];
+const ACCENT_VAR = /--(?:ta|sa|na|nca|[\w-]*accent[\w-]*)(?![\w-])/;
 const LINE_PROP = /boxShadow|border|outline|textDecoration|stroke/;
 
 interface Decl { selector: string; prop: string; value: string }
@@ -31,8 +32,13 @@ function tsFiles(dir: string): string[] {
 }
 
 describe('no two-color lines near a team', () => {
-	it('CSS uses an accent variable only as a text color', () => {
-		const bad = CSS_FILES.flatMap((f) => decls(f).filter((d) => ACCENT_VAR.test(d.value)
+	it('the bug CSS sets and uses no accent variable', () => {
+		const bad = BUG_CSS.flatMap((f) => decls(f).filter((d) => ACCENT_VAR.test(`${d.prop}: ${d.value}`)).map((d) => `${f}: ${d.selector} { ${d.prop} }`));
+		expect(bad).toEqual([]);
+	});
+
+	it('the page CSS uses an accent variable only as a text color', () => {
+		const bad = PAGE_CSS.flatMap((f) => decls(f).filter((d) => ACCENT_VAR.test(d.value)
 			&& d.prop !== 'color' && !d.prop.startsWith('--')).map((d) => `${f}: ${d.selector} { ${d.prop} }`));
 		expect(bad).toEqual([]);
 	});
@@ -43,8 +49,8 @@ describe('no two-color lines near a team', () => {
 		expect(bad).toEqual([]);
 	});
 
-	it('nothing sets the variables that only fed accent lines', () => {
-		const bad = tsFiles('src/web').filter((f) => /'--(?:ev-accent|nca|sa)'/.test(readFileSync(f, 'utf8')));
+	it('no TS sets an accent variable', () => {
+		const bad = tsFiles('src/web').filter((f) => ACCENT_VAR.test(readFileSync(f, 'utf8')));
 		expect(bad).toEqual([]);
 	});
 
