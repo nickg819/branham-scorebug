@@ -350,14 +350,14 @@
     <p>On the setup page, choose <strong>Football</strong> as the sport, then pick <strong>Football</strong> or <strong>Flag football</strong> in the Mode dropdown beside it. Flag football uses the same keys as football. The pack carries the mode, so the bug, the control panel and the keys follow it when you load the pack.</p>
     <ol>
       <li>Open the <strong>Football</strong> folder of the <strong>Branham Scorebug</strong> profile. There is no separate football profile to install. The top-left key of each page in the folder is Back.</li>
-      <li>Page 1 has Game Clock, Next Period and Show/Hide Bug, then a touchdown and a field goal for each team, next down, first down, Flag, a change of possession, and the try, good or no good.</li>
-      <li>Page 2 has the ball: back a down, yards to go -1 and +1, the ball forward or back 1, 5 or 10 yards, next down, first down, and a Timeout for each team.</li>
-      <li>Page 3 has a kickoff, an interception, a fumble, a safety and Score -1 for each team, the overtime series, the comeback, Two-Minute and Down Bar.</li>
-      <li>Page 4 has the clock, a minute or a second at a time, Score +1 for each team, and back a period.</li>
+      <li><strong>Page 1, the ball:</strong> Game Clock, Next Period and Show/Hide Bug, then the ball forward or back 1, 5 or 10 yards, next down, first down, and a Ball key for each team.</li>
+      <li><strong>Page 2, scoring:</strong> an extra point, a 2-point play and no good, then a touchdown, a field goal, a safety, +1 and -1 for each team.</li>
+      <li><strong>Page 3, the clock and the rest:</strong> the clock a minute or a second at a time, a Timeout for each team, Flag, Kickoff, Interception, Fumble, yards to go -1 and +1, back a down, and Down Bar.</li>
       <li><strong>Football Score</strong> awards a touchdown, a field goal or a safety to its team and shows the message on the bug. A touchdown also starts the try. In flag football there are no kicks, so the field goal key shows NO FG and does nothing.</li>
-      <li><strong>Try</strong> records the try, good or no good, and only works while a try is on the field. Outside a try its face is dimmed and a press shows the alert.</li>
+      <li><strong>Extra Point</strong> records the play after a touchdown, which the rulebook calls the try: 1 point good, 2 points good or no good. It only works after a touchdown. At other times its face is dimmed and a press shows the alert.</li>
+      <li>The <strong>Ball</strong> key is Turnover set to possession for one team. It gives that team the ball, and it has a white frame while the team has it. Pressed again, it starts 1st down where the ball is.</li>
       <li><strong>Downs</strong> moves to the next down, calls a first down at the current spot, goes back a down, changes the yards to go, or moves the ball on the same down. Forward is toward the end zone the offense is attacking. <strong>Flag</strong> throws the flag, and a second press clears it. <strong>Turnover</strong> gives the ball to the other team after an interception, a fumble or a plain change of possession, and shows that team's short name.</li>
-      <li><strong>Series</strong> starts a kickoff (football) or the comeback (flag football). A key that does nothing in the current situation, such as Kickoff in flag football or in overtime, shows a dimmed face and shows the alert when pressed.</li>
+      <li><strong>Series</strong> starts a kickoff (football) or the comeback (flag football). The ready-made layout has no Comeback or Two-Minute key, because they only work in flag football. Use the control panel, or add them to your own layout. A key that does nothing in the current situation, such as Kickoff in flag football or in overtime, shows a dimmed face and shows the alert when pressed.</li>
       <li><strong>Two-Minute</strong> stops the clock for the two-minute timeout in flag football, in the 2nd and 4th quarters. <strong>Down Bar</strong> hides or shows the down and distance, and its face says SHOWN or HIDDEN.</li>
       <li><strong>Score</strong> adds or removes one point for a team. <strong>Timeout</strong> uses one timeout for a team and shows how many it has left, for example BHS TO. <strong>Game Clock</strong> starts and stops the clock, <strong>Clock Adjust</strong> moves it by the amount on the key, and <strong>Next Period</strong> moves to the next quarter, halftime, overtime or the final.</li>
       <li>Typing a player's number and name in the <strong>Player</strong> box on a team's card in the control panel puts that name in the next score or try message for the team. The box clears afterward.</li>
@@ -367,7 +367,7 @@
   <section class="g-card">
     <h3>Starting the game <span class="g-when g-every">Football</span></h3>
     <ol>
-      <li>Before the opening kickoff or snap, open the <strong>Ball and downs</strong> card in the control panel. In football the bug opens on KICKOFF. Once the kickoff is returned, set <strong>Offense</strong> to the team that has the ball, choose the side and type the yard line in <strong>Ball on</strong>, then press <strong>1st down here</strong>. Use <strong>Set spot</strong> (or Enter) only to correct the ball inside the same series.</li>
+      <li>Before the opening kickoff or snap, open the <strong>Ball and downs</strong> card in the control panel. In football the bug opens on KICKOFF. From the Stream Deck, press the Ball key of the team that received the kick. It starts at its own 20. Move the ball to where the return ended, then press the same Ball key again to make it 1st and 10 there. From the control panel, once the kickoff is returned, set <strong>Offense</strong> to the team that has the ball, choose the side and type the yard line in <strong>Ball on</strong>, then press <strong>1st down here</strong>. Use <strong>Set spot</strong> (or Enter) only to correct the ball inside the same series.</li>
       <li>In flag football the first series starts at the offense's own 14-yard line, so there is no kickoff. Set <strong>Offense</strong> to the team that starts with the ball.</li>
       <li>Check the quarter length and the timeouts in the <strong>Game rules</strong> section. The mode's CIF values are loaded from the pack. <strong>Use CIF rules</strong> puts them back after an edit.</li>
       <li>Press <strong>Start</strong> on the clock card, or the Game Clock key, when the clock starts. Press it again when it stops.</li>
@@ -377,7 +377,8 @@
   <section class="g-card">
     <h3>Plays, downs and first downs <span class="g-when g-every">Football</span></h3>
     <ol>
-      <li>After each play, type the gain in yards in the <strong>Gain</strong> box on the Ball and downs card and press Enter. Use a negative number for a loss. The ball moves, and the bug shows the new down and distance and the spot.</li>
+      <li>From the Stream Deck, after each play move the ball with the Ball +1, +5 and +10 keys, or the minus keys for a loss, then press Next Down. If the ball reaches the line to gain, it becomes 1st down by itself, so do not press Next Down.</li>
+      <li>From the control panel, after each play, type the gain in yards in the <strong>Gain</strong> box on the Ball and downs card and press Enter. Use a negative number for a loss. The ball moves, and the bug shows the new down and distance and the spot.</li>
       <li>If the gain reaches the line to gain, the bug and the hub start a first down for you, and the bug flashes <strong>1ST DOWN</strong>. If it does not, they move to the next down.</li>
       <li>If a fourth-down play ends short of the line to gain, the ball goes to the other team and the bug shows <strong>TURNOVER ON DOWNS</strong>.</li>
       <li>To move to the next down without moving the ball, press <strong>Next down</strong> or the Downs key set to next down. On 4th down this also gives the ball to the other team. To call a first down at the current spot, press the Downs key set to first down.</li>
@@ -389,7 +390,7 @@
   <section class="g-card">
     <h3>Setting the spot after a punt or kick <span class="g-when g-every">Football</span></h3>
     <ol>
-      <li>After a punt, a kickoff return or any change of possession that is not a turnover, first set <strong>Offense</strong> to the team that now has the ball.</li>
+      <li>After a punt, a kickoff return or any change of possession that is not a turnover, press the Ball key of the team that now has the ball, move the ball to the spot, then press that Ball key again. In the control panel, first set <strong>Offense</strong> to the team that now has the ball.</li>
       <li>In <strong>Ball on</strong>, choose the side of the field and type the yard line, then press <strong>1st down here</strong>. Use <strong>Set spot</strong> (or Enter) only to correct the ball inside the same series.</li>
       <li>If only the down or the distance is wrong, set <strong>Down</strong> and <strong>To go</strong> directly.</li>
     </ol>
@@ -400,7 +401,7 @@
     <ol>
       <li>Press the Football Score key, or <strong>Touchdown +6</strong>, <strong>Field goal +3</strong> or <strong>Safety +2</strong> on the team's card. The bug shows the score, with the player's name if one is typed in the Player box.</li>
       <li>After a touchdown the ball is placed for the try. In football a try is placed at the 3-yard line. In flag football the 1-point try is from the 3 and the 2-point try from the 10.</li>
-      <li>Choose <strong>1 pt</strong> or <strong>2 pts</strong> on the card if the team goes for two, then press <strong>Good</strong> or <strong>No good</strong>, or the Try key. A good try adds its points. A try that fails adds nothing, and the bug says so.</li>
+      <li>Choose <strong>1 pt</strong> or <strong>2 pts</strong> on the card if the team goes for two, then press <strong>Good</strong> or <strong>No good</strong>. On the Stream Deck, press Extra Point +1, 2-Point +2 or No Good. A good try adds its points. A try that fails adds nothing, and the bug says so.</li>
       <li>The rules field <strong>2-point try required from overtime</strong> sets when every try is worth 2. From the overtime number it names, every try is a 2-point try. A value of 0 means never.</li>
       <li>After the try, football goes to a kickoff, and flag football starts the other team's series.</li>
       <li>To take back a point, use <strong>-1</strong> on the team's card or the Score key set to -1. To correct a larger mistake, press -1 as many times as needed.</li>

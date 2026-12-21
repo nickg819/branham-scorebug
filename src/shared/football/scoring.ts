@@ -66,8 +66,8 @@ export const tryKind: FbHandler<'tryKind'> = (s, a) => {
 };
 
 export const tryResult: FbHandler<'tryResult'> = (s, a) => {
-	const n = tryNumber(s);
-	if (!n) return done(s);
+	const n = a.points ?? tryNumber(s);
+	if (!n || !tryNumber(s) || (n === 1 && tryPoints(s) === 2)) return done(s);
 	const team = s.ball.off;
 	const name = fieldOf(s).tries[n].name;
 	const next = { ...s, ball: afterScore(s, team) };

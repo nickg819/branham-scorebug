@@ -494,6 +494,10 @@ describe('parseAction', () => {
 		expect(parseAction({ type: 'tryKind', points: 3 })).toBeNull();
 		expect(parseAction({ type: 'tryResult', good: true })).toEqual({ type: 'tryResult', good: true, player: '' });
 		expect(parseAction({ type: 'tryResult', good: 'y' })).toBeNull();
+		expect(parseAction({ type: 'tryResult', good: true, points: 2 })).toEqual({ type: 'tryResult', good: true, player: '', points: 2 });
+		expect(parseAction({ type: 'tryResult', good: true, points: 3 })).toBeNull();
+		expect(parseAction({ type: 'receive', team: 'home', yard: 20 })).toEqual({ type: 'receive', team: 'home', yard: 20 });
+		expect(parseAction({ type: 'receive', team: 'home', yard: 0 })).toBeNull();
 		expect(parseAction({ type: 'down', down: 4 })).toEqual({ type: 'down', down: 4 });
 		expect(parseAction({ type: 'down', down: 5 })).toBeNull();
 		expect(parseAction({ type: 'toGo', yards: 0 })).toBeNull();

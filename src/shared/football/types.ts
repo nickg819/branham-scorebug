@@ -56,7 +56,8 @@ export type FootballAction =
 	| { type: 'touchdown'; team: Team; player: string }
 	| { type: 'fieldGoal'; team: Team; player: string }
 	| { type: 'safety'; team: Team; player: string }
-	| { type: 'tryKind'; points: 1 | 2 } | { type: 'tryResult'; good: boolean; player: string }
+	| { type: 'tryKind'; points: 1 | 2 } | { type: 'tryResult'; good: boolean; player: string; points?: 1 | 2 } // points: the kind of try, when it is not the one on the field
+	| { type: 'receive'; team: Team; yard: number } // after a kick: the team's series at its own yard line
 	| { type: 'possession'; team: Team } | { type: 'down'; down: 1 | 2 | 3 | 4 } | { type: 'toGo'; yards: number }
 	| { type: 'spot'; side: Team; yard: number; first: boolean } | { type: 'gain'; yards: number }
 	| { type: 'firstDown' } | { type: 'nextDown' } | { type: 'turnover'; kind: 'interception' | 'fumble' }

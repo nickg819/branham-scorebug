@@ -20,6 +20,9 @@ export const hero = (text: string, team: Team | null, ms: number): GameEvent => 
 // 1 or 2 while a try is on the field, else 0
 export const tryNumber = (s: FootballState): 0 | 1 | 2 => (s.ball.phase === 'try2' ? 2 : s.ball.phase === 'try1' ? 1 : 0);
 
+// waiting for a kick: nobody has a down yet
+export const isKick = (s: FootballState): boolean => s.ball.phase === 'kickoff' || s.ball.phase === 'freekick';
+
 // the leader's team, null when tied
 export function leader(s: FootballState): Team | null {
 	const diff = s.scores.home.score - s.scores.away.score;

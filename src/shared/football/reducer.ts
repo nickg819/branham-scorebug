@@ -59,7 +59,7 @@ const HANDLERS: HandlerMap<FootballState> = {
 	...coreHandlers<FootballState>(),
 	touchdown: scoring.touchdown, fieldGoal: scoring.fieldGoal, safety: scoring.safety, tryKind: scoring.tryKind,
 	tryResult: scoring.tryResult, score: scoring.score, player: scoring.player,
-	possession: ball.possession, down: ball.down, toGo: ball.toGo, spot: ball.spot, gain: ball.gain, firstDown: ball.firstDown,
+	receive: ball.receive, possession: ball.possession, down: ball.down, toGo: ball.toGo, spot: ball.spot, gain: ball.gain, firstDown: ball.firstDown,
 	nextDown: ball.nextDown, turnover: ball.turnover, kickoff: ball.kickoff, otSeries: ball.otSeries, comeback: ball.comeback,
 	flag: ball.flag, penalty: ball.penalty,
 	clockToggle: clock.clockToggle, clockSet: clock.clockSet, clockNudge: clock.clockNudge, tick: clock.tick, period: clock.period,

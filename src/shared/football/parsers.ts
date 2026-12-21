@@ -21,7 +21,10 @@ function scorer(type: 'touchdown' | 'fieldGoal' | 'safety'): Parser {
 
 function tryResult(o: Obj): Action | null {
 	const p = player(o);
-	return typeof o.good === 'boolean' && p !== null ? { type: 'tryResult', good: o.good, player: p } : null;
+	if (typeof o.good !== 'boolean' || p === null) return null;
+	const result = { type: 'tryResult' as const, good: o.good, player: p };
+	if (o.points === undefined) return result;
+	return o.points === 1 || o.points === 2 ? { ...result, points: o.points } : null;
 }
 
 function spot(o: Obj): Action | null {
@@ -59,6 +62,7 @@ export const footballParsers: Record<string, Parser> = {
 	safety: scorer('safety'),
 	tryKind: (o) => (o.points === 1 || o.points === 2 ? { type: 'tryKind', points: o.points } : null),
 	tryResult,
+	receive: (o) => withTeam(o, (team) => (int(o.yard, 1, 50) ? { type: 'receive', team, yard: o.yard } : null)),
 	possession: (o) => withTeam(o, (team) => ({ type: 'possession', team })),
 	down: (o) => (o.down === 1 || o.down === 2 || o.down === 3 || o.down === 4 ? { type: 'down', down: o.down } : null),
 	toGo: (o) => (int(o.yards, 1, 99) ? { type: 'toGo', yards: o.yards } : null),

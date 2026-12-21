@@ -3,7 +3,7 @@ import type { GameEvent } from '../types';
 import { FIRST_DOWN_MS } from './constants';
 import { enforce, flip, gain as playGain, newSeries, otSeries as startOt } from './field';
 import type { Foul } from './field';
-import { done, fieldOf, hero, POP, strip, tryNumber } from './helpers';
+import { done, fieldOf, hero, isKick, POP, strip, tryNumber } from './helpers';
 import type { FbHandler, FbResult } from './helpers';
 import { canComeback, inPlay, otNum } from './periods';
 import { other } from '../rules';
@@ -35,6 +35,9 @@ const firstDownEvent = (b: Ball): GameEvent => hero('1ST DOWN', b.off, FIRST_DOW
 function turnedOver(s: FootballState, head: string, ball: Ball): FbResult {
 	return withBall(s, ball, [POP, strip(turnoverText(head, s.teams[ball.off].name), ball.off)]);
 }
+
+export const receive: FbHandler<'receive'> = (s, a) =>
+	(inPlay(s) && isKick(s) ? withBall(s, newSeries(fieldOf(s), a.team, a.yard), [POP]) : done(s));
 
 export const possession: FbHandler<'possession'> = (s, a) => {
 	if (a.team === s.ball.off) return done(s);

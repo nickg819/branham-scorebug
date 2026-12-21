@@ -80,25 +80,24 @@ const SPORTS = {
 			),
 		],
 	],
-	// page 1 scores and downs, page 2 the ball and timeouts, page 3 what is rare, page 4 the clock
+	// page 1 the ball, page 2 every score, page 3 the clock, timeouts, flag, turnovers and fixes
 	football: [
 		[game, ...teamRows(
-			both('fbscore', { fbScore: 'touchdown' }), both('fbscore', { fbScore: 'fieldGoal' }),
-			[downs('next'), downs('first')], [key('flag'), key('turnover', { turnover: 'possession' })],
-			[key('try', { tryResult: 'good' }), key('try', { tryResult: 'noGood' })],
+			[downs('1'), downs('-1')], [downs('5'), downs('-5')], [downs('10'), downs('-10')], [downs('next'), downs('first')],
+			both('turnover', { turnover: 'possession' }),
 		)],
 		[
-			[BACK, downs('down-1'), downs('togo-1'), downs('togo+1'), NEXT],
-			...teamRows([downs('1'), downs('-1')], [downs('5'), downs('-5')], [downs('10'), downs('-10')], [downs('next'), downs('first')], both('timeout')),
-		],
-		[
-			[BACK, key('series', { series: 'kickoff' }), key('turnover', { turnover: 'interception' }), key('turnover', { turnover: 'fumble' }), NEXT],
+			[BACK, key('try', { tryResult: 'one' }), key('try', { tryResult: 'two' }), key('try', { tryResult: 'noGood' }), NEXT],
 			...teamRows(
-				both('fbscore', { fbScore: 'safety' }), both('score', pts(-1)),
-				[key('series', { series: 'otSeries' }), key('series', { series: 'comeback' })], [key('twominute'), key('downbar')],
+				both('fbscore', { fbScore: 'touchdown' }), both('fbscore', { fbScore: 'fieldGoal' }), both('fbscore', { fbScore: 'safety' }),
+				both('score', pts(1)), both('score', pts(-1)),
 			),
 		],
-		[clockRow, ...teamRows(both('score', pts(1)), [previous, null])],
+		[clockRow, ...teamRows(
+			both('timeout'), [key('flag'), key('series', { series: 'kickoff' })],
+			[key('turnover', { turnover: 'interception' }), key('turnover', { turnover: 'fumble' })],
+			[downs('togo-1'), downs('togo+1')], [downs('down-1'), key('downbar')],
+		)],
 	],
 };
 

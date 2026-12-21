@@ -73,9 +73,9 @@ describe('football key faces', () => {
 	});
 	it('Try is dim outside a try and shows the try and result during one', () => {
 		const out = face('try', { tryResult: 'good' });
-		expect(out).toMatchObject({ main: '-', bg: DIM_BG });
-		expect(face('try', { tryResult: 'good' }, inTry(sample()))).toMatchObject({ top: 'PAT', main: 'GOOD' });
-		expect(face('try', { tryResult: 'noGood' }, inTry(sample(), 'try2'))).toMatchObject({ top: '2-PT TRY', main: 'NO GOOD' });
+		expect(out).toMatchObject({ top: 'EXTRA PT', main: 'GOOD', bg: DIM_BG });
+		expect(face('try', { tryResult: 'good' }, inTry(sample()))).toMatchObject({ top: 'EXTRA PT', main: 'GOOD' });
+		expect(face('try', { tryResult: 'noGood' }, inTry(sample(), 'try2'))).toMatchObject({ top: '2-POINT', main: 'NO GOOD' });
 	});
 	it('Flag shows FLAG DOWN on the flag yellow', () => {
 		expect(face('flag', {}).main).toBe('FLAG');
@@ -231,6 +231,61 @@ describe('pressKey in football', () => {
 		const h = await startHub(sample());
 		expect(pressKey(h, 'turnover', { turnover: 'possession' })).toBe(true);
 		expect(fb(h).ball.off).toBe('away');
+	});
+});
+
+describe('the ball after a kick', () => {
+	const kick = (over: Partial<Ball> = {}): FootballState => sample('football', { ball: { off: 'home', p: 97, ltg: 45, down: 1, phase: 'kickoff', ...over } });
+	const ballTo = (team: 'home' | 'away'): KeySettings => ({ turnover: 'possession', team });
+
+	it('every key that moves the ball or calls a down starts the receiving team, and says where', () => {
+		expect(face('downs', { downs: 'next' }, kick())).toMatchObject({ top: 'AFTER KICK', main: 'START', bottom: 'WG 20' });
+		expect(face('downs', { downs: '10' }, kick())).toMatchObject({ top: 'BALL +10', main: 'START', bottom: 'WG 30' });
+		expect(face('downs', { downs: '-5' }, kick({ off: 'away', phase: 'freekick', p: 20 }))).toMatchObject({ bottom: 'BHS 15' });
+		expect(face('downs', { downs: 'togo+1' }, kick())).toMatchObject({ main: '-', bg: DIM_BG });
+	});
+	it('has no interception or fumble before the kick is returned', () => {
+		expect(face('turnover', { turnover: 'interception' }, kick()).bg).toBe(DIM_BG);
+		expect(actionFor('turnover', { turnover: 'fumble' }, 'football', kick())).toBeNull();
+	});
+	it('says the extra point comes first during a try', () => {
+		expect(face('downs', { downs: '5' }, inTry(sample()))).toMatchObject({ main: 'EXTRA PT', bottom: 'FIRST', bg: DIM_BG });
+	});
+	it('a ball key names its team, is framed while that team has it, and rests during a try', () => {
+		expect(face('turnover', ballTo('away'), kick())).toMatchObject({ top: 'WG', main: 'BALL', bottom: 'AT 20' });
+		expect(face('turnover', ballTo('home'))).toMatchObject({ top: 'BHS', bottom: '1ST HERE', highlight: '#ffffff' });
+		expect(face('turnover', ballTo('away')).highlight).toBeUndefined();
+		expect(face('turnover', ballTo('home'), inTry(sample())).bg).toBe(DIM_BG);
+	});
+	it('plays a drive from the keys alone: kickoff, return, first down, touchdown, two points, kickoff', async () => {
+		const h = await startHub(kick());
+		const press = (kind: KeyKind, set: KeySettings) => expect(pressKey(h, kind, set)).toBe(true);
+		press('turnover', ballTo('away'));
+		expect(fb(h).ball).toMatchObject({ off: 'away', p: 20, ltg: 30, down: 1, phase: 'downs' });
+		press('downs', { downs: '5' });
+		press('turnover', ballTo('away'));
+		expect(fb(h).ball).toMatchObject({ p: 25, ltg: 35, down: 1 });
+		press('downs', { downs: '5' });
+		press('downs', { downs: 'next' });
+		expect(fb(h).ball).toMatchObject({ p: 30, ltg: 35, down: 2 });
+		press('downs', { downs: '10' });
+		expect(fb(h).ball).toMatchObject({ p: 40, ltg: 50, down: 1 });
+		press('fbScore', { team: 'away', fbScore: 'touchdown' });
+		expect(pressKey(h, 'turnover', ballTo('home'))).toBe(false);
+		press('try', { tryResult: 'two' });
+		expect(fb(h).scores.away.score).toBe(18);
+		expect(fb(h).ball.phase).toBe('kickoff');
+		press('downs', { downs: 'first' });
+		expect(fb(h).ball).toMatchObject({ off: 'home', p: 20, down: 1, phase: 'downs' });
+	});
+	it('a one-point key is off when overtime requires two', () => {
+		const ot = inTry(sample('football', { period: 'OT1', rules: { ...FB_CIF.football, twoPtFrom: 1 } }), 'try2');
+		expect(face('try', { tryResult: 'one' }, ot)).toMatchObject({ top: 'EXTRA PT', bottom: '+1', bg: DIM_BG });
+		expect(face('try', { tryResult: 'two' }, ot)).toMatchObject({ top: '2-POINT', main: 'GOOD', bottom: '+2' });
+	});
+	it('starts flag football teams at their own 14', () => {
+		const s = sample('flag', { ball: { off: 'away', p: 20, ltg: 40, down: 1, phase: 'freekick' } });
+		expect(actionFor('turnover', ballTo('home'), 'football', s)).toEqual({ type: 'receive', team: 'home', yard: 14 });
 	});
 });
 
