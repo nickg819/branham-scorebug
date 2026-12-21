@@ -33,8 +33,8 @@ const none = [null, null];
 // page 1 is what changes most, page 2 the rest; the top row is the game, the rows under it the teams
 const SPORTS = {
 	basketball: [
-		[game, ...teamRows(both('score', pts(1)), both('score', pts(2)), both('score', pts(3)), both('foul', pts(1)), both('foul', pts(-1)))],
-		[clockRow, ...teamRows(both('timeout', { kind: '60' }), both('timeout', { kind: '30' }), both('score', pts(-1)), none, [key('doublefoul'), note])],
+		[game, ...teamRows(both('score', pts(1)), both('score', pts(2)), both('score', pts(3)), none, both('score', pts(-1)))],
+		[clockRow, ...teamRows(both('timeout', { kind: '60' }), both('timeout', { kind: '30' }), both('foul', pts(1)), both('foul', pts(-1)), [key('doublefoul'), note])],
 	],
 	soccer: [
 		[game, ...teamRows(
