@@ -20,6 +20,21 @@ export const quiet = (p: Promise<unknown>): void => {
 	p.catch(() => undefined);
 };
 
+// The exit holds its last frame while the bug is hidden. Chrome can garbage collect a finished animation nobody refers
+// to: it stays on the page but getAnimations no longer lists it, so nothing could cancel it. This keeps them.
+export class Held {
+	private list: Animation[] = [];
+
+	keep(root: Element): void {
+		this.list = root.getAnimations({ subtree: true });
+	}
+
+	cancel(): void {
+		this.list.forEach((a) => a.cancel());
+		this.list = [];
+	}
+}
+
 // named timeouts; setting a name again replaces the pending one
 export class Timers {
 	private ids = new Map<string, number>();
