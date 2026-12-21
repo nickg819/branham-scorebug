@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { reduce } from '../../src/shared/reducer';
 import { freshGame } from '../../src/shared/rules';
-import { freshSoccerGame } from '../../src/shared/soccer/rules';
+import { freshSoccerGame, nextKicker } from '../../src/shared/soccer/rules';
 import { BRANHAM, NFHS, SOCCER_NFHS } from '../../src/shared/constants';
 import type { Action, GameState, Kick, SoccerRules, SoccerState, Team, TeamInfo } from '../../src/shared/types';
 
@@ -166,13 +166,25 @@ describe('penalty kicks', () => {
 		const r = run(s, { type: 'pk', team: 'home', result: 'miss' });
 		expect(soc(r.state).scores.home.pk).toEqual(['make', 'miss']);
 		expect(r.events).toEqual([{ type: 'pkKick', team: 'home', index: 1 }]);
+		expect(nextKicker(soc(r.state))).toBe('away');
+		const off = run(shootout('m', 'm', 'home'), { type: 'pk', team: 'away', result: 'miss' });
+		expect(nextKicker(soc(off.state))).toBe('home');
 	});
 	it('pkUndo pops the last kick and clears pkFirst when both are empty', () => {
 		const a = run(at('PK', 1, 1, 0, PLAYOFF), { type: 'pk', team: 'home', result: 'make' });
 		const b = run(a.state, { type: 'pkUndo', team: 'home' });
 		expect(soc(b.state).scores.home.pk).toEqual([]);
 		expect(soc(b.state).pkFirst).toBeNull();
+		expect(nextKicker(soc(b.state))).toBeNull();
 		expect(run(b.state, { type: 'pkUndo', team: 'home' }).state).toBe(b.state);
+	});
+	it('pkUndo of an off-turn kick restores the next kicker', () => {
+		const s = shootout('m', '', 'home');
+		const kicked = run(s, { type: 'pk', team: 'home', result: 'miss' }).state;
+		expect(nextKicker(soc(kicked))).toBe('away');
+		expect(nextKicker(soc(run(kicked, { type: 'pkUndo', team: 'home' }).state))).toBe(nextKicker(s));
+		const flipped = run(shootout('m', 'm', 'home'), { type: 'pk', team: 'away', result: 'miss' }).state;
+		expect(nextKicker(soc(run(flipped, { type: 'pkUndo', team: 'away' }).state))).toBe('home');
 	});
 	it('pkUndo keeps pkFirst while a kick remains', () => {
 		const s = shootout('mm', 'm', 'home');
