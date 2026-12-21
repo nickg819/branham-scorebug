@@ -8,7 +8,10 @@ import { countUp, fitText, stopCount } from './fit';
 import { SKELETON, logoEl, pipsHTML } from './markup';
 import { Notes } from './note';
 import { TEAM_ORDER, sideOf } from './sides';
+import { baseballBug } from './baseball/bug';
+import { footballBug } from './football/bug';
 import { SoccerBug } from './soccer/bug';
+import { volleyballBug } from './volleyball/bug';
 
 const DOT = '\u00b7';
 const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 'S'}`;
@@ -261,11 +264,21 @@ export interface MountOptions {
 	animate: boolean;
 }
 
+export type BugFactory = (root: HTMLElement, design: Design) => ScoreBug;
+
+export const BUG_FOR: Record<Sport, BugFactory> = {
+	basketball: (root, design) => new Bug(root, design),
+	soccer: (root, design) => new SoccerBug(root, design),
+	volleyball: volleyballBug,
+	baseball: baseballBug,
+	football: footballBug,
+};
+
 // builds a bug for s.sport and s.design inside el (a 1920x1080 stage), draws s, and shows it if s.visible
 export function mountBug(el: HTMLElement, s: GameState, opts: MountOptions): ScoreBug {
 	const root = document.createElement('div');
 	el.appendChild(root);
-	const bug: ScoreBug = s.sport === 'soccer' ? new SoccerBug(root, s.design) : new Bug(root, s.design);
+	const bug = BUG_FOR[s.sport](root, s.design);
 	bug.render(s, Date.now());
 	if (s.visible && opts.animate) bug.enter();
 	else if (s.visible) bug.show();

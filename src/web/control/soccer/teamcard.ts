@@ -1,44 +1,31 @@
-import { PLAYER_MAX } from '../../../shared/limits';
 import type { CardKind, Kick, SoccerState, Team } from '../../../shared/types';
 import { button, card, h, label, row, type Panel, type Post } from '../dom';
-import { teamLabel } from '../teamcard';
-import { boxText, cardsLine, pkControls, pkLine } from './view';
+import { type PlayerBox, playerBox } from '../playerbox';
+import { cardsLine, pkControls, pkLine } from './view';
 
 const CARDS: [CardKind, string][] = [['yellow', 'Yellow'], ['second', '2nd yellow'], ['red', 'Red']];
 const KICKS: [Kick, string][] = [['make', 'Make'], ['miss', 'Miss']];
 
 const spacer = (): HTMLElement => h('span', 'lbl');
 
-interface PlayerBox {
+interface Coach {
 	root: HTMLElement;
-	player(): string;
-	takeCoach(): boolean;
-	clearCoach(): void;
-	show(pending: string): void;
+	take(): boolean;
+	clear(): void;
 }
 
-// what is typed goes to the hub as the team's pending name; Coach stays here and clears after one card or a new game
-function playerBox(team: Team, name: HTMLElement, post: Post): PlayerBox {
-	const input = Object.assign(h('input', 'player-in'), { type: 'text', maxLength: PLAYER_MAX, placeholder: '8 J. SMITH (optional)' });
-	input.addEventListener('input', () => post({ type: 'player', team, player: input.value }));
-	let was = '';
-	const coach = Object.assign(h('input', ''), { type: 'checkbox' });
-	const clearCoach = (): void => { coach.checked = false; };
-	const root = row(teamLabel('Player', name, input), input, h('label', 'chk', coach, 'Coach'));
+// stays here, not at the hub: clears after one card or a new game
+function coachBox(): Coach {
+	const box = Object.assign(h('input', ''), { type: 'checkbox' });
+	const clear = (): void => { box.checked = false; };
 	return {
-		root,
-		player: () => input.value,
-		takeCoach() {
-			const on = coach.checked;
-			clearCoach();
+		root: h('label', 'chk', box, 'Coach'),
+		take() {
+			const on = box.checked;
+			clear();
 			return on;
 		},
-		clearCoach,
-		show(pending) {
-			const text = boxText({ text: input.value, focused: document.activeElement === input, was, pending });
-			if (text !== input.value) input.value = text;
-			was = pending;
-		},
+		clear,
 	};
 }
 
@@ -79,8 +66,8 @@ function scoreRow(team: Team, box: PlayerBox, post: Post): { root: HTMLElement; 
 	return { root: row(label('Score'), big, goal, minus), big };
 }
 
-function cardRows(team: Team, box: PlayerBox, post: Post): { rows: HTMLElement[]; line: HTMLElement } {
-	const give = (kind: CardKind) => (): void => post({ type: 'card', team, kind, player: box.player(), coach: box.takeCoach() });
+function cardRows(team: Team, box: PlayerBox, coach: Coach, post: Post): { rows: HTMLElement[]; line: HTMLElement } {
+	const give = (kind: CardKind) => (): void => post({ type: 'card', team, kind, player: box.player(), coach: coach.take() });
 	const line = h('span', 'state');
 	const rows = [
 		row(label('Cards'), h('span', 'steps', ...CARDS.map(([kind, text]) => cardButton(kind, text, give(kind))))),
@@ -93,15 +80,16 @@ function cardRows(team: Team, box: PlayerBox, post: Post): { rows: HTMLElement[]
 export function soccerTeamCard(team: Team, post: Post): Panel<SoccerState> {
 	const swatch = h('span', 'sw');
 	const name = h('span', 'tname');
-	const box = playerBox(team, name, post);
+	const coach = coachBox();
+	const box = playerBox(team, name, post, coach.root);
 	const score = scoreRow(team, box, post);
-	const cards = cardRows(team, box, post);
+	const cards = cardRows(team, box, coach, post);
 	const pk = pkRow(team, post);
 	const root = card(h('span', 'team-h', swatch, name), score.root, box.root, ...cards.rows, pk.root);
 	root.classList.add('team', 'soccer-team');
 	return {
 		root,
-		newGame: box.clearCoach,
+		newGame: coach.clear,
 		update(s) {
 			const info = s.teams[team];
 			swatch.style.background = info.color;
