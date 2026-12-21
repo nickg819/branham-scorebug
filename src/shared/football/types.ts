@@ -67,5 +67,5 @@ export type FootballAction =
 	| { type: 'downBar'; on: boolean | null };
 
 export type FootballEvent =
-	| { type: 'fbScore'; team: Team; from: number; to: number; word: 'TOUCHDOWN' | 'FIELD GOAL' | 'SAFETY' | null; strip: StripText }
+	| { type: 'fbScore'; team: Team; from: number; to: number; word: 'TOUCHDOWN' | 'FIELD GOAL' | 'SAFETY' | null; strip: StripText; then?: StripText } // then: shown after strip, when the score starts the running clock
 	| { type: 'hero'; text: string; team: Team | null; ms: number } | { type: 'possessionPop' };

@@ -332,9 +332,19 @@ describe('running clock', () => {
 		const s = at(game(), { period: 'Q4', home: 29, away: 0 });
 		const r = run(s, td('home'));
 		expect(r.state.rc.latched).toBe(true);
-		expect(strips(r.events)).toEqual([{ type: 'strip', text: RC, team: 'home', glyphs: [] }]);
+		expect(r.events).toEqual([{ type: 'fbScore', team: 'home', from: 29, to: 35, word: 'TOUCHDOWN',
+			strip: { text: 'TOUCHDOWN \u00b7 BRANHAM', team: 'home', glyphs: [] }, then: { text: RC, team: 'home', glyphs: [] } }]);
 		const again = run(r.state, { type: 'safety', team: 'home', player: '' });
 		expect(strips(again.events)).toEqual([]);
+		expect(again.events[0]).not.toHaveProperty('then');
+	});
+	it('a try that latches carries the message too; a +1 that latches sends a strip', () => {
+		const s = at(game(), { period: 'Q4', home: 28, away: 0 });
+		const pat = run(run(s, td('home')).state, { type: 'tryResult', good: true, player: '' });
+		expect(pat.events).toHaveLength(1);
+		expect(pat.events[0]).toMatchObject({ type: 'fbScore', word: null, then: { text: RC, team: 'home' } });
+		const plus = run({ ...s, scores: { ...s.scores, home: { ...s.scores.home, score: 34 } } }, { type: 'score', team: 'home', delta: 1 });
+		expect(plus.events).toEqual([{ type: 'strip', text: RC, team: 'home', glyphs: [] }]);
 	});
 	it('a smaller lead does not latch', () => {
 		expect(run(at(game(), { period: 'Q4', home: 20, away: 0 }), td('home')).state.rc.latched).toBe(false);

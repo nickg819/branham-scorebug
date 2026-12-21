@@ -9,7 +9,7 @@ import {
 } from './periods';
 import { runningClockText, timeoutText } from './text';
 import type { FbPeriod, FootballState } from './types';
-import type { Team } from '../types';
+import type { GameEvent, StripText, Team } from '../types';
 
 const lengthMs = (s: FootballState): number => periodMs(s.rules, s.period);
 
@@ -88,9 +88,15 @@ export const runningClock: FbHandler<'runningClock'> = (s, a) => {
 	return done(next, a.mode === 'on' && runningClockOn(next) ? [strip('RUNNING CLOCK', null)] : []);
 };
 
+// a score shows its own strip first, then the running clock's; anything else sends the strip at once
+function announce(events: GameEvent[], message: StripText): GameEvent[] {
+	if (!events.some((e) => e.type === 'fbScore')) return [...events, { type: 'strip', ...message }];
+	return events.map((e) => (e.type === 'fbScore' ? { ...e, then: message } : e));
+}
+
 // after every action: the lead and the point in the game start the running clock, once
 export function withLatch(r: FbResult, now: number): FbResult {
 	const { state, latched } = latchRunningClock(r.state, now);
 	if (!latched) return r;
-	return done(state, [...r.events, strip(runningClockText(state.rules.mercyPts), leader(state))]);
+	return done(state, announce(r.events, { text: runningClockText(state.rules.mercyPts), team: leader(state), glyphs: [] }));
 }

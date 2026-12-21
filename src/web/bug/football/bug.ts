@@ -151,7 +151,7 @@ export class FootballBug extends BugBase<FootballState> {
 	// fresh is false when another message came after this score; that message stays
 	private scoreLands(e: FbScore, fresh: boolean): void {
 		this.landScore({ el: this.teamEl(e.team, '.score'), flash: this.teamEl(e.team, '.flash'), count: { from: e.from, to: e.to } });
-		if (fresh) this.notes.event(e.strip, NOTE_UP_MS);
+		if (fresh) this.notes.event(e.strip, NOTE_UP_MS, e.then ?? null);
 	}
 
 	// a score still under its callout shows at once
