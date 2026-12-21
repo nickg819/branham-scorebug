@@ -1,14 +1,20 @@
+import { K_MS } from '../../../shared/baseball/constants';
 import { batting, runs } from '../../../shared/baseball/rules';
 import type { BaseballState } from '../../../shared/baseball/types';
 import { stateBlock } from '../../../shared/baseball/view';
-import type { Design, GameEvent, GameState, Team, TeamInfo } from '../../../shared/types';
+import { NOTE_UP_MS } from '../../../shared/constants';
+import type { Design, GameEvent, GameState, StripText, Team, TeamInfo } from '../../../shared/types';
 import { BACK, all, anim, must } from '../anim';
 import { BugBase } from '../base';
 import type { BugFactory } from '../bug';
 import { fitText } from '../fit';
 import { TEAM_ORDER } from '../sides';
 import { BASEBALL_DESIGNS, type BaseballDesignSpec } from './designs';
+import { HR_TIMING, flipHalf, isCorrection, lineWait, settleHalf, stampK } from './events';
 import { BASEBALL_SKELETON, lineTable } from './markup';
+
+type Runs = Extract<GameEvent, { type: 'runs' | 'homer' }>;
+type Homer = Extract<GameEvent, { type: 'homer' }>;
 
 const POP: Keyframe[] = [{ transform: 'scale(0)' }, { transform: 'scale(1.3)', offset: 0.6 }, { transform: 'none' }];
 // the bases are squares turned 45 degrees
@@ -23,6 +29,7 @@ export class BaseballBug extends BugBase<BaseballState> {
 	readonly sport = 'baseball';
 	private readonly d: BaseballDesignSpec;
 	private shown: Partial<Record<Team, number>> = {};
+	private breakAnims: Animation[] = []; // the K stamp and the MID or END rise
 
 	constructor(root: HTMLElement, design: Design) {
 		const spec = BASEBALL_DESIGNS[design];
@@ -35,13 +42,16 @@ export class BaseballBug extends BugBase<BaseballState> {
 		return this.design === 'b' ? t.short : t.name;
 	}
 
-	render(s: GameState): void {
+	render(s: GameState, now: number): void {
 		if (s.sport !== 'baseball') return;
+		const corrected = isCorrection(this.s, s);
+		if (this.s?.phase === 'break' && s.phase !== 'break') this.dropBreak();
 		this.begin(s);
+		if (corrected) this.notes.reset();
 		this.root.classList.toggle('soft', s.rules.mode === 'softball');
 		this.renderBlock(s);
 		TEAM_ORDER.forEach((team) => this.renderTeam(s, team));
-		this.renderLine(s);
+		this.renderLine(s, now);
 	}
 
 	// no clock
@@ -71,14 +81,28 @@ export class BaseballBug extends BugBase<BaseballState> {
 
 	private renderTeam(s: BaseballState, team: Team): void {
 		const n = runs(s, team);
-		if (this.shown[team] !== n) this.writeScore(team, n);
+		if (this.shown[team] !== n) {
+			if (this.landingPending) this.clearCallout(); // a run change under the callout ends it; a new home run plays its own
+			this.writeScore(team, n);
+		}
 		this.shown[team] = n;
 		this.flip(this.teamEl(team, '.bat'), s.phase === 'play' && batting(s) === team, POP);
 	}
 
-	private renderLine(s: BaseballState): void {
+	// up at once, or once the K stamp is over; a wait is dropped when the line score goes off or the bug leaves
+	private renderLine(s: BaseballState, now: number): void {
 		must('.lsw', this.root).replaceChildren(lineTable(s));
-		must(this.d.lineHost, this.root).classList.toggle('on', s.line.on && s.visible);
+		const { classList } = must(this.d.lineHost, this.root);
+		const on = s.line.on && s.visible;
+		const wait = lineWait(s.line, now);
+		this.timers.clear('line');
+		if (on && wait > 0 && !classList.contains('on')) this.timers.set('line', () => classList.add('on'), wait);
+		else classList.toggle('on', on);
+	}
+
+	private dropBreak(): void {
+		this.breakAnims.forEach((a) => a.cancel());
+		this.breakAnims = [];
 	}
 
 	// turns a marker on or off; one that comes on while the bug is on screen pops in
@@ -110,6 +134,47 @@ export class BaseballBug extends BugBase<BaseballState> {
 			case 'enter': return this.enter();
 			case 'exit': return this.exit();
 		}
+		if (s.visible) this.animate(e);
+	}
+
+	// FINAL needs nothing of its own: its strip and line score come with it
+	private animate(e: GameEvent): void {
+		const gs = must('.gs', this.root);
+		switch (e.type) {
+			case 'runs': return this.runsLand(e, true);
+			case 'homer': return this.homer(e);
+			case 'strikeout':
+				this.breakAnims.push(...stampK(gs, e.looking));
+				return this.say(e.strip);
+			case 'halfOver':
+				this.breakAnims.push(...settleHalf(gs, e.afterK ? K_MS : 0));
+				return;
+			case 'halfStart': return flipHalf(gs);
+			case 'strip': return this.say(e);
+		}
+	}
+
+	private say(strip: StripText | null): void {
+		if (strip) this.notes.event(strip, NOTE_UP_MS);
+	}
+
+	// the callout takes the bug; as it wipes off, the runs count up and the strip names the hitter
+	private homer(e: Homer): void {
+		this.wordCallout(e.team, e.word, this.state.teams[e.team].name, HR_TIMING, (fresh) => this.runsLand(e, fresh));
+		this.writeScore(e.team, e.from);
+	}
+
+	// fresh is false when another message or FINAL came after the home run; that one stays
+	private runsLand(e: Runs, fresh: boolean): void {
+		this.landScore({ el: this.teamEl(e.team, '.score'), flash: this.teamEl(e.team, '.flash'), count: { from: e.from, to: e.to } });
+		if (fresh) this.say(e.strip);
+	}
+
+	// runs still under their callout show at once
+	protected override clearCallout(): void {
+		super.clearCallout();
+		const s = this.s;
+		if (s) TEAM_ORDER.forEach((team) => this.writeScore(team, runs(s, team)));
 	}
 }
 
