@@ -75,3 +75,38 @@ describe('parseAction', () => {
 		bad({ type: 'note', text: 'a', team: 'both' });
 	});
 });
+
+describe('parseAction soccer', () => {
+	it('round-trips valid soccer actions', () => {
+		[
+			{ type: 'goal', team: 'home', player: '8 J. Smith' }, { type: 'goal', team: 'away', player: '' },
+			{ type: 'card', team: 'home', kind: 'second', player: 'X', coach: true }, { type: 'uncard', team: 'away', kind: 'red' },
+			{ type: 'pk', team: 'home', result: 'make' }, { type: 'pkUndo', team: 'away' }, { type: 'setPeriod', id: 'OTB3' },
+			{ type: 'final' }, { type: 'player', team: 'home', player: 'A B ' },
+			{ type: 'soccerSetting', key: 'halfMin', value: 30 }, { type: 'soccerSetting', key: 'gameType', value: 'playoff' },
+		].forEach(ok);
+	});
+	it('trims goal and card players but keeps a typed pending name', () => {
+		expect(parseAction({ type: 'goal', team: 'home', player: '  Ann ' })).toEqual({ type: 'goal', team: 'home', player: 'Ann' });
+		expect(parseAction({ type: 'card', team: 'home', kind: 'red', player: ' B ', coach: false })).toMatchObject({ player: 'B' });
+		expect(parseAction({ type: 'player', team: 'home', player: ' C ' })).toEqual({ type: 'player', team: 'home', player: ' C ' });
+	});
+	it('accepts 22 characters and rejects 23', () => {
+		ok({ type: 'player', team: 'home', player: 'x'.repeat(22) });
+		['goal', 'player'].forEach((type) => bad({ type, team: 'home', player: 'x'.repeat(23) }));
+		bad({ type: 'card', team: 'home', kind: 'red', player: 'x'.repeat(23), coach: false });
+	});
+	it('rejects bad fields', () => {
+		bad({ type: 'card', team: 'home', kind: 'red', player: '', coach: 'yes' });
+		bad({ type: 'card', team: 'home', kind: 'blue', player: '', coach: false });
+		bad({ type: 'goal', team: 'x', player: '' });
+		bad({ type: 'goal', team: 'home' });
+		bad({ type: 'uncard', team: 'home', kind: 'second' });
+		bad({ type: 'pk', team: 'home', result: 'save' });
+		bad({ type: 'setPeriod', id: 'OT9' });
+		bad({ type: 'setPeriod', id: 'OT1x' });
+		bad({ type: 'soccerSetting', key: 'halfMin', value: 60 });
+		bad({ type: 'soccerSetting', key: 'gameType', value: 'friendly' });
+		bad({ type: 'soccerSetting', key: 'bogus', value: 1 });
+	});
+});

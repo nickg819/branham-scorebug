@@ -1,6 +1,6 @@
 import { parseAction } from '../shared/actions';
 import { clockRemaining, fmtClock, periodLabel } from '../shared/rules';
-import type { Action, BasketballState, Team, TimeoutKind } from '../shared/types';
+import type { Action, BasketballState, GameState, Team, TimeoutKind } from '../shared/types';
 
 export type KeyKind = 'score' | 'foul' | 'timeout' | 'clock' | 'period' | 'visibility' | 'note' | 'doubleFoul';
 
@@ -48,8 +48,11 @@ const BUILDERS: Record<KeyKind, Builder> = {
 	doubleFoul: () => spec(NEUTRAL, 'DOUBLE', 'FOUL'),
 };
 
-export function keySpecFor(kind: KeyKind, settings: KeySettings, s: BasketballState, now: number): KeySpec {
-	return BUILDERS[kind](settings, s, now);
+// soccer keys come later; a soccer state gets an inert face
+const SOCCER_FACE: KeySpec = spec(NEUTRAL, 'SOCCER', '--');
+
+export function keySpecFor(kind: KeyKind, settings: KeySettings, s: GameState, now: number): KeySpec {
+	return s.sport === 'basketball' ? BUILDERS[kind](settings, s, now) : SOCCER_FACE;
 }
 
 const esc = (t: string): string =>

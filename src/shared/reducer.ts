@@ -1,16 +1,16 @@
 import { NFHS } from './constants';
 import { expireNote, hideNote as coreHideNote, replay as coreReplay, setDesign, showNote, toggleVisible } from './core';
 import { clockRemaining, freshGame, periodLabel, timeoutTotals } from './rules';
-import type { Action, BonusMode, Clock, GameEvent, BasketballState, Rules, Team, TeamState, TimeoutKind } from './types';
+import { reduceSoccer } from './soccer/reducer';
+import type { CoreResult } from './core';
+import type { Action, BonusMode, Clock, GameEvent, GameState, BasketballState, Rules, SoccerState, Team, TeamState, TimeoutKind } from './types';
 
-export interface ReduceResult {
-	state: BasketballState;
-	events: GameEvent[];
-}
+export type ReduceResult = CoreResult<GameState>;
+type BasketballResult = CoreResult<BasketballState>;
 
-type Handler<K extends Action['type']> = (s: BasketballState, a: Extract<Action, { type: K }>, now: number) => ReduceResult;
+type Handler<K extends Action['type']> = (s: BasketballState, a: Extract<Action, { type: K }>, now: number) => BasketballResult;
 
-const done = (state: BasketballState, events: GameEvent[] = []): ReduceResult => ({ state, events });
+const done = (state: BasketballState, events: GameEvent[] = []): BasketballResult => ({ state, events });
 
 function patchTeam(s: BasketballState, team: Team, patch: Partial<TeamState>): BasketballState {
 	return { ...s, scores: { ...s.scores, [team]: { ...s.scores[team], ...patch } } };
@@ -117,7 +117,7 @@ const resetGame: Handler<'resetGame'> = s => {
 	const fresh = freshGame({ ...s.rules }, { ...s.teams }, s.design);
 	return done(fresh, fresh.visible ? [{ type: 'enter' }] : []);
 };
-const unchanged = (s: BasketballState): ReduceResult => done(s);
+const unchanged = (s: BasketballState): BasketballResult => done(s);
 
 function periodOverMessage(s: BasketballState): string {
 	const tied = s.scores.home.score === s.scores.away.score;
@@ -127,7 +127,7 @@ function periodOverMessage(s: BasketballState): string {
 	return 'END OF ' + periodLabel(s.period, periods, true);
 }
 
-function expireClock(s: BasketballState, now: number): ReduceResult {
+function expireClock(s: BasketballState, now: number): BasketballResult {
 	const running = s.clock.runningSince !== null;
 	if (!running || clockRemaining(s.clock, now) > 0) return done(s);
 	const stopped: Clock = { remainingMs: 0, runningSince: null };
@@ -144,10 +144,18 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
 	useTimeout, giveTimeout, clockToggle, clockSet, clockNudge,
 	period, visible, replay, design, note, hideNote, setting, nfhs, resetGame,
 	tick, loadPack: unchanged, dismissPack: unchanged,
+	goal: unchanged, card: unchanged, uncard: unchanged, pk: unchanged, pkUndo: unchanged,
+	setPeriod: unchanged, final: unchanged, player: unchanged, soccerSetting: unchanged,
 };
 
-export function reduce(s: BasketballState, a: Action, now: number): ReduceResult {
-	const handler = HANDLERS[a.type] as (s: BasketballState, a: Action, now: number) => ReduceResult;
+function reduceBasketball(s: BasketballState, a: Action, now: number): BasketballResult {
+	const handler = HANDLERS[a.type] as (s: BasketballState, a: Action, now: number) => BasketballResult;
 	return handler(s, a, now);
 }
 
+export function reduce(s: BasketballState, a: Action, now: number): CoreResult<BasketballState>;
+export function reduce(s: SoccerState, a: Action, now: number): CoreResult<SoccerState>;
+export function reduce(s: GameState, a: Action, now: number): ReduceResult;
+export function reduce(s: GameState, a: Action, now: number): ReduceResult {
+	return s.sport === 'soccer' ? reduceSoccer(s, a, now) : reduceBasketball(s, a, now);
+}

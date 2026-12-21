@@ -33,8 +33,8 @@ function onState(s: BasketballState): void {
 }
 
 function onMessage(m: HubMessage): void {
-	if (m.kind === 'state') onState(m.state);
-	else flow.event(m.event);
+	if (m.kind === 'event') flow.event(m.event);
+	else if (m.state.sport === 'basketball') onState(m.state); // soccer pages arrive with the soccer bug
 }
 
 function onStatus(up: boolean): void {

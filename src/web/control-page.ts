@@ -36,9 +36,10 @@ function showStatus(): void {
 }
 
 function onMessage(m: HubMessage): void {
-	if (m.kind !== 'state') return;
-	state = m.state;
-	panels.forEach((p) => p.update(m.state));
+	if (m.kind !== 'state' || m.state.sport !== 'basketball') return; // the soccer panel comes later
+	const s = m.state;
+	state = s;
+	panels.forEach((p) => p.update(s));
 	banner.update(m.meta);
 	clock.tick(now());
 	up = true;

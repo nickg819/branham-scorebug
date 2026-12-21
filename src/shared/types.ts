@@ -118,8 +118,7 @@ export interface SoccerState extends CoreState {
 	pending: Record<Team, string>;
 }
 
-// widened to a union of sports later
-export type GameState = BasketballState;
+export type GameState = BasketballState | SoccerState;
 
 export type Action =
 	| { type: 'score'; team: Team; delta: number } | { type: 'setScore'; team: Team; value: number }
@@ -130,12 +129,19 @@ export type Action =
 	| { type: 'period'; step: 1 | -1 } | { type: 'visible'; value?: boolean } | { type: 'replay' }
 	| { type: 'design'; value: Design } | { type: 'note'; text: string; team: Team | 'none' } | { type: 'hideNote' }
 	| { type: 'setting'; key: keyof Rules; value: number | string } | { type: 'nfhs' } | { type: 'resetGame' }
-	| { type: 'tick' } | { type: 'loadPack' } | { type: 'dismissPack' };
+	| { type: 'tick' } | { type: 'loadPack' } | { type: 'dismissPack' }
+	| { type: 'goal'; team: Team; player: string } | { type: 'card'; team: Team; kind: CardKind; player: string; coach: boolean }
+	| { type: 'uncard'; team: Team; kind: 'yellow' | 'red' } | { type: 'pk'; team: Team; result: Kick } | { type: 'pkUndo'; team: Team }
+	| { type: 'setPeriod'; id: string } | { type: 'final' } | { type: 'player'; team: Team; player: string }
+	| { type: 'soccerSetting'; key: keyof SoccerRules; value: number | string };
 
 export type GameEvent =
 	| { type: 'scored'; team: Team; from: number; to: number } | { type: 'fouled'; team: Team } | { type: 'doubleFoul' }
 	| { type: 'timeout'; team: Team; kind: TimeoutKind } | { type: 'periodChanged' } | { type: 'periodOver'; message: string }
-	| { type: 'enter' } | { type: 'exit' };
+	| { type: 'enter' } | { type: 'exit' }
+	| { type: 'goal'; team: Team; from: number; to: number; player: string; minute: number | null }
+	| { type: 'carded'; team: Team; kind: CardKind; player: string; coach: boolean; minute: number | null; playingWith: number | null }
+	| { type: 'pkKick'; team: Team; index: number } | { type: 'final' };
 
 // serverNow lets pages correct for clock skew; pendingPack and packErrors are filled by the pack watcher
 export interface HubMeta {

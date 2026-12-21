@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { BRANHAM, NFHS } from '../../src/shared/constants';
 import { freshGame } from '../../src/shared/rules';
-import type { GameState, TeamInfo } from '../../src/shared/types';
+import type { BasketballState, TeamInfo } from '../../src/shared/types';
 import { actionFor, keySpecFor, renderKeySvg } from '../../src/plugin/keys';
 
 const AWAY: TeamInfo = { name: 'VISITORS', short: 'VIS', color: '#802020', dark: '#400', accent: '#fff', logo: null };
-const game = (): GameState => freshGame(NFHS, { home: BRANHAM, away: AWAY }, 'b');
+const game = (): BasketballState => freshGame(NFHS, { home: BRANHAM, away: AWAY }, 'b');
 
 describe('keySpecFor', () => {
 	it('score key shows team color, short, score and delta', () => {

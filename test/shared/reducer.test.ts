@@ -2,15 +2,15 @@ import { describe, it, expect } from 'vitest';
 import { reduce } from '../../src/shared/reducer';
 import { freshGame } from '../../src/shared/rules';
 import { BRANHAM, NFHS, NOTE_UP_MS } from '../../src/shared/constants';
-import type { Action, GameState, TeamInfo } from '../../src/shared/types';
+import type { Action, BasketballState, TeamInfo } from '../../src/shared/types';
 
 const AWAY: TeamInfo = { name: 'VISITORS', short: 'VIS', color: '#aa0000', dark: '#550000', accent: '#ffffff', logo: null };
 const game = () => freshGame(NFHS, { home: BRANHAM, away: AWAY }, 'b');
-const run = (s: GameState, a: Action, now = 0) => reduce(s, a, now);
-const withScore = (s: GameState, home: number, away: number): GameState => ({
+const run = (s: BasketballState, a: Action, now = 0) => reduce(s, a, now);
+const withScore = (s: BasketballState, home: number, away: number): BasketballState => ({
 	...s, scores: { home: { ...s.scores.home, score: home }, away: { ...s.scores.away, score: away } },
 });
-const running = (s: GameState, remainingMs: number, since = 0): GameState => ({ ...s, clock: { remainingMs, runningSince: since } });
+const running = (s: BasketballState, remainingMs: number, since = 0): BasketballState => ({ ...s, clock: { remainingMs, runningSince: since } });
 
 describe('score', () => {
 	it('adds and emits scored', () => {
@@ -116,7 +116,7 @@ describe('period', () => {
 		expect(events).toEqual([{ type: 'periodChanged' }]);
 	});
 	it('4 -> 5 keeps fouls, adds a timeout, 4:00 clock', () => {
-		let s: GameState = { ...game(), period: 4 };
+		let s: BasketballState = { ...game(), period: 4 };
 		s = run(s, { type: 'setFouls', team: 'home', value: 3 }).state;
 		const { state } = run(s, { type: 'period', step: 1 });
 		expect(state.period).toBe(5);
@@ -136,7 +136,7 @@ describe('period', () => {
 	it('-1 never below 1, keeps fouls, restores length', () => {
 		const one = run(game(), { type: 'period', step: -1 }).state;
 		expect(one.period).toBe(1);
-		const ot: GameState = { ...game(), period: 5, clock: { remainingMs: 1, runningSince: null } };
+		const ot: BasketballState = { ...game(), period: 5, clock: { remainingMs: 1, runningSince: null } };
 		const back = run(ot, { type: 'period', step: -1 }).state;
 		expect(back.period).toBe(4);
 		expect(back.clock.remainingMs).toBe(480000);
