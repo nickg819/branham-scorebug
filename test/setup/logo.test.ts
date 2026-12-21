@@ -3,8 +3,11 @@ import {
   classifyBackground,
   isSmall,
   removeBackground,
+  fitToCircle,
+  isMostlyLight,
+  isRoundBadge,
+  paintCircle,
   roundedBadge,
-  trimAndSquare,
   type RGBAImage,
 } from '../../src/setup/logo';
 
@@ -87,31 +90,117 @@ describe('removeBackground', () => {
   });
 });
 
-describe('trimAndSquare', () => {
-  it('centers a 300x100 logo in 512x512 with padding', () => {
-    const img = make(300, 100, RED);
-    const out = trimAndSquare(img);
-    expect([out.width, out.height]).toEqual([512, 512]);
+// farthest visible pixel from the center, and the count of visible pixels past the circle's edge
+function reach(img: RGBAImage): { r: number; past: number } {
+  const half = img.width / 2;
+  let r = 0, past = 0;
+  for (let y = 0; y < img.height; y++) {
+    for (let x = 0; x < img.width; x++) {
+      if (alphaAt(img, x, y) < 128) continue;
+      const d = Math.hypot(x + 0.5 - half, y + 0.5 - half);
+      r = Math.max(r, d);
+      if (d > half) past++;
+    }
+  }
+  return { r, past };
+}
+
+function disc(side: number, rgb: RGB): RGBAImage {
+  const img = make(side, side, rgb, 0);
+  for (let y = 0; y < side; y++) {
+    for (let x = 0; x < side; x++) {
+      if (Math.hypot(x + 0.5 - side / 2, y + 0.5 - side / 2) <= side / 2) img.data[(y * side + x) * 4 + 3] = 255;
+    }
+  }
+  return img;
+}
+
+describe('fitToCircle', () => {
+  it.each([['square', 100, 100], ['wide', 300, 100], ['tall', 80, 200]])('puts a %s mark inside the circle, close to its edge', (_n, w, h) => {
+    const out = fitToCircle(make(w, h, RED));
+    const { r, past } = reach(out);
+    expect([out.width, out.height, past]).toEqual([512, 512, 0]);
+    expect(r).toBeGreaterThan(256 * 0.91);
     expect(alphaAt(out, 256, 256)).toBe(255);
-    expect(alphaAt(out, 256, 10)).toBe(0);
-    expect(alphaAt(out, 256, 500)).toBe(0);
-    expect(alphaAt(out, 20, 256)).toBe(0);
-    expect(alphaAt(out, 40, 256)).toBe(255);
   });
   it('crops transparent margins first', () => {
     const img = make(200, 200, RED, 0);
-    fillRect(img, 80, 80, 40, 40, RED);
-    const out = trimAndSquare(img, 100);
-    expect(alphaAt(out, 10, 10)).toBe(255);
+    fillRect(img, 10, 80, 40, 40, RED);
+    expect(reach(fitToCircle(img)).r).toBeGreaterThan(256 * 0.91);
+  });
+  it('leaves a mark that is already fitted as it is', () => {
+    const once = fitToCircle(make(300, 100, RED));
+    expect(fitToCircle(once).data).toEqual(once.data);
   });
   it('returns a transparent square for an empty image', () => {
-    const out = trimAndSquare(make(30, 30, RED, 0), 64);
+    const out = fitToCircle(make(30, 30, RED, 0), 64);
     expect([out.width, out.height]).toEqual([64, 64]);
-    expect(out.data.every((v, i) => i % 4 !== 3 || v === 0)).toBe(true);
+    expect(reach(out).r).toBe(0);
+  });
+  it('lets a round badge fill the circle, with no second ring', () => {
+    const out = paintCircle(fitToCircle(disc(150, BLUE)), WHITE);
+    for (const x of [2, 256, 509]) expect([...out.data.slice((256 * 512 + x) * 4, (256 * 512 + x) * 4 + 3)]).toEqual(BLUE);
+    expect(alphaAt(out, 5, 5)).toBe(0);
+  });
+});
+
+describe('isRoundBadge', () => {
+  it('tells a filled circle from a square, a ring and a wide oval', () => {
+    const ring = disc(200, BLUE);
+    fillRect(ring, 70, 70, 60, 60, BLUE, 0);
+    expect(isRoundBadge(disc(200, BLUE))).toBe(true);
+    expect(isRoundBadge(make(200, 200, BLUE))).toBe(false);
+    expect(isRoundBadge(ring)).toBe(false);
+    expect(isRoundBadge(fitToCircle(make(300, 100, RED)))).toBe(false);
+  });
+  it('finds the badge once a white background is removed', () => {
+    expect(isRoundBadge(removeBackground(paintOnWhite(disc(200, BLUE)), WHITE))).toBe(true);
+  });
+});
+
+function paintOnWhite(img: RGBAImage): RGBAImage {
+  const out = make(img.width + 40, img.height + 40, WHITE);
+  for (let y = 0; y < img.height; y++) {
+    for (let x = 0; x < img.width; x++) if (alphaAt(img, x, y)) fillRect(out, x + 20, y + 20, 1, 1, BLUE);
+  }
+  return out;
+}
+
+describe('paintCircle', () => {
+  it('fills the square edge to edge in the given color, under the mark', () => {
+    const out = paintCircle(fitToCircle(make(100, 100, RED)), BLUE);
+    expect(alphaAt(out, 256, 1)).toBe(255);
+    expect(alphaAt(out, 1, 256)).toBe(255);
+    expect(alphaAt(out, 60, 60)).toBe(0);
+    expect([...out.data.slice((256 * 512 + 256) * 4, (256 * 512 + 256) * 4 + 3)]).toEqual(RED);
+    expect([...out.data.slice((256 * 512 + 3) * 4, (256 * 512 + 3) * 4 + 3)]).toEqual(BLUE);
+  });
+});
+
+describe('isMostlyLight', () => {
+  const half = (left: number): RGBAImage => {
+    const img = make(100, 100, RED);
+    fillRect(img, 0, 0, left, 100, [250, 250, 245]);
+    return img;
+  };
+  it('is true from half white up, and ignores clear pixels', () => {
+    expect(isMostlyLight(half(60))).toBe(true);
+    expect(isMostlyLight(half(40))).toBe(false);
+    const img = make(100, 100, WHITE, 0);
+    fillRect(img, 0, 0, 20, 20, RED);
+    expect(isMostlyLight(img)).toBe(false);
+    expect(isMostlyLight(make(10, 10, WHITE, 0))).toBe(false);
+  });
+  it('is false for a round badge, which brings its own background', () => {
+    expect(isMostlyLight(disc(200, WHITE))).toBe(false);
   });
 });
 
 describe('roundedBadge', () => {
+  it('rounds all four corners of a wide image', () => {
+    const out = roundedBadge(make(300, 100, RED));
+    expect([alphaAt(out, 0, 0), alphaAt(out, 299, 99), alphaAt(out, 299, 50)]).toEqual([0, 0, 255]);
+  });
   it('clears corners and keeps the center', () => {
     const out = roundedBadge(make(100, 100, RED));
     expect(alphaAt(out, 0, 0)).toBe(0);

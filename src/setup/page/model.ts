@@ -12,6 +12,7 @@ export type { Sample } from './sports';
 export interface LogoResult {
 	bytes: Uint8Array;
 	url: string;
+	mark?: Uint8Array; // the logo without its circle, kept when the circle follows the team colors
 }
 
 export interface TeamDraft {

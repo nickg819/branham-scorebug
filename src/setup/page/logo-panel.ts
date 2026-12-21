@@ -1,7 +1,8 @@
 import { h } from '../../web/control/dom';
-import { isSmall, type RGBAImage } from '../logo';
+import { circleFor, toRgb, type CircleColor } from '../colors';
+import { isMostlyLight, isSmall, paintCircle, type RGBAImage } from '../logo';
 import { cleanLogo, classify, decodeFile, defaultRemove, revoke, toPng, type Background, type CleanOptions } from './image';
-import type { LogoResult } from './model';
+import type { LogoResult, TeamDraft } from './model';
 import { btn, note, toggle } from './ui';
 
 const ACCEPT = 'image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg';
@@ -13,13 +14,22 @@ interface Source {
 	svg: boolean;
 }
 
-// onResult gets the cleaned logo (null for none) and its pixels when it came from a file
-export type OnLogo = (r: LogoResult | null, pixels: RGBAImage | null) => void;
+interface Mark {
+	pixels: RGBAImage;
+	light: boolean;
+	png: Uint8Array | undefined;
+}
+
+export interface LogoEvents {
+	onMark: (pixels: RGBAImage | null) => void; // the logo without its circle, before it is painted; null when it did not come from a file
+	onLogo: (r: LogoResult | null) => void; // the finished logo, again whenever its circle changes color
+}
 
 export interface LogoPanel {
 	root: HTMLElement;
 	setPrepared(r: LogoResult | null): void;
 	load(f: File): Promise<void>; // as if picked: cleaned up, with its colors offered
+	recolor(): void; // the team colors changed: a circle that uses them is painted again
 	showError(text: string): void;
 }
 
@@ -40,9 +50,12 @@ class Panel implements LogoPanel {
 	readonly root: HTMLElement;
 	private src: Source | null = null;
 	private originalUrl: string | null = null;
+	private mark: Mark | null = null;
+	private circle: CircleColor | null = null;
 	private result: LogoResult | null = null;
 	private opts: CleanOptions = { remove: true, tolerance: 40, badge: false };
-	private run = 0;
+	private run = 0; // the latest load or cleanup
+	private paintRun = 0; // the latest circle; a color change must not cancel a load
 	private sliderTimer = 0;
 	private readonly file = h('input', 's-hidden');
 	private readonly orig = figure('Original');
@@ -51,7 +64,7 @@ class Panel implements LogoPanel {
 	private readonly slider = h('input', 's-slider');
 	private readonly msg = h('div', 's-msgs');
 
-	constructor(private readonly onLogo: OnLogo) {
+	constructor(private readonly info: TeamDraft['info'], private readonly events: LogoEvents) {
 		this.file.type = 'file';
 		this.file.accept = ACCEPT;
 		this.file.addEventListener('change', () => this.pickFrom(this.file.files));
@@ -120,29 +133,55 @@ class Panel implements LogoPanel {
 		const run = ++this.run;
 		try {
 			const pixels = cleanLogo(this.src.img, this.src.bg, this.opts);
-			const r = await toPng(pixels);
-			if (run !== this.run) return revoke(r);
-			this.setResult(r, pixels);
+			const light = isMostlyLight(pixels);
+			const png = light ? await toPng(pixels) : null;
+			revoke(png);
+			if (run !== this.run) return;
+			this.mark = { pixels, light, png: png?.bytes };
+			this.events.onMark(pixels);
+			await this.paint();
 		} catch {
 			if (run === this.run) this.showError('The logo could not be cleaned up. Try a different file.');
 		}
 	}
 
-	private setResult(r: LogoResult | null, pixels: RGBAImage | null): void {
+	private async paint(): Promise<void> {
+		if (!this.mark) return;
+		const run = ++this.paintRun;
+		const { pixels, light, png } = this.mark;
+		this.circle = circleFor(light, this.info);
+		const r = await toPng(paintCircle(pixels, toRgb(this.circle.color)));
+		if (run !== this.paintRun) return revoke(r);
+		this.setResult({ ...r, mark: png });
+		this.renderControls();
+	}
+
+	recolor(): void {
+		if (!this.mark?.light || circleFor(true, this.info).color === this.circle?.color) return;
+		const run = this.run;
+		this.paint().catch(() => {
+			if (run === this.run) this.showError('The circle behind the logo could not be painted. Try a different file.');
+		});
+	}
+
+	private setResult(r: LogoResult | null): void {
 		const old = this.result;
 		this.result = r;
 		setSrc(this.clean.img, r?.url ?? null);
-		this.onLogo(r, pixels);
+		this.events.onLogo(r);
 		if (old && old.url !== this.originalUrl) revoke(old);
 	}
 
 	// a ready PNG: shown as both original and cleaned, nothing to adjust
 	setPrepared(r: LogoResult | null): void {
 		this.run++;
+		this.paintRun++;
 		this.src = null;
+		this.mark = null;
 		this.setOriginal(null);
 		setSrc(this.orig.img, r?.url ?? null);
-		this.setResult(r, null);
+		this.events.onMark(null);
+		this.setResult(r);
 		this.renderControls();
 	}
 
@@ -164,6 +203,7 @@ class Panel implements LogoPanel {
 		const out: HTMLElement[] = [];
 		if (s.bg.kind === 'transparent') out.push(note('This logo already has a transparent background.'));
 		if (s.bg.kind === 'busy') out.push(this.busyMessage());
+		if (this.circle?.reads === false) out.push(note('This logo is mostly white and will be hard to see on its circle. Pick a darker accent color.', 'warn'));
 		if (!s.svg && isSmall(s.img)) out.push(note(`This logo is small (${s.img.width} x ${s.img.height} pixels) and may look soft on air. A larger file will look sharper.`, 'warn'));
 		return out;
 	}
@@ -179,6 +219,6 @@ class Panel implements LogoPanel {
 	}
 }
 
-export function logoPanel(onLogo: OnLogo): LogoPanel {
-	return new Panel(onLogo);
+export function logoPanel(info: TeamDraft['info'], events: LogoEvents): LogoPanel {
+	return new Panel(info, events);
 }

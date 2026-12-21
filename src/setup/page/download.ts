@@ -27,7 +27,8 @@ function save(bytes: Uint8Array, name: string): void {
 // the opponent goes on the "Previous opponents" list; false when the browser would not store it
 function remember(m: SetupModel, pack: GamePack): boolean {
 	const logo = m.teams.away.logo;
-	return rememberTeam({ ...pack.teams.away, logo: null }, logo ? bytesToDataUrl(logo.bytes) : null);
+	const mark = logo?.mark && bytesToDataUrl(logo.mark);
+	return rememberTeam({ ...pack.teams.away, logo: null }, logo ? bytesToDataUrl(logo.bytes) : null, undefined, mark);
 }
 
 class Card implements DownloadCard {

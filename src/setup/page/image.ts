@@ -1,8 +1,7 @@
-import { classifyBackground, removeBackground, roundedBadge, trimAndSquare, type BackgroundKind, type RGBAImage } from '../logo';
+import { classifyBackground, fitToCircle, removeBackground, roundedBadge, type BackgroundKind, type RGBAImage } from '../logo';
 import type { LogoResult } from './model';
 
 const MAX_SIDE = 1024;
-const OUT_SIDE = 512;
 
 export interface Decoded {
 	img: RGBAImage;
@@ -55,10 +54,10 @@ export const classify = (img: RGBAImage): Background => classifyBackground(img);
 
 export const defaultRemove = (kind: BackgroundKind): boolean => kind === 'solid';
 
+// the mark sized for the circle; the circle itself is painted later, in the team's current colors
 export function cleanLogo(src: RGBAImage, bg: Background, o: CleanOptions): RGBAImage {
 	const cut = o.remove && bg.color ? removeBackground(src, bg.color, o.tolerance) : src;
-	const square = trimAndSquare(cut, OUT_SIDE);
-	return o.badge ? roundedBadge(square) : square;
+	return fitToCircle(o.badge ? roundedBadge(cut) : cut);
 }
 
 export function toPng(img: RGBAImage): Promise<LogoResult> {

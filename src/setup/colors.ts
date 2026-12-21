@@ -1,19 +1,19 @@
-import type { RGBAImage } from './logo';
+import { contrastRatio, linear, toRgb } from '../shared/contrast';
+import type { RGB, RGBAImage } from './logo';
 
-type RGB = [number, number, number];
+export { contrastRatio, toRgb };
+
 type HSL = [number, number, number];
+export interface CircleColor { color: string; reads: boolean }
 export interface ColorSuggestion { color: string; dark: string; accent: string; swatches: string[] }
 
 const FALLBACK = '#1b1c20';
 const WHITE = '#ffffff';
+const WHITE_MIN = 4.5; // contrast that white text or a white logo needs
 const ACCENT_MIN_DE = 25;
 const SWATCH_MIN_DE = 10;
 const CLASH_DE = 20;
 const MAX_SWATCHES = 6;
-
-function toRgb(hex: string): RGB {
-  return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as RGB;
-}
 
 function toHex(rgb: RGB): string {
   return '#' + rgb.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0')).join('');
@@ -38,22 +38,7 @@ function hslToRgb([h, s, l]: HSL): RGB {
   return [(r + m) * 255, (g + m) * 255, (b + m) * 255];
 }
 
-const linear = (v: number): number => {
-  const c = v / 255;
-  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-};
-
-function luminance(hex: string): number {
-  const [r, g, b] = toRgb(hex).map(linear);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-export function contrastRatio(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-}
-
-export function ensureWhiteText(hex: string, min = 4.5): string {
+export function ensureWhiteText(hex: string, min = WHITE_MIN): string {
   if (contrastRatio(hex, WHITE) >= min) return hex;
   const [h, s, l0] = rgbToHsl(toRgb(hex));
   for (let l = l0 - 0.01; l >= 0; l -= 0.01) {
@@ -61,6 +46,15 @@ export function ensureWhiteText(hex: string, min = 4.5): string {
     if (contrastRatio(out, WHITE) >= min) return out;
   }
   return '#000000';
+}
+
+// The circle behind a logo: white, or for a primarily white logo the first team color it reads on: accent, dark shade, main.
+export function circleFor(light: boolean, t: { accent: string; dark: string; color: string }): CircleColor {
+  if (!light) return { color: WHITE, reads: true };
+  const order = [t.accent, t.dark, t.color];
+  const hit = order.find((c) => contrastRatio(c, WHITE) >= WHITE_MIN);
+  if (hit) return { color: hit, reads: true };
+  return { color: order.reduce((a, b) => (contrastRatio(b, WHITE) > contrastRatio(a, WHITE) ? b : a)), reads: false };
 }
 
 export function darkShade(hex: string): string {

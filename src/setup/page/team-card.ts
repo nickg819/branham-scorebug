@@ -3,9 +3,9 @@ import { NAME_MAX, SHORT_MAX } from '../../shared/limits';
 import type { Team, TeamInfo } from '../../shared/types';
 import type { RGBAImage } from '../logo';
 import { opponentChoices, presetLogoPath, presetTeam, PRESETS, type Choice, type Preset } from '../opponents';
-import { rememberedTeams } from '../remembered';
+import { rememberedTeams, type Remembered } from '../remembered';
 import { colorsPanel, type ColorsPanel, type Rival } from './colors-panel';
-import { dataUrlToBytes, pngResult } from './image';
+import { blobOf, dataUrlToBytes, pngResult } from './image';
 import { logoPanel, type LogoPanel } from './logo-panel';
 import type { LogoResult, TeamDraft } from './model';
 import { field, section, select, textInput } from './ui';
@@ -39,17 +39,19 @@ function group(label: string, rows: Choice[], prefix: string): HTMLOptGroupEleme
 	return g;
 }
 
+const pngFile = (data: Blob, name: string): File => new File([data], `${name}.png`, { type: 'image/png' });
+
 async function fetchLogo(p: Preset): Promise<File> {
 	const res = await fetch(presetLogoPath(p));
 	if (!res.ok) throw new Error(`${res.status}`);
-	return new File([await res.blob()], `${p.id}.png`, { type: 'image/png' });
+	return pngFile(await res.blob(), p.id);
 }
 
 // a damaged stored logo falls back to no logo
-function rememberedLogo(dataUrl: string | null): LogoResult | null {
+function rememberedPng(dataUrl: string | null | undefined): Uint8Array | null {
 	if (!dataUrl) return null;
 	try {
-		return pngResult(dataUrlToBytes(dataUrl));
+		return dataUrlToBytes(dataUrl);
 	} catch (err) {
 		console.warn('setup: remembered logo could not be read', err);
 		return null;
@@ -71,8 +73,8 @@ class Card implements TeamCard {
 		this.shortByHand = d.info.short !== '';
 		this.name.value = d.info.name;
 		this.short.value = d.info.short;
-		this.logo = logoPanel((r, pixels) => this.gotLogo(r, pixels));
-		this.colors = colorsPanel(d, rival, onChange);
+		this.logo = logoPanel(d.info, { onMark: (pixels) => this.gotMark(pixels), onLogo: (r) => this.gotLogo(r) });
+		this.colors = colorsPanel(d, rival, () => this.recolored());
 		this.colors.setHandSet(team === 'home'); // Branham's colors are set; a new Branham logo does not change them
 		const [title, where] = HEAD[team];
 		this.root = section(title, h('p', 's-hint', where));
@@ -98,10 +100,19 @@ class Card implements TeamCard {
 		this.onChange();
 	}
 
-	private gotLogo(r: LogoResult | null, pixels: RGBAImage | null): void {
-		this.d.logo = r;
+	// before the circle is painted, so it can use the colors the logo suggests
+	private gotMark(pixels: RGBAImage | null): void {
 		if (pixels) this.colors.suggest(pixels);
 		else this.colors.clearSuggestion();
+	}
+
+	private gotLogo(r: LogoResult | null): void {
+		this.d.logo = r;
+		this.onChange();
+	}
+
+	private recolored(): void {
+		this.logo.recolor();
 		this.onChange();
 	}
 
@@ -125,7 +136,7 @@ class Card implements TeamCard {
 		const c = this.choices[v.charAt(0)]?.[Number(v.slice(1))];
 		this.picker.value = '';
 		if (!c) return;
-		if (c.kind === 'saved') this.fill(c.saved.team, () => this.setLogo(rememberedLogo(c.saved.logoDataUrl)));
+		if (c.kind === 'saved') this.fill(c.saved.team, () => this.savedLogo(c.saved));
 		else this.fill(presetTeam(c.preset), () => void this.presetLogo(c.preset));
 	}
 
@@ -139,6 +150,16 @@ class Card implements TeamCard {
 		this.colors.sync();
 		loadLogo();
 		this.onChange();
+	}
+
+	// a logo saved without its circle is painted again, so the circle still follows the colors
+	private savedLogo(s: Remembered): void {
+		const mark = rememberedPng(s.markDataUrl);
+		if (mark) void this.logo.load(pngFile(blobOf(mark, 'image/png'), 'logo'));
+		else {
+			const png = rememberedPng(s.logoDataUrl);
+			this.setLogo(png && pngResult(png));
+		}
 	}
 
 	// a missing logo falls back to the monogram; the team's names and colors stay
