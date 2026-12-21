@@ -36,7 +36,7 @@ code { background: #16171b; padding: 1px 6px; border-radius: 4px; font-size: .92
 	.g-page { padding: 0; gap: 8px; }
 	.g-card { background: none; border: 1px solid #000; padding: 10px 14px; break-inside: avoid; }
 	.g-nav, .g-lead { display: none; }
-	code { background: none; }
+	code, .g-note { background: none; }
 	.g-check li::before { border-color: #000; }
 	.g-group + .g-group { border-color: #000; }
 	.g-group-h { break-after: avoid; }

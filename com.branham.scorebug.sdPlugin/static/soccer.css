@@ -86,6 +86,8 @@
   font-size: 26px; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
 .bug.soccer.pk-on .c-plate .pkt { display: grid; }
 .bug.soccer.pk-on .c-plate .in { gap: 10px; }
+.bug.soccer.pk-on .c-plate.left .logo { margin-right: 6px; }
+.bug.soccer.pk-on .c-plate.right .logo { margin-left: 6px; }
 /* Row under the plates: red cards, and the shootout kicks during PKs, on a thin dark strip that follows the plate slant.
    It drops out from under the plate only when it has something to show. */
 .bug.soccer .c-meta { height: 30px; gap: 14px; padding: 0 12px; clip-path: inset(0 -20px 100% -20px); transition: clip-path .32s cubic-bezier(.2,.8,.2,1); }
@@ -99,9 +101,9 @@
 .bug.soccer .c-center.brk .time { font-size: 34px; letter-spacing: 1.5px; }
 /* Note bar: spans the tops of the slimmer plates; the logos and names slide out while it is up */
 .bug.soccer .c-note { bottom: 62px; }
-.bug.soccer.c.note-up .c-plate.left .logo { translate: -70px 0; }
-.bug.soccer.c.note-up .c-plate.right .logo { translate: 70px 0; }
-.bug.soccer.c.note-up .c-plate.left .name { translate: -56px 0; }
-.bug.soccer.c.note-up .c-plate.right .name { translate: 56px 0; }
+.bug.soccer.c.note-up .c-plate.left .logo { translate: -50px 0; }
+.bug.soccer.c.note-up .c-plate.right .logo { translate: 50px 0; }
+.bug.soccer.c.note-up .c-plate.left .name { translate: -36px 0; }
+.bug.soccer.c.note-up .c-plate.right .name { translate: 36px 0; }
 .bug.soccer.c .callout { --ring: 1.7em; height: 84px; font-size: 42px; }
 .bug.soccer.c .callout .shape { clip-path: polygon(23px 0, calc(100% - 23px) 0, 100% 100%, 0 100%); }

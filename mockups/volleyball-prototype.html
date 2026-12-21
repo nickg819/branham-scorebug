@@ -203,7 +203,7 @@
   .c-plate.left { transform: skewX(-14deg); background: linear-gradient(100deg, var(--td), var(--tc) 70%); }
   .c-plate.right { transform: skewX(14deg); background: linear-gradient(260deg, var(--td), var(--tc) 70%); }
   .c-plate.left, .c-plate.right { background-origin: border-box; }
-  .c-plate > .in { position: relative; z-index: 1; display: flex; align-items: center; height: 100%; padding: 0 24px; gap: 12px; }
+  .c-plate > .in { position: relative; z-index: 1; display: flex; align-items: center; height: 100%; padding: 0 24px; gap: 22px; }
   .c-plate.left > .in { transform: skewX(14deg); padding-right: 50px; }
   .c-plate.right > .in { transform: skewX(-14deg); flex-direction: row-reverse; padding-left: 50px; }
   .c-plate .logo { width: 78px; height: 78px; margin-top: -22px; } /* both logos break out above the plate */
@@ -272,8 +272,8 @@
   /* While the note bar is up the logos slide out to straddle the plate ends and the names follow. */
   .c-plate .logo, .c-plate .name { transition: translate .36s ease-in-out .45s; }
   .c.note-up .c-plate .logo, .c.note-up .c-plate .name { transition-delay: 0s; }
-  .c.note-up .c-plate.left .logo { translate: -70px 0; } .c.note-up .c-plate.right .logo { translate: 70px 0; }
-  .c.note-up .c-plate.left .name { translate: -56px 0; } .c.note-up .c-plate.right .name { translate: 56px 0; }
+  .c.note-up .c-plate.left .logo { translate: -50px 0; } .c.note-up .c-plate.right .logo { translate: 50px 0; }
+  .c.note-up .c-plate.left .name { translate: -36px 0; } .c.note-up .c-plate.right .name { translate: 36px 0; }
   .c .callout { left: -14px; right: -14px; bottom: 0; height: 84px; font-size: 42px; }
   .c .callout .shape { clip-path: polygon(23px 0, calc(100% - 23px) 0, 100% 100%, 0 100%); }
 </style>
