@@ -55,6 +55,11 @@ Method: Chrome, with `/bug` at 1920 x 1080 and `/control` at 320 x 900. The dev 
 | Final, shootout 4-3 | "FINAL · WILLOW GLEN WINS 4-3 ON PKs" | Same text, up for 5820 ms (B 5824) | Pass |
 | Sudden victory | Sixth slot for both teams, then a winner | Six slots a side; "FINAL · BRANHAM WINS 5-4 ON PKs" | Pass |
 | Final pressed 500 and 2400 ms after a goal | FINAL note is the last thing shown | Before the fix: the goal strip replaced it at 2645 to 2655 ms. After (53e39ec): the FINAL note stayed up until 6333 and 8231 ms (B 6335 and 8229), and no goal strip appeared | Fail, fixed, pass |
+| Red card 1 s after a goal (fixed in 04f2a88) | Card strip, then the players left; no goal strip | Card strip at 1007 ms (B 1014), "BRANHAM PLAYING WITH 10" from 6829 to 12644 ms (B 6826 to 12642); no goal strip; score 1-0 | Pass |
+| Final 1 s after a goal, again at 04f2a88 | FINAL note is the last thing shown | FINAL note from 1015 to 6829 ms (B 1006 to 6817); no goal strip; score 1-0 | Pass |
+| Goal alone, again at 04f2a88 | Goal strip | Strip at 2650 ms (B 2644) | Pass |
+| Two goals 1 s apart, again at 04f2a88 | Newest goal's strip only | "GOAL · 9 K. DIAZ · 1'" at 3656 ms in both designs; score 1-1 | Pass |
+| Goal 4.5 s after a red card, at 04f2a88 | The goal is newer, so its strip shows | "PLAYING WITH 10" at 5823 ms (B 5819), then the goal strip at 7158 ms (B 7156) | Pass |
 | Accent lines during the callout, goal strip and card strip | None | None in either design | Pass |
 
 ### Soccer panel and sport switch
