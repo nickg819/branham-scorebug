@@ -54,3 +54,42 @@ References gathered for the Branham broadcast scorebug, with what each one sugge
 - **Two levels:** the score row is always on. A second strip below or above holds changing detail: count, pitcher, sponsor or ticker.
 - **The clock gets the center or a dedicated dark cell.**
 - **Sport-specific glyphs are the hero element:** a base diamond for baseball, down and distance for football, lit period cells for hockey.
+
+## Soccer
+
+### League scorebugs, side by side
+
+![Scorebugs from MLS on Apple, the Premier League, La Liga, Ligue 1, Serie A, the Eredivisie, the Belgian Pro League, LPF and the A-League](inspiration/soccer-league-bugs.webp)
+
+- **Compact single bar:** almost every league uses one short bar in the top-left corner: clock, two three-letter team codes and the score. Full team names are rare (Ligue 1 is the exception).
+- **Clock at one end:** the clock sits at the outer end of the bar in its own cell (MLS, La Liga, Eredivisie, Belgium, LPF, A-League), or in a tab under the score (Premier League). It counts up.
+- **Team color as a thin mark:** a short color bar under or beside each team code (La Liga underlines, A-League color bars, Eredivisie and LPF edge ticks) instead of a full team-color panel.
+- **Score cells:** scores sit in a contrasting cell, often split by a thin divider or a dot (A-League) or set on a slanted block (Serie A).
+
+### Ranked examples
+
+![Soccer scorebugs ranked from S tier to E tier](inspiration/soccer-tier-list.webp)
+
+- **Top-ranked bugs add a second line under the bar for game context:** "CHE: PLAYING WITH 10 MEN (JAMES - RED CARD 45'+3)", or a league label above the bar ("MLS 2025 SEASON"). Aggregate scores appear in brackets for two-leg playoffs ("(3-2)").
+- **Red cards are told in words** in that strip, not only with an icon.
+- **Stoppage time:** a small "+2" cell beside the clock (SheBelieves Cup).
+- **Goal moment:** a strip under the bar names the scorer and minute ("8 F. GORRIARAN GOAL (14')", Liga MX).
+- **Lower-ranked bugs** are tall, stacked or busy: big logo blocks, a sponsor band, the clock in a heavy separate box.
+
+### Takeaways for the Branham soccer bug
+
+- Keep soccer compact. Design B (corner box) fits the soccer convention directly. Design C keeps its center plates for consistency with basketball, but slimmer.
+- Use three-letter short names on the bug, with team color as a mark, which the setup page already collects.
+- Use one context strip under the bar for red cards, goals with the minute, and notes; this is the existing note bar.
+- Show stoppage time as a small "+N" cell next to the clock.
+
+### World Cup 2026 broadcast, penalty shootout
+
+![Germany vs. Paraguay bug during a penalty shootout](inspiration/soccer-wc2026-pk-shootout.png)
+
+![Close-up of the shootout rows](inspiration/soccer-wc2026-pk-shootout-zoom.png)
+
+- **Shootout rows live inside the bug:** each team's row grows a second line of small square slots, one per kick, with five slots shown from the start.
+- **Each slot shows the result:** green with a check for a make, red with an X for a miss, empty until taken.
+- **Totals beside the score:** each team's shootout total sits in a small cell under its main score, so the regular score and the shootout score read together.
+- **Takeaway for us:** a viewer can tell at a glance who has kicked, who scored and who is ahead, without reading text.

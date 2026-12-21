@@ -37,6 +37,10 @@
   .seg input { display: none; }
   .seg label { border-radius: 0; background: #33353f; }
   .seg input:checked + label { background: var(--bonus); color: var(--ink); }
+  .sport { display: flex; border-radius: 5px; overflow: hidden; }
+  .sport a { flex: 1; text-align: center; font: 600 17px "Barlow Condensed", sans-serif; padding: 6px 12px; background: #33353f; color: #fff; text-decoration: none; }
+  .sport a:hover { background: #4a4d5a; }
+  .sport a[aria-current] { background: var(--bonus); color: var(--ink); }
   .clockface { font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 110px; }
   details summary { cursor: pointer; font-size: 15px; font-weight: 700; letter-spacing: 1.5px; color: #9a9caa; text-transform: uppercase; }
   details[open] summary { margin-bottom: 10px; }
@@ -179,6 +183,7 @@
 <body>
 
 <aside class="panel" id="panel">
+  <nav class="sport" aria-label="Sport"><a href="basketball-prototype.html" aria-current="page">Basketball</a><a href="soccer-prototype.html">Soccer</a></nav>
   <h1>Scorebug Control</h1>
   <div class="card">
     <div class="row"><button id="btnShow">Hide bug</button><button id="btnReplay">Replay entrance</button></div>
