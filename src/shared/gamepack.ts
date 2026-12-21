@@ -95,8 +95,11 @@ function checkTeam(raw: unknown, side: Team, errors: string[]): PackTeamInfo {
 	};
 }
 
-function checkHeader(r: Obj, version: 1 | 2, errors: string[]): { design: Design; title: string } {
+function checkVersion(r: Obj, version: 1 | 2, errors: string[]): void {
 	if (r.version !== version) errors.push(`version must be ${version}`);
+}
+
+function checkHeader(r: Obj, errors: string[]): { design: Design; title: string } {
 	if (r.design !== 'b' && r.design !== 'c') errors.push('design must be b or c');
 	const title = typeof r.title === 'string' ? r.title.trim() : '';
 	if (!title) errors.push('title is required');
@@ -111,14 +114,16 @@ function checkTeams(r: Obj, errors: string[]): Record<Team, PackTeamInfo> {
 
 // a missing sport reads as basketball, as packs made before soccer have none
 function parseBasketball(raw: Obj, errors: string[]): BasketballPack {
+	checkVersion(raw, 1, errors);
 	if (raw.sport !== undefined && raw.sport !== 'basketball') errors.push('sport must be basketball');
-	const { design, title } = checkHeader(raw, 1, errors);
+	const { design, title } = checkHeader(raw, errors);
 	const rules = checkRules(raw.rules, errors);
 	return { version: 1, sport: 'basketball', design, title, rules, teams: checkTeams(raw, errors) };
 }
 
 function parseSoccer(raw: Obj, errors: string[]): SoccerPack {
-	const { design, title } = checkHeader(raw, 2, errors);
+	checkVersion(raw, 2, errors);
+	const { design, title } = checkHeader(raw, errors);
 	const rules = checkSoccerRules(raw.rules, errors);
 	return { version: 2, sport: 'soccer', design, title, rules, teams: checkTeams(raw, errors) };
 }

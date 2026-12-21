@@ -93,6 +93,11 @@ describe('game pack', () => {
 		expect(parseGamePack('x').ok).toBe(false);
 	});
 
+	it('lists the version error, then the sport error, then the rest', () => {
+		const r = parseGamePack({ ...clone(), version: 2, sport: 'hockey', design: 'z', title: '' });
+		expect(!r.ok && r.errors).toEqual(['version must be 1', 'sport must be basketball', 'design must be b or c', 'title is required']);
+	});
+
 	it('packToGame builds a fresh game with hub logo paths', () => {
 		const pack = parseGamePack(clone());
 		if (!pack.ok) throw new Error('bad');
@@ -140,6 +145,8 @@ describe('soccer game pack', () => {
 	});
 	it('reports soccer errors with exact messages', () => {
 		expect(soccerErrors('version', 1)).toEqual(['version must be 2']);
+		const r = parseGamePack({ ...soccerPack(), version: 1, design: 'z', title: '' });
+		expect(!r.ok && r.errors).toEqual(['version must be 2', 'design must be b or c', 'title is required']);
 		expect(soccerErrors('rules.halfMin', 46)).toEqual(['rules.halfMin must be 1-45']);
 		expect(soccerErrors('rules.otPeriods', 5)).toEqual(['rules.otPeriods must be 0-4']);
 		expect(soccerErrors('rules.gameType', 'cup')).toEqual(['rules.gameType must be regular or playoff']);
