@@ -1,4 +1,5 @@
 import { ADDED } from '../../shared/added-sports';
+import { FB_CIF } from '../../shared/football/constants';
 import { h } from '../../web/control/dom';
 import { needs, type SportSetup } from './sport-setup';
 
@@ -10,7 +11,7 @@ export const footballSetup: SportSetup<'football'> = {
 	hint: needs('Football and flag football need'),
 	modes: [],
 	modeOf: () => '',
-	fresh: () => ({}),
+	fresh: () => FB_CIF.football,
 	setMode: (r) => r,
 	setLevel: (r) => r,
 	rulesHint: '',
