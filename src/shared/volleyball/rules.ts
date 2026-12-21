@@ -39,13 +39,20 @@ export function phaseOf(s: VolleyballState): VbPhase {
 // rally scoring: the last rally's winner serves
 export const server = (set: VbSet): Team => set.serve ?? set.log[set.log.length - 1] ?? set.first;
 
-// the team that wins the set, or the match, with its next point
-export function pointFor(s: VolleyballState): { team: Team; kind: 'set' | 'match' } | null {
+// 'set' or 'match' when the team's next point would win it; both teams can have it at once
+export function pointForTeam(s: VolleyballState, team: Team): 'set' | 'match' | null {
 	if (phaseOf(s) !== 'play') return null;
-	const set = s.sets[s.cur];
-	const team = TEAMS.find((t) => winnerWith(s.rules, set, s.cur, t) === t);
-	if (!team) return null;
-	return { team, kind: setsWon(s, team) + 1 >= needed(s.rules) ? 'match' : 'set' };
+	if (winnerWith(s.rules, s.sets[s.cur], s.cur, team) !== team) return null;
+	return setsWon(s, team) + 1 >= needed(s.rules) ? 'match' : 'set';
+}
+
+// the first team (home first) that wins the set, or the match, with its next point
+export function pointFor(s: VolleyballState): { team: Team; kind: 'set' | 'match' } | null {
+	for (const team of TEAMS) {
+		const kind = pointForTeam(s, team);
+		if (kind) return { team, kind };
+	}
+	return null;
 }
 
 export const newSet = (first: Team): VbSet => ({ first, serve: null, log: [], to: { home: 0, away: 0 }, subs: { home: 0, away: 0 } });

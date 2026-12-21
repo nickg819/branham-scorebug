@@ -1,4 +1,4 @@
-import type { CoreState, Design, PackTeamInfo, Team } from '../types';
+import type { CoreState, Design, PackTeamInfo, StripText, Team } from '../types';
 
 export type VbCall = 'ace' | 'kill' | 'block';
 export type VbCardKind = 'yellow' | 'red' | 'dq' | 'delayW' | 'delayP';
@@ -46,5 +46,16 @@ export interface VolleyballPack {
 	teams: Record<Team, PackTeamInfo>;
 }
 
-export type VolleyballAction = never;
-export type VolleyballEvent = never;
+export type VolleyballAction =
+	| { type: 'point'; team: Team } | { type: 'unpoint'; team: Team }
+	| { type: 'vbCall'; team: Team; call: VbCall; player: string }
+	| { type: 'vbCard'; team: Team; kind: VbCardKind; player: string; coach: boolean }
+	| { type: 'endTimeout' } | { type: 'sub'; team: Team; step: 1 | -1 } | { type: 'serve'; team: Team }
+	| { type: 'setSet'; index: number } | { type: 'hist'; mode: 'auto' | 'on' | 'off' }
+	| { type: 'vbSetting'; key: keyof VolleyballRules; value: number };
+
+// won is the set or match callout; say is the call or card strip that follows it
+export type VolleyballEvent = {
+	type: 'rally'; team: Team; to: number; sideOut: boolean; say: StripText | null;
+	won: { word: string; who: string; strip: StripText } | null;
+};
