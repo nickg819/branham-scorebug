@@ -5,7 +5,7 @@ import { button, card, h, label, nameBy, row, segmented, type Panel, type Post }
 import { field, type Field } from '../field';
 import { checkInt } from '../validate';
 import { teamSelect, teamSeg } from './teamseg';
-import { playFacts, seriesButtons, situationLine, tryFacts } from './view';
+import { MAX_YARDS, playFacts, seriesButtons, situationLine, tryFacts } from './view';
 
 const DOWNS: [string, string][] = [['1', '1st'], ['2', '2nd'], ['3', '3rd'], ['4', '4th']];
 const TRIES: [string, string][] = [['1', '1 pt'], ['2', '2 pts']];
@@ -50,7 +50,7 @@ function spotRow(state: () => FootballState | null, post: Post): { rows: HTMLEle
 			const f = FIELDS[s.rules.mode];
 			const p = Math.round(s.ball.p);
 			const next = `${s.ball.off} ${p} ${f.len}`;
-			if (next === key) return;
+			if (next === key || document.activeElement === yard || document.activeElement === side.root) return;
 			key = next;
 			side.root.value = p <= f.len / 2 ? s.ball.off : s.ball.off === 'home' ? 'away' : 'home';
 			yard.value = String(p <= f.len / 2 ? p : f.len - p);
@@ -59,8 +59,7 @@ function spotRow(state: () => FootballState | null, post: Post): { rows: HTMLEle
 }
 
 function playRows(state: () => FootballState | null, post: Post): { rows: HTMLElement[]; next: HTMLButtonElement; gain: Field } {
-	const len = (): number => FIELDS[state()?.rules.mode ?? 'football'].len;
-	const gain = relabeled(field('yds', (t) => checkInt(t, -len(), len()), (yards) => { gain.input.value = ''; post({ type: 'gain', yards }); }), 'Gain');
+	const gain = relabeled(field('yds', (t) => checkInt(t, -MAX_YARDS, MAX_YARDS), (yards) => { gain.input.value = ''; post({ type: 'gain', yards }); }), 'Gain');
 	const gl = label('Gain');
 	nameBy(gain.input, gl);
 	const next = button('Next down', () => post({ type: 'nextDown' }));
@@ -118,7 +117,7 @@ interface Setup { rows: HTMLElement[]; update(s: FootballState): void }
 function setupRows(cur: () => FootballState | null, post: Post): Setup {
 	const offense = teamSeg((team) => post({ type: 'possession', team }));
 	const down = segmented(DOWNS, (v) => post({ type: 'down', down: Number(v) as 1 | 2 | 3 | 4 }));
-	const toGo = relabeled(field('', (t) => checkInt(t, 1, FIELDS[cur()?.rules.mode ?? 'football'].len), (yards) => post({ type: 'toGo', yards })), 'Set');
+	const toGo = relabeled(field('', (t) => checkInt(t, 1, Math.min(MAX_YARDS, FIELDS[cur()?.rules.mode ?? 'football'].len)), (yards) => post({ type: 'toGo', yards })), 'Set');
 	const [offLbl, downLbl, goLbl] = [label('Offense'), label('Down'), label('To go')];
 	nameBy(offense.root, offLbl);
 	nameBy(down.root, downLbl);
@@ -153,8 +152,9 @@ export function ballPanel(deps: BallDeps, post: Post): Panel<FootballState> {
 			situation.textContent = situationLine(s, namesOf(s, 'name'), namesOf(s, 'short'));
 			setup.update(s);
 			spot.show(s);
-			play.next.disabled = !playFacts(s).downs;
-			play.gain.enable(playFacts(s).downs);
+			const { downs } = playFacts(s);
+			play.next.disabled = !downs;
+			play.gain.enable(downs);
 			moves.update(s);
 			tries.update(s);
 			bar.textContent = `Down bar: ${s.downBar ? 'Shown' : 'Hidden'}`;

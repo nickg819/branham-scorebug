@@ -42,7 +42,6 @@
 
 /* ---------- B: compact corner box (away row on top, home row below; clock cell at the end; down bar under both) ---------- */
 .bug.football .b-box { flex-direction: column; box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 8px 22px rgba(0,0,0,.45); }
-.bug.football.callout-up .b-box { box-shadow: none; } /* no empty frame behind the score message */
 .bug.football .b-top { display: flex; }
 .bug.football .b-rows { min-width: 326px; } /* holds TOUCHDOWN in the score message */
 /* the box's bottom corners move to the rows while the down bar is closed */

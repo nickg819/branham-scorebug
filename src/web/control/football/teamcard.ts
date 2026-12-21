@@ -9,15 +9,16 @@ export interface FootballTeamCard extends Panel<FootballState> {
 	player(): string;
 }
 
-function scoreRows(team: Team, box: PlayerBox, post: Post): { rows: HTMLElement[]; big: HTMLElement; fg: HTMLButtonElement } {
+function scoreRows(team: Team, box: PlayerBox, post: Post): { rows: HTMLElement[]; big: HTMLElement; fg: HTMLButtonElement; minus: HTMLButtonElement } {
 	const big = h('span', 'big', '0');
 	const score = (type: 'touchdown' | 'fieldGoal' | 'safety') => (): void => post({ type, team, player: box.player() });
 	const fg = button('Field goal +3', score('fieldGoal'));
+	const minus = button('-1', () => post({ type: 'score', team, delta: -1 }));
 	const rows = [
-		row(label('Score'), big, h('span', 'steps', button('+1', () => post({ type: 'score', team, delta: 1 })), button('-1', () => post({ type: 'score', team, delta: -1 })))),
+		row(label('Score'), big, h('span', 'steps', button('+1', () => post({ type: 'score', team, delta: 1 })), minus)),
 		row(button('Touchdown +6', score('touchdown'), 'go'), fg, button('Safety +2', score('safety'))),
 	];
-	return { rows, big, fg };
+	return { rows, big, fg, minus };
 }
 
 function timeoutRow(team: Team, post: Post): { root: HTMLElement; count: HTMLElement; use: HTMLButtonElement; back: HTMLButtonElement } {
@@ -43,6 +44,7 @@ export function footballTeamCard(team: Team, post: Post): FootballTeamCard {
 			swatch.style.background = info.color;
 			name.textContent = info.name;
 			score.big.textContent = String(s.scores[team].score);
+			score.minus.disabled = s.scores[team].score <= 0;
 			score.fg.hidden = !hasFieldGoal(s);
 			box.show(s.pending[team]);
 			to.count.textContent = timeoutsLine(s, team);

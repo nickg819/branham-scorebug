@@ -12,14 +12,20 @@ const NUDGES: [number, string][] = [[-60000, '-1m'], [-1000, '-1s'], [1000, '+1s
 function quarterSelect(post: Post): { root: HTMLSelectElement; update(s: FootballState): void } {
 	const root = h('select', 'persel');
 	let key = '';
+	let last: FootballState | null = null;
+	const show = (s: FootballState): void => {
+		const ids = quarterOptions(s);
+		if (ids.join(' ') !== key) root.replaceChildren(...ids.map((id) => new Option(periodLabel(id), id)));
+		key = ids.join(' ');
+		root.value = s.period;
+	};
 	root.addEventListener('change', () => post({ type: 'setQuarter', id: root.value as FootballState['period'] }));
+	root.addEventListener('blur', () => { if (last) show(last); });
 	return {
 		root,
 		update(s) {
-			const ids = quarterOptions(s);
-			if (ids.join(' ') !== key) root.replaceChildren(...ids.map((id) => new Option(periodLabel(id), id)));
-			key = ids.join(' ');
-			root.value = s.period;
+			last = s;
+			if (document.activeElement !== root) show(s);
 		},
 	};
 }
@@ -45,6 +51,7 @@ export function footballClockPanel(post: Post): ClockPanel<FootballState> {
 	const nudges = NUDGES.map(([ms, text]) => button(text, () => post({ type: 'clockNudge', ms })));
 	const set = field('6:42', checkCountdown, (ms) => post({ type: 'clockSet', ms }), 'text');
 	const per = quarterSelect(post);
+	const next = button('Next period', () => post({ type: 'period', step: 1 }));
 	const two = button('Two-minute timeout', () => post({ type: 'twoMinute' }));
 	const rc = runningClockRow(post);
 	const setLbl = label('Set clock');
@@ -55,7 +62,7 @@ export function footballClockPanel(post: Post): ClockPanel<FootballState> {
 		'Clock and quarter',
 		row(face, run, h('span', 'steps', ...nudges)),
 		row(setLbl, set.root),
-		row(perLbl, per.root, button('Next period', () => post({ type: 'period', step: 1 }))),
+		row(perLbl, per.root, next),
 		row(h('span', 'lbl'), two),
 		...rc.rows,
 	);
@@ -77,6 +84,7 @@ export function footballClockPanel(post: Post): ClockPanel<FootballState> {
 			const t = twoMinuteState(s);
 			two.hidden = !t.show;
 			two.disabled = !t.enabled;
+			next.disabled = s.period === 'FT';
 			per.update(s);
 			rc.update(s, Date.now());
 		},

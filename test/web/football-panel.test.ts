@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { foulLabel, foulOptions, hasFieldGoal, seriesButtons, situationLine, tryFacts, isTimed, playFacts, quarterOptions, rcLine, timeoutsLine, twoMinuteState } from '../../src/web/control/football/view';
+import { foulEffect, MAX_YARDS, foulLabel, foulOptions, hasFieldGoal, seriesButtons, situationLine, tryFacts, isTimed, playFacts, quarterOptions, rcLine, timeoutsLine, twoMinuteState } from '../../src/web/control/football/view';
 import { freshFootball } from '../../src/shared/football/periods';
 import { FB_CIF } from '../../src/shared/football/constants';
 import { canComeback } from '../../src/shared/football/periods';
@@ -152,5 +152,26 @@ describe('tryFacts', () => {
 	it('takes away the 1-point try when overtime requires 2', () => {
 		const s = sample({ period: 'OT3', rules: { ...FB_CIF.flag } }, { phase: 'try2' }, 'flag');
 		expect(tryFacts(s)).toEqual({ on: true, one: false, two: true, which: 2 });
+	});
+});
+
+describe('foulEffect', () => {
+	it('matches the final name exactly, padded or lower case', () => {
+		expect(foulEffect('football', 'ROUGHING THE PASSER')).toBe('af');
+		expect(foulEffect('football', '  intentional grounding ')).toBe('lod');
+	});
+	it('is none for an edited name, a blank name or a foul on the other list', () => {
+		expect(foulEffect('football', 'ROUGHING THE PASSER 2')).toBe('none');
+		expect(foulEffect('football', '')).toBe('none');
+		expect(foulEffect('flag', 'ROUGHING THE PASSER')).toBe('none');
+	});
+});
+
+describe('the panel limits match the hub', () => {
+	it('stops at 99 yards', () => {
+		expect(MAX_YARDS).toBe(99);
+	});
+	it('keeps the latched running clock in a break', () => {
+		expect(rcLine(sample({ period: 'HT', rc: { mode: 'auto', latched: true } }), NOW)).toBe('Running clock in effect');
 	});
 });

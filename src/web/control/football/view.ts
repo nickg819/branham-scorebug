@@ -16,11 +16,20 @@ const lead = (s: FootballState): number => Math.abs(s.scores.home.score - s.scor
 export function rcLine(s: FootballState, now: number): string {
 	const { mode } = s.rc;
 	if (mode === 'off') return 'Off by operator';
-	if (runningClockOn(s) || (mode === 'auto' && mercyNow(s, now))) return 'Running clock in effect';
+	if (runningClockOn(s) || (mode === 'auto' && (s.rc.latched || mercyNow(s, now)))) return 'Running clock in effect';
 	if (mode === 'on') return 'On from the next quarter';
 	const { mercyPts, mercyFrom } = s.rules;
 	if (mercyPts <= 0) return 'No running clock rule set (margin 0)';
 	return `Starts at a ${mercyPts}-point lead ${WHEN[mercyFrom]} (lead now ${lead(s)})`;
+}
+
+// the most yards the hub accepts for a gain, the distance to go or a penalty
+export const MAX_YARDS = 99;
+
+// a foul's effect follows its final name: an exact match on the mode's list, else none
+export function foulEffect(mode: FootballMode, name: string): FoulOption['effect'] {
+	const key = name.trim().toUpperCase();
+	return FIELDS[mode].fouls.find(([n]) => n === key)?.[2] ?? 'none';
 }
 
 export const RC_MODES: [RcMode, string][] = [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']];
