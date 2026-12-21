@@ -1,6 +1,6 @@
 import { parseAction } from '../shared/actions';
 import { clockRemaining, fmtClock, periodLabel } from '../shared/rules';
-import { pkAllowed } from '../shared/soccer/rules';
+import { isTimed, periodOf, pkAllowed } from '../shared/soccer/rules';
 import type { Action, BasketballState, GameState, Sport } from '../shared/types';
 import {
 	adjustLabel, forTeam, inertFace, NEUTRAL, signed, spec, type Builder, type KeyKind, type KeySettings, type KeySpec,
@@ -122,9 +122,10 @@ export function actionFor(kind: KeyKind, settings: KeySettings, sport: Sport = '
 	return parseAction(sport === 'soccer' ? soccer(kind, settings) : basketball(kind, settings));
 }
 
-// a kick outside the shootout or after it is decided, or an undo with none to take back
+// a clock press outside timed periods, a kick outside the shootout or after it is decided, or an undo with none to take back
 function refused(s: GameState | undefined, a: Action): boolean {
 	if (s?.sport !== 'soccer') return false;
+	if (a.type === 'clockToggle' || a.type === 'clockNudge') return !isTimed(periodOf(s));
 	if (a.type === 'pk') return !pkAllowed(s, a.team);
 	return a.type === 'pkUndo' && s.scores[a.team].pk.length === 0;
 }

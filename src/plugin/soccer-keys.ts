@@ -44,8 +44,10 @@ const clock: Builder<SoccerState> = (_set, s, now) => {
 
 const period: Builder<SoccerState> = (_set, s) => spec(NEUTRAL, 'PERIOD', periodOf(s).label, 'NEXT');
 
-const clockAdjust: Builder<SoccerState> = (set, s, now) =>
-	spec(NEUTRAL, 'CLOCK', shownSoccerClock(s.clock, now), adjustLabel(set.seconds));
+const clockAdjust: Builder<SoccerState> = (set, s, now) => {
+	const p = periodOf(s);
+	return spec(NEUTRAL, 'CLOCK', isTimed(p) ? shownSoccerClock(s.clock, now) : p.label, adjustLabel(set.seconds));
+};
 
 // soccer faces for the kinds that differ from basketball; visibility and note are shared
 export const SOCCER_BUILDERS: Partial<Record<KeyKind, Builder<SoccerState>>> = {

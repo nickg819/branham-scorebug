@@ -192,6 +192,15 @@ describe('soccer key faces', () => {
 		expect(keySpecFor('clockAdjust', { seconds: '-60' }, game(), 0).bottom).toBe('-1m');
 	});
 
+	it('clock adjust shows the period label outside timed periods', () => {
+		const s = playoff();
+		for (const [period, main] of [['ER', 'END OF REG'], ['OTB2', 'OT BREAK'], ['PK', 'PKs'], ['FT', 'FINAL']]) {
+			s.period = period;
+			expect(keySpecFor('clockAdjust', { seconds: 60 }, s, 0)).toMatchObject({ top: 'CLOCK', main, bottom: '+1m' });
+		}
+		expect(keySpecFor('clockAdjust', { seconds: 60 }, soccer(), 0).main).toBe('40:00');
+	});
+
 	it('off-sport keys draw the dimmed face with the other sport name', () => {
 		for (const k of ['foul', 'timeout', 'doubleFoul'] as const) {
 			expect(keySpecFor(k, { team: 'home' }, soccer(), 0)).toMatchObject({ top: 'BASKETBALL', main: '-', bg: '#2a2b30', fg: '#8d8f9c' });

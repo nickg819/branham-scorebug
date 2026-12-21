@@ -90,6 +90,24 @@ describe('pressKey in soccer', () => {
 		expect(pressKey(h2, 'pk', { team: 'home', pkResult: 'undo' })).toBe(false);
 	});
 
+	it('refuses the clock keys outside timed periods', async () => {
+		for (const period of ['ER', 'OTB2', 'PK', 'FT']) {
+			const s = seed('playoff');
+			s.period = period;
+			const h = await startHub(s);
+			const before = h.getState();
+			expect(pressKey(h, 'clock', {})).toBe(false);
+			expect(pressKey(h, 'clockAdjust', { seconds: 60 })).toBe(false);
+			expect(h.getState()).toBe(before);
+			await h.stop();
+		}
+		const h = await startHub(seed());
+		expect(pressKey(h, 'clockAdjust', { seconds: -60 })).toBe(true);
+		expect(h.getState().clock.remainingMs).toBe(39 * 60000);
+		expect(pressKey(h, 'clock', {})).toBe(true);
+		expect(h.getState().clock.runningSince).not.toBeNull();
+	});
+
 	it('Goal and Card keys use the pending name and clear it', async () => {
 		const s = seed();
 		s.pending.home = '8 J. SMITH';
