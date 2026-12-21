@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { packToGame, parseGamePack } from '../shared/gamepack';
+import { IDLE_GAME } from '../shared/idle';
 import type { GamePack, GameState, HubMeta, Sport } from '../shared/types';
 import { copyPackIn, findPack, type FoundPack, type SwapFs } from './packwatch';
 
@@ -10,7 +11,7 @@ export interface FlowDeps {
 	fs?: SwapFs;
 	log: (msg: string, err?: unknown) => void;
 	meta: Pick<HubMeta, 'pendingPack' | 'pendingSport' | 'packErrors'>;
-	isVisible: () => boolean;
+	current: () => GameState;
 	// swap in the loaded game; the core broadcasts and saves
 	replaceState: (next: GameState) => void;
 	// meta changed; the core broadcasts
@@ -20,6 +21,8 @@ export interface FlowDeps {
 export interface PackFlow {
 	poll(): Promise<void>;
 	load(): Promise<void>;
+	// a new game of the sport: its waiting pack, else its last pack, else the teams now playing
+	start(sport: Sport): Promise<void>;
 	dismiss(): void;
 	// resolves when queued work has finished
 	idle(): Promise<void>;
@@ -90,7 +93,7 @@ async function swapAndReplace(d: FlowDeps, st: FlowState, f: FoundPack, pack: Ga
 	d.meta.pendingPack = null;
 	d.meta.pendingSport = null;
 	d.meta.packErrors = [];
-	d.replaceState({ ...packGame(pack, f.hash), visible: d.isVisible() });
+	d.replaceState({ ...packGame(pack, f.hash), visible: d.current().visible });
 }
 
 // loads only the pack the operator was shown; a changed pack re-prompts instead
@@ -99,6 +102,14 @@ async function doLoad(d: FlowDeps, st: FlowState): Promise<void> {
 	const f = await findPack(d.packDir, logOnce(d, st));
 	if (!f || !f.parsed.ok || f.hash !== st.pendingHash) return check(d, st);
 	await swapAndReplace(d, st, f, f.parsed.pack);
+}
+
+async function startSport(d: FlowDeps, st: FlowState, sport: Sport): Promise<void> {
+	if (d.meta.pendingPack && d.meta.pendingSport === sport) return doLoad(d, st);
+	const last = await currentPackState(d.dataDir);
+	const now = d.current();
+	const game = last?.sport === sport ? last : IDLE_GAME[sport](now.teams);
+	d.replaceState({ ...game, design: now.design, visible: now.visible });
 }
 
 function dismiss(d: FlowDeps, st: FlowState): void {
@@ -122,6 +133,7 @@ export function createPackFlow(d: FlowDeps): PackFlow {
 	return {
 		poll,
 		load: () => run(() => doLoad(d, st), 'load'),
+		start: (sport) => run(() => startSport(d, st, sport), 'start'),
 		dismiss: () => dismiss(d, st),
 		idle: () => st.chain,
 	};

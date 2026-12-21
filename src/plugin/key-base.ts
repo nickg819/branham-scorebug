@@ -28,6 +28,7 @@ export abstract class KeyBase extends SingletonAction<KeySettings> {
 	// keyDown only: one physical press is one dispatch
 	override async onKeyDown(ev: KeyDownEvent<KeySettings>): Promise<void> {
 		try {
+			if (live?.pressLoad(ev.action.id)) return;
 			const hub = live?.getHub();
 			if (hub && pressKey(hub, this.kind, ev.payload.settings)) return;
 		} catch (err) {

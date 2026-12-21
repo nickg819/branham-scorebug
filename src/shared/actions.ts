@@ -2,7 +2,7 @@ import { ADDED } from './added-sports';
 import { CLOCK_MAX_MS, NOTE_MAX, PLAYER_MAX, RULE_RANGES, SCORE_RANGE, SOCCER_RANGES } from './limits';
 import { int, name, oneOf, simple, withTeam } from './parse';
 import type { Obj, Parser } from './parse';
-import type { Action, BonusMode, CardKind, Design, Kick, Rules, SoccerRules, Team, TimeoutKind } from './types';
+import type { Action, BonusMode, CardKind, Design, Kick, Rules, SoccerRules, Sport, Team, TimeoutKind } from './types';
 
 const KINDS: readonly string[] = ['60', '30'];
 const MODES: readonly string[] = ['auto', 'on', 'off'];
@@ -11,6 +11,7 @@ const NOTE_TEAMS: readonly string[] = ['home', 'away', 'none'];
 const CARDS: readonly string[] = ['yellow', 'second', 'red'];
 const UNCARDS: readonly string[] = ['yellow', 'red'];
 const KICKS: readonly string[] = ['make', 'miss'];
+const SPORTS: readonly string[] = ['basketball', 'soccer', ...Object.keys(ADDED)];
 const GAME_TYPES: readonly string[] = ['regular', 'playoff'];
 const PERIOD_ID = /^(1H|HT|2H|ER|PK|FT|OT[1-4]|OTB[2-4])$/;
 
@@ -72,6 +73,7 @@ export const PARSERS: Record<string, Parser> = {
 	teamTimeoutBack: (o) => withTeam(o, (t) => ({ type: 'teamTimeoutBack', team: t })),
 	doubleFoul: simple('doubleFoul'), resetFouls: simple('resetFouls'), clockToggle: simple('clockToggle'), replay: simple('replay'),
 	hideNote: simple('hideNote'), horn: simple('horn'), nfhs: simple('nfhs'), resetGame: simple('resetGame'), loadPack: simple('loadPack'), dismissPack: simple('dismissPack'),
+	startSport: (o) => (oneOf(o.sport, SPORTS) ? { type: 'startSport', sport: o.sport as Sport } : null),
 };
 
 function parserFor(type: string): Parser | null {

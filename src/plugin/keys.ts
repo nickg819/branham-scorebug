@@ -1,4 +1,5 @@
 import { parseAction } from '../shared/actions';
+import { IDLE_GAME } from '../shared/idle';
 import { reduce } from '../shared/reducer';
 import { clockRemaining, fmtClock, periodLabel } from '../shared/rules';
 import { isTimed, periodOf, pkAllowed } from '../shared/soccer/rules';
@@ -8,7 +9,6 @@ import { FOOTBALL_KEYS } from './football-keys';
 import {
 	adjustLabel, amount, dimmed, forTeam, inertFace, loadFace, NEUTRAL, signed, spec, type KeyKind, type KeySettings, type KeySpec, type SportKeys,
 } from './keyspec';
-import { IDLE_GAME } from './idle';
 import { SOCCER_KEYS } from './soccer-keys';
 import { VOLLEYBALL_KEYS } from './volleyball-keys';
 
@@ -104,9 +104,13 @@ const goesBack = (kind: KeyKind, set: KeySettings): boolean => kind === 'period'
 const waiting = (kind: KeyKind, set: KeySettings, loaded: Sport): set is KeySettings & { sport: Sport } =>
 	set.sport !== undefined && set.sport !== loaded && !SHARED_FACES[kind] && Object.hasOwn(SPORT_KEYS, set.sport);
 
-// readable but dim; the Next Period key says what to load
+// the sport this key loads: a layout's Next Period key, while another sport is loaded
+export const sportToLoad = (kind: KeyKind, set: KeySettings, loaded: Sport): Sport | null =>
+	(kind === 'period' && !goesBack(kind, set) && waiting(kind, set, loaded) ? set.sport : null);
+
+// readable but dim; the Next Period key offers to load the sport
 function waitingFace(kind: KeyKind, set: KeySettings & { sport: Sport }, s: GameState, now: number): KeySpec {
-	if (kind === 'period' && !goesBack(kind, set)) return loadFace(keysOf(set.sport).label);
+	if (sportToLoad(kind, set, s.sport)) return loadFace(keysOf(set.sport).label);
 	return dimmed(keySpecFor(kind, set, IDLE_GAME[set.sport](s.teams), now));
 }
 

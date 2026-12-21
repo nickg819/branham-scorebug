@@ -88,7 +88,7 @@ class Core {
 		this.saves = createSaveQueue(() => (this.ready ? saveState(o.dataDir, this.state, now()) : Promise.resolve()), log);
 		this.flow = createPackFlow({
 			dataDir: o.dataDir, packDir: o.packDir, fs: o.packFs, log, meta: this.meta,
-			replaceState: (next) => this.replaceState(next), publish: () => this.publish(), isVisible: () => this.state.visible,
+			replaceState: (next) => this.replaceState(next), publish: () => this.publish(), current: () => this.state,
 		});
 	}
 
@@ -113,6 +113,7 @@ class Core {
 	dispatch(a: Action): void {
 		if (a.type === 'loadPack') return void this.flow.load();
 		if (a.type === 'dismissPack') return this.flow.dismiss();
+		if (a.type === 'startSport') return void this.flow.start(a.sport);
 		const r = reduce(this.state, a, this.now());
 		if (r.state === this.state && r.events.length === 0) return;
 		this.state = r.state;

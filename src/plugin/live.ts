@@ -1,10 +1,13 @@
 import type { KeyAction } from '@elgato/streamdeck';
 import type { Hub } from '../hub/server';
-import { keySpecFor, renderKeySvg, type KeyKind, type KeySettings, type KeySpec } from './keys';
+import type { Sport } from '../shared/types';
+import { keySpecFor, renderKeySvg, sportToLoad, type KeyKind, type KeySettings, type KeySpec } from './keys';
 
-interface Tracked { action: KeyAction<KeySettings>; kind: KeyKind; settings: KeySettings; last: string }
+interface Tracked { action: KeyAction<KeySettings>; kind: KeyKind; settings: KeySettings; last: string; armed?: NodeJS.Timeout }
 
 const TICK_MS = 1000;
+const CONFIRM_MS = 5000;
+const CONFIRM: KeySpec = { bg: '#7a1f1f', fg: '#ffffff', top: 'REPLACE', main: 'GAME?', bottom: 'PRESS AGAIN' };
 const BUSY: KeySpec = { bg: '#1b1c20', fg: '#ffffff', top: 'PORT', main: 'BUSY' };
 const FAILED: KeySpec = { bg: '#1b1c20', fg: '#ffffff', top: 'HUB', main: 'ERROR' };
 
@@ -33,11 +36,37 @@ export class LiveKeys {
 	}
 
 	track(action: KeyAction<KeySettings>, kind: KeyKind, settings: KeySettings): void {
+		this.disarm(this.keys.get(action.id));
 		this.keys.set(action.id, { action, kind, settings, last: '' });
 		this.draw(this.keys.get(action.id));
 	}
 
+	// a load key asks before it replaces the game; false when the press is not a load key's
+	pressLoad(id: string): boolean {
+		const t = this.keys.get(id);
+		const sport = this.loads(t);
+		if (!t || !sport) return false;
+		if (t.armed) {
+			this.disarm(t);
+			this.hub?.dispatch({ type: 'startSport', sport });
+		} else {
+			t.armed = setTimeout(() => { this.disarm(t); this.draw(t); }, CONFIRM_MS);
+		}
+		this.draw(t);
+		return true;
+	}
+
+	private loads(t: Tracked | undefined): Sport | null {
+		return t && this.hub ? sportToLoad(t.kind, t.settings, this.hub.getState().sport) : null;
+	}
+
+	private disarm(t: Tracked | undefined): void {
+		clearTimeout(t?.armed);
+		if (t) t.armed = undefined;
+	}
+
 	untrack(id: string): void {
+		this.disarm(this.keys.get(id));
 		this.keys.delete(id);
 	}
 
@@ -53,6 +82,7 @@ export class LiveKeys {
 
 	private spec(t: Tracked): KeySpec | null {
 		if (this.failed) return this.failed;
+		if (t.armed && this.loads(t)) return CONFIRM;
 		return this.hub ? keySpecFor(t.kind, t.settings, this.hub.getState(), Date.now()) : null;
 	}
 

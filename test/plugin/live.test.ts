@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { KeyAction } from '@elgato/streamdeck';
 import type { Hub } from '../../src/hub/server';
 import { BRANHAM, NFHS } from '../../src/shared/constants';
@@ -61,5 +61,43 @@ describe('LiveKeys', () => {
 		const other = shown(new TypeError('bad state'));
 		expect(other).toContain('>ERROR<');
 		expect(other).not.toContain('BUSY');
+	});
+});
+
+describe('the load key', () => {
+	const setup = (settings: KeySettings = { sport: 'baseball' }) => {
+		const live = new LiveKeys(() => undefined);
+		const sent: unknown[] = [];
+		const hub = { ...fakeHub(freshGame(NFHS, { home: BRANHAM, away }, 'b')), dispatch: (a: unknown) => { sent.push(a); } };
+		(live as unknown as { hub: Hub }).hub = hub as Hub;
+		const k = fakeKey('p');
+		live.track(k.action, 'period', settings);
+		return { live, sent, face: () => decodeURIComponent(k.images.at(-1) ?? '') };
+	};
+	it('asks on the first press and loads the sport on the second', () => {
+		const { live, sent, face } = setup();
+		expect(face()).toContain('>LOAD A<');
+		expect(live.pressLoad('p')).toBe(true);
+		expect(face()).toContain('>PRESS AGAIN<');
+		expect(sent).toEqual([]);
+		expect(live.pressLoad('p')).toBe(true);
+		expect(sent).toEqual([{ type: 'startSport', sport: 'baseball' }]);
+		expect(face()).toContain('>LOAD A<');
+	});
+	it('stops asking after five seconds', () => {
+		vi.useFakeTimers();
+		try {
+			const { live, sent, face } = setup();
+			live.pressLoad('p');
+			vi.advanceTimersByTime(5001);
+			expect(face()).toContain('>LOAD A<');
+			live.pressLoad('p');
+			expect(sent).toEqual([]);
+		} finally { vi.useRealTimers(); }
+	});
+	it('leaves every other key press alone', () => {
+		expect(setup({ sport: 'basketball' }).live.pressLoad('p')).toBe(false);
+		expect(setup({ sport: 'baseball', step: '-1' }).live.pressLoad('p')).toBe(false);
+		expect(setup({}).live.pressLoad('p')).toBe(false);
 	});
 });

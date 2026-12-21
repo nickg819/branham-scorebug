@@ -156,7 +156,7 @@ export type Action =
 	| { type: 'period'; step: 1 | -1 } | { type: 'visible'; value?: boolean } | { type: 'replay' }
 	| { type: 'design'; value: Design } | { type: 'note'; text: string; team: Team | 'none' } | { type: 'hideNote' } | { type: 'horn' }
 	| { type: 'setting'; key: keyof Rules; value: number | string } | { type: 'nfhs' } | { type: 'resetGame' }
-	| { type: 'tick' } | { type: 'loadPack' } | { type: 'dismissPack' }
+	| { type: 'tick' } | { type: 'loadPack' } | { type: 'dismissPack' } | { type: 'startSport'; sport: Sport }
 	| { type: 'goal'; team: Team; player: string } | { type: 'card'; team: Team; kind: CardKind; player: string; coach: boolean }
 	| { type: 'uncard'; team: Team; kind: 'yellow' | 'red' } | { type: 'pk'; team: Team; result: Kick } | { type: 'pkUndo'; team: Team }
 	| { type: 'setPeriod'; id: string } | { type: 'final' } | { type: 'player'; team: Team; player: string }

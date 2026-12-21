@@ -103,6 +103,31 @@ describe('pack flow', () => {
 		await reader.cancel();
 	});
 
+	it('startSport keeps the teams, design and visibility, then uses the last pack for its sport', async () => {
+		const hub = make();
+		const w = metaWatcher(hub);
+		const port = await hub.start();
+		await dropPack();
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toBeTruthy());
+		hub.dispatch({ type: 'startSport', sport: 'baseball' });
+		await vi.waitFor(() => expect(hub.getState().sport).toBe('baseball'));
+		expect(hub.getState().teams.away.name).not.toBe('EAGLES');
+		expect(w.latest()?.pendingPack).toBeTruthy();
+		hub.dispatch({ type: 'visible', value: false });
+		hub.dispatch({ type: 'startSport', sport: 'basketball' });
+		await vi.waitFor(() => expect(hub.getState().teams.away.name).toBe('EAGLES'));
+		expect(hub.getState()).toMatchObject({ sport: 'basketball', visible: false });
+		await act(port, 'visible');
+		const { design } = hub.getState();
+		hub.dispatch({ type: 'design', value: design === 'b' ? 'c' : 'b' });
+		hub.dispatch({ type: 'startSport', sport: 'football' });
+		await vi.waitFor(() => expect(hub.getState().sport).toBe('football'));
+		expect(hub.getState()).toMatchObject({ visible: true, design: design === 'b' ? 'c' : 'b', teams: { away: { name: 'EAGLES' } } });
+		hub.dispatch({ type: 'startSport', sport: 'basketball' });
+		await vi.waitFor(() => expect(hub.getState().sport).toBe('basketball'));
+		expect(hub.getState().teams.away.name).toBe('EAGLES');
+	});
+
 	it('dismissPack clears the prompt and the same pack does not return', async () => {
 		const hub = make();
 		const w = metaWatcher(hub);

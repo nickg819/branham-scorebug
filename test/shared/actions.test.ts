@@ -27,6 +27,8 @@ describe('parseAction', () => {
 		ok({ type: 'note', text: 'Hi', team: 'none' });
 		ok({ type: 'setting', key: 'periodMin', value: 6 });
 		ok({ type: 'setting', key: 'foulReset', value: 'half' });
+		ok({ type: 'startSport', sport: 'baseball' });
+		expect(parseAction({ type: 'startSport', sport: 'curling' })).toBeNull();
 		['doubleFoul', 'resetFouls', 'clockToggle', 'replay', 'hideNote', 'nfhs', 'resetGame', 'loadPack', 'dismissPack'].forEach((type) => ok({ type }));
 	});
 	it('strips unknown fields', () => {
