@@ -71,7 +71,7 @@ export const PARSERS: Record<string, Parser> = {
 	teamTimeout: (o) => withTeam(o, (t) => ({ type: 'teamTimeout', team: t })),
 	teamTimeoutBack: (o) => withTeam(o, (t) => ({ type: 'teamTimeoutBack', team: t })),
 	doubleFoul: simple('doubleFoul'), resetFouls: simple('resetFouls'), clockToggle: simple('clockToggle'), replay: simple('replay'),
-	hideNote: simple('hideNote'), nfhs: simple('nfhs'), resetGame: simple('resetGame'), loadPack: simple('loadPack'), dismissPack: simple('dismissPack'),
+	hideNote: simple('hideNote'), horn: simple('horn'), nfhs: simple('nfhs'), resetGame: simple('resetGame'), loadPack: simple('loadPack'), dismissPack: simple('dismissPack'),
 };
 
 function parserFor(type: string): Parser | null {

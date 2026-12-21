@@ -183,3 +183,22 @@ describe('pressKey in baseball', () => {
 		expect(stateOf(h).pending.home).toBe('');
 	});
 });
+
+describe('scoreboard keys', () => {
+	it('Pitcher shows the pitcher, or fixes the pitch count', () => {
+		expect(actionFor('pitcher', { team: 'away' }, 'baseball')).toEqual({ type: 'showPitcher', team: 'away' });
+		expect(actionFor('pitcher', { team: 'away', pitches: '-1' }, 'baseball')).toEqual({ type: 'pitches', team: 'away', delta: -1 });
+		expect(face('pitcher', { team: 'away', pitches: '1' })).toMatchObject({ top: 'WG P', main: '101', bottom: 'PITCH +1' });
+	});
+	it('Hits and Errors shows the count and steps it', () => {
+		expect(face('teamStat', { team: 'home', stat: 'errors', delta: '1' as unknown as number })).toMatchObject({ top: 'BHS ERRORS', main: '0', bottom: '+1' });
+		expect(actionFor('teamStat', { team: 'home', stat: 'hits', delta: -1 }, 'baseball')).toEqual({ type: 'stat', team: 'home', key: 'hits', delta: -1 });
+	});
+	it('Next Period can go back in every sport', () => {
+		expect(face('period', { step: '-1' }).bottom).toBe('BACK');
+		expect(face('period', {}).bottom).toBe('NEXT');
+		for (const sport of ['basketball', 'soccer', 'volleyball', 'baseball', 'football'] as const) {
+			expect(actionFor('period', { step: '-1' }, sport)).toEqual({ type: 'period', step: -1 });
+		}
+	});
+});

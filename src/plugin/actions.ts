@@ -22,6 +22,9 @@ export class VisibilityAction extends KeyBase { protected readonly kind = 'visib
 @action({ UUID: `${ID}.note` })
 export class NoteAction extends KeyBase { protected readonly kind = 'note'; }
 
+@action({ UUID: `${ID}.horn` })
+export class HornAction extends KeyBase { protected readonly kind = 'horn'; }
+
 @action({ UUID: `${ID}.doublefoul` })
 export class DoubleFoulAction extends KeyBase { protected readonly kind = 'doubleFoul'; }
 

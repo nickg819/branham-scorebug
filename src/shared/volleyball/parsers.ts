@@ -20,6 +20,9 @@ function card(o: Obj): Action | null {
 	return withTeam(o, (t) => ({ type: 'vbCard', team: t, kind: o.kind as VbCardKind, player, coach: o.coach as boolean }));
 }
 
+const stepper = (type: 'sub' | 'setsWon'): Parser => (o) =>
+	withTeam(o, (team) => (o.step === 1 || o.step === -1 ? { type, team, step: o.step } : null));
+
 function vbSetting(o: Obj): Action | null {
 	const key = o.key;
 	if (typeof key !== 'string') return null;
@@ -35,7 +38,8 @@ export const VOLLEYBALL_PARSERS: Record<string, Parser> = {
 	vbCall: call,
 	vbCard: card,
 	endTimeout: simple('endTimeout'),
-	sub: (o) => withTeam(o, (t) => (o.step === 1 || o.step === -1 ? { type: 'sub', team: t, step: o.step } : null)),
+	sub: stepper('sub'),
+	setsWon: stepper('setsWon'),
 	serve: (o) => withTeam(o, (t) => ({ type: 'serve', team: t })),
 	setSet: (o) => (int(o.index, 0, MAX_SETS - 1) ? { type: 'setSet', index: o.index } : null),
 	hist: (o) => (oneOf(o.mode, HIST_MODES) ? { type: 'hist', mode: o.mode as 'auto' | 'on' | 'off' } : null),

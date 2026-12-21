@@ -142,25 +142,15 @@ Ported from the prototype with its timings:
 
 Volleyball cards get their own action (my call): their kinds differ from soccer's, and one property inspector listing both sports' cards would be harder to set up. A press that changes nothing (a point between sets, Next Set during play) shows the alert.
 
-**Volleyball folder of the "Branham Scorebug" profile (the current key order is in `scripts/deck-profile.mjs`).** Away keys on the left, Branham on the right.
+**Volleyball folder of the "Branham Scorebug" profile (the current key order is in `scripts/deck-profile.mjs`).** Away keys in the middle row, Branham in the bottom row.
 
-Page 1:
+- **Page 1:** the clock, next set and bug keys; Point +1, Ace, Kill, Block and Point -1 per team.
+- **Page 2:** Horn and the set number -1 and +1; Timeout, Serve, Sub +1, Sets Won +1 and -1 per team.
+- **Page 3:** the break clock -1m and +1m, and Note; Sub -1, yellow, red, delay warning and delay penalty per team.
 
-| | 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|
-| Row 1 | Away Point +1 | Away Ace | Game Clock | Home Ace | Home Point +1 |
-| Row 2 | Away Point -1 | Away Kill | Next Set | Home Kill | Home Point -1 |
-| Row 3 | Away Timeout | Away Block | Show/Hide Bug | Home Block | Home Timeout |
+Pages 1 and 2 cover the functions of a Nevco volleyball controller. Disqualification stays in the dock (my call: it is rare and gives a point away).
 
-Page 2:
-
-| | 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|
-| Row 1 | Away Yellow | Away Red | Note | Home Red | Home Yellow |
-| Row 2 | Away Sub +1 | Away Serve | | Home Serve | Home Sub +1 |
-| Row 3 | Away Sub -1 | | Page 1 | | Home Sub -1 |
-
-Disqualification and the delay cards stay in the dock (my call: they are rare and each gives a point away). The plugin switches to this profile when a volleyball pack loads over another sport.
+Sets Won stores a correction beside the sets the points decide, so a hand-set count never changes a point. It can end the match only between sets.
 
 ### Control panel
 

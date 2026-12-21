@@ -20,7 +20,10 @@ class LineScoreAction extends KeyBase { protected readonly kind = 'lineScore'; }
 @action({ UUID: `${ID}.pitcher` })
 class PitcherAction extends KeyBase { protected readonly kind = 'pitcher'; }
 
+@action({ UUID: `${ID}.teamstat` })
+class TeamStatAction extends KeyBase { protected readonly kind = 'teamStat'; }
+
 // the Stream Deck actions of baseball; registered by plugin.ts
 export const BASEBALL_ACTIONS: Array<new () => SingletonAction<KeySettings>> = [
-	PitchAction, PlayAction, BaseAction, CountFixAction, LineScoreAction, PitcherAction,
+	PitchAction, PlayAction, BaseAction, CountFixAction, LineScoreAction, PitcherAction, TeamStatAction,
 ];

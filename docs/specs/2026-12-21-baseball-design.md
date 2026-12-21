@@ -137,27 +137,15 @@ The pitch count is never on the bug except in the pitcher strip (rules reference
 | Line Score (new) | baseball | none | SHOWING or HIDDEN | toggles the line score |
 | Pitcher (new) | baseball | team | short name, pitch count, gold within 10 of the limit | shows the pitcher strip |
 
-Pitching change and Back a half stay in the dock (my call): a pitching change needs the typed name, and Back a half is a correction. A press that changes nothing (a run -1 at 0, a pitch after FINAL) shows the alert.
+Pitching change stays in the dock (my call): it needs the typed name. A press that changes nothing (a run -1 at 0, a pitch after FINAL) shows the alert.
 
-**Baseball folder of the "Branham Scorebug" profile (the current key order is in `scripts/deck-profile.mjs`).** Opponent on the left, Branham on the right. Page 2's middle keys form a diamond.
+**Baseball folder of the "Branham Scorebug" profile (the current key order is in `scripts/deck-profile.mjs`).**
 
-Page 1:
+- **Page 1:** called strike 3, next half and the bug key; ball, strike, foul, out and the opponent's Run +1; single, double, triple, home run and Branham's Run +1.
+- **Page 2:** walk, intentional walk and Note; the bases, clear bases and the opponent's Run -1; hit by pitch, on error, both pitchers and Branham's Run -1.
+- **Page 3:** ball -1, strike -1, out -1 and out +1; pitch count +1 and -1 and Error +1 per team; back a half, Line Score, Horn and Final.
 
-| | 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|
-| Row 1 | Opponent Run +1 | Ball | Strike | Foul | Branham Run +1 |
-| Row 2 | Out in Play | Single | Double | Triple | Home Run |
-| Row 3 | Called Strike 3 | On Error | Show/Hide Bug | Hit by Pitch | Next Half |
-
-Page 2:
-
-| | 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|
-| Row 1 | Opponent Run -1 | Out -1 | 2nd Base | Line Score | Branham Run -1 |
-| Row 2 | Opponent Pitcher | 3rd Base | Note | 1st Base | Branham Pitcher |
-| Row 3 | Intentional Walk | Clear Bases | Page 1 | Final | Strike -1 |
-
-A walk needs no key: the fourth Ball press walks the batter. The plugin switches to this profile when a baseball or softball pack loads over another sport.
+The pages cover the baseball functions of an Electro-Mech controller, except its batter number and its game reset: the bug shows no batter, and Reset game stays in the dock.
 
 ### Control panel
 

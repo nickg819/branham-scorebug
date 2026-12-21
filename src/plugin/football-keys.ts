@@ -16,7 +16,7 @@ export type FootballKind = 'fbScore' | 'try' | 'downs' | 'flag' | 'turnover' | '
 export type FootballSettings = {
 	fbScore?: 'touchdown' | 'fieldGoal' | 'safety';
 	tryResult?: 'good' | 'noGood';
-	downs?: 'next' | 'first';
+	downs?: 'next' | 'first' | '1' | '-1' | '5' | '-5' | '10' | '-10' | 'down-1' | 'togo+1' | 'togo-1';
 	turnover?: 'interception' | 'fumble' | 'possession';
 	series?: 'kickoff' | 'otSeries' | 'comeback';
 };
@@ -71,10 +71,38 @@ const clockAdjust: Builder<FootballState> = (set, s, now) => {
 
 const period: Builder<FootballState> = (_set, s) => spec(NEUTRAL, 'PERIOD', periodLabel(s.period), 'NEXT');
 
+type DownsKey = NonNullable<FootballSettings['downs']>;
+const DOWNS_TOP: Partial<Record<DownsKey, string>> = {
+	next: 'NEXT DOWN', first: 'FIRST DOWN', 'down-1': 'DOWN -1', 'togo+1': 'TO GO +1', 'togo-1': 'TO GO -1',
+};
+
+function moveBall(s: FootballState, yards: number): Action | null {
+	if (!yards) return null;
+	const { len } = FIELDS[s.rules.mode];
+	const p = Math.min(len - 1, Math.max(1, Math.round(s.ball.p) + yards));
+	const own = p <= len / 2;
+	return { type: 'spot', side: own ? s.ball.off : other(s.ball.off), yard: own ? p : len - p, first: false };
+}
+
+// a number moves the ball that many yards on the same down
+function downsAction(set: KeySettings, s?: FootballState): Action | null {
+	const what = set.downs ?? 'next';
+	if (what === 'next') return { type: 'nextDown' };
+	if (what === 'first') return { type: 'firstDown' };
+	if (!s || s.ball.phase !== 'downs') return null;
+	const toGo = Math.ceil(s.ball.ltg - s.ball.p);
+	switch (what) {
+		case 'down-1': return s.ball.down > 1 ? { type: 'down', down: (s.ball.down - 1) as 1 | 2 | 3 } : null;
+		case 'togo+1': return { type: 'toGo', yards: toGo + 1 };
+		case 'togo-1': return toGo > 1 ? { type: 'toGo', yards: toGo - 1 } : null;
+		default: return moveBall(s, Number(what));
+	}
+}
+
 const downs: Builder<FootballState> = (set, s, now) => {
-	const first = set.downs === 'first';
-	const top = first ? 'FIRST DOWN' : 'NEXT DOWN';
-	if (!works(s, { type: first ? 'firstDown' : 'nextDown' }, now)) return dim(top, '-');
+	const top = DOWNS_TOP[set.downs ?? 'next'] ?? `BALL ${signed(set.downs)}`;
+	const a = downsAction(set, s);
+	if (!a || !works(s, a, now)) return dim(top, '-');
 	return spec(NEUTRAL, top, downText(FIELDS[s.rules.mode], s.ball), spotText(FIELDS[s.rules.mode], s.ball, shorts(s)));
 };
 
@@ -126,7 +154,7 @@ function action(kind: KeyKind, set: KeySettings, s?: FootballState): unknown {
 		case 'period': return { type: 'period', step: 1 };
 		case 'fbScore': return scorer(set);
 		case 'try': return { type: 'tryResult', good: set.tryResult !== 'noGood', player: '' };
-		case 'downs': return { type: set.downs === 'first' ? 'firstDown' : 'nextDown' };
+		case 'downs': return downsAction(set, s);
 		case 'flag': return { type: 'flag', on: null };
 		case 'turnover': return turnoverAction(set.turnover ?? 'interception', s);
 		case 'series': return { type: set.series ?? 'kickoff' };

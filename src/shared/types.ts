@@ -154,7 +154,7 @@ export type Action =
 	| { type: 'useTimeout'; team: Team; kind: TimeoutKind } | { type: 'giveTimeout'; team: Team; kind: TimeoutKind }
 	| { type: 'clockToggle' } | { type: 'clockSet'; ms: number } | { type: 'clockNudge'; ms: number }
 	| { type: 'period'; step: 1 | -1 } | { type: 'visible'; value?: boolean } | { type: 'replay' }
-	| { type: 'design'; value: Design } | { type: 'note'; text: string; team: Team | 'none' } | { type: 'hideNote' }
+	| { type: 'design'; value: Design } | { type: 'note'; text: string; team: Team | 'none' } | { type: 'hideNote' } | { type: 'horn' }
 	| { type: 'setting'; key: keyof Rules; value: number | string } | { type: 'nfhs' } | { type: 'resetGame' }
 	| { type: 'tick' } | { type: 'loadPack' } | { type: 'dismissPack' }
 	| { type: 'goal'; team: Team; player: string } | { type: 'card'; team: Team; kind: CardKind; player: string; coach: boolean }
@@ -167,7 +167,7 @@ export type Action =
 export type GameEvent =
 	| { type: 'scored'; team: Team; from: number; to: number } | { type: 'fouled'; team: Team } | { type: 'doubleFoul' }
 	| { type: 'timeout'; team: Team; kind: TimeoutKind } | { type: 'periodChanged' } | { type: 'periodOver'; message: string }
-	| { type: 'enter' } | { type: 'exit' }
+	| { type: 'enter' } | { type: 'exit' } | { type: 'horn' }
 	| { type: 'goal'; team: Team; from: number; to: number; player: string; minute: number | null }
 	| { type: 'carded'; team: Team; kind: CardKind; player: string; coach: boolean; minute: number | null; playingWith: number | null }
 	| { type: 'pkKick'; team: Team; index: number } | { type: 'final' }

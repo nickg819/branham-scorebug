@@ -212,3 +212,25 @@ describe('pressKey in volleyball', () => {
 		expect(vb(h).pending.home).toBe('');
 	});
 });
+
+describe('scoreboard keys', () => {
+	it('Sets Won shows the count and steps it', () => {
+		expect(keySpecFor('setsWon', { team: 'home', step: '1' }, demo(), 0)).toMatchObject({ top: 'BHS SETS', main: '1', bottom: '+1' });
+		expect(actionFor('setsWon', { team: 'away', step: '-1' }, 'volleyball', demo())).toEqual({ type: 'setsWon', team: 'away', step: -1 });
+	});
+	it('Set Number goes to the next set or back one', () => {
+		expect(keySpecFor('setNumber', { step: '-1' }, demo(), 0)).toMatchObject({ top: 'SET NO.', main: '3', bottom: '-1' });
+		expect(actionFor('setNumber', { step: '1' }, 'volleyball', demo())).toEqual({ type: 'setSet', index: 3 });
+		expect(actionFor('setNumber', { step: '-1' }, 'volleyball', at([setOf(2, 1)]))).toBeNull();
+	});
+	it('Clock Adjust shows the break and is blank during a set', () => {
+		expect(keySpecFor('clockAdjust', { seconds: '60' }, demo(), 0)).toMatchObject({ top: 'BREAK', main: '-', bottom: '+1m' });
+	});
+	it('Horn sounds in every sport without changing the game', () => {
+		const sent: unknown[] = [];
+		const hub = { dispatch: (a: unknown) => { sent.push(a); }, getState: () => demo() as GameState };
+		expect(pressKey(hub, 'horn', {})).toBe(true);
+		expect(sent).toEqual([{ type: 'horn' }]);
+		expect(actionFor('horn', {}, 'basketball')).toEqual({ type: 'horn' });
+	});
+});

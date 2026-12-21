@@ -3,6 +3,7 @@ import { must } from './bug/anim';
 import { type ScoreBug, mountBug } from './bug/bug';
 import { connect } from './client';
 import { PageFlow, reconcile } from './bug/flow';
+import { playHorn } from './bug/horn';
 import { loadFonts } from './fonts';
 
 const SHINE_MS = 25000;
@@ -34,7 +35,8 @@ function onState(s: GameState): void {
 }
 
 function onMessage(m: HubMessage): void {
-	if (m.kind === 'event') flow.event(m.event);
+	if (m.kind === 'event' && m.event.type === 'horn') void playHorn();
+	else if (m.kind === 'event') flow.event(m.event);
 	else onState(m.state);
 }
 

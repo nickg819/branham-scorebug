@@ -14,5 +14,13 @@ class SubAction extends KeyBase { protected readonly kind = 'sub'; }
 @action({ UUID: `${ID}.serve` })
 class ServeAction extends KeyBase { protected readonly kind = 'serve'; }
 
+@action({ UUID: `${ID}.setswon` })
+class SetsWonAction extends KeyBase { protected readonly kind = 'setsWon'; }
+
+@action({ UUID: `${ID}.setnumber` })
+class SetNumberAction extends KeyBase { protected readonly kind = 'setNumber'; }
+
 // the Stream Deck actions of volleyball; registered by plugin.ts
-export const VOLLEYBALL_ACTIONS: Array<new () => SingletonAction<KeySettings>> = [CallAction, VbCardAction, SubAction, ServeAction];
+export const VOLLEYBALL_ACTIONS: Array<new () => SingletonAction<KeySettings>> = [
+	CallAction, VbCardAction, SubAction, ServeAction, SetsWonAction, SetNumberAction,
+];

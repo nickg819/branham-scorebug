@@ -24,9 +24,9 @@ function winnerWith(r: VolleyballRules, set: VbSet, index: number, plus: Team | 
 export const setWinner = (r: VolleyballRules, set: VbSet, index: number): Team | null => winnerWith(r, set, index, null);
 
 export const setsWon = (s: VolleyballState, team: Team): number =>
-	s.sets.filter((set, i) => i <= s.cur && setWinner(s.rules, set, i) === team).length;
+	Math.max(0, s.adj[team] + s.sets.filter((set, i) => i <= s.cur && setWinner(s.rules, set, i) === team).length);
 
-const needed = (r: VolleyballRules): number => Math.ceil(r.bestOf / 2);
+export const needed = (r: VolleyballRules): number => Math.ceil(r.bestOf / 2);
 
 // won enough sets; the tally falls short when sets were skipped by hand
 export const hasMajority = (s: VolleyballState, team: Team): boolean => setsWon(s, team) >= needed(s.rules);
@@ -69,6 +69,7 @@ export function freshVolleyball(rules: VolleyballRules, teams: Record<Team, Team
 		sets: [newSet('home')],
 		cur: 0,
 		timeout: null,
+		adj: { home: 0, away: 0 },
 		hist: 'auto',
 		pending: { home: '', away: '' },
 	};

@@ -93,13 +93,19 @@ function noteAction(set: KeySettings, s?: GameState): unknown {
 const SHARED_FACES: Partial<Record<KeyKind, (set: KeySettings, s: GameState) => KeySpec>> = {
 	visibility: (_set, s) => visibility(s),
 	note: noteFace,
+	horn: () => spec(NEUTRAL, 'SOUND', 'HORN'),
 };
+
+// a Next Period key set to go back a period
+const goesBack = (kind: KeyKind, set: KeySettings): boolean => kind === 'period' && Number(set.step) === -1;
 
 export function keySpecFor(kind: KeyKind, settings: KeySettings, s: GameState, now: number): KeySpec {
 	const shared = SHARED_FACES[kind];
 	if (shared) return shared(settings, s);
 	const build = keysOf(s.sport).faces[kind];
-	return build ? build(settings, s, now) : inertFace(keysOf(homeSport(kind)).label);
+	if (!build) return inertFace(keysOf(homeSport(kind)).label);
+	const face = build(settings, s, now);
+	return goesBack(kind, settings) ? { ...face, bottom: 'BACK' } : face;
 }
 
 const esc = (t: string): string =>
@@ -131,10 +137,12 @@ export function renderKeySvg(k: KeySpec): string {
 
 // kinds that mean the same thing in every sport
 function shared(kind: KeyKind, set: KeySettings, s?: GameState): unknown {
+	if (goesBack(kind, set)) return { type: 'period', step: -1 };
 	switch (kind) {
 		case 'clock': return { type: 'clockToggle' };
 		case 'visibility': return { type: 'visible' };
 		case 'note': return noteAction(set, s);
+		case 'horn': return { type: 'horn' };
 		case 'clockAdjust': return set.seconds === undefined || set.seconds === '' ? null : { type: 'clockNudge', ms: Number(set.seconds) * 1000 };
 		default: return undefined;
 	}

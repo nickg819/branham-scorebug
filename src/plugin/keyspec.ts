@@ -5,7 +5,7 @@ import type { VolleyballKind, VolleyballSettings } from './volleyball-keys';
 
 export type KeyKind =
 	| 'score' | 'foul' | 'timeout' | 'clock' | 'period' | 'visibility' | 'note' | 'doubleFoul'
-	| 'card' | 'pk' | 'final' | 'clockAdjust'
+	| 'card' | 'pk' | 'final' | 'clockAdjust' | 'horn'
 	| VolleyballKind | BaseballKind | FootballKind;
 
 // type aliases, not interfaces: the SDK needs an index signature

@@ -4,7 +4,8 @@ import { parseAction } from '../../src/shared/actions';
 import { reduce } from '../../src/shared/reducer';
 import { VB_NFHS } from '../../src/shared/volleyball/constants';
 import { reduceVolleyball } from '../../src/shared/volleyball/reducer';
-import { freshVolleyball, newSet, phaseOf, pointFor, pointForTeam, server } from '../../src/shared/volleyball/rules';
+import { freshVolleyball, newSet, phaseOf, pointFor, pointForTeam, server, setsWon } from '../../src/shared/volleyball/rules';
+import { volleyball } from '../../src/shared/volleyball/module';
 import type { Action, GameEvent, Team, TeamInfo } from '../../src/shared/types';
 import type { VbSet, VolleyballRules, VolleyballState } from '../../src/shared/volleyball/types';
 
@@ -514,5 +515,39 @@ describe('parseAction', () => {
 			{ type: 'hist', mode: 'x' }, { type: 'serve' },
 		];
 		for (const o of bad) expect(parseAction(o)).toBeNull();
+	});
+});
+
+describe('sets won by hand', () => {
+	const by = (team: Team, step: 1 | -1): Action => ({ type: 'setsWon', team, step });
+	it('adds a set and takes it back, and never goes below 0', () => {
+		const one = run(fresh(), by('home', 1)).state;
+		expect([setsWon(one, 'home'), setsWon(one, 'away')]).toEqual([1, 0]);
+		expect(setsWon(run(one, by('home', -1)).state, 'home')).toBe(0);
+		expect(run(fresh(), by('home', -1)).state).toEqual(fresh());
+	});
+	it('counts toward match point but cannot win the match during a set', () => {
+		const two = run(run(fresh(), by('home', 1)).state, by('home', 1)).state;
+		expect(pointForTeam({ ...two, sets: [set(24, 10)] }, 'home')).toBe('match');
+		expect(run(two, by('home', 1)).state).toBe(two);
+	});
+	it('ends the match between sets, and taking it back starts the break again', () => {
+		const over = run(run(at([set(25, 10)]), by('home', 1)).state, by('home', 1)).state;
+		expect(phaseOf(over)).toBe('final');
+		const back = run(over, by('home', -1)).state;
+		expect(phaseOf(back)).toBe('break');
+		expect(back.clock.runningSince).toBe(NOW);
+	});
+	it('is cleared by a new game', () => {
+		expect(run(run(fresh(), by('away', 1)).state, { type: 'resetGame' }).state.adj).toEqual({ home: 0, away: 0 });
+	});
+	it('reads only a team and one step', () => {
+		expect(parseAction({ type: 'setsWon', team: 'home', step: 1 })).toEqual(by('home', 1));
+		expect(parseAction({ type: 'setsWon', team: 'home', step: 2 })).toBeNull();
+	});
+	it('fills in a state saved before sets could be set by hand', () => {
+		const { adj: _adj, ...old } = fresh();
+		expect(() => volleyball.checkShape(old as VolleyballState)).not.toThrow();
+		expect(volleyball.restore(old as VolleyballState).adj).toEqual({ home: 0, away: 0 });
 	});
 });

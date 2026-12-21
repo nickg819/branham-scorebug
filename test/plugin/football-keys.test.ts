@@ -233,3 +233,31 @@ describe('pressKey in football', () => {
 		expect(fb(h).ball.off).toBe('away');
 	});
 });
+
+describe('Downs key steps', () => {
+	const press = (downs: KeySettings['downs'], s = sample()) => actionFor('downs', { downs }, 'football', s);
+	it('moves the ball on the same down, across midfield too', () => {
+		expect(press('1')).toEqual({ type: 'spot', side: 'away', yard: 34, first: false });
+		expect(press('-10', sample('football', { ball: { ...sample().ball, p: 55 } }))).toEqual({ type: 'spot', side: 'home', yard: 45, first: false });
+	});
+	it('stops the ball a yard short of either goal line', () => {
+		expect(press('10', sample('football', { ball: { ...sample().ball, p: 95 } }))).toMatchObject({ side: 'away', yard: 1 });
+		expect(press('-10', sample('football', { ball: { ...sample().ball, p: 4 } }))).toMatchObject({ side: 'home', yard: 1 });
+	});
+	it('steps the down back and changes the yards to go', () => {
+		expect(press('down-1')).toEqual({ type: 'down', down: 2 });
+		expect(press('togo+1')).toEqual({ type: 'toGo', yards: 5 });
+		expect(press('togo-1')).toEqual({ type: 'toGo', yards: 3 });
+	});
+	it('refuses what cannot move: 1st down, 1 to go, and a try', () => {
+		const first = sample('football', { ball: { ...sample().ball, down: 1, ltg: 66 } });
+		expect(press('down-1', first)).toBeNull();
+		expect(press('togo-1', first)).toBeNull();
+		expect(press('5', inTry(sample()))).toBeNull();
+		expect(face('downs', { downs: 'down-1' }, first)).toMatchObject({ top: 'DOWN -1', bg: DIM_BG });
+	});
+	it('names its step on the key', () => {
+		expect(face('downs', { downs: '5' })).toMatchObject({ top: 'BALL +5', main: '3RD & 4' });
+		expect(face('downs', { downs: 'togo-1' }).top).toBe('TO GO -1');
+	});
+});

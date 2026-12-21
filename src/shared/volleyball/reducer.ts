@@ -6,7 +6,7 @@ import { clockRemaining, other } from '../rules';
 import type { Action, Clock, GameEvent, StripText, Team } from '../types';
 import { VB_NFHS } from './constants';
 import {
-	CARD_SPEC, freshVolleyball, hasMajority, matchWinner, newSet, phaseOf, points, server, setWinner, setsWon,
+	CARD_SPEC, freshVolleyball, hasMajority, matchWinner, newSet, phaseOf, points, server, setWinner, setsWon, needed,
 } from './rules';
 import { callText, cardText, matchWonText, setStartText, setWonText, subText } from './text';
 import type { VbSet, VolleyballEvent, VolleyballRules, VolleyballState } from './types';
@@ -132,6 +132,16 @@ function goToSet(s: VolleyballState, index: number): VolleyballResult {
 	return done({ ...s, sets: addSets(s.sets, index), cur: index, timeout: null, clock: STOPPED });
 }
 
+// the set count changed by hand, for sets not scored here; it can end the match or reopen it, but not during a set
+const setsWonBy: Handler<'setsWon'> = (s, a, now) => {
+	const n = setsWon(s, a.team) + a.step;
+	const phase = phaseOf(s);
+	const top = needed(s.rules) - (phase === 'break' ? 0 : 1);
+	if (n < 0 || (a.step > 0 && n > top)) return done(s);
+	const next = { ...s, adj: { ...s.adj, [a.team]: s.adj[a.team] + a.step } };
+	return done(phaseOf(next) === phase ? next : startBreak({ ...next, clock: STOPPED }, now));
+};
+
 const setSet: Handler<'setSet'> = (s, a) => goToSet(s, a.index);
 
 // a set opened earlier keeps its serve, timeouts and subs, even with no points yet
@@ -183,7 +193,7 @@ const resetGame: Handler<'resetGame'> = (s) => restarted(freshVolleyball({ ...s.
 const HANDLERS: HandlerMap<VolleyballState> = {
 	...coreHandlers<VolleyballState>(),
 	point, unpoint, score, vbCall, vbCard, teamTimeout, teamTimeoutBack, endTimeout, sub, serve,
-	setSet, period, clockToggle, clockSet, clockNudge, tick, vbSetting, nfhs, hist, player, resetGame,
+	setSet, setsWon: setsWonBy, period, clockToggle, clockSet, clockNudge, tick, vbSetting, nfhs, hist, player, resetGame,
 };
 
 export const reduceVolleyball = (s: VolleyballState, a: Action, now: number): VolleyballResult => runHandlers(HANDLERS, s, a, now);

@@ -167,27 +167,16 @@ All timings are the prototype's:
 | Two-Minute (new) | football (flag) | none | "2:00 TO" | the two-minute timeout (flag, 2nd or 4th quarter) |
 | Down Bar (new) | football | none | "DOWN BAR", "SHOWN" or "HIDDEN" | hides or shows the down-and-distance cell |
 
-Penalty enforcement, gains, spots, the down number and the distance stay in the dock (my call): each needs a typed number or a choice from the foul list. A press that changes nothing (a try result outside a try, a field goal in flag football) shows the alert.
+Penalty enforcement, gains and exact spots stay in the dock (my call): each needs a typed number or a choice from the foul list. A press that changes nothing (a try result outside a try, a field goal in flag football) shows the alert.
 
-**Football folder of the "Branham Scorebug" profile (the current key order is in `scripts/deck-profile.mjs`)** (football and flag football). Away keys on the left, Branham on the right.
+**Football folder of the "Branham Scorebug" profile (the current key order is in `scripts/deck-profile.mjs`)** (football and flag football).
 
-Page 1:
+- **Page 1:** the clock, next period and bug keys; touchdown and field goal per team, next down, first down, flag, change of possession, try good and no good.
+- **Page 2:** back a down, to go -1 and +1; ball +1, +5 and +10 over ball -1, -5 and -10, next down, first down, Timeout per team.
+- **Page 3:** kickoff, interception and fumble; safety and Score -1 per team, overtime series, comeback, two-minute, Down Bar, Horn and Note.
+- **Page 4:** the clock -1m, -1s, +1s and +1m; Score +1 per team and back a period.
 
-| | 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|
-| Row 1 | Away Touchdown | Away Timeout | Game Clock | Home Timeout | Home Touchdown |
-| Row 2 | Away Field Goal | Next Down | Flag | First Down | Home Field Goal |
-| Row 3 | Try Good | Try No Good | Show/Hide Bug | Turnover (interception) | Next Period |
-
-Page 2:
-
-| | 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|
-| Row 1 | Away Safety | Clock -1m | Kickoff | Clock +1m | Home Safety |
-| Row 2 | Away Score -1 | Clock -1s | Note | Clock +1s | Home Score -1 |
-| Row 3 | Fumble Lost | Two-Minute Timeout | Page 1 | Comeback | Down Bar |
-
-Page 1 has no free key, so Down Bar takes page 2's last key, which the first draft of this layout gave to Possession (my call): a possession change after a punt or kick also needs the new spot, which is entered in the dock, so Possession moves to the dock with it. In flag mode the field goal and kickoff keys show their inert faces; two-minute and comeback work only in flag mode. The plugin switches to this profile when a football or flag football pack loads over another sport.
+The pages cover the football functions of a Spectrum MSX5 controller, except its play clock: the bug has none. In flag mode the field goal and kickoff keys show their inert faces; two-minute and comeback work only in flag mode.
 
 ### Control panel
 

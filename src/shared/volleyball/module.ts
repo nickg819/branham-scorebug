@@ -59,13 +59,14 @@ function checkShape(s: VolleyballState): void {
 	need(int(s.cur, 0, s.rules.bestOf - 1) && Boolean(s.sets[s.cur]), 'current set');
 	s.sets.forEach(checkSet);
 	need(isTeamOrNone(s.timeout), 'timeout team');
+	need(s.adj === undefined || (isObj(s.adj) && SIDES.every((t) => int(s.adj[t], -s.rules.bestOf, s.rules.bestOf))), 'hand-set sets');
 	need(oneOf(s.hist, HIST_MODES), 'set score mode');
 	need(isObj(s.pending), 'pending');
 	SIDES.forEach((t) => need(typeof s.pending[t] === 'string', `${t} pending name`));
 }
 
-// a running timeout cannot resume, so it is dropped
-const restore = (s: VolleyballState): VolleyballState => (s.timeout ? { ...s, timeout: null } : s);
+// a running timeout cannot resume, so it is dropped; states saved before 1.3 have no hand-set sets
+const restore = (s: VolleyballState): VolleyballState => ({ ...s, timeout: null, adj: s.adj ?? { home: 0, away: 0 } });
 
 export const volleyball: SportModule<'volleyball'> = {
 	parsers: VOLLEYBALL_PARSERS,

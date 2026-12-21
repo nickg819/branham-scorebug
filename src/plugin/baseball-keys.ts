@@ -2,17 +2,19 @@ import { atBat, runs } from '../shared/baseball/rules';
 import { innText, pitchLine } from '../shared/baseball/text';
 import type { BaseballAction, BaseballState, PlayKind } from '../shared/baseball/types';
 import {
-	forTeam, NEUTRAL, signed, spec, WHITE, type Builder, type KeyKind, type KeySettings, type SportKeys,
+	amount, forTeam, NEUTRAL, signed, spec, WHITE, type Builder, type KeyKind, type KeySettings, type SportKeys,
 } from './keyspec';
 
 // the key kinds and settings of baseball and softball
-export type BaseballKind = 'pitch' | 'play' | 'base' | 'countFix' | 'lineScore' | 'pitcher';
+export type BaseballKind = 'pitch' | 'play' | 'base' | 'countFix' | 'lineScore' | 'pitcher' | 'teamStat';
 // inspectors save a select's value as text
 export type BaseballSettings = {
 	pitch?: 'ball' | 'strike' | 'foul' | 'looking';
 	play?: PlayKind;
 	base?: '1' | '2' | '3' | 'clear';
 	fix?: 'ball-1' | 'strike-1' | 'out-1' | 'out+1';
+	pitches?: 'show' | '1' | '-1';
+	stat?: 'hits' | 'errors';
 };
 
 const GOLD = '#f5c518';
@@ -69,13 +71,28 @@ const period: Builder<BaseballState> = (_set, s) => spec(NEUTRAL, 'PERIOD', innT
 
 const lineScore: Builder<BaseballState> = (_set, s) => spec(NEUTRAL, 'LINE', s.line.on ? 'SHOWN' : 'HIDDEN');
 
+// 0 is the key that shows the pitcher
+const pitchStep = (set: KeySettings): number => (set.pitches === '1' || set.pitches === '-1' ? Number(set.pitches) : 0);
+
 // gold near the pitch limit, red at it
-const pitcher = forTeam<BaseballState>('PITCHER', (t, _set, s) => {
+const pitcher = forTeam<BaseballState>('PITCHER', (t, set, s) => {
 	const { level } = pitchLine(s, t);
 	const limit = s.rules.pitchLimit;
 	const frame = level === 'at' ? RED : level === 'near' ? GOLD : undefined;
-	return spec(s.teams[t].color, `${s.teams[t].short} P`, String(s.scores[t].pitcher.pitches), limit ? `OF ${limit}` : undefined, frame);
+	const step = pitchStep(set);
+	const bottom = step ? `PITCH ${signed(step)}` : limit ? `OF ${limit}` : undefined;
+	return spec(s.teams[t].color, `${s.teams[t].short} P`, String(s.scores[t].pitcher.pitches), bottom, frame);
 });
+
+const teamStat = forTeam<BaseballState>('STAT', (t, set, s) => {
+	const key = set.stat ?? 'hits';
+	const d = amount(set);
+	if (d !== 1 && d !== -1) return spec(NEUTRAL, 'STAT', '?', 'USE +1/-1');
+	return spec(s.teams[t].color, `${s.teams[t].short} ${key.toUpperCase()}`, String(s.scores[t][key]), signed(d));
+});
+
+const pitcherAction = (set: KeySettings): unknown =>
+	(pitchStep(set) ? { type: 'pitches', team: set.team, delta: pitchStep(set) } : { type: 'showPitcher', team: set.team });
 
 function scoreAction(set: KeySettings): unknown {
 	const d = Number(set.delta);
@@ -90,7 +107,8 @@ function action(kind: KeyKind, set: KeySettings): unknown {
 		case 'base': return set.base === 'clear' ? { type: 'clearBases' } : has(BASE_MAIN, set.base) ? { type: 'base', index: Number(set.base) - 1 } : null;
 		case 'countFix': return has(FIXES, set.fix) ? { type: 'countFix', field: FIXES[set.fix].field, delta: FIXES[set.fix].delta } : null;
 		case 'lineScore': return { type: 'lineScore', on: null };
-		case 'pitcher': return { type: 'showPitcher', team: set.team };
+		case 'pitcher': return pitcherAction(set);
+		case 'teamStat': return { type: 'stat', team: set.team, key: set.stat ?? 'hits', delta: amount(set) };
 		case 'period': return { type: 'period', step: 1 };
 		case 'final': return { type: 'final' };
 		default: return null;
@@ -101,7 +119,7 @@ const final: Builder<BaseballState> = (_set, s) => spec(NEUTRAL, 'END GAME', 'FI
 
 export const BASEBALL_KEYS: SportKeys<BaseballState> = {
 	label: 'BASEBALL',
-	faces: { score, pitch, play, base, countFix, period, final, lineScore, pitcher },
+	faces: { score, pitch, play, base, countFix, period, final, lineScore, pitcher, teamStat },
 	action,
 	dryRun: true,
 };

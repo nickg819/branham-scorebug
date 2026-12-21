@@ -33,6 +33,8 @@ export interface VolleyballState extends CoreState {
 	sets: VbSet[];
 	cur: number;
 	timeout: Team | null;
+	// sets added or taken away by hand, on top of the sets won here
+	adj: Record<Team, number>;
 	hist: 'auto' | 'on' | 'off';
 	pending: Record<Team, string>;
 }
@@ -51,7 +53,7 @@ export type VolleyballAction =
 	| { type: 'vbCall'; team: Team; call: VbCall; player: string }
 	| { type: 'vbCard'; team: Team; kind: VbCardKind; player: string; coach: boolean }
 	| { type: 'endTimeout' } | { type: 'sub'; team: Team; step: 1 | -1 } | { type: 'serve'; team: Team }
-	| { type: 'setSet'; index: number } | { type: 'hist'; mode: 'auto' | 'on' | 'off' }
+	| { type: 'setSet'; index: number } | { type: 'setsWon'; team: Team; step: 1 | -1 } | { type: 'hist'; mode: 'auto' | 'on' | 'off' }
 	| { type: 'vbSetting'; key: keyof VolleyballRules; value: number };
 
 // won is the set or match callout; say is the call or card strip that follows it

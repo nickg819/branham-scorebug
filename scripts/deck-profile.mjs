@@ -1,5 +1,5 @@
 // Builds Branham-Scorebug.streamDeckProfile, in dist/ and for download in site/js/: one folder per sport for the 15-key Stream Deck MK.2.
-// A folder's top left key is always Back, and page 1's top right opens page 2. Sports whose keys are not in the manifest are left out.
+// A folder's top left key is always Back, and the arrow at the top right opens the next page. Sports whose keys are not in the manifest are left out.
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { strToU8, zipSync } from 'fflate';
@@ -19,6 +19,10 @@ const play = (kind) => key('play', { play: kind });
 const pitch = (kind) => key('pitch', { pitch: kind });
 const base = (b) => key('base', { base: b });
 const fix = (f) => key('countfix', { fix: f });
+const downs = (what) => key('downs', { downs: what });
+
+const previous = key('period', { step: '-1' });
+const horn = key('horn');
 
 const BACK = 'back';
 const NEXT = 'next';
@@ -28,9 +32,8 @@ const both = (id, settings) => [A(id, settings), H(id, settings)];
 const teamRows = (...pairs) => [pairs.map((p) => p[0]), pairs.map((p) => p[1])];
 const game = [BACK, clock, next, show, NEXT];
 const clockRow = [BACK, clockBy(-60), clockBy(-1), clockBy(1), clockBy(60)];
-const none = [null, null];
 
-// page 1 is what changes most, page 2 the rest; the top row is the game, the rows under it the teams
+// page 1 is what changes most, later pages the rest; the top row is the game, the rows under it the teams
 const SPORTS = {
 	basketball: [
 		[game, ...teamRows(both('score', pts(1)), both('score', pts(2)), both('score', pts(3)), both('score', pts(-1)), both('score', pts(-2)))],
@@ -41,13 +44,21 @@ const SPORTS = {
 			both('score', pts(1)), both('score', pts(-1)),
 			both('card', { cardKind: 'yellow' }), both('card', { cardKind: 'second' }), both('card', { cardKind: 'red' }),
 		)],
-		[clockRow, ...teamRows(both('pk', { pkResult: 'make' }), both('pk', { pkResult: 'miss' }), both('pk', { pkResult: 'undo' }), none, [key('final'), note])],
+		[clockRow, ...teamRows(both('pk', { pkResult: 'make' }), both('pk', { pkResult: 'miss' }), both('pk', { pkResult: 'undo' }), [horn, null], [key('final'), note])],
 	],
+	// pages 1 and 2 hold what a gym scoreboard's controller has, page 3 the break clock, cards and corrections
 	volleyball: [
 		[game, ...teamRows(both('score', pts(1)), both('call', { call: 'ace' }), both('call', { call: 'kill' }), both('call', { call: 'block' }), both('score', pts(-1)))],
 		[
-			[BACK, A('sub', { step: '-1' }), H('sub', { step: '-1' }), null, note],
-			...teamRows(both('timeout'), both('serve'), both('sub', { step: '1' }), both('vbcard', { vbCard: 'yellow' }), both('vbcard', { vbCard: 'red' })),
+			[BACK, horn, key('setnumber', { step: '-1' }), key('setnumber', { step: '1' }), NEXT],
+			...teamRows(both('timeout'), both('serve'), both('sub', { step: '1' }), both('setswon', { step: '1' }), both('setswon', { step: '-1' })),
+		],
+		[
+			[BACK, clockBy(-60), clockBy(60), null, note],
+			...teamRows(
+				both('sub', { step: '-1' }), both('vbcard', { vbCard: 'yellow' }), both('vbcard', { vbCard: 'red' }),
+				both('vbcard', { vbCard: 'delayW' }), both('vbcard', { vbCard: 'delayP' }),
+			),
 		],
 	],
 	// pitches, then hits; runs sit in the last column
@@ -58,22 +69,37 @@ const SPORTS = {
 			[play('single'), play('double'), play('triple'), play('hr'), H('score', pts(1))],
 		],
 		[
-			[BACK, fix('strike-1'), fix('out-1'), play('hbp'), play('error')],
+			[BACK, play('walk'), play('ibb'), note, NEXT],
 			[base('1'), base('2'), base('3'), base('clear'), A('score', pts(-1))],
-			[A('pitcher'), H('pitcher'), key('linescore'), note, H('score', pts(-1))],
+			[play('hbp'), play('error'), A('pitcher'), H('pitcher'), H('score', pts(-1))],
+		],
+		[
+			[BACK, fix('ball-1'), fix('strike-1'), fix('out-1'), fix('out+1')],
+			...teamRows(
+				both('pitcher', { pitches: '1' }), both('pitcher', { pitches: '-1' }), both('teamstat', { stat: 'errors', delta: '1' }),
+				[previous, key('linescore')], [horn, key('final')],
+			),
 		],
 	],
-	// scores on the left, the ball in the middle, the try on the right
+	// page 1 scores and downs, page 2 the ball and timeouts, page 3 what is rare, page 4 the clock
 	football: [
 		[game, ...teamRows(
 			both('fbscore', { fbScore: 'touchdown' }), both('fbscore', { fbScore: 'fieldGoal' }),
-			[key('downs', { downs: 'next' }), key('downs', { downs: 'first' })], [key('flag'), key('turnover', { turnover: 'interception' })],
+			[downs('next'), downs('first')], [key('flag'), key('turnover', { turnover: 'possession' })],
 			[key('try', { tryResult: 'good' }), key('try', { tryResult: 'noGood' })],
 		)],
-		[[BACK, clockBy(-1), clockBy(1), key('downbar'), note], ...teamRows(
-			both('timeout'), both('fbscore', { fbScore: 'safety' }), both('score', pts(-1)),
-			[key('series', { series: 'kickoff' }), key('turnover', { turnover: 'fumble' })], [key('twominute'), key('series', { series: 'comeback' })],
-		)],
+		[
+			[BACK, downs('down-1'), downs('togo-1'), downs('togo+1'), NEXT],
+			...teamRows([downs('1'), downs('-1')], [downs('5'), downs('-5')], [downs('10'), downs('-10')], [downs('next'), downs('first')], both('timeout')),
+		],
+		[
+			[BACK, key('series', { series: 'kickoff' }), key('turnover', { turnover: 'interception' }), key('turnover', { turnover: 'fumble' }), NEXT],
+			...teamRows(
+				both('fbscore', { fbScore: 'safety' }), both('score', pts(-1)),
+				[key('series', { series: 'otSeries' }), key('series', { series: 'comeback' })], [key('twominute'), key('downbar')], [horn, note],
+			),
+		],
+		[clockRow, ...teamRows(both('score', pts(1)), [previous, null])],
 	],
 };
 
@@ -113,10 +139,9 @@ const sports = Object.keys(SPORTS).filter((s) => built(SPORTS[s]));
 const [home, blank] = [randomUUID(), randomUUID()];
 const homeKeys = {};
 sports.forEach((s, x) => {
-	const [first, second] = [randomUUID(), randomUUID()];
-	homeKeys[`${x},0`] = folder(first, s);
-	addPage(first, gridKeys(SPORTS[s][0], second), [NEXT]);
-	addPage(second, gridKeys(SPORTS[s][1]));
+	const ids = SPORTS[s].map(() => randomUUID());
+	homeKeys[`${x},0`] = folder(ids[0], s);
+	SPORTS[s].forEach((rows, i) => addPage(ids[i], gridKeys(rows, ids[i + 1]), ids[i + 1] ? [NEXT] : []));
 });
 addPage(home, homeKeys, sports);
 addPage(blank, null);

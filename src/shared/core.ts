@@ -50,6 +50,7 @@ export function coreHandlers<S extends CoreState>(): HandlerMap<S> {
 		design: (s, a) => done(setDesign(s, a.value)),
 		note: (s, a, now) => done(showNote(s, a.text, a.team, now)),
 		hideNote: (s) => done(hideNote(s)),
+		horn: (s) => ({ state: s, events: [{ type: 'horn' }] }),
 	};
 }
 

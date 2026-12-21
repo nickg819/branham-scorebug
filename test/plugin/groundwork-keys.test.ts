@@ -15,7 +15,7 @@ const soccer = (): GameState => freshSoccerGame(SOCCER_NFHS, teams, 'b');
 const added = (sport: AddedSport): GameState => addedModule(sport).fresh(addedSetup(sport).fresh(), teams, 'b');
 
 const INERT = { bg: '#2a2b30', fg: '#8d8f9c', main: '-' };
-const SHARED: KeyKind[] = ['visibility', 'note'];
+const SHARED: KeyKind[] = ['visibility', 'note', 'horn'];
 const ALL: KeyKind[] = ['score', 'foul', 'timeout', 'clock', 'period', 'visibility', 'note', 'doubleFoul', 'card', 'pk', 'final', 'clockAdjust'];
 const UNSHARED = ALL.filter((k) => !SHARED.includes(k));
 const SPORTS: AddedSport[] = ['volleyball', 'baseball', 'football'];

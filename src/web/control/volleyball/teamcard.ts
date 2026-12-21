@@ -1,5 +1,5 @@
 import type { Team } from '../../../shared/types';
-import { CARD_SPEC, phaseOf, points } from '../../../shared/volleyball/rules';
+import { CARD_SPEC, phaseOf, points, setsWon } from '../../../shared/volleyball/rules';
 import type { VbCall, VbCardKind, VolleyballState } from '../../../shared/volleyball/types';
 import { button, card, h, label, row, type Panel, type Post } from '../dom';
 import { type PlayerBox, playerBox } from '../playerbox';
@@ -64,10 +64,13 @@ function countRows(team: Team, post: Post): Rows {
 	const give = button('Give back', () => post({ type: 'teamTimeoutBack', team }), 'sub');
 	const plus = button('Sub +1', () => post({ type: 'sub', team, step: 1 }));
 	const minus = button('-1', () => post({ type: 'sub', team, step: -1 }), 'sub');
+	const wonPlus = button('Set +1', () => post({ type: 'setsWon', team, step: 1 }));
+	const wonMinus = button('-1', () => post({ type: 'setsWon', team, step: -1 }), 'sub');
+	const wonLine = h('span', 'state');
 	const toLine = h('span', 'state');
 	const subLn = h('span', 'state');
 	return {
-		roots: [row(label('Timeouts'), use, give, toLine), row(label('Subs'), plus, minus, subLn)],
+		roots: [row(label('Timeouts'), use, give, toLine), row(label('Subs'), plus, minus, subLn), row(label('Sets won'), wonPlus, wonMinus, wonLine)],
 		update(s) {
 			const set = s.sets[s.cur];
 			toLine.textContent = timeoutLine(s, team);
@@ -76,6 +79,8 @@ function countRows(team: Team, post: Post): Rows {
 			give.disabled = set.to[team] === 0;
 			plus.disabled = set.subs[team] >= s.rules.subsPerSet;
 			minus.disabled = set.subs[team] === 0;
+			wonLine.textContent = String(setsWon(s, team));
+			wonMinus.disabled = setsWon(s, team) === 0;
 		},
 	};
 }
