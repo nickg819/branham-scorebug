@@ -1,5 +1,5 @@
 // Builds dist/Branham Scorebug.streamDeckProfile: one folder per sport for the 15-key Stream Deck MK.2.
-// A folder's top left key is always Back, and the top right opens More. Sports whose keys are not in the manifest are left out.
+// A folder's top left key is always Back, and page 1's top right opens page 2. Sports whose keys are not in the manifest are left out.
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { strToU8, zipSync } from 'fflate';
@@ -21,70 +21,60 @@ const base = (b) => key('base', { base: b });
 const fix = (f) => key('countfix', { fix: f });
 
 const BACK = 'back';
-const MORE = 'more';
+const NEXT = 'next';
+const both = (id, settings) => [A(id, settings), H(id, settings)];
 
-// rows read left to right; the opponent is on the left and Branham on the right, as on the bug
+// team keys, given left to right, as two matching rows: the opponent, then Branham
+const teamRows = (...pairs) => [pairs.map((p) => p[0]), pairs.map((p) => p[1])];
+const game = [BACK, clock, next, show, NEXT];
+const clockRow = [BACK, clockBy(-60), clockBy(-1), clockBy(1), clockBy(60)];
+const none = [null, null];
+
+// page 1 is what changes most, page 2 the rest; the top row is the game, the rows under it the teams
 const SPORTS = {
-	basketball: {
-		main: [
-			[BACK, A('score', pts(1)), clock, H('score', pts(1)), MORE],
-			[A('foul', pts(1)), A('score', pts(2)), next, H('score', pts(2)), H('foul', pts(1))],
-			[A('timeout', { kind: '60' }), A('score', pts(3)), show, H('score', pts(3)), H('timeout', { kind: '60' })],
+	basketball: [
+		[game, ...teamRows(both('score', pts(1)), both('score', pts(2)), both('score', pts(3)), both('foul', pts(1)), both('foul', pts(-1)))],
+		[clockRow, ...teamRows(both('timeout', { kind: '60' }), both('timeout', { kind: '30' }), both('score', pts(-1)), none, [key('doublefoul'), note])],
+	],
+	soccer: [
+		[game, ...teamRows(
+			both('score', pts(1)), both('score', pts(-1)),
+			both('card', { cardKind: 'yellow' }), both('card', { cardKind: 'second' }), both('card', { cardKind: 'red' }),
+		)],
+		[clockRow, ...teamRows(both('pk', { pkResult: 'make' }), both('pk', { pkResult: 'miss' }), both('pk', { pkResult: 'undo' }), none, [key('final'), note])],
+	],
+	volleyball: [
+		[game, ...teamRows(both('score', pts(1)), both('call', { call: 'ace' }), both('call', { call: 'kill' }), both('call', { call: 'block' }), both('score', pts(-1)))],
+		[
+			[BACK, A('sub', { step: '-1' }), H('sub', { step: '-1' }), null, note],
+			...teamRows(both('timeout'), both('serve'), both('sub', { step: '1' }), both('vbcard', { vbCard: 'yellow' }), both('vbcard', { vbCard: 'red' })),
 		],
-		more: [
-			[BACK, clockBy(-1), key('doublefoul'), clockBy(1), null],
-			[A('timeout', { kind: '30' }), A('foul', pts(-1)), note, H('foul', pts(-1)), H('timeout', { kind: '30' })],
-			[A('score', pts(-1)), null, null, null, H('score', pts(-1))],
+	],
+	// pitches, then hits; runs sit in the last column
+	baseball: [
+		[
+			[BACK, pitch('looking'), next, show, NEXT],
+			[pitch('ball'), pitch('strike'), pitch('foul'), play('out'), A('score', pts(1))],
+			[play('single'), play('double'), play('triple'), play('hr'), H('score', pts(1))],
 		],
-	},
-	soccer: {
-		main: [
-			[BACK, A('card', { cardKind: 'yellow' }), clock, H('card', { cardKind: 'yellow' }), MORE],
-			[A('score', pts(1)), A('card', { cardKind: 'red' }), next, H('card', { cardKind: 'red' }), H('score', pts(1))],
-			[A('pk', { pkResult: 'make' }), A('pk', { pkResult: 'miss' }), show, H('pk', { pkResult: 'miss' }), H('pk', { pkResult: 'make' })],
+		[
+			[BACK, fix('strike-1'), fix('out-1'), play('hbp'), play('error')],
+			[base('1'), base('2'), base('3'), base('clear'), A('score', pts(-1))],
+			[A('pitcher'), H('pitcher'), key('linescore'), note, H('score', pts(-1))],
 		],
-		more: [
-			[BACK, A('card', { cardKind: 'second' }), key('final'), H('card', { cardKind: 'second' }), null],
-			[A('score', pts(-1)), clockBy(-60), note, clockBy(60), H('score', pts(-1))],
-			[A('pk', { pkResult: 'undo' }), clockBy(-1), null, clockBy(1), H('pk', { pkResult: 'undo' })],
-		],
-	},
-	volleyball: {
-		main: [
-			[BACK, A('call', { call: 'ace' }), clock, H('call', { call: 'ace' }), MORE],
-			[A('score', pts(1)), A('call', { call: 'kill' }), next, H('call', { call: 'kill' }), H('score', pts(1))],
-			[A('timeout'), A('call', { call: 'block' }), show, H('call', { call: 'block' }), H('timeout')],
-		],
-		more: [
-			[BACK, A('vbcard', { vbCard: 'yellow' }), note, H('vbcard', { vbCard: 'yellow' }), null],
-			[A('score', pts(-1)), A('vbcard', { vbCard: 'red' }), A('sub', { step: '-1' }), H('vbcard', { vbCard: 'red' }), H('score', pts(-1))],
-			[A('sub', { step: '1' }), A('serve'), H('sub', { step: '-1' }), H('serve'), H('sub', { step: '1' })],
-		],
-	},
-	baseball: {
-		main: [
-			[BACK, pitch('ball'), pitch('strike'), pitch('foul'), MORE],
-			[A('score', pts(1)), play('single'), play('double'), play('triple'), H('score', pts(1))],
-			[play('out'), pitch('looking'), show, play('hr'), next],
-		],
-		more: [
-			[BACK, fix('out-1'), base('2'), fix('strike-1'), key('linescore')],
-			[A('pitcher'), base('3'), note, base('1'), H('pitcher')],
-			[A('score', pts(-1)), play('hbp'), base('clear'), play('error'), H('score', pts(-1))],
-		],
-	},
-	football: {
-		main: [
-			[BACK, A('timeout'), clock, H('timeout'), MORE],
-			[A('fbscore', { fbScore: 'touchdown' }), key('downs', { downs: 'next' }), key('flag'), key('downs', { downs: 'first' }), H('fbscore', { fbScore: 'touchdown' })],
-			[A('fbscore', { fbScore: 'fieldGoal' }), key('try', { tryResult: 'good' }), show, key('turnover', { turnover: 'interception' }), H('fbscore', { fbScore: 'fieldGoal' })],
-		],
-		more: [
-			[BACK, clockBy(-1), key('series', { series: 'kickoff' }), clockBy(1), next],
-			[A('fbscore', { fbScore: 'safety' }), key('try', { tryResult: 'noGood' }), note, key('downbar'), H('fbscore', { fbScore: 'safety' })],
-			[A('score', pts(-1)), key('turnover', { turnover: 'fumble' }), key('twominute'), key('series', { series: 'comeback' }), H('score', pts(-1))],
-		],
-	},
+	],
+	// scores on the left, the ball in the middle, the try on the right
+	football: [
+		[game, ...teamRows(
+			both('fbscore', { fbScore: 'touchdown' }), both('fbscore', { fbScore: 'fieldGoal' }),
+			[key('downs', { downs: 'next' }), key('downs', { downs: 'first' })], [key('flag'), key('turnover', { turnover: 'interception' })],
+			[key('try', { tryResult: 'good' }), key('try', { tryResult: 'noGood' })],
+		)],
+		[[BACK, clockBy(-1), clockBy(1), key('downbar'), note], ...teamRows(
+			both('timeout'), both('fbscore', { fbScore: 'safety' }), both('score', pts(-1)),
+			[key('series', { series: 'kickoff' }), key('turnover', { turnover: 'fumble' })], [key('twominute'), key('series', { series: 'comeback' })],
+		)],
+	],
 };
 
 const action = (uuid, name, settings, plugin, states) => ({
@@ -110,23 +100,23 @@ function addPage(id, keys, icons = []) {
 	for (const i of icons) files[`${dir}/Images/${i}.png`] = readFileSync(`scripts/deck-icons/${i}.png`);
 }
 
-function gridKeys(rows, morePage) {
+function gridKeys(rows, nextPage) {
 	const out = {};
 	rows.forEach((row, y) => row.forEach((k, x) => {
-		if (k) out[`${x},${y}`] = k === BACK ? back() : k === MORE ? folder(morePage, MORE) : pluginKey(k);
+		if (k) out[`${x},${y}`] = k === BACK ? back() : k === NEXT ? folder(nextPage, NEXT) : pluginKey(k);
 	}));
 	return out;
 }
 
-const built = ({ main, more }) => [...main, ...more].flat().every((k) => k === null || typeof k === 'string' || actions.has(k.id));
+const built = (pages) => pages.flat(2).every((k) => k === null || typeof k === 'string' || actions.has(k.id));
 const sports = Object.keys(SPORTS).filter((s) => built(SPORTS[s]));
 const [home, blank] = [randomUUID(), randomUUID()];
 const homeKeys = {};
 sports.forEach((s, x) => {
-	const [main, more] = [randomUUID(), randomUUID()];
-	homeKeys[`${x},0`] = folder(main, s);
-	addPage(main, gridKeys(SPORTS[s].main, more), [MORE]);
-	addPage(more, gridKeys(SPORTS[s].more));
+	const [first, second] = [randomUUID(), randomUUID()];
+	homeKeys[`${x},0`] = folder(first, s);
+	addPage(first, gridKeys(SPORTS[s][0], second), [NEXT]);
+	addPage(second, gridKeys(SPORTS[s][1]));
 });
 addPage(home, homeKeys, sports);
 addPage(blank, null);
