@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { hasFieldGoal, isTimed, playFacts, quarterOptions, rcLine, timeoutsLine, twoMinuteState } from '../../src/web/control/football/view';
+import { foulLabel, foulOptions, hasFieldGoal, seriesButtons, situationLine, tryFacts, isTimed, playFacts, quarterOptions, rcLine, timeoutsLine, twoMinuteState } from '../../src/web/control/football/view';
 import { freshFootball } from '../../src/shared/football/periods';
 import { FB_CIF } from '../../src/shared/football/constants';
+import { canComeback } from '../../src/shared/football/periods';
 import { BRANHAM } from '../../src/shared/constants';
 import type { Ball, FootballMode, FootballState } from '../../src/shared/football/types';
 import type { TeamInfo } from '../../src/shared/types';
@@ -84,5 +85,72 @@ describe('controls the hub would refuse', () => {
 		expect(playFacts(sample({}, { phase: 'kickoff' }))).toEqual({ downs: false, open: true });
 		expect(playFacts(sample({ period: 'HT' }))).toEqual({ downs: false, open: false });
 		expect(playFacts(sample({ period: 'OT1' }))).toEqual({ downs: true, open: true });
+	});
+});
+
+const NAMES = { home: 'BRANHAM', away: 'WILLOW GLEN' };
+const SHORTS = { home: 'BRH', away: 'WG' };
+
+describe('situationLine', () => {
+	it('says who has the ball, the down and the spot', () => {
+		expect(situationLine(sample(), NAMES, SHORTS)).toBe('BRANHAM BALL \u00b7 3RD & 4 AT WG 35');
+	});
+	it('says the try and its spot', () => {
+		expect(situationLine(sample({}, { phase: 'try1', p: 97 }), NAMES, SHORTS)).toBe('BRANHAM BALL \u00b7 PAT AT WG 3');
+	});
+	it('says kickoff with no spot', () => {
+		expect(situationLine(sample({}, { phase: 'kickoff' }), NAMES, SHORTS)).toBe('BRANHAM BALL \u00b7 KICKOFF');
+	});
+	it('shows the period label in breaks', () => {
+		expect(situationLine(sample({ period: 'HT' }), NAMES, SHORTS)).toBe('HALFTIME');
+		expect(situationLine(sample({ period: 'FT' }), NAMES, SHORTS)).toBe('FINAL');
+	});
+});
+
+describe('foulOptions', () => {
+	it('lists the flag fouls and Other, with no pass interference', () => {
+		const list = foulOptions('flag');
+		expect(list).toHaveLength(10);
+		expect(list.map((f) => f.name)).not.toContain('PASS INTERFERENCE');
+		expect(list.at(-1)).toEqual({ name: '', yards: 5, effect: 'none' });
+	});
+	it('lists the football fouls with their effects', () => {
+		expect(foulOptions('football')).toContainEqual({ name: 'ROUGHING THE PASSER', yards: 15, effect: 'af' });
+		expect(foulOptions('football')).toContainEqual({ name: 'INTENTIONAL GROUNDING', yards: 5, effect: 'lod' });
+	});
+	it('labels yards and effect', () => {
+		expect(foulLabel({ name: 'HOLDING', yards: 10, effect: 'none' })).toBe('HOLDING (10 yds)');
+		expect(foulLabel({ name: 'INTENTIONAL GROUNDING', yards: 0, effect: 'lod' })).toBe('INTENTIONAL GROUNDING (no yards, loss of down)');
+		expect(foulLabel({ name: 'ROUGHING THE PASSER', yards: 15, effect: 'af' })).toBe('ROUGHING THE PASSER (15 yds, 1st down)');
+		expect(foulLabel({ name: '', yards: 5, effect: 'none' })).toBe('Other (type it)');
+	});
+});
+
+describe('seriesButtons', () => {
+	it('has no kickoff in flag and no overtime series in a quarter', () => {
+		const s = sample({}, {}, 'flag');
+		expect(seriesButtons(s)).toEqual({ kickoff: false, otSeries: false, comeback: canComeback(s) });
+	});
+	it('offers the kickoff in football quarters, not in overtime', () => {
+		expect(seriesButtons(sample()).kickoff).toBe(true);
+		expect(seriesButtons(sample({ period: 'OT1' }))).toMatchObject({ kickoff: false, otSeries: true });
+		expect(seriesButtons(sample({ period: 'HT' })).kickoff).toBe(false);
+	});
+	it('offers the comeback to a flag team that scored and still trails', () => {
+		const s = sample({ lastScorer: 'home', scores: { home: { score: 6, to: 3 }, away: { score: 14, to: 3 } } }, {}, 'flag');
+		expect(seriesButtons(s).comeback).toBe(true);
+	});
+});
+
+describe('tryFacts', () => {
+	it('is off with no try on the field', () => {
+		expect(tryFacts(sample())).toEqual({ on: false, one: false, two: false, which: null });
+	});
+	it('offers both tries, with the one named', () => {
+		expect(tryFacts(sample({}, { phase: 'try1' }))).toEqual({ on: true, one: true, two: true, which: 1 });
+	});
+	it('takes away the 1-point try when overtime requires 2', () => {
+		const s = sample({ period: 'OT3', rules: { ...FB_CIF.flag } }, { phase: 'try2' }, 'flag');
+		expect(tryFacts(s)).toEqual({ on: true, one: false, two: true, which: 2 });
 	});
 });

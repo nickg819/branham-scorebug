@@ -5,7 +5,9 @@ import { resetPanel } from '../game';
 import { notePanel } from '../note';
 import { clockForSport, forSport, type PanelSet } from '../panelset';
 import { topPanel } from '../top';
+import { ballPanel } from './ball';
 import { footballClockPanel } from './clock';
+import { flagPanel } from './flag';
 import { footballRulesPanel } from './rules';
 import { footballTeamCard } from './teamcard';
 
@@ -17,8 +19,10 @@ const HINT = 'Player is used by the next score or try, then cleared. Safety scor
 export function footballPanels(post: Post): PanelSet {
 	const clock = clockForSport(isFootball, footballClockPanel(post));
 	const hint: Panel<GameState> = { root: h('p', 'hint team-hint', HINT), update: () => undefined };
+	const teams = { away: footballTeamCard('away', post), home: footballTeamCard('home', post) };
+	const ball = ballPanel({ players: { away: teams.away.player, home: teams.home.player } }, post);
 	const panels = [
-		topPanel(post), clock, fb(footballTeamCard('away', post)), fb(footballTeamCard('home', post)), hint,
+		topPanel(post), clock, fb(ball), fb(flagPanel(post)), fb(teams.away), fb(teams.home), hint,
 		notePanel(post), fb(footballRulesPanel(post)), resetPanel(post, 'football'),
 	];
 	return { sport: 'football', panels, clock };

@@ -84,6 +84,9 @@ button.sub:hover { background: #2f3139; color: #fff; }
 .football-team .steps { margin-left: 0; }
 .football-team .big { min-width: 36px; }
 .rc-line { min-height: 2.6em; }
+.situation { font-size: 18px; font-weight: 700; letter-spacing: .5px; color: #fff; }
+.pen-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.call-in, .foul-in { flex: 1; min-width: 0; width: auto; }
 button.flagged { background: var(--bonus); color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) {
