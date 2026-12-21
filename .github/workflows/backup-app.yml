@@ -33,5 +33,22 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: node scripts/build-backup.mjs
+      # a broken app is never attached: start it and check that the bug and the game answer
+      - name: Start the app and check the scorebug answers
+        shell: bash
+        run: |
+          cd "dist/backup/Branham Scorebug Backup"
+          if [ "$RUNNER_OS" = Windows ]; then app="./Branham Scorebug Backup.exe"; else app="./Branham Scorebug Backup"; fi
+          "$app" > app.log 2>&1 &
+          pid=$!
+          ok=0
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:41530/bug > /dev/null && curl -sf http://127.0.0.1:41530/state > /dev/null; then ok=1; break; fi
+            sleep 1
+          done
+          kill $pid || true
+          cat app.log
+          rm app.log
+          [ "$ok" = 1 ]
       - run: gh release upload "$TAG" dist/backup/*.zip --clobber
         shell: bash
