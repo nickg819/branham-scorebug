@@ -118,11 +118,13 @@
 .bug.football .c-down { position: absolute; z-index: 2; left: 50%; bottom: 84px; width: 190px; height: 40px; margin-left: -95px;
   clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%); transition: bottom .36s ease-in-out .2s, opacity .18s ease; }
 .bug.football .c-down .body { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 18px;
-  background: var(--clock); color: #fff; border-top: 3px solid #fff; transition: transform .32s cubic-bezier(.2,.8,.2,1); }
+  background: var(--clock); color: #fff; border-top: 3px solid #fff; transition: transform .32s cubic-bezier(.2,.8,.2,1), border-color 0s; }
+/* once an event covers the cell its white edge goes dark, or it shows at the event's slanted corners */
+.bug.football .c-down.ev-on .body { border-top-color: var(--clock); transition-delay: 0s, .32s; }
 .bug.football.down-off .c-down .body { transform: translateY(101%); }
 .bug.football .c-down .line { justify-content: center; font-size: 25px; }
 .bug.football .c-down .spot { font-size: .76em; }
-.bug.football .c-down .ev { font-size: 24px; letter-spacing: 3px; }
+.bug.football .c-down .ev { font-size: 24px; letter-spacing: 2px; }
 .bug.football.note-up:not(.down-off) .c-down { bottom: 112px; transition-delay: 0s, 0s; }
 .bug.football.note-up.down-off .c-down { transition-delay: .32s, 0s; }
 /* a cell that opens while a message is up comes out above the note bar, not across its text */

@@ -1,3 +1,5 @@
+import { NOTE_UP_MS } from '../../../shared/constants';
+import { HERO_EVENT_MS } from '../../../shared/football/constants';
 import { timeoutsFor } from '../../../shared/football/periods';
 import type { FootballState } from '../../../shared/football/types';
 import { clockView, heroView, isCorrection } from '../../../shared/football/view';
@@ -8,7 +10,8 @@ import type { BugFactory } from '../bug';
 import { fitText } from '../fit';
 import { TEAM_ORDER } from '../sides';
 import { FOOTBALL_DESIGNS, type FootballDesignSpec } from './designs';
-import { HeroCell } from './hero';
+import { type FbScore, SCORE_TIMING, finalStrip, flashPip, popBall } from './events';
+import { HeroCell, type HeroEvent } from './hero';
 import { FOOTBALL_SKELETON, pipsHTML } from './markup';
 
 const POP: Keyframe[] = [{ transform: 'scale(0)' }, { transform: 'scale(1.3)', offset: 0.6 }, { transform: 'none' }];
@@ -20,6 +23,7 @@ export class FootballBug extends BugBase<FootballState> {
 	readonly sport = 'football';
 	private readonly d: FootballDesignSpec;
 	private readonly hero: HeroCell;
+	private leaving: Animation[] = [];
 	private clockKey = '';
 	private shown: Partial<Record<Team, number>> = {};
 	private pips: Partial<Record<Team, string>> = {};
@@ -28,7 +32,7 @@ export class FootballBug extends BugBase<FootballState> {
 		const spec = FOOTBALL_DESIGNS[design];
 		super(root, design, { spec, skeleton: FOOTBALL_SKELETON[design], cls: 'football' });
 		this.d = spec;
-		this.hero = new HeroCell(root, spec);
+		this.hero = new HeroCell(root, spec, this.timers);
 	}
 
 	// B shows short names in a box that grows to hold them
@@ -40,10 +44,16 @@ export class FootballBug extends BugBase<FootballState> {
 		if (s.sport !== 'football') return;
 		const corrected = isCorrection(this.s, s);
 		this.begin(s);
-		if (corrected) this.notes.reset();
+		if (corrected) this.dropMessages();
 		this.tick(now);
 		TEAM_ORDER.forEach((team) => this.renderTeam(s, team));
 		this.hero.render(s, this.onScreen);
+	}
+
+	// a correction: what the strip and the event layer say may no longer be true
+	private dropMessages(): void {
+		this.notes.reset();
+		this.hero.reset();
 	}
 
 	// clock cell; OT and FINAL shrink to fit it
@@ -98,14 +108,73 @@ export class FootballBug extends BugBase<FootballState> {
 		this.shine(1100);
 	}
 
+	// The exit holds its last frame while the bug is hidden. Chrome can garbage collect a finished animation nobody
+	// refers to: it stays on the page but getAnimations no longer lists it, and the bug would come back blank.
+	override exit(): void {
+		super.exit();
+		this.leaving = this.root.getAnimations({ subtree: true });
+	}
+
+	override enter(): void {
+		this.dropExit();
+		super.enter();
+	}
+
+	override show(): void {
+		this.dropExit();
+		super.show();
+	}
+
+	private dropExit(): void {
+		this.leaving.forEach((a) => a.cancel());
+		this.leaving = [];
+	}
+
 	// one-off animation for a hub event; s is the state that came with it (already rendered)
 	play(e: GameEvent, s: GameState): void {
 		if (s.sport !== 'football') return;
 		this.hold(s);
 		switch (e.type) {
+			case 'fbScore': return this.scored(e);
+			case 'hero': return this.heroEvent(e, e.ms);
+			case 'teamTimeout': return this.timeoutUsed(e.team);
+			case 'possessionPop': return popBall(this.root);
+			case 'strip': return this.notes.event(e, NOTE_UP_MS);
+			case 'final': return this.notes.event(finalStrip(s), NOTE_UP_MS);
 			case 'enter': return this.enter();
 			case 'exit': return this.exit();
 		}
+	}
+
+	// a headline score takes the bug with its callout first; a try goes straight to the score and its strip
+	private scored(e: FbScore): void {
+		if (!this.state.visible) return; // render already shows the new score
+		if (!e.word) return this.scoreLands(e, true);
+		this.wordCallout(e.team, e.word, this.state.teams[e.team].name, SCORE_TIMING, (fresh) => this.scoreLands(e, fresh));
+		this.writeScore(e.team, e.from);
+	}
+
+	// fresh is false when another message came after this score; that message stays
+	private scoreLands(e: FbScore, fresh: boolean): void {
+		this.landScore({ el: this.teamEl(e.team, '.score'), flash: this.teamEl(e.team, '.flash'), count: { from: e.from, to: e.to } });
+		if (fresh) this.notes.event(e.strip, NOTE_UP_MS);
+	}
+
+	// a score still under its callout shows at once
+	protected override clearCallout(): void {
+		super.clearCallout();
+		const s = this.s;
+		if (s) TEAM_ORDER.forEach((team) => this.writeScore(team, s.scores[team].score));
+	}
+
+	private heroEvent(e: HeroEvent, ms: number): void {
+		if (this.state.visible) this.hero.event(e, ms);
+	}
+
+	// the strip that says how many are left is an event of its own
+	private timeoutUsed(team: Team): void {
+		flashPip(this.teamEl(team, '.pips'));
+		this.heroEvent({ text: 'TIMEOUT', team }, HERO_EVENT_MS);
 	}
 }
 

@@ -1,7 +1,7 @@
 import type { FootballState } from '../../../shared/football/types';
 import { downOpen, heroView } from '../../../shared/football/view';
 import type { Team } from '../../../shared/types';
-import { anim, must } from '../anim';
+import { type Timers, anim, must } from '../anim';
 import { shrinkUntil } from '../fit';
 import type { FootballDesignSpec } from './designs';
 
@@ -19,8 +19,9 @@ export class HeroCell {
 	private readonly el: HTMLElement;
 	private s: FootballState | null = null;
 	private shown = '';
+	private temp: HeroEvent | null = null;
 
-	constructor(private readonly root: HTMLElement, private readonly spec: Pick<FootballDesignSpec, 'hero' | 'spotPrefix'>) {
+	constructor(private readonly root: HTMLElement, private readonly spec: Pick<FootballDesignSpec, 'hero' | 'spotPrefix'>, private readonly timers: Timers) {
 		this.el = must(spec.hero, root);
 	}
 
@@ -53,10 +54,23 @@ export class HeroCell {
 		shrinkUntil(line, TEXT_MIN, () => dd.offsetWidth + spot.offsetWidth + GAP <= line.clientWidth);
 	}
 
+	// a short event over the down; a flag that is still down shows again after it
+	event(e: HeroEvent, ms: number): void {
+		this.temp = e;
+		this.timers.set('hero', () => this.reset(), ms);
+		this.sync();
+	}
+
+	reset(): void {
+		this.timers.clear('hero');
+		this.temp = null;
+		this.sync();
+	}
+
 	// opens or closes the cell and its event layer; the layer keeps its last text while it slides away
 	private sync(): void {
 		if (!this.s) return;
-		const e = this.s.flag ? FLAG : null;
+		const e = this.temp ?? (this.s.flag ? FLAG : null);
 		const open = downOpen(this.s, e !== null);
 		this.root.classList.toggle('down-off', !open);
 		this.root.classList.toggle('down-hid', !this.s.downBar);
