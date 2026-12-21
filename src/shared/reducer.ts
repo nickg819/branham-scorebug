@@ -1,30 +1,31 @@
-import { NFHS, NOTE_UP_MS } from './constants';
+import { NFHS } from './constants';
+import { expireNote, hideNote as coreHideNote, replay as coreReplay, setDesign, showNote, toggleVisible } from './core';
 import { clockRemaining, freshGame, periodLabel, timeoutTotals } from './rules';
-import type { Action, BonusMode, Clock, GameEvent, GameState, Rules, Team, TeamState, TimeoutKind } from './types';
+import type { Action, BonusMode, Clock, GameEvent, BasketballState, Rules, Team, TeamState, TimeoutKind } from './types';
 
 export interface ReduceResult {
-	state: GameState;
+	state: BasketballState;
 	events: GameEvent[];
 }
 
-type Handler<K extends Action['type']> = (s: GameState, a: Extract<Action, { type: K }>, now: number) => ReduceResult;
+type Handler<K extends Action['type']> = (s: BasketballState, a: Extract<Action, { type: K }>, now: number) => ReduceResult;
 
-const done = (state: GameState, events: GameEvent[] = []): ReduceResult => ({ state, events });
+const done = (state: BasketballState, events: GameEvent[] = []): ReduceResult => ({ state, events });
 
-function patchTeam(s: GameState, team: Team, patch: Partial<TeamState>): GameState {
+function patchTeam(s: BasketballState, team: Team, patch: Partial<TeamState>): BasketballState {
 	return { ...s, scores: { ...s.scores, [team]: { ...s.scores[team], ...patch } } };
 }
 
-function patchBoth(s: GameState, fn: (t: TeamState) => Partial<TeamState>): GameState {
+function patchBoth(s: BasketballState, fn: (t: TeamState) => Partial<TeamState>): BasketballState {
 	return patchTeam(patchTeam(s, 'home', fn(s.scores.home)), 'away', fn(s.scores.away));
 }
 
 // folds elapsed time into remainingMs and stops the clock
-function stopClock(s: GameState, now: number): GameState {
+function stopClock(s: BasketballState, now: number): BasketballState {
 	return { ...s, clock: { remainingMs: clockRemaining(s.clock, now), runningSince: null } };
 }
 
-function clampTimeouts(s: GameState): GameState {
+function clampTimeouts(s: BasketballState): BasketballState {
 	const tot = timeoutTotals(s);
 	return patchBoth(s, t => ({ to60: Math.min(t.to60, tot.to60), to30: Math.min(t.to30, tot.to30) }));
 }
@@ -75,7 +76,7 @@ const clockToggle: Handler<'clockToggle'> = (s, _a, now) => {
 };
 
 // keeps a running clock running from `now` with the new remaining time
-function withRemaining(s: GameState, remainingMs: number, now: number): GameState {
+function withRemaining(s: BasketballState, remainingMs: number, now: number): BasketballState {
 	const runningSince = s.clock.runningSince === null ? null : now;
 	return { ...s, clock: { remainingMs: Math.max(0, remainingMs), runningSince } };
 }
@@ -91,23 +92,18 @@ function foulsResetAt(rules: Rules, next: number): boolean {
 const period: Handler<'period'> = (s, a) => {
 	const next = Math.max(1, s.period + a.step);
 	if (next === s.period) return done(s);
-	let n: GameState = { ...s, period: next, clock: { remainingMs: periodMs(s.rules, next), runningSince: null } };
+	let n: BasketballState = { ...s, period: next, clock: { remainingMs: periodMs(s.rules, next), runningSince: null } };
 	if (a.step > 0 && foulsResetAt(s.rules, next)) n = patchBoth(n, () => ({ fouls: 0 }));
 	if (a.step > 0 && next > s.rules.periods) n = patchBoth(n, t => ({ to60: t.to60 + s.rules.otTimeouts }));
 	n = patchBoth(n, t => (t.bonus === 'on' ? { bonus: 'auto' as BonusMode } : {}));
 	return done(clampTimeouts(n), [{ type: 'periodChanged' }]);
 };
 
-function setVisible(s: GameState, value: boolean): ReduceResult {
-	if (s.visible === value) return done(s);
-	return done({ ...s, visible: value }, [{ type: value ? 'enter' : 'exit' }]);
-}
-
-const visible: Handler<'visible'> = (s, a) => setVisible(s, a.value ?? !s.visible);
-const replay: Handler<'replay'> = s => done({ ...s, visible: true }, [{ type: 'enter' }]);
-const design: Handler<'design'> = (s, a) => done({ ...s, design: a.value });
-const note: Handler<'note'> = (s, a, now) => done({ ...s, note: { text: a.text, team: a.team, until: now + NOTE_UP_MS } });
-const hideNote: Handler<'hideNote'> = s => done({ ...s, note: { ...s.note, until: null } });
+const visible: Handler<'visible'> = (s, a) => toggleVisible(s, a.value);
+const replay: Handler<'replay'> = s => coreReplay(s);
+const design: Handler<'design'> = (s, a) => done(setDesign(s, a.value));
+const note: Handler<'note'> = (s, a, now) => done(showNote(s, a.text, a.team, now));
+const hideNote: Handler<'hideNote'> = s => done(coreHideNote(s));
 
 const setting: Handler<'setting'> = (s, a) => {
 	const value = a.key === 'foulReset' ? (a.value === 'half' ? 'half' : 'quarter') : Number(a.value);
@@ -121,9 +117,9 @@ const resetGame: Handler<'resetGame'> = s => {
 	const fresh = freshGame({ ...s.rules }, { ...s.teams }, s.design);
 	return done(fresh, fresh.visible ? [{ type: 'enter' }] : []);
 };
-const unchanged = (s: GameState): ReduceResult => done(s);
+const unchanged = (s: BasketballState): ReduceResult => done(s);
 
-function periodOverMessage(s: GameState): string {
+function periodOverMessage(s: BasketballState): string {
 	const tied = s.scores.home.score === s.scores.away.score;
 	const { periods } = s.rules;
 	if (s.period === periods && tied) return 'END OF REGULATION';
@@ -131,7 +127,7 @@ function periodOverMessage(s: GameState): string {
 	return 'END OF ' + periodLabel(s.period, periods, true);
 }
 
-function expireClock(s: GameState, now: number): ReduceResult {
+function expireClock(s: BasketballState, now: number): ReduceResult {
 	const running = s.clock.runningSince !== null;
 	if (!running || clockRemaining(s.clock, now) > 0) return done(s);
 	const stopped: Clock = { remainingMs: 0, runningSince: null };
@@ -140,9 +136,7 @@ function expireClock(s: GameState, now: number): ReduceResult {
 
 const tick: Handler<'tick'> = (s, _a, now) => {
 	const r = expireClock(s, now);
-	const expired = r.state.note.until !== null && r.state.note.until <= now;
-	if (!expired) return r;
-	return { state: { ...r.state, note: { ...r.state.note, until: null } }, events: r.events };
+	return { state: expireNote(r.state, now), events: r.events };
 };
 
 const HANDLERS: { [K in Action['type']]: Handler<K> } = {
@@ -152,8 +146,8 @@ const HANDLERS: { [K in Action['type']]: Handler<K> } = {
 	tick, loadPack: unchanged, dismissPack: unchanged,
 };
 
-export function reduce(s: GameState, a: Action, now: number): ReduceResult {
-	const handler = HANDLERS[a.type] as (s: GameState, a: Action, now: number) => ReduceResult;
+export function reduce(s: BasketballState, a: Action, now: number): ReduceResult {
+	const handler = HANDLERS[a.type] as (s: BasketballState, a: Action, now: number) => ReduceResult;
 	return handler(s, a, now);
 }
 

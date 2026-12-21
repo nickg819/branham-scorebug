@@ -59,18 +59,27 @@ export interface Note {
 	until: number | null;
 }
 
-export interface GameState {
+export type Sport = 'basketball' | 'soccer';
+
+export interface CoreState {
 	version: 1;
-	sport: 'basketball';
+	sport: Sport;
 	design: Design;
-	rules: Rules;
 	teams: Record<Team, TeamInfo>;
-	scores: Record<Team, TeamState>;
-	period: number;
 	clock: Clock;
 	visible: boolean;
 	note: Note;
 }
+
+export interface BasketballState extends CoreState {
+	sport: 'basketball';
+	rules: Rules;
+	scores: Record<Team, TeamState>;
+	period: number;
+}
+
+// widened to a union of sports later
+export type GameState = BasketballState;
 
 export type Action =
 	| { type: 'score'; team: Team; delta: number } | { type: 'setScore'; team: Team; value: number }

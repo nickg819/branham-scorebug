@@ -1,4 +1,4 @@
-import type { Clock, Design, GameState, Rules, Team, TeamInfo, TeamState } from './types';
+import type { Clock, Design, BasketballState, Rules, Team, TeamInfo, TeamState } from './types';
 
 export function other(team: Team): Team {
 	return team === 'home' ? 'away' : 'home';
@@ -32,7 +32,7 @@ function freshTeam(rules: Rules): TeamState {
 	return { score: 0, fouls: 0, to60: rules.to60, to30: rules.to30, bonus: 'auto' };
 }
 
-export function freshGame(rules: Rules, teams: Record<Team, TeamInfo>, design: Design): GameState {
+export function freshGame(rules: Rules, teams: Record<Team, TeamInfo>, design: Design): BasketballState {
 	return {
 		version: 1,
 		sport: 'basketball',
@@ -47,13 +47,13 @@ export function freshGame(rules: Rules, teams: Record<Team, TeamInfo>, design: D
 	};
 }
 
-export function inBonus(s: GameState, team: Team): boolean {
+export function inBonus(s: BasketballState, team: Team): boolean {
 	const mode = s.scores[team].bonus;
 	return mode === 'on' || (mode === 'auto' && s.scores[other(team)].fouls >= s.rules.bonusAt);
 }
 
 // timeouts a team has in all: regulation plus the extra 60s each overtime adds
-export function timeoutTotals(s: GameState): { to60: number; to30: number } {
+export function timeoutTotals(s: BasketballState): { to60: number; to30: number } {
 	const ots = Math.max(0, s.period - s.rules.periods);
 	return { to60: s.rules.to60 + ots * s.rules.otTimeouts, to30: s.rules.to30 };
 }

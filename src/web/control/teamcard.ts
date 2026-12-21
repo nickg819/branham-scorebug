@@ -1,5 +1,5 @@
 import { timeoutTotals, inBonus } from '../../shared/rules';
-import type { BonusMode, GameState, Team, TimeoutKind } from '../../shared/types';
+import type { BonusMode, BasketballState, Team, TimeoutKind } from '../../shared/types';
 import { button, card, h, label, nameBy, row, segmented, type Panel, type Post } from './dom';
 import { field } from './field';
 import { SCORE_RANGE } from '../../shared/limits';
@@ -61,7 +61,7 @@ export function teamCard(team: Team, post: Post): Panel {
 	root.classList.add('team');
 	return {
 		root,
-		update(s: GameState) {
+		update(s: BasketballState) {
 			const info = s.teams[team];
 			const t = s.scores[team];
 			swatch.style.background = info.color;

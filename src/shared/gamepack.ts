@@ -1,7 +1,7 @@
 import { BRANHAM, NEUTRAL_COLORS, NFHS } from './constants';
 import { NAME_MAX, RULE_RANGES, SHORT_MAX, type RuleNumKey } from './limits';
 import { freshGame } from './rules';
-import type { Design, GamePack, GameState, PackTeamInfo, Rules, Team } from './types';
+import type { Design, GamePack, BasketballState, PackTeamInfo, Rules, Team } from './types';
 
 export const PACK_FOLDER = 'Branham Scorebug Game';
 
@@ -105,7 +105,7 @@ function hubLogo(logo: PackTeamInfo['logo']): string | null {
 	return logo ? `/${logo}` : null;
 }
 
-export function packToGame(pack: GamePack): GameState {
+export function packToGame(pack: GamePack): BasketballState {
 	const teams = {
 		home: { ...pack.teams.home, logo: hubLogo(pack.teams.home.logo) },
 		away: { ...pack.teams.away, logo: hubLogo(pack.teams.away.logo) },

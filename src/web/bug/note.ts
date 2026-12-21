@@ -1,5 +1,5 @@
 import { NEUTRAL_COLORS } from '../../shared/constants';
-import type { GameState, Team } from '../../shared/types';
+import type { BasketballState, Team } from '../../shared/types';
 import { Timers, anim, must } from './anim';
 import type { DesignSpec } from './designs';
 import { noteSide } from './sides';
@@ -11,7 +11,7 @@ export interface NoteContent {
 
 // note bar (C), info strip (B) and event cell (C); the hub owns when the operator's note hides
 export class Notes {
-	state: GameState | null = null;
+	state: BasketballState | null = null;
 	entering = true; // no note until the bug has entered or been shown
 	private temp: NoteContent | null = null;
 	private barKey: string | null = null;

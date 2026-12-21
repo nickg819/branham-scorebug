@@ -1,7 +1,7 @@
 import { BRANHAM, NFHS } from '../../shared/constants';
 import { DEFAULT_PACK } from '../../shared/gamepack';
 import { freshGame } from '../../shared/rules';
-import type { Design, GamePack, GameState, Rules, Team, TeamInfo } from '../../shared/types';
+import type { Design, GamePack, BasketballState, Rules, Team, TeamInfo } from '../../shared/types';
 import { packTitle } from '../pack';
 
 // a cleaned logo: PNG bytes for the pack, an object URL for the page
@@ -70,7 +70,7 @@ export interface SampleScore {
 }
 
 // a mid-game look for the preview: sample score, 2nd period, clock stopped at 5:24
-export function previewState(m: SetupModel, score: SampleScore): GameState {
+export function previewState(m: SetupModel, score: SampleScore): BasketballState {
 	const teams = { home: shownInfo('home', m.teams.home), away: shownInfo('away', m.teams.away) };
 	const s = freshGame({ ...m.game.rules }, teams, m.game.design);
 	s.scores.home.score = score.home;

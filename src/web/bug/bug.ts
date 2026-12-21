@@ -1,6 +1,6 @@
 import { NOTE_UP_MS } from '../../shared/constants';
 import { inBonus, other, periodLabel, shownClock } from '../../shared/rules';
-import type { Design, GameEvent, GameState, Team, TeamInfo, TimeoutKind } from '../../shared/types';
+import type { Design, GameEvent, BasketballState, Team, TeamInfo, TimeoutKind } from '../../shared/types';
 import { BACK, Timers, all, anim, must, quiet } from './anim';
 import { DESIGNS, type DesignSpec } from './designs';
 import { buildCallout, floatPoints, playCallout } from './events';
@@ -12,13 +12,13 @@ import { TEAM_ORDER, sideOf } from './sides';
 const DOT = '\u00b7';
 const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 'S'}`;
 
-// one bug on screen, drawn from GameState; no network here (the setup page previews with it)
+// one bug on screen, drawn from BasketballState; no network here (the setup page previews with it)
 export class Bug {
 	readonly design: Design;
 	private readonly d: DesignSpec;
 	private readonly timers = new Timers();
 	private readonly notes: Notes;
-	private s: GameState | null = null;
+	private s: BasketballState | null = null;
 	private teamsKey = '';
 	private noteKey = '';
 	private logoVersion = '';
@@ -38,12 +38,12 @@ export class Bug {
 		return must(`[data-team="${team}"] ${sel}`, this.root);
 	}
 
-	private get state(): GameState {
+	private get state(): BasketballState {
 		if (!this.s) throw new Error('scorebug: bug used before render');
 		return this.s;
 	}
 
-	render(s: GameState, now: number): void {
+	render(s: BasketballState, now: number): void {
 		this.s = s;
 		this.notes.state = s;
 		this.applyTeams(s.teams);
@@ -60,7 +60,7 @@ export class Bug {
 		must('.time', this.root).textContent = shownClock(this.state.clock, now);
 	}
 
-	private renderTeam(s: GameState, team: Team): void {
+	private renderTeam(s: BasketballState, team: Team): void {
 		const t = s.scores[team];
 		if (this.shown[team] !== t.score) {
 			const score = this.teamEl(team, '.score');
@@ -160,7 +160,7 @@ export class Bug {
 	}
 
 	// one-off animation for a hub event; s is the state that came with it (already rendered)
-	play(e: GameEvent, s: GameState): void {
+	play(e: GameEvent, s: BasketballState): void {
 		this.s = s;
 		this.notes.state = s;
 		switch (e.type) {
@@ -244,7 +244,7 @@ export interface MountOptions {
 }
 
 // builds a bug for s.design inside el (a 1920x1080 stage), draws s, and shows it if s.visible
-export function mountBug(el: HTMLElement, s: GameState, opts: MountOptions): Bug {
+export function mountBug(el: HTMLElement, s: BasketballState, opts: MountOptions): Bug {
 	const root = document.createElement('div');
 	el.appendChild(root);
 	const bug = new Bug(root, s.design);

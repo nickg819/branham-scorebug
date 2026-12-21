@@ -1,5 +1,5 @@
 import { periodLabel, shownClock } from '../../shared/rules';
-import type { GameState } from '../../shared/types';
+import type { BasketballState } from '../../shared/types';
 import { button, card, h, label, nameBy, row, type Panel, type Post } from './dom';
 import { field } from './field';
 import { checkClock } from './validate';
@@ -9,7 +9,7 @@ export interface ClockPanel extends Panel {
 }
 
 export function clockPanel(post: Post): ClockPanel {
-	let state: GameState | null = null;
+	let state: BasketballState | null = null;
 	const face = h('span', 'clockface', '0:00');
 	const run = button('Start', () => post({ type: 'clockToggle' }), 'go');
 	const set = field('8:00', checkClock, (ms) => post({ type: 'clockSet', ms }), 'text');

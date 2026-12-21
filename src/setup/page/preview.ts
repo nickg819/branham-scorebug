@@ -1,5 +1,5 @@
 import { NOTE_UP_MS } from '../../shared/constants';
-import type { GameState, Team } from '../../shared/types';
+import type { BasketballState, Team } from '../../shared/types';
 import { keySpecFor, renderKeySvg, type KeyKind, type KeySettings } from '../../plugin/keys';
 import { Bug, mountBug } from '../../web/bug/bug';
 import { h } from '../../web/control/dom';
@@ -50,7 +50,7 @@ class BugPreview implements Preview {
 		this.stage.style.transform = `scale(${this.frame.clientWidth / STAGE_W})`;
 	}
 
-	private state(): GameState | null {
+	private state(): BasketballState | null {
 		if (!this.model) return null;
 		const s = previewState(this.model, this.score);
 		return this.noteUntil === null ? s : { ...s, note: { text: SAMPLE_NOTE, team: 'home', until: this.noteUntil } };
@@ -97,7 +97,7 @@ class BugPreview implements Preview {
 		this.redraw();
 	}
 
-	private renderKeys(s: GameState): void {
+	private renderKeys(s: BasketballState): void {
 		const now = Date.now();
 		this.keys.replaceChildren(...KEYS.map(([kind, set, text]) => {
 			const img = Object.assign(h('img', 's-key'), { src: renderKeySvg(keySpecFor(kind, set, s, now)), alt: text });

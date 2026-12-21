@@ -1,4 +1,4 @@
-import type { GameState, HubMessage } from '../shared/types';
+import type { BasketballState, HubMessage } from '../shared/types';
 import { must } from './bug/anim';
 import { Bug, mountBug } from './bug/bug';
 import { connect } from './client';
@@ -11,12 +11,12 @@ const CLOCK_MS = 100;
 const stage = must('#stage');
 const flow = new PageFlow();
 let bug: Bug | null = null;
-let state: GameState | null = null;
+let state: BasketballState | null = null;
 let frozenAt: number | null = null; // hub down: the clock holds its last frame
 let now: () => number = Date.now; // hub-corrected once connected
 
 // first state mounts the bug with its entrance; later ones only redraw (no entrance on reconnect)
-function onState(s: GameState): void {
+function onState(s: BasketballState): void {
 	const { first, events } = flow.state();
 	state = s;
 	frozenAt = null;

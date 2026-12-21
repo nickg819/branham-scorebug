@@ -1,5 +1,5 @@
 import { timeoutTotals } from '../../shared/rules';
-import type { Design, GameState, Team, TeamInfo } from '../../shared/types';
+import type { Design, BasketballState, Team, TeamInfo } from '../../shared/types';
 import { TEAM_ORDER, sideOf } from './sides';
 
 // TOL (timeouts left) labels the pips so viewers do not read them as fouls; grouped so C's mirrored side keeps it before the pips
@@ -35,7 +35,7 @@ const C = `<div class="c-banner tab"><span class="txt"></span></div>
 
 export const SKELETON: Record<Design, string> = { b: B, c: C };
 
-export function pipsHTML(s: GameState, team: Team): string {
+export function pipsHTML(s: BasketballState, team: Team): string {
 	const t = s.scores[team];
 	const tot = timeoutTotals(s);
 	const row = (left: number, total: number, cls: string): string =>

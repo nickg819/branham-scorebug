@@ -1,11 +1,11 @@
-import type { Action, GameState } from '../../shared/types';
+import type { Action, BasketballState } from '../../shared/types';
 
 export type Post = (a: Action) => void;
 
 // a card of controls; update redraws it from the hub's state
 export interface Panel {
 	root: HTMLElement;
-	update(s: GameState): void;
+	update(s: BasketballState): void;
 }
 
 type Child = Node | string;

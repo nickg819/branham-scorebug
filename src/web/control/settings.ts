@@ -1,4 +1,4 @@
-import type { GameState, Rules } from '../../shared/types';
+import type { BasketballState, Rules } from '../../shared/types';
 import { button, h, nameBy, type Panel, type Post } from './dom';
 import { field, type Field } from './field';
 import { RULE_RANGES, type RuleNumKey } from '../../shared/limits';
@@ -41,7 +41,7 @@ export function settingsPanel(post: Post): Panel {
 	const root = h('details', 'card', h('summary', '', 'Game rules and limits'), grid, h('div', 'row', button('Use NFHS rules', () => post({ type: 'nfhs' }))));
 	return {
 		root,
-		update(s: GameState) {
+		update(s: BasketballState) {
 			fields.forEach((f, key) => f.setValue(String(s.rules[key as keyof Rules])));
 			if (document.activeElement !== reset) reset.value = s.rules.foulReset;
 		},

@@ -1,6 +1,6 @@
 import { parseAction } from '../shared/actions';
 import { clockRemaining, fmtClock, periodLabel } from '../shared/rules';
-import type { Action, GameState, Team, TimeoutKind } from '../shared/types';
+import type { Action, BasketballState, Team, TimeoutKind } from '../shared/types';
 
 export type KeyKind = 'score' | 'foul' | 'timeout' | 'clock' | 'period' | 'visibility' | 'note' | 'doubleFoul';
 
@@ -19,10 +19,10 @@ const spec = (bg: string, top: string, main: string, bottom?: string, highlight?
 const signed = (d: number | string | undefined): string | undefined =>
 	d === undefined || Number.isNaN(Number(d)) ? undefined : Number(d) > 0 ? `+${Number(d)}` : String(Number(d));
 
-type Builder = (set: KeySettings, s: GameState, now: number) => KeySpec;
+type Builder = (set: KeySettings, s: BasketballState, now: number) => KeySpec;
 
 // team-bound keys show a placeholder until the inspector sets a team
-const forTeam = (label: string, build: (t: Team, set: KeySettings, s: GameState) => KeySpec): Builder =>
+const forTeam = (label: string, build: (t: Team, set: KeySettings, s: BasketballState) => KeySpec): Builder =>
 	(set, s) => (set.team === 'home' || set.team === 'away' ? build(set.team, set, s) : spec(NEUTRAL, label, '?'));
 
 const BUILDERS: Record<KeyKind, Builder> = {
@@ -48,7 +48,7 @@ const BUILDERS: Record<KeyKind, Builder> = {
 	doubleFoul: () => spec(NEUTRAL, 'DOUBLE', 'FOUL'),
 };
 
-export function keySpecFor(kind: KeyKind, settings: KeySettings, s: GameState, now: number): KeySpec {
+export function keySpecFor(kind: KeyKind, settings: KeySettings, s: BasketballState, now: number): KeySpec {
 	return BUILDERS[kind](settings, s, now);
 }
 

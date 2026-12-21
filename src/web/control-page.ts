@@ -1,4 +1,4 @@
-import type { Action, GameState, HubMessage } from '../shared/types';
+import type { Action, BasketballState, HubMessage } from '../shared/types';
 import { connect } from './client';
 import { clockPanel } from './control/clock';
 import { h, type Panel } from './control/dom';
@@ -26,7 +26,7 @@ const panels: Panel[] = [
 ];
 app.append(h('h1', '', 'Scorebug Control'), status, banner.root, ...panels.map((p) => p.root));
 
-let state: GameState | null = null;
+let state: BasketballState | null = null;
 let up = false;
 let now: () => number = Date.now;
 
