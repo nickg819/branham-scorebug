@@ -20,6 +20,14 @@ const nodeBundle = (input, file) => ({
 	plugins: [nodeResolve({ preferBuiltins: true, exportConditions: ["node"] }), commonjs(), ts(), emitModulePackage()],
 });
 
+// the backup app runs as a single executable, which takes one CommonJS file
+const appBundle = (input, file) => ({
+	input,
+	output: { file, format: "cjs", sourcemap: false, inlineDynamicImports: true },
+	external: [/^node:/],
+	plugins: [nodeResolve({ preferBuiltins: true, exportConditions: ["node"] }), commonjs(), ts()],
+});
+
 const browserBundle = (input, file, extra = []) => ({
 	input,
 	output: { file, format: "iife", sourcemap: false },
@@ -45,6 +53,7 @@ const siteAssets = () => ({ name: "copy-site-assets", writeBundle: () => copySit
 const entries = [
 	nodeBundle("scripts/dev-hub.ts", "dist/dev-hub.js"),
 	nodeBundle("src/plugin/plugin.ts", `${SD}/bin/plugin.js`),
+	appBundle("src/standalone/main.ts", "dist/standalone/app.cjs"),
 	browserBundle("src/web/bug-page.ts", `${SD}/static/js/bug.js`),
 	browserBundle("src/web/control-page.ts", `${SD}/static/js/control.js`),
 	browserBundle("src/setup/setup-page.ts", "site/js/setup.js", [siteAssets()]),

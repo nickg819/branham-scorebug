@@ -20,8 +20,8 @@ const IMAGES: readonly string[] = [...LOGOS, ...SPONSOR_FILES];
 export const LOGO_MAX_BYTES = 5 * 1024 * 1024;
 
 // macOS asks once for Documents access; a denial shows up here as EPERM or EACCES
-export const DOCS_DENIED = 'Stream Deck is not allowed to read your Documents folder. Open System Settings > Privacy & Security > '
-	+ 'Files and Folders, turn on Documents Folder for Stream Deck, then quit and reopen Stream Deck.';
+export const DOCS_DENIED = 'The scorebug is not allowed to read your Documents folder. Open System Settings > Privacy & Security > '
+	+ 'Files and Folders, turn on Documents Folder for Stream Deck (or Terminal, for the backup app), then quit and reopen it.';
 
 class DeniedError extends Error {}
 
