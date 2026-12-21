@@ -79,8 +79,8 @@ class Card implements TeamCard {
 		const [title, where] = HEAD[team];
 		this.root = section(title, h('p', 's-hint', where));
 		if (team === 'away') this.root.append(field('Opponent', this.picker, "Home opponents and teams you have set up before. You can change anything after."));
-		const names = h('div', 's-row s-names', field('Full name', this.name, 'Shown on the scorebug.'),
-			field('Short name', this.short, 'Up to 6 letters, for the Stream Deck keys.'));
+		const names = h('div', 's-row s-names', field('Full name', this.name, 'Shown in the wide design and in messages.'),
+			field('Short name', this.short, 'Up to 6 letters. Shown in the corner design and on the Stream Deck keys.'));
 		if (team === 'away') names.append(field('Mascot (optional)', this.mascot, 'Shown in the +3 or GOAL message when the full name is too long.'));
 		this.root.append(names, h('h3', '', 'Logo'), this.logo.root, h('h3', '', 'Colors'), this.colors.root);
 		if (team === 'away') this.reloadRemembered();
