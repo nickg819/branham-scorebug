@@ -1,14 +1,15 @@
-import { coreHandlers, freshCore, runHandlers } from '../core';
 import type { SportModule } from '../sport-module';
-import type { BaseballState } from './types';
-
-const HANDLERS = coreHandlers<BaseballState>();
+import { checkBaseballShape, parseBaseballPack } from './pack';
+import { BB_PARSERS } from './parsers';
+import { reduceBaseball } from './reducer';
+import { freshBaseball } from './rules';
 
 export const baseball: SportModule<'baseball'> = {
-	parsers: {},
-	reduce: (s, a, now) => runHandlers(HANDLERS, s, a, now),
-	parsePack: null,
-	fresh: (rules, teams, design) => ({ ...freshCore('baseball', teams, design), rules }),
-	checkShape: () => undefined,
-	restore: (s) => s,
+	parsers: BB_PARSERS,
+	reduce: reduceBaseball,
+	parsePack: parseBaseballPack,
+	fresh: freshBaseball,
+	checkShape: checkBaseballShape,
+	// the line score comes back hidden, like the note
+	restore: (s) => ({ ...s, line: { on: false, until: null } }),
 };

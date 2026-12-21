@@ -263,6 +263,101 @@
 			]
 		},
 		{
+			"Name": "Pitch",
+			"UUID": "com.branham.scorebug.pitch",
+			"Icon": "imgs/actions/pitch",
+			"Tooltip": "Baseball and softball: a pitch (ball, strike, foul or called strike 3).",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/pitch",
+					"ShowTitle": false
+				}
+			],
+			"PropertyInspectorPath": "ui/pitch.html"
+		},
+		{
+			"Name": "Baseball Play",
+			"UUID": "com.branham.scorebug.play",
+			"Icon": "imgs/actions/play",
+			"Tooltip": "Baseball and softball: a play by the batter.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/play",
+					"ShowTitle": false
+				}
+			],
+			"PropertyInspectorPath": "ui/play.html"
+		},
+		{
+			"Name": "Base",
+			"UUID": "com.branham.scorebug.base",
+			"Icon": "imgs/actions/base",
+			"Tooltip": "Baseball and softball: put a runner on a base or take one off, or clear the bases.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/base",
+					"ShowTitle": false
+				}
+			],
+			"PropertyInspectorPath": "ui/base.html"
+		},
+		{
+			"Name": "Count Fix",
+			"UUID": "com.branham.scorebug.countfix",
+			"Icon": "imgs/actions/countfix",
+			"Tooltip": "Baseball and softball: fix the balls, strikes or outs.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/countfix",
+					"ShowTitle": false
+				}
+			],
+			"PropertyInspectorPath": "ui/count-fix.html"
+		},
+		{
+			"Name": "Line Score",
+			"UUID": "com.branham.scorebug.linescore",
+			"Icon": "imgs/actions/linescore",
+			"Tooltip": "Baseball and softball: show or hide the line score.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/linescore",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Pitcher",
+			"UUID": "com.branham.scorebug.pitcher",
+			"Icon": "imgs/actions/pitcher",
+			"Tooltip": "Baseball and softball: show the pitcher and pitch count.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/pitcher",
+					"ShowTitle": false
+				}
+			],
+			"PropertyInspectorPath": "ui/team.html"
+		},
+		{
 			"Name": "Clock Adjust",
 			"UUID": "com.branham.scorebug.clockadjust",
 			"Icon": "imgs/actions/clockadjust",
