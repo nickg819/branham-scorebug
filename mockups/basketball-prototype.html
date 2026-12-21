@@ -63,7 +63,6 @@
   .pips i { height: 5px; border-radius: 1px; background: #fff; transform-origin: left; }
   .pips i.used { opacity: .22; }
   .pips i.p30 { width: 9px !important; } /* 30-second timeouts draw shorter than 60-second ones */
-  .away .pips i { background: var(--away-accent); }
   .fouls { font-size: 17px; font-weight: 700; letter-spacing: 1px; opacity: .85; white-space: nowrap; }
   .fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
   .fx .flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
@@ -123,8 +122,8 @@
   .c-row { position: relative; display: flex; align-items: flex-end; }
   .c-slot { position: relative; z-index: 1; } /* plates and logos stand in front of the note bar */
   .c-plate { position: relative; width: 490px; height: 78px; box-shadow: 0 8px 22px rgba(0,0,0,.45); }
-  .c-plate.home { transform: skewX(-14deg); background: linear-gradient(100deg, var(--home-dark), var(--home) 70%); border-bottom: 7px solid #fff; }
-  .c-plate.away { transform: skewX(14deg); background: linear-gradient(260deg, var(--away-dark), var(--away) 70%); border-bottom: 7px solid var(--away-accent); }
+  .c-plate.home { transform: skewX(-14deg); background: linear-gradient(100deg, var(--home-dark), var(--home) 70%); border-bottom: 7px solid transparent; background-origin: border-box; }
+  .c-plate.away { transform: skewX(14deg); background: linear-gradient(260deg, var(--away-dark), var(--away) 70%); border-bottom: 7px solid transparent; background-origin: border-box; }
   .c-plate > .in { position: relative; z-index: 1; display: flex; align-items: center; height: 100%; padding: 0 28px; gap: 14px; }
   .c-plate.home > .in { transform: skewX(14deg); padding-right: 52px; }
   .c-plate.away > .in { transform: skewX(-14deg); flex-direction: row-reverse; padding-left: 52px; }
@@ -150,7 +149,7 @@
      The clock block (z-index 3) stands in front of its lower edge, so the text sits in the band above the clock. */
   .c-note { position: absolute; z-index: 0; left: 10px; right: 10px; bottom: 78px; height: 50px; pointer-events: none;
     clip-path: polygon(12.5px 0, calc(100% - 12.5px) 0, 100% 100%, 0 100%); }
-  .c-note .in { position: absolute; inset: 0; background: #111318; border-top: 3px solid var(--nca, #fff); transform: translateY(101%);
+  .c-note .in { position: absolute; inset: 0; background: #111318; border-top: 3px solid transparent; transform: translateY(101%);
     transition: transform .36s ease-in-out .2s; }
   .c-note .sweep { position: absolute; inset: 0; transform-origin: left;
     background: linear-gradient(90deg, var(--ncd) 0%, var(--nc) 36%, rgba(17,19,24,0) 64%); }
@@ -171,7 +170,7 @@
   .c.note-up .c-event { bottom: 128px; }
   .c-banner { transition: clip-path .32s cubic-bezier(.2,.8,.2,1), bottom .36s ease-in-out .2s, opacity .18s ease; }
   .c.note-up .c-banner { bottom: 182px; transition-delay: 0s; }
-  .c-event .fill { height: 100%; display: flex; align-items: center; justify-content: center; background: var(--ev, #fff); box-shadow: inset 0 -4px 0 var(--ev-accent, #fff); color: #fff;
+  .c-event .fill { height: 100%; display: flex; align-items: center; justify-content: center; background: var(--ev, #fff); color: #fff;
     font-size: 26px; font-weight: 800; letter-spacing: 3px; transform: translateY(100%); transition: transform .36s ease-in-out; }
   .c-event.on .fill { transform: none; }
   .c-banner { position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); white-space: nowrap; background: #fff; color: var(--ink);
@@ -476,7 +475,7 @@ class Bug {
     this.calloutTimer = setTimeout(() => this.root.classList.remove('callout-up'), 2040); // as the wipe-off starts
     const c = document.createElement('div');
     c.className = 'callout';
-    c.innerHTML = `<div class="shape" style="background:linear-gradient(100deg, ${t.dark}, ${t.color} 60%);box-shadow:inset 0 -8px 0 ${t.accent}">
+    c.innerHTML = `<div class="shape" style="background:linear-gradient(100deg, ${t.dark}, ${t.color} 60%)">
       <span class="ring"><img class="logo" src="${t.logo}" alt=""></span><span class="big">+3</span><span>${t.name}</span></div>`;
     this.q(this.d.calloutHost).appendChild(c);
     c.style.visibility = 'visible';
@@ -540,7 +539,6 @@ class Bug {
     bar.dataset.side = c.team || 'none';
     bar.style.setProperty('--nc', c.team ? TEAMS[c.team].color : '#4a4d5a');
     bar.style.setProperty('--ncd', c.team ? TEAMS[c.team].dark : '#2a2c33');
-    bar.style.setProperty('--nca', c.team ? TEAMS[c.team].accent : '#ffffff');
     $('.txt', bar).textContent = c.text;
     this.root.classList.add('note-up');
     // Color sweeps in from the team's side and fades to black across the bar.
@@ -565,7 +563,6 @@ class Bug {
     this.showStrip(null);
     $('.txt', cell).textContent = text;
     cell.style.setProperty('--ev', TEAMS[team].color);
-    cell.style.setProperty('--ev-accent', TEAMS[team].accent);
     cell.classList.add('on');
     this.eventTimer = setTimeout(() => cell.classList.remove('on'), ms);
   }
@@ -695,7 +692,7 @@ function periodOver() {
 function teamCard(team) {
   const t = TEAMS[team];
   return `<div class="card" data-card="${team}">
-    <h2><span class="sw" style="background:${t.color};box-shadow:inset 0 -3px 0 ${t.accent}"></span>${t.name}</h2>
+    <h2><span class="sw" style="background:${t.color}"></span>${t.name}</h2>
     <div class="row"><span class="lbl">Score</span><input type="number" min="0" data-set="score">
       <button data-score="1">+1</button><button data-score="2">+2</button><button data-score="3">+3</button><button data-score="-1">−1</button></div>
     <div class="row"><span class="lbl">Fouls</span><input type="number" min="0" data-set="fouls">

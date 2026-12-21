@@ -110,7 +110,7 @@
   .bug.callout-up .b-box { box-shadow: none; }
   .callout .shape { position: absolute; inset: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: .4em;
     color: #fff; font-weight: 800; white-space: nowrap; background: linear-gradient(100deg, var(--td), var(--tc) 60%);
-    box-shadow: inset 0 -6px 0 var(--ta), 0 8px 22px rgba(0,0,0,.45); }
+    box-shadow: 0 8px 22px rgba(0,0,0,.45); }
   .callout .ring { flex: none; width: 1.7em; height: 1.7em; border-radius: 50%; border: 4px solid #fff; display: grid; place-items: center;
     background: rgba(0,0,0,.25); box-shadow: 0 2px 8px rgba(0,0,0,.35); }
   .callout .ring .logo { height: 1.3em; width: 1.3em; }
@@ -133,7 +133,7 @@
   /* Team color as a thin two-tone mark under the code: team color over its accent, so a dark color like navy still reads on the dark row */
   .b-row .name { position: relative; font-size: 32px; font-weight: 700; letter-spacing: 1.5px; line-height: 1; padding-bottom: 7px; margin-top: 7px; }
   .b-row .name::after { content: ""; position: absolute; left: 0; right: 1.5px; bottom: 0; height: 5px;
-    background: linear-gradient(var(--tc) 0 3px, var(--ta) 3px); }
+    background: transparent; }
   .b-row .cards { display: flex; gap: 4px; }
   .b-row .rc { width: 13px; height: 18px; }
   .b-row .score { position: relative; width: 66px; align-self: stretch; display: grid; place-items: center; font-size: 42px; font-weight: 800;
@@ -153,7 +153,7 @@
   .b-info { margin-top: 6px; height: 38px; display: flex; align-items: center; padding: 0 16px; background: #fff; color: var(--ink);
     font-size: 23px; font-weight: 800; letter-spacing: 1.5px; white-space: nowrap; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
   .b-info.team { background: linear-gradient(100deg, var(--sd), var(--sc) 70%); color: #fff; padding-bottom: 3px;
-    box-shadow: inset 0 -4px 0 var(--sa), 0 6px 16px rgba(0,0,0,.35); }
+    box-shadow: 0 6px 16px rgba(0,0,0,.35); }
   .b .callout { inset: 0; font-size: 40px; }
   .b .callout .shape { border-radius: 4px; justify-content: flex-start; padding-left: 24px; gap: 20px; }
   .b .callout .words { flex-direction: column; align-items: flex-start; gap: 4px; }
@@ -163,9 +163,10 @@
   .c { left: 50%; bottom: 60px; transform: translateX(-50%); }
   .c-row { position: relative; display: flex; align-items: flex-end; }
   .c-slot { position: relative; z-index: 1; } /* plates and logos stand in front of the note bar */
-  .c-plate { position: relative; width: 450px; height: 62px; box-shadow: 0 8px 22px rgba(0,0,0,.45); border-bottom: 5px solid var(--ta); }
+  .c-plate { position: relative; width: 450px; height: 62px; box-shadow: 0 8px 22px rgba(0,0,0,.45); border-bottom: 5px solid transparent; }
   .c-plate.left { transform: skewX(-14deg); background: linear-gradient(100deg, var(--td), var(--tc) 70%); }
   .c-plate.right { transform: skewX(14deg); background: linear-gradient(260deg, var(--td), var(--tc) 70%); }
+  .c-plate.left, .c-plate.right { background-origin: border-box; }
   .c-plate > .in { position: relative; z-index: 1; display: flex; align-items: center; height: 100%; padding: 0 24px; gap: 14px; }
   .c-plate.left > .in { transform: skewX(14deg); padding-right: 50px; }
   .c-plate.right > .in { transform: skewX(-14deg); flex-direction: row-reverse; padding-left: 50px; }
@@ -200,7 +201,7 @@
      The clock block (z-index 3) stands in front of its lower edge, so the text sits in the band above the clock. */
   .c-note { position: absolute; z-index: 0; left: 10px; right: 10px; bottom: 62px; height: 50px; pointer-events: none;
     clip-path: polygon(12.5px 0, calc(100% - 12.5px) 0, 100% 100%, 0 100%); }
-  .c-note .in { position: absolute; inset: 0; background: #111318; border-top: 3px solid var(--na, #fff); transform: translateY(101%);
+  .c-note .in { position: absolute; inset: 0; background: #111318; border-top: 3px solid transparent; transform: translateY(101%);
     transition: transform .36s ease-in-out .2s; }
   .c-note .sweep { position: absolute; inset: 0; transform-origin: left;
     background: linear-gradient(90deg, var(--nd) 0%, var(--nc) 36%, rgba(17,19,24,0) 64%); }
@@ -744,7 +745,7 @@ setInterval(() => { if (S.visible) allBugs('shine'); }, 25000);
 function teamCard(team) {
   const t = TEAMS[team];
   return `<div class="card" data-card="${team}">
-    <h2><span class="sw" style="background:${t.color};box-shadow:inset 0 -3px 0 ${t.accent}"></span>${t.name} (${team})</h2>
+    <h2><span class="sw" style="background:${t.color}"></span>${t.name} (${team})</h2>
     <div class="row"><span class="lbl">Score</span><span class="big" data-score></span><button class="go" data-goal>Goal +1</button><button data-ungoal>-1</button></div>
     <div class="row"><span class="lbl">Player</span><input type="text" data-player name="player-${team}" aria-label="${t.name} player" maxlength="22" placeholder="8 J. SMITH (optional)" style="flex:1;width:auto">
       <label class="chk"><input type="checkbox" data-coach name="coach-${team}">Coach</label></div>
