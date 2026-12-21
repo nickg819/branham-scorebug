@@ -44,6 +44,20 @@ p { margin: 0; }
   background-repeat: no-repeat; background-position: right 14px center; }
 .s-select:disabled { opacity: .7; }
 
+/* Broadcast card */
+.s-area { font: inherit; color: #fff; background: #16171b; border: 1px solid #4a4d5a; border-radius: 6px; padding: 8px 10px; min-height: 96px; resize: vertical; width: 100%; }
+.s-area:invalid { border-color: var(--err); }
+.s-area:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.s-text[type="time"] { color-scheme: dark; }
+.s-rules.s-top { align-items: start; }
+.s-sponsors { display: grid; gap: 10px; }
+.s-sponsors:empty { display: none; }
+.s-sponsor { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: start; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.s-sp-pic { height: 64px; border-radius: 6px; background: #fff; display: grid; place-items: center; padding: 6px; }
+.s-sp-logo { max-width: 100%; max-height: 52px; object-fit: contain; }
+.s-sp-none { font-size: 13px; color: #6b6e7b; }
+.s-sp-main { display: grid; gap: 8px; min-width: 0; }
+
 .s-btn, .seg button { font-size: 17px; font-weight: 600; padding: 6px 12px; border: 0; border-radius: 6px; background: var(--line); color: #fff; cursor: pointer; }
 .s-btn:hover, .seg button:hover { background: #4a4d5a; }
 .s-btn.s-primary { background: var(--go); }

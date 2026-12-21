@@ -1,5 +1,5 @@
 import { PLAYERS_ON_FIELD, SOCCER_NFHS } from '../constants';
-import { coreHandlers, expireNote, restarted, runHandlers } from '../core';
+import { coreHandlers, expireTimed, restarted, runHandlers } from '../core';
 import type { CoreResult, HandlerMap } from '../core';
 import { stopClock, toggleClock, withRemaining } from '../countdown';
 import { setPending, takeName } from '../pending';
@@ -121,13 +121,13 @@ const soccerSetting: Handler<'soccerSetting'> = (s, a, now) => {
 
 const nfhs: Handler<'nfhs'> = (s, _a, now) => applyRules(s, { ...SOCCER_NFHS, gameType: s.rules.gameType }, now);
 
-const resetGame: Handler<'resetGame'> = (s) => restarted(freshSoccerGame({ ...s.rules }, { ...s.teams }, s.design));
+const resetGame: Handler<'resetGame'> = (s) => restarted(s, freshSoccerGame({ ...s.rules }, { ...s.teams }, s.design));
 
 // a running clock that reaches 0 holds at 0 with no event
 const tick: Handler<'tick'> = (s, _a, now) => {
 	const expired = s.clock.runningSince !== null && clockRemaining(s.clock, now) <= 0;
 	const held = expired ? { ...s, clock: { remainingMs: 0, runningSince: null } } : s;
-	return done(expireNote(held, now));
+	return done(expireTimed(held, now));
 };
 
 const HANDLERS: HandlerMap<SoccerState> = {

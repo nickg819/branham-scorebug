@@ -1,4 +1,4 @@
-import { coreHandlers, expireNote, restarted, runHandlers } from '../core';
+import { coreHandlers, expireTimed, restarted, runHandlers } from '../core';
 import type { CoreResult, HandlerMap } from '../core';
 import { toggleClock, withRemaining } from '../countdown';
 import { setPending, takeName } from '../pending';
@@ -167,7 +167,7 @@ const clockNudge: Handler<'clockNudge'> = (s, a, now) =>
 // a countdown that reaches 0 ends its timeout, or holds the break at 0, with no event
 const tick: Handler<'tick'> = (s, _a, now) => {
 	const expired = s.clock.runningSince !== null && clockRemaining(s.clock, now) <= 0;
-	return done(expireNote(expired ? { ...s, timeout: null, clock: STOPPED } : s, now));
+	return done(expireTimed(expired ? { ...s, timeout: null, clock: STOPPED } : s, now));
 };
 
 // a new format drops sets past the limit and re-derives the phase; a countdown stays only while its timeout or break does
@@ -187,7 +187,7 @@ const hist: Handler<'hist'> = (s, a) => (s.hist === a.mode ? done(s) : done({ ..
 
 const player: Handler<'player'> = (s, a) => (s.pending[a.team] === a.player ? done(s) : done(setPending(s, a.team, a.player)));
 
-const resetGame: Handler<'resetGame'> = (s) => restarted(freshVolleyball({ ...s.rules }, { ...s.teams }, s.design));
+const resetGame: Handler<'resetGame'> = (s) => restarted(s, freshVolleyball({ ...s.rules }, { ...s.teams }, s.design));
 
 const HANDLERS: HandlerMap<VolleyballState> = {
 	...coreHandlers<VolleyballState>(),

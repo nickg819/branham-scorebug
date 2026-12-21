@@ -1,6 +1,6 @@
 import { NFHS } from './constants';
 import { addedModule, isAddedState } from './added-sports';
-import { coreHandlers, expireNote, restarted, runHandlers } from './core';
+import { coreHandlers, expireTimed, restarted, runHandlers } from './core';
 import type { CoreResult, HandlerMap } from './core';
 import { stopClock, toggleClock, withRemaining } from './countdown';
 import { clockRemaining, freshGame, periodLabel, timeoutTotals } from './rules';
@@ -93,7 +93,7 @@ const setting: Handler<'setting'> = (s, a) => {
 };
 
 const nfhs: Handler<'nfhs'> = s => done(clampTimeouts({ ...s, rules: { ...NFHS } }));
-const resetGame: Handler<'resetGame'> = s => restarted(freshGame({ ...s.rules }, { ...s.teams }, s.design));
+const resetGame: Handler<'resetGame'> = s => restarted(s, freshGame({ ...s.rules }, { ...s.teams }, s.design));
 
 function periodOverMessage(s: BasketballState): string {
 	const tied = s.scores.home.score === s.scores.away.score;
@@ -112,7 +112,7 @@ function expireClock(s: BasketballState, now: number): BasketballResult {
 
 const tick: Handler<'tick'> = (s, _a, now) => {
 	const r = expireClock(s, now);
-	return { state: expireNote(r.state, now), events: r.events };
+	return { state: expireTimed(r.state, now), events: r.events };
 };
 
 const HANDLERS: HandlerMap<BasketballState> = {

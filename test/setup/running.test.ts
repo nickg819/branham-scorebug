@@ -13,8 +13,11 @@ describe('running a game page', () => {
 	});
 	it('has one hidden section for every sport it offers', () => {
 		const offered = [...page.matchAll(/<option value="(\w+)"/g)].map((m) => m[1]);
-		const sections = [...page.matchAll(/<section class="g-group" data-sport="([\w ]+)" [^>]*hidden>/g)].flatMap((m) => m[1].split(' '));
-		expect([...sections].sort()).toEqual([...offered].sort());
+		const groups = [...page.matchAll(/<section class="g-group" data-sport="([\w ]+)" aria-labelledby="(\S+)" hidden>/g)];
+		const own = groups.filter((m) => m[2] !== 'g-broadcast').flatMap((m) => m[1].split(' '));
+		expect([...own].sort()).toEqual([...offered].sort());
+		const shared = groups.find((m) => m[2] === 'g-broadcast')?.[1].split(' ') ?? [];
+		expect([...shared].sort()).toEqual([...offered].sort()); // Broadcast graphics shows for every sport
 	});
 	it('gives both local addresses ahead of the sports', () => {
 		expect(page).toContain('href="http://127.0.0.1:41530/bug"');

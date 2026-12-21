@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { setVisible, toggleVisible, replay, setDesign, showNote, hideNote, expireNote } from '../../src/shared/core';
+import { setVisible, toggleVisible, replay, setDesign, showNote, hideNote, expireTimed } from '../../src/shared/core';
 import { freshGame } from '../../src/shared/rules';
 import { BRANHAM, NFHS, NOTE_UP_MS } from '../../src/shared/constants';
 import type { TeamInfo } from '../../src/shared/types';
@@ -40,14 +40,14 @@ describe('design and note', () => {
 	it('hideNote clears until', () => {
 		expect(hideNote(showNote(game(), 'X', 'home', 0)).note.until).toBeNull();
 	});
-	it('expireNote clears at or after until', () => {
+	it('expireTimed clears at or after until', () => {
 		const s = showNote(game(), 'X', 'home', 0);
-		expect(expireNote(s, NOTE_UP_MS).note.until).toBeNull();
+		expect(expireTimed(s, NOTE_UP_MS).note.until).toBeNull();
 	});
-	it('expireNote returns the same object when nothing expires', () => {
+	it('expireTimed returns the same object when nothing expires', () => {
 		const s = showNote(game(), 'X', 'home', 0);
-		expect(expireNote(s, NOTE_UP_MS - 1)).toBe(s);
+		expect(expireTimed(s, NOTE_UP_MS - 1)).toBe(s);
 		const hidden = hideNote(s);
-		expect(expireNote(hidden, 99999)).toBe(hidden);
+		expect(expireTimed(hidden, 99999)).toBe(hidden);
 	});
 });

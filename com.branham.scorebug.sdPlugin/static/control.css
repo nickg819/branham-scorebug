@@ -107,3 +107,4 @@ button.flagged { background: var(--bonus); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition-property: color, background-color, border-color, outline-color, opacity; scroll-behavior: auto; }
 }
+.broadcast button[aria-pressed="true"] { background: #b3261e; color: #fff; }

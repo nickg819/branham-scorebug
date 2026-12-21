@@ -1,6 +1,8 @@
 import { must } from '../web/bug/anim';
 import { h } from '../web/control/dom';
 import { loadFonts } from '../web/fonts';
+import { rememberedBroadcast } from './broadcast';
+import { broadcastCard } from './page/broadcast-card';
 import { downloadCard } from './page/download';
 import { gameCards } from './page/game-card';
 import { pngResult } from './page/image';
@@ -13,7 +15,7 @@ import { teamCard } from './page/team-card';
 const PREVIEW_MS = 100;
 const BRANHAM_LOGO = 'js/branham.png'; // copied from the plugin's default pack by the build
 
-const model = initialModel();
+const model = { ...initialModel(), broadcast: rememberedBroadcast() };
 const form = must<HTMLFormElement>('#setup');
 const side = must('#side');
 const preview = bugPreview();
@@ -58,7 +60,7 @@ for (const type of ['dragover', 'drop'] as const) {
 	});
 }
 const { game, rules } = gameCards(model.game, changed);
-form.append(game, away.root, home.root, rules);
+form.append(game, away.root, home.root, rules, broadcastCard(model.broadcast, changed));
 side.append(preview.root, h('div', 's-below', download.root, preview.keysRoot));
 
 // fonts first, so names in the preview are fitted with the real font

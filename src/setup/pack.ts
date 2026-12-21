@@ -5,6 +5,7 @@ import type { GamePack, PackTeamInfo, Team } from '../shared/types';
 export interface PackLogos {
 	home: Uint8Array | null;
 	away: Uint8Array | null;
+	sponsors?: (Uint8Array | null)[]; // in the order of pack.show.sponsors
 }
 
 const LOGO_PATH = { home: 'logos/home.png', away: 'logos/away.png' } as const;
@@ -34,5 +35,9 @@ export function buildGamePack(pack: GamePack, logos: PackLogos): Uint8Array {
 		const b = logos[t];
 		if (b) files[`${PACK_FOLDER}/${LOGO_PATH[t]}`] = [b, { level: 0 }]; // PNG is already compressed
 	}
+	(pack.show?.sponsors ?? []).forEach((sp, i) => {
+		const b = logos.sponsors?.[i];
+		if (sp.logo && b) files[`${PACK_FOLDER}/${sp.logo}`] = [b, { level: 0 }];
+	});
 	return zipSync(files);
 }

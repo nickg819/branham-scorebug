@@ -1,6 +1,7 @@
 import { parseGamePack } from '../../shared/gamepack';
 import type { GamePack } from '../../shared/types';
 import { h } from '../../web/control/dom';
+import { rememberBroadcast, sponsorLogos } from '../broadcast';
 import { buildGamePack, packFileName } from '../pack';
 import { rememberTeam } from '../remembered';
 import { blobOf, bytesToDataUrl } from './image';
@@ -70,9 +71,9 @@ class Card implements DownloadCard {
 			const check = parseGamePack(pack);
 			if (!check.ok) return this.say(note(`Please fix: ${check.errors.join('; ')}.`, 'error'));
 			const name = packFileName(pack, m.game.date, m.game.level);
-			save(buildGamePack(pack, { home: m.teams.home.logo?.bytes ?? null, away: m.teams.away.logo?.bytes ?? null }), name);
-			const kept = remember(m, pack);
-			this.say(note(`Downloaded ${name}.`), ...(kept ? [] : [note('This browser could not remember this opponent for next time. The game pack is not affected.')]));
+			save(buildGamePack(pack, { home: m.teams.home.logo?.bytes ?? null, away: m.teams.away.logo?.bytes ?? null, sponsors: sponsorLogos(m.broadcast) }), name);
+			const kept = [remember(m, pack), rememberBroadcast(m.broadcast)].every(Boolean);
+			this.say(note(`Downloaded ${name}.`), ...(kept ? [] : [note('This browser could not remember this opponent or the broadcast details for next time. The game pack is not affected.')]));
 			this.onSaved();
 		} catch {
 			this.say(note('The game pack could not be made. Reload the page and try again.', 'error'));

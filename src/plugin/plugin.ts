@@ -36,7 +36,8 @@ async function main(): Promise<void> {
 	for (const sig of ['SIGINT', 'SIGTERM'] as const) {
 		process.once(sig, () => void hub.stop().catch((err: unknown) => log('hub: stop failed', err)).finally(() => process.exit(0)));
 	}
-	const own = [keys.ScoreAction, keys.FoulAction, keys.TimeoutAction, keys.ClockAction, keys.PeriodAction, keys.VisibilityAction, keys.NoteAction, keys.DoubleFoulAction, keys.CardAction, keys.PkAction, keys.FinalAction, keys.ClockAdjustAction];
+	const own = [keys.ScoreAction, keys.FoulAction, keys.TimeoutAction, keys.ClockAction, keys.PeriodAction, keys.VisibilityAction, keys.NoteAction, keys.DoubleFoulAction, keys.CardAction, keys.PkAction, keys.FinalAction, keys.ClockAdjustAction,
+		keys.SlateAction, keys.LowerAction, keys.ClearShowAction];
 	for (const A of [...own, ...VOLLEYBALL_ACTIONS, ...BASEBALL_ACTIONS, ...FOOTBALL_ACTIONS]) {
 		streamDeck.actions.registerAction(new A());
 	}

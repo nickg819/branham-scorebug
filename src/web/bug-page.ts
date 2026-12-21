@@ -5,12 +5,14 @@ import { connect } from './client';
 import { PageFlow, reconcile } from './bug/flow';
 import { playHorn } from './bug/horn';
 import { loadFonts } from './fonts';
+import { ShowLayer } from './show/layer';
 
 const SHINE_MS = 25000;
 const CLOCK_MS = 100;
 
 const stage = must('#stage');
 const flow = new PageFlow();
+const show = new ShowLayer(stage);
 let bug: ScoreBug | null = null;
 let state: GameState | null = null;
 let frozenAt: number | null = null; // hub down: the clock holds its last frame
@@ -28,6 +30,7 @@ function onState(s: GameState): void {
 	}
 	const b = bug;
 	b.render(s, now());
+	show.render(s, now());
 	events.forEach((e) => b.play(e, s));
 	const fix = first ? null : reconcile(s.visible, b.onScreen);
 	if (fix === 'enter') b.enter();
@@ -48,7 +51,10 @@ function onStatus(up: boolean): void {
 
 function start(): void {
 	now = connect(onMessage, onStatus).now;
-	window.setInterval(() => bug?.tick(frozenAt ?? now()), CLOCK_MS);
+	window.setInterval(() => {
+		bug?.tick(frozenAt ?? now());
+		show.tick(frozenAt ?? now());
+	}, CLOCK_MS);
 	window.setInterval(() => {
 		if (state?.visible) bug?.shine();
 	}, SHINE_MS);

@@ -5,6 +5,7 @@ import type { SportModule } from '../../src/shared/sport-module';
 import type { AddedSport } from '../../src/shared/types';
 import { restoreState } from '../../src/hub/store';
 import type { SavedState } from '../../src/hub/store';
+import { freshShow } from '../../src/shared/show';
 
 const team = (name: string, short: string) => ({ name, short, color: '#112233', dark: '#001122', accent: '#ffffff', logo: null });
 const teams = { home: team('BRANHAM', 'BRA'), away: team('VISITORS', 'VIS') };
@@ -47,11 +48,18 @@ describe('restoreState keeps every field', () => {
 	it('basketball: only the clock pauses and the note hides', () => {
 		const s = saved(BASKETBALL);
 		const r = restoreState(s);
-		expect(r).toEqual({ ...s.state, clock: { remainingMs: 7000, runningSince: null }, note: { ...note, until: null } });
+		expect(r).toEqual({ ...s.state, clock: { remainingMs: 7000, runningSince: null }, note: { ...note, until: null }, show: freshShow() });
 	});
 	it('soccer mid-shootout comes back as saved', () => {
 		const s = saved(SOCCER);
-		expect(restoreState(s)).toEqual(s.state);
+		expect(restoreState(s)).toEqual({ ...s.state, show: freshShow() });
+	});
+	it('keeps the broadcast content and slate, and takes down a lower third', () => {
+		const s = saved(BASKETBALL);
+		const content = { announcer: 'PAT LEE', startAt: null, messages: ['SENIOR NIGHT'], sponsors: [] };
+		const show = { slate: 'weather', lower: { kind: 'announcer', index: 0, until: 9999 }, next: { message: 0, sponsor: 0 }, content };
+		const r = restoreState({ ...s, state: { ...s.state, show } as SavedState['state'] });
+		expect(r.show).toEqual({ ...show, lower: null });
 	});
 	it('a basketball state without scores throws', () => {
 		const s = saved(BASKETBALL);

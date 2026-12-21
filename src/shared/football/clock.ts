@@ -1,4 +1,4 @@
-import { expireNote } from '../core';
+import { expireTimed } from '../core';
 import { stopClock, toggleClock, withRemaining } from '../countdown';
 import { clockRemaining } from '../rules';
 import type { FbHandler, FbResult } from './helpers';
@@ -35,7 +35,7 @@ export const clockNudge: FbHandler<'clockNudge'> = (s, a, now) => setTime(s, clo
 // a running clock that reaches 0 holds at 0 with no event
 export const tick: FbHandler<'tick'> = (s, _a, now) => {
 	const expired = s.clock.runningSince !== null && clockRemaining(s.clock, now) <= 0;
-	return done(expireNote(expired ? { ...s, clock: { remainingMs: 0, runningSince: null } } : s, now));
+	return done(expireTimed(expired ? { ...s, clock: { remainingMs: 0, runningSince: null } } : s, now));
 };
 
 // back to a regulation period: scores, timeouts and the ball stay as they are

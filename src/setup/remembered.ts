@@ -5,7 +5,7 @@ import type { TeamInfo } from '../shared/types';
 export const REMEMBER_KEY = 'branham-setup-teams-v1';
 const MAX = 20;
 const HEX = /^#[0-9a-fA-F]{6}$/;
-const PNG_DATA = 'data:image/png;base64,';
+export const PNG_DATA = 'data:image/png;base64,';
 
 export type Store = Pick<Storage, 'getItem' | 'setItem'>;
 export interface Remembered {
@@ -15,7 +15,7 @@ export interface Remembered {
 }
 
 // localStorage can be missing or throw on access (Safari private mode, blocked storage)
-function defaultStore(): Store | null {
+export function defaultStore(): Store | null {
 	try {
 		return globalThis.localStorage ?? null;
 	} catch {

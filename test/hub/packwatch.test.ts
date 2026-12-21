@@ -196,3 +196,25 @@ describe('copyPackIn swap safety', () => {
 		expect(await readTitle(data)).toBe('Branham vs Eagles');
 	});
 });
+
+describe('sponsor logos in a pack', () => {
+	const show = { announcer: '', messages: [], sponsors: [{ name: 'Pizza', logo: 'sponsors/1.png' }] };
+
+	it('reports a named sponsor logo that is missing', async () => {
+		await writePack(tmp, packJson({ show }));
+		expect((await findPack(tmp))?.parsed).toEqual({ ok: false, errors: ['sponsors/1.png is missing'] });
+	});
+
+	it('copies it in, and a new logo changes the hash', async () => {
+		await writePack(tmp, packJson({ show }));
+		await mkdir(path.join(tmp, 'sponsors'));
+		await writeFile(path.join(tmp, 'sponsors', '1.png'), PNG);
+		const f = await findPack(tmp);
+		expect(f?.parsed.ok).toBe(true);
+		const data = path.join(tmp, 'data');
+		await copyPackIn(f!, data);
+		expect((await readFile(path.join(data, 'current', 'sponsors', '1.png'))).equals(PNG)).toBe(true);
+		await writeFile(path.join(tmp, 'sponsors', '1.png'), Buffer.concat([PNG, PNG]));
+		expect((await findPack(tmp))?.hash).not.toBe(f!.hash);
+	});
+});

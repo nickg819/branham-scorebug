@@ -3,6 +3,7 @@ import path from 'node:path';
 import { addedModule, isAddedState } from '../shared/added-sports';
 import type { BasketballState, GameState, SoccerState } from '../shared/types';
 import { clockRemaining } from '../shared/rules';
+import { restoreShow } from '../shared/show';
 
 export interface SavedState {
 	savedAt: number;
@@ -72,6 +73,7 @@ export function restoreState(saved: SavedState): GameState {
 		...state,
 		clock: { remainingMs: clockRemaining(state.clock, savedAt), runningSince: null },
 		note: { ...state.note, until: null },
+		show: restoreShow(state.show), // a state saved before 1.4 has none
 	};
 	return isAddedState(restored) ? addedModule(restored.sport).restore(restored) : restored;
 }

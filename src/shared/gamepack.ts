@@ -4,6 +4,7 @@ import { RULE_RANGES, SOCCER_RANGES } from './limits';
 import { checkChoice, checkHeader, checkNumbers, checkRulesObject, checkTeams, checkVersion, isObj } from './packcheck';
 import type { Obj } from './parse';
 import { freshGame } from './rules';
+import { checkShow, freshShow, type ShowContent } from './show';
 import { freshSoccerGame } from './soccer/rules';
 import type {
 	BasketballPack, BasketballState, GamePack, GameState, PackTeamInfo, Rules, SoccerPack, SoccerRules, SoccerState, Team, TeamInfo,
@@ -63,7 +64,8 @@ function parseBySport(raw: Obj, errors: string[]): GamePack {
 export function parseGamePack(raw: unknown): { ok: true; pack: GamePack } | { ok: false; errors: string[] } {
 	if (!isObj(raw)) return { ok: false, errors: ['game.json must be an object'] };
 	const errors: string[] = [];
-	const pack = parseBySport(raw, errors);
+	const pack: GamePack = parseBySport(raw, errors);
+	if (raw.show !== undefined) pack.show = checkShow(raw.show, errors);
 	return errors.length ? { ok: false, errors } : { ok: true, pack };
 }
 
@@ -78,10 +80,18 @@ function hubTeams(pack: GamePack): Record<Team, TeamInfo> {
 	};
 }
 
+// sponsor logos become hub URLs, like the team logos
+const hubContent = (c: ShowContent): ShowContent => ({ ...c, sponsors: c.sponsors.map((sp) => ({ ...sp, logo: sp.logo ? `/${sp.logo}` : null })) });
+
 export function packToGame(pack: BasketballPack): BasketballState;
 export function packToGame(pack: SoccerPack): SoccerState;
 export function packToGame(pack: GamePack): GameState;
 export function packToGame(pack: GamePack): GameState {
+	const game = sportGame(pack);
+	return pack.show ? { ...game, show: freshShow(hubContent(pack.show)) } : game;
+}
+
+function sportGame(pack: GamePack): GameState {
 	const teams = hubTeams(pack);
 	if (pack.sport === 'soccer') return freshSoccerGame({ ...pack.rules }, teams, pack.design);
 	if (pack.sport === 'basketball') return freshGame({ ...pack.rules }, teams, pack.design);

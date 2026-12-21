@@ -4,6 +4,7 @@ import path from 'node:path';
 import { parseAction } from '../shared/actions';
 import { DEFAULT_PACK, packToGame } from '../shared/gamepack';
 import { reduce } from '../shared/reducer';
+import { SPONSOR_FILES } from '../shared/show';
 import type { Action, GameState, HubMeta } from '../shared/types';
 import { guardRequest, isJson } from './guard';
 import { createPackFlow, currentPackState, type PackFlow } from './packflow';
@@ -154,6 +155,13 @@ async function handleLogo(o: HubOptions, res: ServerResponse, name: string): Pro
 	send(res, 404, 'not found');
 }
 
+const SPONSOR_PATHS = new Set(SPONSOR_FILES.map((f) => `/${f}`));
+
+// sponsor logos come only from the loaded pack
+async function handleSponsor(o: HubOptions, res: ServerResponse, file: string): Promise<void> {
+	if (!(await sendFile(res, path.join(o.dataDir, 'current', file)))) send(res, 404, 'not found');
+}
+
 async function handleStatic(o: HubOptions, res: ServerResponse, rel: string): Promise<void> {
 	const file = safeJoin(o.staticDir, rel);
 	if (!file || !(await sendFile(res, file))) send(res, 404, 'not found');
@@ -176,6 +184,7 @@ async function route(o: HubOptions, core: Core, port: number, req: IncomingMessa
 	if (p === '/state') return send(res, 200, JSON.stringify(core.getState()), 'application/json', true);
 	if (Object.hasOwn(PAGES, p)) return handlePage(o, res, PAGES[p]);
 	if (p === '/logos/home.png' || p === '/logos/away.png') return handleLogo(o, res, p.slice(7));
+	if (SPONSOR_PATHS.has(p)) return handleSponsor(o, res, p.slice(1));
 	if (p.startsWith('/static/')) return handleStatic(o, res, p.slice(8));
 	send(res, 404, 'not found');
 }

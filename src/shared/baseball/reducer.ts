@@ -1,4 +1,4 @@
-import { coreHandlers, expireNote, restarted, runHandlers } from '../core';
+import { coreHandlers, expireTimed, restarted, runHandlers } from '../core';
 import type { HandlerMap } from '../core';
 import { setPending } from '../pending';
 import type { Action, Team } from '../types';
@@ -93,12 +93,12 @@ const bbSetting: Handler<'bbSetting'> = (s, a) => {
 
 const nfhs: Handler<'nfhs'> = (s) => withRules(s, { ...s.rules, ...presetFor(s.rules.mode, s.rules.gameType) });
 
-const resetGame: Handler<'resetGame'> = (s) => restarted(freshBaseball({ ...s.rules }, { ...s.teams }, s.design));
+const resetGame: Handler<'resetGame'> = (s) => restarted(s, freshBaseball({ ...s.rules }, { ...s.teams }, s.design));
 
 // the line score and the note come down at their time
 const tick: Handler<'tick'> = (s, _a, now) => {
 	const expired = s.line.on && s.line.until !== null && s.line.until <= now;
-	return done(expireNote(expired ? { ...s, line: { on: false, until: null } } : s, now));
+	return done(expireTimed(expired ? { ...s, line: { on: false, until: null } } : s, now));
 };
 
 const HANDLERS: HandlerMap<BaseballState> = {

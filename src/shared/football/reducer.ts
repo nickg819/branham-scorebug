@@ -53,7 +53,7 @@ const downBar: FbHandler<'downBar'> = (s, a) => {
 
 // rules, design, teams and the down bar stay; the entrance plays again
 const resetGame: FbHandler<'resetGame'> = (s) =>
-	restarted({ ...freshFootball({ ...s.rules }, { ...s.teams }, s.design), downBar: s.downBar });
+	restarted(s, { ...freshFootball({ ...s.rules }, { ...s.teams }, s.design), downBar: s.downBar });
 
 const HANDLERS: HandlerMap<FootballState> = {
 	...coreHandlers<FootballState>(),

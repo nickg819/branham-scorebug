@@ -36,6 +36,7 @@ export function notePanel(post: Post): Panel<CoreState> {
 	const colorLbl = label('Color');
 	nameBy(d.colors.root, colorLbl);
 	const root = card('Note bar', row(d.text), row(colorLbl, d.colors.root), row(d.save, hide, status));
+	root.dataset.panel = 'note';
 	return {
 		root,
 		update(s: CoreState) {

@@ -1,5 +1,6 @@
 import type { BaseballAction, BaseballEvent, BaseballPack, BaseballState } from './baseball/types';
 import type { FootballAction, FootballEvent, FootballPack, FootballState } from './football/types';
+import type { LowerKind, ShowContent, ShowState, SlateKind } from './show';
 import type { VolleyballAction, VolleyballEvent, VolleyballPack, VolleyballState } from './volleyball/types';
 
 export type Team = 'home' | 'away';
@@ -52,7 +53,12 @@ export interface SoccerPack {
 	teams: Record<Team, PackTeamInfo>;
 }
 
-export type GamePack = BasketballPack | SoccerPack | VolleyballPack | BaseballPack | FootballPack;
+// every sport's pack may carry broadcast content; sponsor logos are paths inside the pack
+export interface PackExtras {
+	show?: ShowContent;
+}
+
+export type GamePack = (BasketballPack | SoccerPack | VolleyballPack | BaseballPack | FootballPack) & PackExtras;
 
 export interface TeamState {
 	score: number;
@@ -96,6 +102,7 @@ export interface CoreState {
 	clock: Clock;
 	visible: boolean;
 	note: Note;
+	show: ShowState;
 }
 
 export interface BasketballState extends CoreState {
@@ -162,6 +169,7 @@ export type Action =
 	| { type: 'setPeriod'; id: string } | { type: 'final' } | { type: 'player'; team: Team; player: string }
 	| { type: 'soccerSetting'; key: keyof SoccerRules; value: number | string }
 	| { type: 'teamTimeout'; team: Team } | { type: 'teamTimeoutBack'; team: Team }
+	| { type: 'slate'; kind: SlateKind } | { type: 'lower'; kind: LowerKind } | { type: 'skipMessage' } | { type: 'clearShow' }
 	| VolleyballAction | BaseballAction | FootballAction;
 
 export type GameEvent =

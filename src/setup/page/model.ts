@@ -4,6 +4,7 @@ import { DEFAULT_PACK } from '../../shared/gamepack';
 import { freshGame } from '../../shared/rules';
 import { freshSoccerGame } from '../../shared/soccer/rules';
 import type { AddedSport, Design, GamePack, GameState, Rules, SoccerRules, Sport, Team, TeamInfo } from '../../shared/types';
+import { emptyBroadcast, toShow, type BroadcastDraft } from '../broadcast';
 import { packTitle } from '../pack';
 import type { RulesOf } from './sport-setup';
 import { SETUPS, addedSetup, sportInfo, type Sample } from './sports';
@@ -36,6 +37,7 @@ export interface GameDraft {
 export interface SetupModel {
 	teams: Record<Team, TeamDraft>;
 	game: GameDraft;
+	broadcast: BroadcastDraft;
 }
 
 const PLACEHOLDER: Record<Team, { name: string; short: string }> = {
@@ -76,6 +78,7 @@ export function initialModel(): SetupModel {
 			away: { info: { ...away, name: '', short: '', logo: null }, logo: null },
 		},
 		game: { sport: 'basketball', design: DEFAULT_PACK.design, rules: { ...NFHS }, soccerRules: { ...SOCCER_NFHS }, added: freshAdded(), date: today(), level: '' },
+		broadcast: emptyBroadcast(),
 	};
 }
 
@@ -94,6 +97,11 @@ function shownInfo(team: Team, d: TeamDraft): TeamInfo {
 export const shownTeams = (m: SetupModel): Record<Team, TeamInfo> => ({ home: shownInfo('home', m.teams.home), away: shownInfo('away', m.teams.away) });
 
 export function toPack(m: SetupModel): GamePack {
+	const show = toShow(m.broadcast, m.game.date);
+	return show ? { ...sportPack(m), show } : sportPack(m);
+}
+
+function sportPack(m: SetupModel): GamePack {
 	const team = (t: Team): GamePack['teams'][Team] => ({ ...shownInfo(t, m.teams[t]), logo: null });
 	const teams = { home: team('home'), away: team('away') };
 	const { sport, design, level } = m.game;

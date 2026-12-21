@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { packToGame, parseGamePack } from '../shared/gamepack';
 import { IDLE_GAME } from '../shared/idle';
+import { quietShow } from '../shared/show';
 import type { GamePack, GameState, HubMeta, Sport } from '../shared/types';
 import { copyPackIn, findPack, type FoundPack, type SwapFs } from './packwatch';
 
@@ -33,7 +34,8 @@ export function packGame(pack: GamePack, hash: string | null): GameState {
 	const g = packToGame(pack);
 	const tag = (logo: string | null): string | null => (logo && hash ? `${logo}?p=${hash.slice(0, 8)}` : logo);
 	const teams = { home: { ...g.teams.home, logo: tag(g.teams.home.logo) }, away: { ...g.teams.away, logo: tag(g.teams.away.logo) } };
-	return { ...g, teams };
+	const sponsors = g.show.content.sponsors.map((sp) => ({ ...sp, logo: tag(sp.logo) }));
+	return { ...g, teams, show: { ...g.show, content: { ...g.show.content, sponsors } } };
 }
 
 async function loadedHash(dataDir: string): Promise<string | null> {
@@ -109,7 +111,7 @@ async function startSport(d: FlowDeps, st: FlowState, sport: Sport): Promise<voi
 	const last = await currentPackState(d.dataDir);
 	const now = d.current();
 	const game = last?.sport === sport ? last : IDLE_GAME[sport](now.teams);
-	d.replaceState({ ...game, design: now.design, visible: now.visible });
+	d.replaceState({ ...game, design: now.design, visible: now.visible, show: quietShow(now.show) }); // the broadcast content stays with a sport switch
 }
 
 function dismiss(d: FlowDeps, st: FlowState): void {

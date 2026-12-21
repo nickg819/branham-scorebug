@@ -39,3 +39,12 @@ export class FinalAction extends KeyBase { protected readonly kind = 'final'; }
 
 @action({ UUID: `${ID}.clockadjust` })
 export class ClockAdjustAction extends KeyBase { protected readonly kind = 'clockAdjust'; }
+
+@action({ UUID: `${ID}.slate` })
+export class SlateAction extends KeyBase { protected readonly kind = 'slate'; }
+
+@action({ UUID: `${ID}.lower` })
+export class LowerAction extends KeyBase { protected readonly kind = 'lower'; }
+
+@action({ UUID: `${ID}.clearshow` })
+export class ClearShowAction extends KeyBase { protected readonly kind = 'clearShow'; }

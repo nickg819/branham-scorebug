@@ -93,3 +93,21 @@ export function dataUrlToBytes(url: string): Uint8Array {
 	const bin = atob(url.slice(url.indexOf(',') + 1));
 	return Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
 }
+
+const SPONSOR_SIDE = 480;
+
+// a sponsor's logo as picked, scaled to fit SPONSOR_SIDE; no background is removed, since it sits on white
+export async function sponsorPng(file: File): Promise<Uint8Array> {
+	const { img, originalUrl } = await decodeFile(file);
+	URL.revokeObjectURL(originalUrl);
+	const k = Math.min(1, SPONSOR_SIDE / Math.max(img.width, img.height));
+	const full = canvas(img.width, img.height);
+	full.g.putImageData(new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), 0, 0);
+	const small = canvas(Math.max(1, Math.round(img.width * k)), Math.max(1, Math.round(img.height * k)));
+	small.g.drawImage(full.c, 0, 0, small.c.width, small.c.height);
+	const res = await toPng(rgba(small.g, small.c.width, small.c.height));
+	URL.revokeObjectURL(res.url);
+	return res.bytes;
+}
+
+const rgba = (g: CanvasRenderingContext2D, w: number, h: number): RGBAImage => ({ width: w, height: h, data: g.getImageData(0, 0, w, h).data });

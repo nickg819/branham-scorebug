@@ -2,6 +2,7 @@ import { ADDED } from './added-sports';
 import { CLOCK_MAX_MS, NOTE_MAX, PLAYER_MAX, RULE_RANGES, SCORE_RANGE, SOCCER_RANGES } from './limits';
 import { int, name, oneOf, simple, withTeam } from './parse';
 import type { Obj, Parser } from './parse';
+import { LOWERS, SLATES, type LowerKind, type SlateKind } from './show';
 import type { Action, BonusMode, CardKind, Design, Kick, Rules, SoccerRules, Sport, Team, TimeoutKind } from './types';
 
 const KINDS: readonly string[] = ['60', '30'];
@@ -71,6 +72,9 @@ export const PARSERS: Record<string, Parser> = {
 	final: simple('final'),
 	teamTimeout: (o) => withTeam(o, (t) => ({ type: 'teamTimeout', team: t })),
 	teamTimeoutBack: (o) => withTeam(o, (t) => ({ type: 'teamTimeoutBack', team: t })),
+	slate: (o) => (oneOf(o.kind, SLATES) ? { type: 'slate', kind: o.kind as SlateKind } : null),
+	lower: (o) => (oneOf(o.kind, LOWERS) ? { type: 'lower', kind: o.kind as LowerKind } : null),
+	skipMessage: simple('skipMessage'), clearShow: simple('clearShow'),
 	doubleFoul: simple('doubleFoul'), resetFouls: simple('resetFouls'), clockToggle: simple('clockToggle'), replay: simple('replay'),
 	hideNote: simple('hideNote'), horn: simple('horn'), nfhs: simple('nfhs'), resetGame: simple('resetGame'), loadPack: simple('loadPack'), dismissPack: simple('dismissPack'),
 	startSport: (o) => (oneOf(o.sport, SPORTS) ? { type: 'startSport', sport: o.sport as Sport } : null),

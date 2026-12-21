@@ -1,19 +1,20 @@
 import type { CardKind, GameState, Kick, Sport, Team, TimeoutKind } from '../shared/types';
 import type { BaseballKind, BaseballSettings } from './baseball-keys';
 import type { FootballKind, FootballSettings } from './football-keys';
+import type { ShowKind, ShowSettings } from './show-keys';
 import type { VolleyballKind, VolleyballSettings } from './volleyball-keys';
 
 export type KeyKind =
 	| 'score' | 'foul' | 'timeout' | 'clock' | 'period' | 'visibility' | 'note' | 'doubleFoul'
 	| 'card' | 'pk' | 'final' | 'clockAdjust' | 'horn'
-	| VolleyballKind | BaseballKind | FootballKind;
+	| VolleyballKind | BaseballKind | FootballKind | ShowKind;
 
 // type aliases, not interfaces: the SDK needs an index signature
 export type KeySettings = {
 	team?: Team; delta?: number | string; kind?: TimeoutKind; text?: string; noteTeam?: Team | 'none';
 	sport?: Sport; // the sport a layout key belongs to; a key without one follows the loaded game
 	cardKind?: CardKind; pkResult?: Kick | 'undo'; seconds?: number | string;
-} & VolleyballSettings & BaseballSettings & FootballSettings;
+} & VolleyballSettings & BaseballSettings & FootballSettings & ShowSettings;
 
 // main is what a press does, in the largest text; bottom is the value it changes
 export interface KeySpec { bg: string; fg: string; top: string; main: string; bottom?: string; highlight?: string }

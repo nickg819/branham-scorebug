@@ -9,6 +9,7 @@ import { FOOTBALL_KEYS } from './football-keys';
 import {
 	adjustLabel, amount, dimmed, forTeam, inertFace, loadFace, NEUTRAL, signed, spec, type KeyKind, type KeySettings, type KeySpec, type SportKeys,
 } from './keyspec';
+import { SHOW_FACES, showAction } from './show-keys';
 import { SOCCER_KEYS } from './soccer-keys';
 import { VOLLEYBALL_KEYS } from './volleyball-keys';
 
@@ -95,6 +96,7 @@ const SHARED_FACES: Partial<Record<KeyKind, (set: KeySettings, s: GameState) => 
 	visibility: (_set, s) => visibility(s),
 	note: noteFace,
 	horn: () => spec(NEUTRAL, 'SOUND', 'HORN'),
+	...SHOW_FACES,
 };
 
 // a Next Period key set to go back a period
@@ -161,6 +163,7 @@ function shared(kind: KeyKind, set: KeySettings, s?: GameState): unknown {
 		case 'visibility': return { type: 'visible' };
 		case 'note': return noteAction(set, s);
 		case 'horn': return { type: 'horn' };
+		case 'slate': case 'lower': case 'clearShow': return showAction(kind, set);
 		case 'clockAdjust': return set.seconds === undefined || set.seconds === '' ? null : { type: 'clockNudge', ms: Number(set.seconds) * 1000 };
 		default: return undefined;
 	}

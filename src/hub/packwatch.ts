@@ -3,6 +3,7 @@ import { copyFile, lstat, mkdir, readFile, readdir, rename, rm, stat, writeFile 
 import type { Dirent } from 'node:fs';
 import path from 'node:path';
 import { parseGamePack } from '../shared/gamepack';
+import { SPONSOR_FILES } from '../shared/show';
 
 export interface FoundPack {
 	dir: string;
@@ -14,6 +15,8 @@ export type ListDir = (dir: string) => Promise<Dirent[]>;
 
 const GAME = 'game.json';
 const LOGOS = ['logos/home.png', 'logos/away.png'] as const;
+// every picture a pack may hold, in a fixed order so the hash is stable
+const IMAGES: readonly string[] = [...LOGOS, ...SPONSOR_FILES];
 export const LOGO_MAX_BYTES = 5 * 1024 * 1024;
 
 // macOS asks once for Documents access; a denial shows up here as EPERM or EACCES
@@ -74,8 +77,9 @@ function parseJson(buf: Buffer): ReturnType<typeof parseGamePack> {
 
 function missingLogos(parsed: ReturnType<typeof parseGamePack>, have: Set<string>): string[] {
 	if (!parsed.ok) return [];
-	const named = [parsed.pack.teams.home.logo, parsed.pack.teams.away.logo];
-	return LOGOS.filter((l) => named.includes(l) && !have.has(l)).map((l) => `${l} is missing`);
+	const { teams, show } = parsed.pack;
+	const named: (string | null)[] = [teams.home.logo, teams.away.logo, ...(show?.sponsors ?? []).map((sp) => sp.logo)];
+	return IMAGES.filter((l) => named.includes(l) && !have.has(l)).map((l) => `${l} is missing`);
 }
 
 // list is a test seam for the directory read
@@ -96,7 +100,7 @@ async function readPack(packDir: string, list: ListDir): Promise<FoundPack | nul
 	const hash = createHash('sha1').update(json);
 	const have = new Set<string>(); // present, readable or not
 	const bad: string[] = [];
-	for (const l of LOGOS) {
+	for (const l of IMAGES) {
 		const r = await readLogo(dir, l);
 		if (r) have.add(l);
 		if (r && 'error' in r) bad.push(r.error);
@@ -125,8 +129,9 @@ export async function restoreCurrent(dataDir: string, fs: SwapFs = realFs): Prom
 
 async function stageCopy(found: FoundPack, tmp: string): Promise<void> {
 	await mkdir(path.join(tmp, 'logos'), { recursive: true });
+	await mkdir(path.join(tmp, 'sponsors'), { recursive: true });
 	await copyFile(path.join(found.dir, GAME), path.join(tmp, GAME));
-	for (const l of LOGOS) {
+	for (const l of IMAGES) {
 		await copyFile(path.join(found.dir, l), path.join(tmp, l)).catch((err: NodeJS.ErrnoException) => {
 			if (err.code !== 'ENOENT') throw err;
 		});

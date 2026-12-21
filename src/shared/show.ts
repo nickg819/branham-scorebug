@@ -1,0 +1,146 @@
+import { isObj } from './packcheck';
+import type { Obj } from './parse';
+import type { Sport } from './types';
+
+// broadcast graphics shown over the game in every sport: full-screen slates and lower thirds
+export const SLATES = ['starting', 'halftime', 'final', 'technical', 'weather'] as const;
+export const LOWERS = ['announcer', 'message', 'sponsor'] as const;
+export type SlateKind = typeof SLATES[number];
+export type LowerKind = typeof LOWERS[number];
+
+export const ANNOUNCER_MAX = 40;
+export const MESSAGE_MAX = 60;
+export const MESSAGES_MAX = 12;
+export const SPONSOR_MAX = 30;
+export const SPONSORS_MAX = 6;
+export const LOWER_HOLD_MS = 8000;
+
+export type SponsorFile = `sponsors/${number}.png`;
+export const sponsorFile = (i: number): SponsorFile => `sponsors/${i + 1}.png`;
+export const SPONSOR_FILES: readonly SponsorFile[] = Array.from({ length: SPONSORS_MAX }, (_, i) => sponsorFile(i));
+
+// logo is a path inside the pack in a pack, a hub URL in the game state
+export interface Sponsor {
+	name: string;
+	logo: string | null;
+}
+
+// startAt is when coverage begins, in ms since 1970, or null for no countdown
+export interface ShowContent {
+	announcer: string;
+	startAt: number | null;
+	messages: string[];
+	sponsors: Sponsor[];
+}
+
+export interface LowerThird {
+	kind: LowerKind;
+	index: number;
+	until: number;
+}
+
+// next holds the message and sponsor the next press shows
+export interface ShowState {
+	slate: SlateKind | null;
+	lower: LowerThird | null;
+	next: { message: number; sponsor: number };
+	content: ShowContent;
+}
+
+export const EMPTY_CONTENT: ShowContent = { announcer: '', startAt: null, messages: [], sponsors: [] };
+
+export const freshShow = (content: ShowContent = EMPTY_CONTENT): ShowState =>
+	({ slate: null, lower: null, next: { message: 0, sponsor: 0 }, content });
+
+const BREAK_TITLE: Partial<Record<Sport, string>> = { volleyball: 'BETWEEN SETS', baseball: 'BREAK' };
+
+export function slateTitle(kind: SlateKind, sport: Sport): string {
+	switch (kind) {
+		case 'starting': return 'STARTING SOON';
+		case 'halftime': return BREAK_TITLE[sport] ?? 'HALFTIME';
+		case 'final': return 'FINAL';
+		case 'technical': return 'TECHNICAL DIFFICULTIES';
+		case 'weather': return 'WEATHER DELAY';
+	}
+}
+
+// how many items a lower third kind can show
+export function itemCount(c: ShowContent, kind: LowerKind): number {
+	if (kind === 'announcer') return c.announcer ? 1 : 0;
+	return kind === 'message' ? c.messages.length : c.sponsors.length;
+}
+
+const wrap = (i: number, n: number): number => (n === 0 ? 0 : ((i % n) + n) % n);
+
+// the same slate again takes it down
+export const toggleSlate = (s: ShowState, kind: SlateKind): ShowState => ({ ...s, slate: s.slate === kind ? null : kind });
+
+// the announcer toggles; a message or sponsor shows the next one in the list, and the one after is next
+export function showLower(s: ShowState, kind: LowerKind, now: number): ShowState {
+	if (itemCount(s.content, kind) === 0) return s;
+	if (kind === 'announcer') return { ...s, lower: s.lower?.kind === 'announcer' ? null : { kind, index: 0, until: now + LOWER_HOLD_MS } };
+	const n = itemCount(s.content, kind);
+	const index = wrap(s.next[kind], n);
+	return { ...s, lower: { kind, index, until: now + LOWER_HOLD_MS }, next: { ...s.next, [kind]: wrap(index + 1, n) } };
+}
+
+export function skipMessage(s: ShowState): ShowState {
+	const n = s.content.messages.length;
+	return n < 2 ? s : { ...s, next: { ...s.next, message: wrap(s.next.message + 1, n) } };
+}
+
+export const clearShow = (s: ShowState): ShowState => (s.slate === null && s.lower === null ? s : { ...s, slate: null, lower: null });
+
+// returns the same object when nothing expires
+export const expireShow = (s: ShowState, now: number): ShowState => (s.lower && s.lower.until <= now ? { ...s, lower: null } : s);
+
+// a reset or a restored game keeps the content and the place in each list, with nothing on screen
+export const quietShow = (s: ShowState): ShowState => ({ ...s, slate: null, lower: null });
+
+export const restoreShow = (s: ShowState | undefined): ShowState => (s ? { ...s, lower: null } : freshShow());
+
+function checkLine(v: unknown, path: string, max: number, errors: string[]): string {
+	if (v === undefined || v === null) return '';
+	const t = typeof v === 'string' ? v.trim() : null;
+	if (t === null) errors.push(`${path} must be text`);
+	else if (t.length > max) errors.push(`${path} is ${max} characters at most`);
+	return t && t.length <= max ? t : '';
+}
+
+function checkList<T>(v: unknown, path: string, max: number, errors: string[], item: (x: unknown, p: string, i: number) => T): T[] {
+	if (v === undefined) return [];
+	if (!Array.isArray(v)) { errors.push(`${path} must be a list`); return []; }
+	if (v.length > max) errors.push(`${path} has ${max} at most`);
+	return v.slice(0, max).map((x, i) => item(x, `${path}[${i}]`, i));
+}
+
+function checkSponsor(raw: unknown, path: string, index: number, errors: string[]): Sponsor {
+	const o: Obj = isObj(raw) ? raw : {};
+	if (!isObj(raw)) errors.push(`${path} must be an object`);
+	const name = checkLine(o.name, `${path}.name`, SPONSOR_MAX, errors);
+	const ok = o.logo == null || o.logo === sponsorFile(index);
+	if (!ok) errors.push(`${path}.logo must be ${sponsorFile(index)} or null`);
+	const logo = ok && o.logo ? sponsorFile(index) : null;
+	if (!name && !logo) errors.push(`${path} needs a name or a logo`);
+	return { name, logo };
+}
+
+function checkStart(v: unknown, errors: string[]): number | null {
+	if (v === undefined || v === null) return null;
+	if (typeof v === 'number' && Number.isInteger(v) && v > 0) return v;
+	errors.push('show.startAt must be a time or null');
+	return null;
+}
+
+// the optional show part of a game pack; a pack without one has no broadcast content
+export function checkShow(raw: unknown, errors: string[]): ShowContent {
+	if (!isObj(raw)) { errors.push('show must be an object'); return { ...EMPTY_CONTENT }; }
+	return {
+		announcer: checkLine(raw.announcer, 'show.announcer', ANNOUNCER_MAX, errors),
+		startAt: checkStart(raw.startAt, errors),
+		messages: checkList(raw.messages, 'show.messages', MESSAGES_MAX, errors, (x, p) => checkLine(x, p, MESSAGE_MAX, errors)).filter(Boolean),
+		sponsors: checkList(raw.sponsors, 'show.sponsors', SPONSORS_MAX, errors, (x, p, i) => checkSponsor(x, p, i, errors)),
+	};
+}
+
+export const hasContent = (c: ShowContent): boolean => Boolean(c.announcer || c.startAt || c.messages.length || c.sponsors.length);

@@ -39,8 +39,8 @@ describe('site navigation', () => {
 });
 
 describe('setup form order', () => {
-	it('leads with the game, then the teams, then the rules', () => {
-		expect(readFileSync('src/setup/setup-page.ts', 'utf8')).toContain('form.append(game, away.root, home.root, rules)');
+	it('leads with the game, then the teams, then the rules, then the optional broadcast details', () => {
+		expect(readFileSync('src/setup/setup-page.ts', 'utf8')).toContain('form.append(game, away.root, home.root, rules, broadcastCard(');
 	});
 	it('names the designs by size and place', () => {
 		expect(DESIGN_NAMES).toEqual({ c: 'Large, Bottom 1/3', b: 'Small, Upper Left' });

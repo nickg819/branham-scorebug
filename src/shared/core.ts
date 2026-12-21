@@ -1,4 +1,5 @@
 import { NOTE_UP_MS } from './constants';
+import { clearShow, expireShow, freshShow, quietShow, showLower, skipMessage, toggleSlate } from './show';
 import type { Action, CoreState, Design, GameEvent, Sport, Team, TeamInfo } from './types';
 
 export interface CoreResult<S extends CoreState> {
@@ -23,11 +24,14 @@ export const showNote = <S extends CoreState>(s: S, text: string, team: Team | '
 
 export const hideNote = <S extends CoreState>(s: S): S => ({ ...s, note: { ...s.note, until: null } });
 
-// returns the same object when nothing expires
-export function expireNote<S extends CoreState>(s: S, now: number): S {
-	if (s.note.until === null || s.note.until > now) return s;
-	return hideNote(s);
+// the note and the lower third time out; returns the same object when nothing expires
+export function expireTimed<S extends CoreState>(s: S, now: number): S {
+	const noted = s.note.until === null || s.note.until > now ? s : hideNote(s);
+	const show = expireShow(noted.show, now);
+	return show === noted.show ? noted : { ...noted, show };
 }
+
+const withShow = <S extends CoreState>(s: S, show: S['show']): CoreResult<S> => ({ state: show === s.show ? s : { ...s, show }, events: [] });
 
 export type HandlerMap<S extends CoreState> = {
 	[K in Action['type']]?: (s: S, a: Extract<Action, { type: K }>, now: number) => CoreResult<S>;
@@ -51,6 +55,10 @@ export function coreHandlers<S extends CoreState>(): HandlerMap<S> {
 		note: (s, a, now) => done(showNote(s, a.text, a.team, now)),
 		hideNote: (s) => done(hideNote(s)),
 		horn: (s) => ({ state: s, events: [{ type: 'horn' }] }),
+		slate: (s, a) => withShow(s, toggleSlate(s.show, a.kind)),
+		lower: (s, a, now) => withShow(s, showLower(s.show, a.kind, now)),
+		skipMessage: (s) => withShow(s, skipMessage(s.show)),
+		clearShow: (s) => withShow(s, clearShow(s.show)),
 	};
 }
 
@@ -64,8 +72,10 @@ export function freshCore<K extends Sport>(sport: K, teams: Record<Team, TeamInf
 		clock: { remainingMs: 0, runningSince: null },
 		visible: true,
 		note: { text: '', team: 'none', until: null },
+		show: freshShow(),
 	};
 }
 
-// a reset replays the entrance when the bug is visible
-export const restarted = <S extends CoreState>(fresh: S): CoreResult<S> => ({ state: fresh, events: fresh.visible ? [{ type: 'enter' }] : [] });
+// a reset replays the entrance when the bug is visible, and keeps the broadcast content with nothing on screen
+export const restarted = <S extends CoreState>(prev: CoreState, fresh: S): CoreResult<S> =>
+	({ state: { ...fresh, show: quietShow(prev.show) }, events: fresh.visible ? [{ type: 'enter' }] : [] });

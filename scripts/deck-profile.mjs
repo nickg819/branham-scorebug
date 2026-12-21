@@ -1,4 +1,5 @@
-// Builds Branham-Scorebug.streamDeckProfile, in dist/ and for download in site/js/: one folder per sport for the 15-key Stream Deck MK.2.
+// Builds Branham-Scorebug.streamDeckProfile, in dist/ and for download in site/js/: one folder per sport for the 15-key Stream Deck MK.2,
+// and a Broadcast folder for the graphics that work in every sport.
 // A folder's top left key is always Back, and the arrow at the top right opens the next page. Sports whose keys are not in the manifest are left out.
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -101,6 +102,15 @@ const SPORTS = {
 	],
 };
 
+// graphics over the game, the same in every sport: cards on the top and bottom rows, lower thirds in the middle
+const card = (slate) => key('slate', { slate });
+const lower = (what) => key('lower', { lower: what });
+const BROADCAST = [
+	[BACK, card('starting'), card('halftime'), card('final'), key('clearshow')],
+	[lower('announcer'), lower('message'), lower('skip'), lower('sponsor'), show],
+	[card('technical'), card('weather'), null, null, null],
+];
+
 const action = (uuid, name, settings, plugin, states) => ({
 	ActionID: randomUUID(), LinkedTitle: true, Name: name, Plugin: plugin, Resources: null, Settings: settings, State: 0, States: states, UUID: uuid,
 });
@@ -145,7 +155,14 @@ sports.forEach((s, x) => {
 		addPage(ids[i], gridKeys(rows, ids[i + 1], arrow, s), ids[i + 1] ? [arrow] : []);
 	});
 });
-addPage(home, homeKeys, sports);
+const icons = [...sports];
+if (built([BROADCAST])) {
+	const page = randomUUID();
+	homeKeys['0,1'] = folder(page, 'broadcast');
+	addPage(page, gridKeys(BROADCAST, null, null, undefined));
+	icons.push('broadcast');
+}
+addPage(home, homeKeys, icons);
 addPage(blank, null);
 files[`${root}/manifest.json`] = strToU8(JSON.stringify({
 	Device: { Model: '20GBA9901', UUID: '' }, Name: 'Branham Scorebug', Pages: { Current: home, Default: blank, Pages: [home] }, Version: '3.0',
@@ -159,4 +176,4 @@ for (const dir of ['dist', 'site/js']) {
 	mkdirSync(dir, { recursive: true });
 	writeFileSync(`${dir}/Branham-Scorebug.streamDeckProfile`, zip);
 }
-console.log(`deck profile: ${sports.join(', ')}`);
+console.log(`deck profile: ${icons.join(', ')}`);
