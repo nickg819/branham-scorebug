@@ -81,7 +81,8 @@ const lineScore: Handler<'lineScore'> = (s, a) => {
 
 // mode or game type loads that combination's preset
 function withRules(s: BaseballState, rules: BaseballRules): BbResult {
-	return Object.keys(rules).every((k) => rules[k as keyof BaseballRules] === s.rules[k as keyof BaseballRules]) ? done(s) : done({ ...s, rules });
+	const same = Object.keys(rules).every((k) => rules[k as keyof BaseballRules] === s.rules[k as keyof BaseballRules]);
+	return same ? done(s) : done({ ...s, rules });
 }
 
 const bbSetting: Handler<'bbSetting'> = (s, a) => {

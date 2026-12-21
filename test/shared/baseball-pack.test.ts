@@ -95,6 +95,15 @@ describe('baseball persistence', () => {
 			['state.json has no home line', (s) => { delete (s.scores as { home: Loose }).home.line; }],
 			['state.json has no away pitcher', (s) => { delete (s.scores as { away: Loose }).away.pitcher; }],
 			['state.json has no home pending name', (s) => { (s.pending as Loose).home = 3; }],
+			['state.json has no rules', (s) => { delete s.rules; }],
+			['state.json has no half', (s) => { s.half = 'middle'; }],
+			['state.json has no phase', (s) => { delete s.phase; }],
+			['state.json has no balls', (s) => { s.balls = '2'; }],
+			['state.json has no strikes', (s) => { delete s.strikes; }],
+			['state.json has no outs', (s) => { s.outs = null; }],
+			['state.json has no home hits', (s) => { (s.scores as { home: Loose }).home.hits = 'x'; }],
+			['state.json has no away errors', (s) => { delete (s.scores as { away: Loose }).away.errors; }],
+			['state.json has no home pitches', (s) => { ((s.scores as { home: { pitcher: Loose } }).home.pitcher).pitches = 'x'; }],
 		];
 		for (const [msg, damage] of cases) {
 			const st = saved(midGame());

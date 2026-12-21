@@ -26,26 +26,36 @@ export function parseBaseballPack(raw: Obj, errors: string[]): BaseballPack {
 }
 
 const isObj = (v: unknown): boolean => typeof v === 'object' && v !== null;
+const isNum = (v: unknown): boolean => typeof v === 'number';
 const missing = (what: string): never => { throw new Error(`state.json has no ${what}`); };
 
-function checkBases(bases: unknown): void {
-	if (!Array.isArray(bases) || bases.length !== 3 || bases.some((b) => typeof b !== 'boolean')) missing('bases');
-}
+type Loose = Record<string, unknown>;
+
+// name, then what makes the value fit; the first misfit is reported
+const TOP_CHECKS: [string, (v: unknown) => boolean][] = [
+	['scores', isObj], ['line', isObj], ['pending', isObj], ['rules', isObj], ['inning', isNum],
+	['half', (v) => v === 'top' || v === 'bottom'], ['phase', (v) => v === 'play' || v === 'break' || v === 'final'],
+	['balls', isNum], ['strikes', isNum], ['outs', isNum],
+	['bases', (v) => Array.isArray(v) && v.length === 3 && v.every((b) => typeof b === 'boolean')],
+];
+
+const SIDE_CHECKS: [string, (t: Loose) => boolean][] = [
+	['line', (t) => Array.isArray(t.line)],
+	['pitcher', (t) => isObj(t.pitcher)],
+	['hits', (t) => isNum(t.hits)],
+	['errors', (t) => isNum(t.errors)],
+	['pitches', (t) => isObj(t.pitcher) && isNum((t.pitcher as Loose).pitches)],
+];
 
 function checkSide(s: BaseballState, t: Team): void {
-	const team = s.scores[t];
+	const team = s.scores[t] as unknown as Loose;
 	if (!isObj(team)) missing(`${t} team`);
-	if (!Array.isArray(team.line)) missing(`${t} line`);
-	if (!isObj(team.pitcher)) missing(`${t} pitcher`);
+	for (const [what, ok] of SIDE_CHECKS) if (!ok(team)) missing(`${t} ${what}`);
 	if (typeof s.pending[t] !== 'string') missing(`${t} pending name`);
 }
 
 // throws 'state.json has no ...' for a hand-edited or damaged file
 export function checkBaseballShape(s: BaseballState): void {
-	if (!isObj(s.scores)) missing('scores');
-	checkBases(s.bases);
-	if (!isObj(s.line)) missing('line');
-	if (!isObj(s.pending)) missing('pending');
-	if (typeof s.inning !== 'number') missing('inning');
+	for (const [what, ok] of TOP_CHECKS) if (!ok((s as unknown as Loose)[what])) missing(what);
 	for (const t of SIDES) checkSide(s, t);
 }

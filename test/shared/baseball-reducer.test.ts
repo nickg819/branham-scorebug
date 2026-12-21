@@ -77,6 +77,13 @@ describe('pitches', () => {
 		expect(r.events).toContainEqual(strip('WALK \u00b7 8 J. SMITH', 'away'));
 		expect(r.state.pending.away).toBe('');
 	});
+	it('a bases-loaded walk by the fourth ball puts the pending name in the strip and clears it', () => {
+		const s = { ...game({ bases: [true, true, true] }), pending: { home: '', away: '8 j. smith' } };
+		const r = run(withCount(s, 3, 1), pitch('ball'));
+		expect(r.events).toContainEqual({ type: 'runs', team: 'away', from: 0, to: 1, strip: { text: 'WALK \u00b7 8 J. SMITH \u00b7 RUN SCORES', team: 'away', glyphs: [] } });
+		expect(r.state.pending.away).toBe('');
+		expect(r.state.bases).toEqual([true, true, true]);
+	});
 	it('every pitch counts for the fielding team, an intentional walk does not', () => {
 		const a = run(game(), pitch('ball')).state;
 		expect(a.scores.home.pitcher.pitches).toBe(1);
@@ -232,6 +239,18 @@ describe('halves', () => {
 		expect(b).toMatchObject({ inning: 3, half: 'top', phase: 'play', outs: 0, balls: 0 });
 		expect(run(game({ phase: 'final', inning: 7, half: 'bottom' }), { type: 'period', step: -1 }).state).toMatchObject({ phase: 'break', inning: 7, half: 'bottom', endedBy: null });
 	});
+	it('back a half and undo FINAL take the line score down', () => {
+		const up = { line: { on: true, until: 9999 } };
+		expect(run({ ...game({ inning: 3, half: 'top', phase: 'break', outs: 3 }), ...up }, { type: 'period', step: -1 }).state.line).toEqual({ on: false, until: null });
+		expect(run({ ...game({ inning: 3, half: 'bottom', outs: 1 }), ...up }, { type: 'period', step: -1 }).state.line).toEqual({ on: false, until: null });
+		expect(run({ ...game({ phase: 'final', inning: 7, half: 'bottom' }), ...up }, { type: 'final' }).state.line).toEqual({ on: false, until: null });
+	});
+	it('a pitch in a break when the game is over goes to FINAL', () => {
+		const s = game({ inning: 7, half: 'bottom', phase: 'break', outs: 3, home: [0, 0, 0, 0, 0, 0, 1] });
+		const r = run(s, pitch('ball'));
+		expect(r.state).toMatchObject({ phase: 'final', endedBy: 'reg', balls: 0 });
+		expect(r.events[0]).toEqual({ type: 'final' });
+	});
 	it('softball playoff starts the top of the 10th with a runner on second and a strip', () => {
 		const rules: BaseballRules = { ...BB_DEFAULTS, mode: 'softball', gameType: 'playoff', ...presetFor('softball', 'playoff') };
 		const r = run(game({ inning: 9, half: 'bottom', phase: 'break', outs: 3, rules, home: Array(9).fill(0), away: Array(9).fill(0) }), pitch('ball'));
@@ -360,5 +379,43 @@ describe('baseball action parsing', () => {
 			{ type: 'play', kind: 'out', player: 'x'.repeat(23) },
 		];
 		for (const a of bad) expect(parseAction(a), JSON.stringify(a)).toBeNull();
+	});
+});
+
+function deepFreeze<T>(o: T): T {
+	if (typeof o === 'object' && o !== null && !Object.isFrozen(o)) {
+		Object.freeze(o);
+		Object.values(o).forEach(deepFreeze);
+	}
+	return o;
+}
+
+const EVERY_ACTION: Action[] = [
+	pitch('ball'), pitch('strike'), pitch('foul'), pitch('looking'),
+	...(['out', 'single', 'double', 'triple', 'hr', 'walk', 'ibb', 'hbp', 'error'] as const).map((k) => play(k, '8 j. smith')),
+	{ type: 'countFix', field: 'balls', delta: 1 }, { type: 'countFix', field: 'outs', delta: -1 },
+	{ type: 'base', index: 1 }, { type: 'clearBases' },
+	{ type: 'stat', team: 'home', key: 'hits', delta: 1 }, { type: 'pitches', team: 'away', delta: 1 },
+	{ type: 'pitchingChange', team: 'home', name: '14 a. lee' }, { type: 'showPitcher', team: 'away' },
+	{ type: 'lineScore', on: null }, { type: 'bbSetting', key: 'innings', value: 9 }, { type: 'bbSetting', key: 'mode', value: 'softball' },
+	{ type: 'nfhs' }, { type: 'resetGame' }, { type: 'tick' },
+	{ type: 'score', team: 'home', delta: 1 }, { type: 'score', team: 'away', delta: -1 }, { type: 'player', team: 'away', player: '7 kim' },
+	{ type: 'period', step: 1 }, { type: 'period', step: -1 }, { type: 'final' }, { type: 'visible' }, { type: 'replay' },
+	{ type: 'design', value: 'b' }, { type: 'note', text: 'HI', team: 'home' }, { type: 'hideNote' },
+];
+
+describe('no handler changes its input', () => {
+	it('every action leaves a deep-frozen state alone, in play, in a break and at FINAL', () => {
+		const starts = [
+			{ ...game({ inning: 3, outs: 1, bases: [true, true, false], away: [1, 0, 2], home: [0, 3] }), pending: { home: '7 kim', away: '8 j. smith' }, balls: 2, strikes: 2 },
+			game({ inning: 7, half: 'bottom', phase: 'break', outs: 3, home: [0, 0, 0, 0, 0, 0, 1] }),
+			game({ phase: 'final', inning: 7, half: 'bottom' }),
+		];
+		for (const start of starts) {
+			for (const a of EVERY_ACTION) {
+				const frozen = deepFreeze(structuredClone(start));
+				expect(() => reduce(frozen, a, 1000), `${a.type} in ${start.phase}`).not.toThrow();
+			}
+		}
 	});
 });

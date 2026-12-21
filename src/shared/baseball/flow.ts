@@ -6,11 +6,13 @@ import { TIEBREAKER_TEXT, finalText } from './text';
 import type { BaseballState } from './types';
 
 const CLEAR = { outs: 0, balls: 0, strikes: 0 };
+const LINE_DOWN = { on: false, until: null };
 
 // Final from any phase; the line score comes up with the result strip
 export function finish(s: BaseballState, now: number): BbResult {
 	const next: BaseballState = {
-		...s, phase: 'final', balls: 0, strikes: 0, endedBy: endReason(s)?.kind ?? 'called', line: { on: true, until: now + NOTE_UP_MS },
+		...s, phase: 'final', balls: 0, strikes: 0, endedBy: endReason(s)?.kind ?? 'called',
+		line: { on: true, until: now + NOTE_UP_MS },
 	};
 	const d = runs(next, 'home') - runs(next, 'away');
 	const leader: Team | null = d > 0 ? 'home' : d < 0 ? 'away' : null;
@@ -26,7 +28,8 @@ export function nextHalf(s: BaseballState, now: number): BbResult {
 	const inning = toTop ? s.inning + 1 : s.inning;
 	const tie = startsWithRunner(s.rules, inning);
 	const next: BaseballState = {
-		...s, ...CLEAR, inning, half: toTop ? 'top' : 'bottom', phase: 'play', bases: tie ? [false, true, false] : noBases(), line: { on: false, until: null },
+		...s, ...CLEAR, inning, half: toTop ? 'top' : 'bottom', phase: 'play',
+		bases: tie ? [false, true, false] : noBases(), line: LINE_DOWN,
 	};
 	const events: GameEvent[] = [{ type: 'halfStart' }];
 	if (tie) events.push(stripEvent(TIEBREAKER_TEXT, batting(next)));
@@ -35,7 +38,7 @@ export function nextHalf(s: BaseballState, now: number): BbResult {
 
 // FINAL goes to the break, a break to the half that just ended, play to the half before
 export function backHalf(s: BaseballState): BbResult {
-	const clear = { ...CLEAR, bases: noBases() };
+	const clear = { ...CLEAR, bases: noBases(), line: LINE_DOWN };
 	if (s.phase === 'final') return done({ ...s, ...clear, phase: 'break', endedBy: null });
 	if (s.phase === 'break') return done({ ...s, ...clear, phase: 'play' });
 	if (s.half === 'bottom') return done({ ...s, ...clear, half: 'top' });
