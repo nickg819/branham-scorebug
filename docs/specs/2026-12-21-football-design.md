@@ -74,7 +74,7 @@ Saved state keeps `version: 1`; restore works as for every sport (clock paused, 
 | After a safety | FREE KICK from the 20 | SAFETY KICK from the 20 |
 | Kicking | Field goals | None (CIF) |
 
-- **Spot text:** the half the ball is in and the yard line, from the offense's view ("BRH 22" in its own half, "WG 35" in the other).
+- **Spot text:** the half the ball is in and the yard line, from the offense's view ("BHS 22" in its own half, "WG 35" in the other).
 - **Down text:** "3RD & 4"; "& GOAL" when the line to gain is the goal line. A partial yard rounds up.
 - **Gain:** moves the ball (negative for a loss, kept between the 1-yard lines). Reaching the line to gain is a first down; otherwise the next down; after 4th down, a turnover on downs.
 - **Possession change** (turnover, manual): the other team's series starts where the ball is, seen from its side.

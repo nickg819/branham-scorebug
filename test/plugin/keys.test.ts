@@ -13,7 +13,7 @@ describe('keySpecFor', () => {
 		const s = game();
 		s.scores.home.score = 52;
 		const k = keySpecFor('score', { team: 'home', delta: 2 }, s, 0);
-		expect(k).toMatchObject({ bg: '#151d41', top: 'BRH', main: '52', bottom: '+2' });
+		expect(k).toMatchObject({ bg: '#151d41', top: 'BHS', main: '52', bottom: '+2' });
 	});
 
 	it('score key with a negative delta shows the minus', () => {
@@ -31,8 +31,8 @@ describe('keySpecFor', () => {
 	it('timeout key shows kind and count left', () => {
 		const s = game();
 		s.scores.home.to60 = 2;
-		expect(keySpecFor('timeout', { team: 'home', kind: '60' }, s, 0)).toMatchObject({ top: 'BRH 60s', main: '2' });
-		expect(keySpecFor('timeout', { team: 'away', kind: '30' }, s, 0)).toMatchObject({ top: 'VIS 30s', main: '2' });
+		expect(keySpecFor('timeout', { team: 'home', kind: '60' }, s, 0)).toMatchObject({ top: 'BHS TO', main: '2', bottom: '60 SEC' });
+		expect(keySpecFor('timeout', { team: 'away', kind: '30' }, s, 0)).toMatchObject({ top: 'VIS TO', main: '2', bottom: '30 SEC' });
 	});
 
 	it('clock key shows time and run color', () => {
@@ -61,7 +61,21 @@ describe('keySpecFor', () => {
 		const k = keySpecFor('note', { text: 'SENIOR NIGHT CELEBRATION', noteTeam: 'home' }, game(), 0);
 		expect(k.main).toBe('SENIOR NIGHT');
 		expect(k.bg).toBe('#151d41');
-		expect(keySpecFor('note', {}, game(), 0)).toMatchObject({ main: 'NOTE', bg: '#1b1c20' });
+		expect(keySpecFor('note', {}, game(), 0)).toMatchObject({ main: 'NONE', bottom: 'SAVED', bg: '#1b1c20' });
+	});
+
+	it('a blank note key shows and hides the note saved in the control panel', () => {
+		const s = game();
+		s.note = { text: 'SENIOR NIGHT', team: 'home', until: null };
+		expect(keySpecFor('note', {}, s, 0)).toMatchObject({ main: 'SENIOR NIGHT', bottom: 'SHOW', bg: '#151d41' });
+		expect(actionFor('note', { text: '' }, 'basketball', s)).toEqual({ type: 'note', text: 'SENIOR NIGHT', team: 'home' });
+		s.note = { ...s.note, until: 5000 };
+		expect(keySpecFor('note', {}, s, 0).bottom).toBe('HIDE');
+		expect(actionFor('note', {}, 'basketball', s)).toEqual({ type: 'hideNote' });
+	});
+
+	it('a blank note key does nothing with no note saved', () => {
+		expect(actionFor('note', {}, 'basketball', game())).toBeNull();
 	});
 
 	it('double foul key is fixed', () => {
@@ -114,6 +128,7 @@ describe('actionFor', () => {
 
 	it('accepts numeric strings from the inspector', () => {
 		expect(actionFor('score', { team: 'home', delta: '2' })).toEqual({ type: 'score', team: 'home', delta: 2 });
+		expect(actionFor('score', { team: 'away', delta: '-2' })).toEqual({ type: 'score', team: 'away', delta: -2 });
 	});
 });
 
@@ -125,7 +140,7 @@ describe('font size', () => {
 
 	it('fits top and bottom labels, 26 at most', async () => {
 		const { labelSize } = await import('../../src/plugin/keys');
-		for (const t of ['PIONEERS FOUL', 'WILDCAT 60s', 'MUSTANGS FOUL', 'COUGARS FOUL1', 'STOPPED', '+1']) {
+		for (const t of ['PIONEERS FOUL', 'WILDCAT TO', 'MUSTANGS FOUL', 'COUGARS FOUL1', 'STOPPED', '+1']) {
 			expect(labelSize(t) * 0.62 * t.length).toBeLessThanOrEqual(128);
 			expect(labelSize(t)).toBeLessThanOrEqual(26);
 		}
@@ -146,7 +161,7 @@ describe('soccer key faces', () => {
 	it('score shows team, score and the amount', () => {
 		const s = soccer();
 		s.scores.home.score = 2;
-		expect(keySpecFor('score', { team: 'home', delta: 1 }, s, 0)).toMatchObject({ bg: '#151d41', top: 'BRH', main: '2', bottom: '+1' });
+		expect(keySpecFor('score', { team: 'home', delta: 1 }, s, 0)).toMatchObject({ bg: '#151d41', top: 'BHS', main: '2', bottom: '+1' });
 		expect(keySpecFor('score', { team: 'home', delta: 2 }, s, 0)).toMatchObject({ top: 'SCORE', main: '?', bottom: 'USE +1/-1' });
 	});
 
@@ -164,7 +179,7 @@ describe('soccer key faces', () => {
 		s.pkFirst = 'home';
 		s.scores.home.pk = ['make', 'make', 'miss', 'make'];
 		s.scores.away.pk = ['make', 'miss', 'miss', 'make'];
-		expect(keySpecFor('pk', { team: 'home', pkResult: 'make' }, s, 0)).toMatchObject({ top: 'BRH PK', main: '3/4', bottom: 'MAKE', highlight: '#ffffff' });
+		expect(keySpecFor('pk', { team: 'home', pkResult: 'make' }, s, 0)).toMatchObject({ top: 'BHS PK', main: '3/4', bottom: 'MAKE', highlight: '#ffffff' });
 		expect(keySpecFor('pk', { team: 'away', pkResult: 'miss' }, s, 0).highlight).toBeUndefined();
 		expect(keySpecFor('pk', { team: 'away', pkResult: 'undo' }, s, 0).bottom).toBe('UNDO');
 	});

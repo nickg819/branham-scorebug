@@ -13,8 +13,8 @@ import { BRANHAM, NEUTRAL_COLORS } from '../../src/shared/constants';
 import type { AddedSport, TeamInfo } from '../../src/shared/types';
 
 // the two packs the untouched page makes, copied from commit f1a1a58
-const BASKETBALL_PACK = '{"version":1,"sport":"basketball","design":"c","title":"Branham vs Visitors","rules":{"periods":4,"periodMin":8,"otMin":4,"to60":3,"to30":2,"otTimeouts":1,"bonusAt":5,"foulReset":"quarter"},"teams":{"home":{"name":"BRANHAM","short":"BRH","color":"#151d41","dark":"#0b1029","accent":"#ffffff","logo":null},"away":{"name":"VISITORS","short":"VIS","color":"#4a4d5a","dark":"#2a2c33","accent":"#ffffff","logo":null}}}';
-const SOCCER_PACK = '{"version":2,"sport":"soccer","design":"c","title":"Branham vs Visitors","rules":{"gameType":"regular","halfMin":40,"htMin":10,"otMin":10,"otPeriods":2},"teams":{"home":{"name":"BRANHAM","short":"BRH","color":"#151d41","dark":"#0b1029","accent":"#ffffff","logo":null},"away":{"name":"VISITORS","short":"VIS","color":"#4a4d5a","dark":"#2a2c33","accent":"#ffffff","logo":null}}}';
+const BASKETBALL_PACK = '{"version":1,"sport":"basketball","design":"c","title":"Branham vs Visitors","rules":{"periods":4,"periodMin":8,"otMin":4,"to60":3,"to30":2,"otTimeouts":1,"bonusAt":5,"foulReset":"quarter"},"teams":{"home":{"name":"BRANHAM","short":"BHS","color":"#151d41","dark":"#0b1029","accent":"#ffffff","logo":null},"away":{"name":"VISITORS","short":"VIS","color":"#4a4d5a","dark":"#2a2c33","accent":"#ffffff","logo":null}}}';
+const SOCCER_PACK = '{"version":2,"sport":"soccer","design":"c","title":"Branham vs Visitors","rules":{"gameType":"regular","halfMin":40,"htMin":10,"otMin":10,"otPeriods":2},"teams":{"home":{"name":"BRANHAM","short":"BHS","color":"#151d41","dark":"#0b1029","accent":"#ffffff","logo":null},"away":{"name":"VISITORS","short":"VIS","color":"#4a4d5a","dark":"#2a2c33","accent":"#ffffff","logo":null}}}';
 
 const ADDED_IDS: AddedSport[] = ['volleyball', 'baseball', 'football'];
 const AWAY: TeamInfo = { name: 'VISITORS', short: 'VIS', ...NEUTRAL_COLORS, logo: null };

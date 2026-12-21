@@ -38,7 +38,7 @@ const BASKETBALL_KEYS: SportKeys<BasketballState> = {
 		}),
 		timeout: forTeam('TIMEOUT', (t, set, s) => {
 			const kind = set.kind ?? '60';
-			return spec(s.teams[t].color, `${s.teams[t].short} ${kind}s`, String(kind === '60' ? s.scores[t].to60 : s.scores[t].to30));
+			return spec(s.teams[t].color, `${s.teams[t].short} TO`, String(kind === '60' ? s.scores[t].to60 : s.scores[t].to30), `${kind} SEC`);
 		}),
 		clock: (_set, s, now) => {
 			const running = s.clock.runningSince !== null;
@@ -70,9 +70,24 @@ export const homeSport = (kind: KeyKind): Sport => ORDER.find((sport) => keysOf(
 
 const visibility = (s: GameState): KeySpec => spec(s.visible ? '#1f7a3a' : '#3a3b42', 'BUG', s.visible ? 'LIVE' : 'HIDDEN');
 
+const TEAMS: readonly string[] = ['home', 'away'];
+
+const noteText = (set: KeySettings): string => (typeof set.text === 'string' ? set.text.trim() : '');
+
+// a key with its own text shows that note; a blank key shows and hides the last note saved in the control panel
 function noteFace(set: KeySettings, s: GameState): KeySpec {
-	const bg = set.noteTeam === 'home' || set.noteTeam === 'away' ? s.teams[set.noteTeam].color : NEUTRAL;
-	return spec(bg, 'NOTE', typeof set.text === 'string' && set.text ? set.text.slice(0, NOTE_CHARS) : 'NOTE');
+	const own = noteText(set);
+	const { text, team } = own ? { text: own, team: set.noteTeam } : s.note;
+	const bg = team === 'home' || team === 'away' ? s.teams[team].color : NEUTRAL;
+	if (!text.trim()) return spec(bg, 'NOTE', 'NONE', 'SAVED');
+	const next = s.note.until === null ? 'SHOW' : 'HIDE';
+	return spec(bg, 'NOTE', text.slice(0, NOTE_CHARS), own ? undefined : next);
+}
+
+function noteAction(set: KeySettings, s?: GameState): unknown {
+	if (noteText(set)) return { type: 'note', text: set.text, team: TEAMS.includes(set.noteTeam ?? '') ? set.noteTeam : 'none' };
+	if (!s?.note.text.trim()) return null;
+	return s.note.until === null ? { type: 'note', text: s.note.text, team: s.note.team } : { type: 'hideNote' };
 }
 
 const SHARED_FACES: Partial<Record<KeyKind, (set: KeySettings, s: GameState) => KeySpec>> = {
@@ -114,14 +129,12 @@ export function renderKeySvg(k: KeySpec): string {
 	return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
-const TEAMS: readonly string[] = ['home', 'away'];
-
 // kinds that mean the same thing in every sport
-function shared(kind: KeyKind, set: KeySettings): unknown {
+function shared(kind: KeyKind, set: KeySettings, s?: GameState): unknown {
 	switch (kind) {
 		case 'clock': return { type: 'clockToggle' };
 		case 'visibility': return { type: 'visible' };
-		case 'note': return set.text?.trim() ? { type: 'note', text: set.text, team: TEAMS.includes(set.noteTeam ?? '') ? set.noteTeam : 'none' } : null;
+		case 'note': return noteAction(set, s);
 		case 'clockAdjust': return set.seconds === undefined || set.seconds === '' ? null : { type: 'clockNudge', ms: Number(set.seconds) * 1000 };
 		default: return undefined;
 	}
@@ -133,7 +146,7 @@ const hasFace = (sport: Sport, kind: KeyKind): boolean => SHARED_FACES[kind] !==
 // null when settings are incomplete, out of range, or the key is inert in the sport
 export function actionFor(kind: KeyKind, settings: KeySettings, sport: Sport = 'basketball', state?: GameState): Action | null {
 	if (!hasFace(sport, kind)) return null;
-	const common = shared(kind, settings);
+	const common = shared(kind, settings, state);
 	if (common !== undefined) return parseAction(common);
 	return parseAction(keysOf(sport).action(kind, settings, state));
 }

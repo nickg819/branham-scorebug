@@ -7,7 +7,7 @@ import { SPORTS } from '../../src/setup/page/sports';
 import type { BasketballState } from '../../src/shared/types';
 
 // main's output for the untouched page, key order included
-const MAIN_PACK = '{"version":1,"sport":"basketball","design":"c","title":"Branham vs Visitors","rules":{"periods":4,"periodMin":8,"otMin":4,"to60":3,"to30":2,"otTimeouts":1,"bonusAt":5,"foulReset":"quarter"},"teams":{"home":{"name":"BRANHAM","short":"BRH","color":"#151d41","dark":"#0b1029","accent":"#ffffff","logo":null},"away":{"name":"VISITORS","short":"VIS","color":"#4a4d5a","dark":"#2a2c33","accent":"#ffffff","logo":null}}}';
+const MAIN_PACK = '{"version":1,"sport":"basketball","design":"c","title":"Branham vs Visitors","rules":{"periods":4,"periodMin":8,"otMin":4,"to60":3,"to30":2,"otTimeouts":1,"bonusAt":5,"foulReset":"quarter"},"teams":{"home":{"name":"BRANHAM","short":"BHS","color":"#151d41","dark":"#0b1029","accent":"#ffffff","logo":null},"away":{"name":"VISITORS","short":"VIS","color":"#4a4d5a","dark":"#2a2c33","accent":"#ffffff","logo":null}}}';
 
 describe('toPack', () => {
 	it('keeps the basketball pack byte-identical to main', () => {
