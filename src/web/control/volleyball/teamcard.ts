@@ -3,7 +3,7 @@ import { CARD_SPEC, phaseOf, points } from '../../../shared/volleyball/rules';
 import type { VbCall, VbCardKind, VolleyballState } from '../../../shared/volleyball/types';
 import { button, card, h, label, row, type Panel, type Post } from '../dom';
 import { type PlayerBox, playerBox } from '../playerbox';
-import { subLine, teamLine, timeoutLine } from './view';
+import { canTimeout, subLine, teamLine, timeoutLine } from './view';
 
 const CALLS: [VbCall, string][] = [['ace', 'Ace'], ['kill', 'Kill'], ['block', 'Block']];
 const CARDS: [VbCardKind, string][] = [['yellow', 'Yellow'], ['red', 'Red'], ['dq', 'Disqualify']];
@@ -72,7 +72,7 @@ function countRows(team: Team, post: Post): Rows {
 			const set = s.sets[s.cur];
 			toLine.textContent = timeoutLine(s, team);
 			subLn.textContent = subLine(s, team);
-			use.disabled = phaseOf(s) !== 'play' || set.to[team] >= s.rules.toPerSet;
+			use.disabled = !canTimeout(s, team);
 			give.disabled = set.to[team] === 0;
 			plus.disabled = set.subs[team] >= s.rules.subsPerSet;
 			minus.disabled = set.subs[team] === 0;

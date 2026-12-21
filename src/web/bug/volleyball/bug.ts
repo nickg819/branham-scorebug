@@ -2,7 +2,7 @@ import { NOTE_UP_MS } from '../../../shared/constants';
 import { phaseOf, pointForTeam, points, server, setsWon } from '../../../shared/volleyball/rules';
 import type { VolleyballState } from '../../../shared/volleyball/types';
 import { type CenterView, centerView, histCells, isCorrection, setCells } from '../../../shared/volleyball/view';
-import type { Design, GameEvent, GameState, Team, TeamInfo } from '../../../shared/types';
+import type { Design, GameEvent, GameState, Team } from '../../../shared/types';
 import { BACK, all, anim, must } from '../anim';
 import { BugBase } from '../base';
 import type { BugFactory } from '../bug';
@@ -34,11 +34,6 @@ export class VolleyballBug extends BugBase<VolleyballState> {
 	// a card can name both schools; whatever fills the note bar shrinks to stay between the logos
 	private keepNoteFitted(txt: HTMLElement): void {
 		new MutationObserver(() => fitText(txt, NOTE_MIN)).observe(txt, { childList: true });
-	}
-
-	// B shows short names in a box that grows to hold them
-	protected override nameFor(t: TeamInfo): string {
-		return this.design === 'b' ? t.short : t.name;
 	}
 
 	render(s: GameState, now: number): void {

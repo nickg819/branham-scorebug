@@ -5,7 +5,7 @@ import { VB_NFHS } from '../../src/shared/volleyball/constants';
 import { freshVolleyball, newSet } from '../../src/shared/volleyball/rules';
 import type { VbSet, VolleyballRules, VolleyballState } from '../../src/shared/volleyball/types';
 import {
-	needsToss, serveHint, setLine, subLine, teamLine, timeoutLine, timerText,
+	canTimeout, needsToss, serveHint, setLine, subLine, teamLine, timeoutLine, timerText,
 } from '../../src/web/control/volleyball/view';
 
 const AWAY: TeamInfo = { name: 'WILLOW GLEN', short: 'WG', color: '#aa0000', dark: '#550000', accent: '#ffffff', logo: null };
@@ -119,5 +119,19 @@ describe('timerText', () => {
 		expect(timerText(at([set(3, 4)]), NOW)).toBe('-');
 		expect(timerText(at([set(3, 4)], { clock: stopped(90_000) }), NOW)).toBe('-');
 		expect(timerText(at([HOME, HOME, HOME], { clock: stopped(90_000) }), NOW)).toBe('-');
+	});
+});
+
+describe('canTimeout', () => {
+	it('allows a timeout in play with some left and none running', () => {
+		expect(canTimeout(at([set(3, 2)]), 'home')).toBe(true);
+	});
+
+	it('refuses one while a timeout runs, between sets, or with none left', () => {
+		expect(canTimeout(at([set(3, 2)], { timeout: 'away' }), 'home')).toBe(false);
+		expect(canTimeout(at([HOME]), 'home')).toBe(false);
+		const used = { ...set(3, 2), to: { home: 2, away: 0 } };
+		expect(canTimeout(at([used]), 'home')).toBe(false);
+		expect(canTimeout(at([used]), 'away')).toBe(true);
 	});
 });

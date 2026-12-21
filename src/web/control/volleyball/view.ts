@@ -25,6 +25,10 @@ export function teamLine(s: VolleyballState, team: Team): string {
 export const timeoutLine = (s: VolleyballState, team: Team): string =>
 	`${s.rules.toPerSet - s.sets[s.cur].to[team]} of ${s.rules.toPerSet} left`;
 
+// the hub ignores a timeout in a break, while another runs, or with none left
+export const canTimeout = (s: VolleyballState, team: Team): boolean =>
+	phaseOf(s) === 'play' && !s.timeout && s.sets[s.cur].to[team] < s.rules.toPerSet;
+
 export const subLine = (s: VolleyballState, team: Team): string =>
 	`${s.sets[s.cur].subs[team]} of ${s.rules.subsPerSet} used`;
 
