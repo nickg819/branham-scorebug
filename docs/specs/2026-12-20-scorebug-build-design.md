@@ -153,6 +153,8 @@ Keys use the team's colors, so the operator can tell home from away at a glance.
 
 The hub, the control panel layout and the Stream Deck actions are built around a sport definition (its state fields, rules and actions) so a later sport adds a definition and two bug designs rather than a new system.
 
+Soccer is the second sport. Its design is in `docs/specs/2026-12-21-soccer-design.md`.
+
 ## Testing
 
 - On this PC: the bug in OBS 31 as a Browser Source, the panel as a Custom Browser Dock, the plugin installed in Stream Deck 8.0 and every key pressed on the real Stream Deck.
