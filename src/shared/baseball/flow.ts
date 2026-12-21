@@ -1,4 +1,5 @@
 import { NOTE_UP_MS } from '../constants';
+import { setPending } from '../pending';
 import type { GameEvent, Team } from '../types';
 import { done, noBases, stripEvent, type BbResult } from './helpers';
 import { batting, endReason, runs, startsWithRunner } from './rules';
@@ -23,12 +24,13 @@ export function finish(s: BaseballState, now: number): BbResult {
 // the game ending takes the place of the next half
 export function nextHalf(s: BaseballState, now: number): BbResult {
 	if (s.phase === 'final') return done(s);
-	if (endReason(s)) return finish(s, now);
+	const over = endReason(s) ? s : { ...s, phase: 'break' as const };
+	if (endReason(over)) return finish(over, now);
 	const toTop = s.half === 'bottom';
 	const inning = toTop ? s.inning + 1 : s.inning;
 	const tie = startsWithRunner(s.rules, inning);
 	const next: BaseballState = {
-		...s, ...CLEAR, inning, half: toTop ? 'top' : 'bottom', phase: 'play',
+		...setPending(s, batting(s), ''), ...CLEAR, inning, half: toTop ? 'top' : 'bottom', phase: 'play',
 		bases: tie ? [false, true, false] : noBases(), line: LINE_DOWN,
 	};
 	const events: GameEvent[] = [{ type: 'halfStart' }];
@@ -36,10 +38,12 @@ export function nextHalf(s: BaseballState, now: number): BbResult {
 	return done(next, events);
 }
 
-// FINAL goes to the break, a break to the half that just ended, play to the half before
+// FINAL returns to the play or break it came from, a break to the half that just ended, play to the half before
 export function backHalf(s: BaseballState): BbResult {
+	if (s.phase === 'final') {
+		return done({ ...s, ...CLEAR, outs: s.outs, line: LINE_DOWN, phase: s.outs < 3 ? 'play' : 'break', endedBy: null });
+	}
 	const clear = { ...CLEAR, bases: noBases(), line: LINE_DOWN };
-	if (s.phase === 'final') return done({ ...s, ...clear, phase: 'break', endedBy: null });
 	if (s.phase === 'break') return done({ ...s, ...clear, phase: 'play' });
 	if (s.half === 'bottom') return done({ ...s, ...clear, half: 'top' });
 	return s.inning > 1 ? done({ ...s, ...clear, inning: s.inning - 1, half: 'bottom' }) : done(s);

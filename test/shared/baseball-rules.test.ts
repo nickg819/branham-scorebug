@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { BB_DEFAULTS } from '../../src/shared/baseball/constants';
 import { atBat, batting, endReason, fielding, forceAdvance, freshBaseball, lineCell, presetFor, runs, startsWithRunner } from '../../src/shared/baseball/rules';
+import { finalText } from '../../src/shared/baseball/text';
 import type { BaseballRules, BaseballState, BbPhase, Half } from '../../src/shared/baseball/types';
 import { BRANHAM } from '../../src/shared/constants';
 import type { TeamInfo } from '../../src/shared/types';
@@ -73,6 +74,14 @@ describe('endReason', () => {
 		const off = { ...BB_DEFAULTS, rr1Runs: 0 };
 		expect(endReason(game(7, 'bottom', 'break', 0, 30, off))).toEqual({ kind: 'reg' });
 		expect(endReason(game(5, 'bottom', 'break', 0, 30, off))).toBeNull();
+	});
+	it('the top of the last inning in play is not over, however big the lead', () => {
+		expect(endReason(game(7, 'top', 'play', 2, 0))).toBeNull();
+		expect(endReason(game(5, 'top', 'play', 10, 0))).toBeNull();
+	});
+	it('a game played to its last inning is regulation, not a run rule', () => {
+		expect(endReason(game(7, 'bottom', 'break', 0, 11))).toEqual({ kind: 'reg' });
+		expect(finalText({ ...game(7, 'bottom', 'break', 0, 11), endedBy: 'reg' }, { home: 'BRANHAM', away: 'WILLOW GLEN' })).not.toContain('RUN RULE');
 	});
 	it('a finished game has no reason', () => {
 		expect(endReason(game(7, 'top', 'final', 3, 1))).toBeNull();

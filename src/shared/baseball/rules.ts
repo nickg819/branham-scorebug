@@ -36,11 +36,12 @@ function reached(s: BaseballState, n: number, margin: number): boolean {
 export function endReason(s: BaseballState): EndReason | null {
 	if (s.phase === 'final') return null;
 	const r = s.rules;
+	// a game played to its last inning is not a run rule
+	if (reached(s, r.innings, 1)) return { kind: s.half === 'bottom' && s.phase === 'play' ? 'walkoff' : 'reg' };
 	for (const [margin, inning] of [[r.rr2Runs, r.rr2Inn], [r.rr1Runs, r.rr1Inn]]) {
 		if (margin > 0 && reached(s, inning, margin)) return { kind: 'run', margin, inning };
 	}
-	if (!reached(s, r.innings, 1)) return null;
-	return { kind: s.half === 'bottom' && s.phase === 'play' ? 'walkoff' : 'reg' };
+	return null;
 }
 
 // '' not reached, 'X' the home half that was not needed; any cell holding runs shows them

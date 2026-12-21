@@ -222,6 +222,30 @@ describe('halves', () => {
 		expect(r.events[0]).toEqual({ type: 'final' });
 		expect(r.state.line).toEqual({ on: true, until: 100 + 5810 });
 	});
+	it('Next half in play ends a decided game even with two outs', () => {
+		const s = game({ inning: 7, half: 'bottom', outs: 2, away: [0, 0, 0, 0, 0, 0, 2], home: [] });
+		expect(run(s, { type: 'period', step: 1 }).state).toMatchObject({ phase: 'final', endedBy: 'reg' });
+	});
+	it('Next half in the bottom of the 5th with away +11 is FINAL by the run rule', () => {
+		const s = game({ inning: 5, half: 'bottom', outs: 1, away: [0, 0, 0, 0, 11], home: [] });
+		const r = run(s, { type: 'period', step: 1 });
+		expect(r.state).toMatchObject({ phase: 'final', endedBy: 'run' });
+		expect(r.events[1]).toMatchObject({ text: 'FINAL \u00b7 WILLOW GLEN WINS 11-0 \u00b7 RUN RULE' });
+	});
+	it('Next half in the top of the 7th with Branham ahead is FINAL', () => {
+		const s = game({ inning: 7, half: 'top', outs: 1, home: [0, 0, 0, 0, 0, 0, 1] });
+		expect(run(s, { type: 'period', step: 1 }).state).toMatchObject({ phase: 'final', endedBy: 'reg' });
+	});
+	it('a tie in the bottom of the 7th goes to the top of the 8th', () => {
+		const s = game({ inning: 7, half: 'bottom', outs: 3, phase: 'break', away: [0, 0, 0, 0, 0, 0, 1], home: [0, 0, 0, 0, 0, 0, 1] });
+		expect(run(s, { type: 'period', step: 1 }).state).toMatchObject({ phase: 'play', inning: 8, half: 'top' });
+	});
+	it('the next half clears the batting team pending name, not the other', () => {
+		const s = { ...game({ inning: 2, half: 'top', outs: 3, phase: 'break' }), pending: { home: '7 kim', away: '8 j. smith' } };
+		expect(run(s, { type: 'period', step: 1 }).state.pending).toEqual({ home: '7 kim', away: '' });
+		const b = { ...game({ inning: 2, half: 'bottom', outs: 3, phase: 'break' }), pending: { home: '7 kim', away: '8 j. smith' } };
+		expect(run(b, { type: 'period', step: 1 }).state.pending).toEqual({ home: '', away: '8 j. smith' });
+	});
 	it('period +1 during play is the next half', () => {
 		expect(run(game({ inning: 3, outs: 1 }), { type: 'period', step: 1 }).state).toMatchObject({ half: 'bottom', inning: 3, outs: 0 });
 		expect(run(game({ inning: 3, half: 'bottom' }), { type: 'period', step: 1 }).state).toMatchObject({ half: 'top', inning: 4 });
@@ -230,14 +254,15 @@ describe('halves', () => {
 		const s = game({ phase: 'final' });
 		expect(reduce(s, { type: 'period', step: 1 }, 0).state).toBe(s);
 	});
-	it('back a half: top of the 1st same object; play to previous half; break to the half just ended; FINAL to break', () => {
+	it('back a half: top of the 1st same object; play to previous half; break to the half just ended; FINAL to where it was', () => {
 		const first = game();
 		expect(reduce(first, { type: 'period', step: -1 }, 0).state).toBe(first);
 		expect(run(game({ inning: 3, half: 'top', outs: 1 }), { type: 'period', step: -1 }).state).toMatchObject({ inning: 2, half: 'bottom', phase: 'play', outs: 0 });
 		expect(run(game({ inning: 3, half: 'bottom', outs: 1 }), { type: 'period', step: -1 }).state).toMatchObject({ inning: 3, half: 'top', phase: 'play' });
 		const b = run({ ...game({ inning: 3, half: 'top', phase: 'break', outs: 3 }), balls: 1 }, { type: 'period', step: -1 }).state;
 		expect(b).toMatchObject({ inning: 3, half: 'top', phase: 'play', outs: 0, balls: 0 });
-		expect(run(game({ phase: 'final', inning: 7, half: 'bottom' }), { type: 'period', step: -1 }).state).toMatchObject({ phase: 'break', inning: 7, half: 'bottom', endedBy: null });
+		expect(run(game({ phase: 'final', inning: 7, half: 'bottom', outs: 3 }), { type: 'period', step: -1 }).state).toMatchObject({ phase: 'break', inning: 7, half: 'bottom', outs: 3, endedBy: null });
+		expect(run(game({ phase: 'final', inning: 7, half: 'bottom', outs: 1 }), { type: 'period', step: -1 }).state).toMatchObject({ phase: 'play', inning: 7, half: 'bottom', outs: 1, endedBy: null });
 	});
 	it('back a half and undo FINAL take the line score down', () => {
 		const up = { line: { on: true, until: 9999 } };
@@ -250,6 +275,13 @@ describe('halves', () => {
 		const r = run(s, pitch('ball'));
 		expect(r.state).toMatchObject({ phase: 'final', endedBy: 'reg', balls: 0 });
 		expect(r.events[0]).toEqual({ type: 'final' });
+	});
+	it('softball playoff bottom of the 10th also starts with a runner on second', () => {
+		const rules: BaseballRules = { ...BB_DEFAULTS, mode: 'softball', gameType: 'playoff', ...presetFor('softball', 'playoff') };
+		const s = game({ inning: 10, half: 'top', phase: 'break', outs: 3, rules, home: Array(10).fill(0), away: Array(10).fill(0) });
+		const r = run(s, pitch('ball'));
+		expect(r.state).toMatchObject({ inning: 10, half: 'bottom', bases: [false, true, false] });
+		expect(r.events).toEqual([{ type: 'halfStart' }, strip(TIEBREAKER_TEXT, 'home')]);
 	});
 	it('softball playoff starts the top of the 10th with a runner on second and a strip', () => {
 		const rules: BaseballRules = { ...BB_DEFAULTS, mode: 'softball', gameType: 'playoff', ...presetFor('softball', 'playoff') };
@@ -264,7 +296,21 @@ describe('final', () => {
 		const f = run(game({ inning: 2, away: [1, 0], home: [0, 3] }), { type: 'final' }, 500);
 		expect(f.state).toMatchObject({ phase: 'final', endedBy: 'called' });
 		expect(f.events).toEqual([{ type: 'final' }, strip('FINAL \u00b7 BRANHAM WINS 3-1', 'home')]);
-		expect(run(f.state, { type: 'final' }).state).toMatchObject({ phase: 'break', endedBy: null });
+		expect(run(f.state, { type: 'final' }).state).toMatchObject({ phase: 'play', inning: 2, endedBy: null });
+	});
+	it('Final twice in play keeps half, outs and runner; an away home run then counts for away', () => {
+		const s = game({ inning: 3, outs: 2, bases: [false, false, true] });
+		const back = run(run(s, { type: 'final' }).state, { type: 'final' }).state;
+		expect(back).toMatchObject({ phase: 'play', inning: 3, half: 'top', outs: 2, bases: [false, false, true], balls: 0, strikes: 0 });
+		const hr = run(back, play('hr')).state;
+		expect(runs(hr, 'away')).toBe(2);
+		expect(runs(hr, 'home')).toBe(0);
+	});
+	it('Final from MID or END returns there', () => {
+		const mid = game({ inning: 3, half: 'top', phase: 'break', outs: 3 });
+		expect(run(run(mid, { type: 'final' }).state, { type: 'final' }).state).toMatchObject({ phase: 'break', half: 'top', outs: 3 });
+		const end = game({ inning: 3, half: 'bottom', phase: 'break', outs: 3 });
+		expect(run(run(end, { type: 'final' }).state, { type: 'period', step: -1 }).state).toMatchObject({ phase: 'break', half: 'bottom', outs: 3 });
 	});
 	it('walk-off and run rule are recorded', () => {
 		const s = game({ inning: 7, half: 'bottom', away: [0, 0, 0, 0, 0, 0, 0], home: [0, 0, 0, 0, 0, 0, 1] });
