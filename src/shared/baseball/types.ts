@@ -1,4 +1,4 @@
-import type { CoreState, Design, GameType, PackTeamInfo, Team } from '../types';
+import type { CoreState, Design, GameType, PackTeamInfo, StripText, Team } from '../types';
 
 export type BbMode = 'baseball' | 'softball';
 export type Half = 'top' | 'bottom';
@@ -51,5 +51,21 @@ export interface BaseballPack {
 	teams: Record<Team, PackTeamInfo>;
 }
 
-export type BaseballAction = never;
-export type BaseballEvent = never;
+export type PlayKind = 'out' | 'single' | 'double' | 'triple' | 'hr' | 'walk' | 'ibb' | 'hbp' | 'error';
+
+export type BaseballAction =
+	| { type: 'pitch'; kind: 'ball' | 'strike' | 'foul' | 'looking' }
+	| { type: 'play'; kind: PlayKind; player: string }
+	| { type: 'countFix'; field: 'balls' | 'strikes' | 'outs'; delta: 1 | -1 }
+	| { type: 'base'; index: 0 | 1 | 2 } | { type: 'clearBases' }
+	| { type: 'stat'; team: Team; key: 'hits' | 'errors'; delta: 1 | -1 }
+	| { type: 'pitches'; team: Team; delta: 1 | -1 }
+	| { type: 'pitchingChange'; team: Team; name: string } | { type: 'showPitcher'; team: Team }
+	| { type: 'lineScore'; on: boolean | null }
+	| { type: 'bbSetting'; key: keyof BaseballRules; value: number | string | boolean };
+
+export type BaseballEvent =
+	| { type: 'runs'; team: Team; from: number; to: number; strip: StripText | null }
+	| { type: 'homer'; team: Team; from: number; to: number; word: 'HOME RUN' | 'GRAND SLAM'; strip: StripText }
+	| { type: 'strikeout'; looking: boolean; strip: StripText | null }
+	| { type: 'halfOver'; afterK: boolean } | { type: 'halfStart' };
