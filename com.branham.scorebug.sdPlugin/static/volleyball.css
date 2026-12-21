@@ -84,7 +84,10 @@
 .bug.volleyball .c-plate.right > .in { padding-left: 50px; }
 .bug.volleyball .c-plate .logo { margin-top: -22px; } /* both logos break out above the plate */
 .bug.volleyball .c-plate .logo.mono b { font-size: 30px; }
-.bug.volleyball .c-plate .name { font-size: 34px; }
+.bug.volleyball .c-plate .name { flex: 0 1 auto; font-size: 34px; }
+/* the ball stays beside the name; the empty space falls between it and the logo */
+.bug.volleyball .c-plate.left .srv { margin-left: auto; }
+.bug.volleyball .c-plate.right .srv { margin-right: auto; }
 .bug.volleyball .c-plate .ball { width: 26px; height: 26px; }
 .bug.volleyball .c-plate .sw { width: 34px; height: 34px; border-radius: 2px; background: #fff; font-size: 26px; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
 .bug.volleyball .c-plate .score { font-size: 52px; min-width: 64px; }
