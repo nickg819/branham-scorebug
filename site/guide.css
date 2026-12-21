@@ -42,7 +42,7 @@ code { background: #16171b; padding: 1px 6px; border-radius: 4px; font-size: .92
 .g-check input:checked { border-color: var(--gold); background: var(--gold); }
 .g-check input:checked::after { content: ""; position: absolute; left: 5px; top: 1px; width: 7px; height: 12px; border: solid #16171b; border-width: 0 3px 3px 0; transform: rotate(45deg); }
 .g-check label:has(:checked) { color: var(--dim); }
-.g-check li[hidden], .g-tools[hidden] { display: none; }
+.g-check li[hidden], .g-group[hidden] { display: none; }
 .g-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 .g-tools label { font-weight: 600; }
 .g-tools select { max-width: 100%; margin-right: 6px; padding: 8px 10px; border: 1px solid #6b6e7d; border-radius: 6px; background: #16171b; color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }

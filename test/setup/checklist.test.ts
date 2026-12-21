@@ -20,4 +20,8 @@ describe('game-day checklist', () => {
 		const tagged = new Set([...page.matchAll(/data-sport="([^"]+)"/g)].flatMap((m) => m[1].split(' ')));
 		expect([...tagged].sort()).toEqual([...offered].sort());
 	});
+	it('starts on "Select sport" with the list hidden', () => {
+		expect(page).toMatch(/<select id="sport"[^>]*>\s*<option value="">Select sport<\/option>/);
+		expect(page).toContain('id="list" hidden');
+	});
 });
