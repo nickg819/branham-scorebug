@@ -11,7 +11,7 @@ export interface HeroEvent {
 }
 
 const FLAG: HeroEvent = { text: 'FLAG', team: null };
-const GAP = 10; // px kept between the down and the spot
+const GAP = 12; // px kept between the down and the spot
 const TEXT_MIN = 16;
 
 // the down bar (B) or down cell (C): its text, the event layer over it, and whether it is open

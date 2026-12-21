@@ -3,11 +3,11 @@ import { HERO_EVENT_MS } from '../../../shared/football/constants';
 import { timeoutsFor } from '../../../shared/football/periods';
 import type { FootballState } from '../../../shared/football/types';
 import { clockView, heroView, isCorrection } from '../../../shared/football/view';
-import type { Design, GameEvent, GameState, Team, TeamInfo } from '../../../shared/types';
+import type { Design, GameEvent, GameState, Team } from '../../../shared/types';
 import { BACK, all, anim, must } from '../anim';
 import { BugBase } from '../base';
 import type { BugFactory } from '../bug';
-import { fitText } from '../fit';
+import { fitPlateNames, fitText } from '../fit';
 import { TEAM_ORDER } from '../sides';
 import { FOOTBALL_DESIGNS, type FootballDesignSpec } from './designs';
 import { type FbScore, SCORE_TIMING, finalStrip, flashPip, popBall } from './events';
@@ -15,7 +15,6 @@ import { HeroCell, type HeroEvent } from './hero';
 import { FOOTBALL_SKELETON, pipsHTML } from './markup';
 
 const POP: Keyframe[] = [{ transform: 'scale(0)' }, { transform: 'scale(1.3)', offset: 0.6 }, { transform: 'none' }];
-const NAME_MIN = 19;
 const LABEL_MIN = 16; // fitText floor for OT and FINAL in the clock cell
 
 // one football or flag football bug on screen, drawn from FootballState; no network here
@@ -33,11 +32,6 @@ export class FootballBug extends BugBase<FootballState> {
 		super(root, design, { spec, skeleton: FOOTBALL_SKELETON[design], cls: 'football' });
 		this.d = spec;
 		this.hero = new HeroCell(root, spec, this.timers);
-	}
-
-	// B shows short names in a box that grows to hold them
-	protected override nameFor(t: TeamInfo): string {
-		return this.design === 'b' ? t.short : t.name;
 	}
 
 	render(s: GameState, now: number): void {
@@ -92,9 +86,9 @@ export class FootballBug extends BugBase<FootballState> {
 		must(`[data-team="${team}"]`, this.root).classList.toggle('no-to', html === '');
 	}
 
-	// C plate names shrink to fit beside the ball's room; the down cell's text fits again with the real font
+	// the down cell's text fits again with the real font
 	protected fitNames(): void {
-		all('.c-plate .name', this.root).forEach((el) => fitText(el, NAME_MIN));
+		fitPlateNames(this.root);
 		this.hero.fit();
 	}
 

@@ -1,11 +1,10 @@
 /* Football and flag football scorebug, designs B and C. Ported from mockups/football-prototype.html; loads after bug.css.
-   Football markup keeps the prototype's class names, so every rule here is scoped to .bug.football and also
-   resets the bug.css basketball properties the prototype does not set.
+   Football markup keeps the prototype's class names, so every rule here is scoped to .bug.football. The shared sizes live in bug.css.
    Root classes: down-off (the down bar or cell is closed), down-hid (the operator hid it; events still open it). */
 
 .bug.football { --clock: #0f1015; --paper: #f4f4f6; --flag: #f5c518; }
 
-/* Possession: a drawn football beside the team with the ball. Its room is kept in both rows. */
+/* Possession: a drawn football beside the team with the ball. Its room is kept for both teams, on the logo side of the name. */
 .bug.football .poss { flex: none; display: grid; place-items: center; }
 .bug.football .poss svg { display: block; width: 100%; height: auto; opacity: 0; transform: scale(.3) rotate(-30deg);
   transition: opacity .25s ease, transform .4s cubic-bezier(.34,1.56,.64,1); filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
@@ -16,16 +15,16 @@
 .bug.football .flag-g::after { content: ""; position: absolute; left: -.1em; top: -.1em; width: .26em; height: .26em; border-radius: 50%; background: #2a2a2a; }
 
 /* Clock cell */
-.bug.football .per { font-weight: 700; color: #b8bac4; letter-spacing: 1px; white-space: nowrap; }
-.bug.football .per:empty, .bug.football .pips:empty, .bug.football .no-to .c-meta { display: none; }
-.bug.football .time { max-width: 100%; overflow: hidden; text-align: center; font-weight: 800; white-space: nowrap; }
-.bug.football .rc { display: none; color: var(--bonus); font-weight: 800; letter-spacing: 1.5px; line-height: 1; white-space: nowrap; }
+.bug.football .per { color: #b8bac4; letter-spacing: 1px; white-space: nowrap; }
+.bug.football .per:empty, .bug.football .no-to .c-meta, .bug.football .no-to .meta { display: none; }
+.bug.football .time { max-width: 100%; overflow: hidden; text-align: center; white-space: nowrap; }
+.bug.football .rc { display: none; color: var(--bonus); font-size: 13px; font-weight: 800; letter-spacing: 1.5px; line-height: 1; white-space: nowrap; }
 .bug.football .rc-on .rc { display: block; }
 
 /* Down and distance, with the event layer that slides up over it */
 .bug.football .hero { overflow: hidden; }
 /* capitals sit low in this font's line: lift them to the middle */
-.bug.football .hero .line { position: relative; top: -2px; display: flex; align-items: baseline; gap: 10px; width: 100%; white-space: nowrap; transition: visibility 0s; }
+.bug.football .hero .line { position: relative; top: -2px; display: flex; align-items: baseline; gap: 12px; width: 100%; white-space: nowrap; transition: visibility 0s; }
 .bug.football .hero .dd { font-weight: 800; letter-spacing: 1px; }
 .bug.football .hero .spot { font-weight: 700; letter-spacing: 1px; color: #b8bac4; }
 .bug.football .hero .spot:empty { display: none; }
@@ -38,38 +37,21 @@
 /* Score callout: covers the bug; the scoreboard under it fades (bug.css) so no edge or logo peeks out */
 .bug.football .callout .shine { position: absolute; top: 0; bottom: 0; width: 38%; left: 0; transform: translateX(-120%);
   background: linear-gradient(100deg, transparent, rgba(255,255,255,.38), transparent); }
-.bug.football .callout .shape { overflow: hidden; gap: .4em; background: linear-gradient(100deg, var(--td), var(--tc) 60%);
-  box-shadow: 0 8px 22px rgba(0,0,0,.45); }
-.bug.football .callout .ring { flex: none; }
-.bug.football .callout .words { display: flex; align-items: baseline; gap: .4em; line-height: 1; }
-.bug.football .callout .big { display: flex; font-size: 1.5em; letter-spacing: .04em; }
-.bug.football .callout .big b { display: block; font-weight: 800; }
-.bug.football .callout .who { color: #fff; letter-spacing: .04em; }
+.bug.football .callout .shape { overflow: hidden; background: linear-gradient(100deg, var(--td), var(--tc) 60%); box-shadow: 0 8px 22px rgba(0,0,0,.45); }
 
 /* ---------- B: compact corner box (away row on top, home row below; clock cell at the end; down bar under both) ---------- */
-.bug.football.b { display: grid; }
-.bug.football .b-box { justify-self: start; flex-direction: column; box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 8px 22px rgba(0,0,0,.45); }
+.bug.football .b-box { flex-direction: column; box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 8px 22px rgba(0,0,0,.45); }
 .bug.football .b-top { display: flex; }
-.bug.football .b-rows { width: auto; min-width: 300px; flex: 1; background: rgba(14,15,19,.92); }
+.bug.football .b-rows { min-width: 326px; background: rgba(14,15,19,.92); } /* holds TOUCHDOWN in the score message */
 /* the box's bottom corners move to the rows while the down bar is closed */
 .bug.football .b-rows, .bug.football .b-side { transition: border-radius .32s cubic-bezier(.2,.8,.2,1); }
 .bug.football:not(.down-off) .b-rows { border-bottom-left-radius: 0; }
 .bug.football:not(.down-off) .b-side { border-bottom-right-radius: 0; }
-.bug.football .b-row { height: 60px; }
-.bug.football .b-row .chip { width: 62px; background: none; }
-.bug.football .b-row .logo { width: 44px; height: 44px; }
-.bug.football .b-row .logo.mono b { font-size: 18px; }
-.bug.football .b-row .mid { flex: 1 0 auto; min-width: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 0 10px 0 4px; }
-.bug.football .b-row .name { flex: none; min-width: auto; overflow: visible; font-size: 32px; font-weight: 700; letter-spacing: 1.5px; line-height: 1; margin-top: 2px; }
-.bug.football .b-row .pips i { width: 17px; height: 5px; }
-.bug.football .b-row .poss { width: 34px; margin-right: 8px; }
-.bug.football .b-row .score { width: 70px; font-size: 42px; background: var(--paper); color: var(--ink); }
+.bug.football .b-row .chip { background: none; }
+.bug.football .b-row .poss { width: 34px; margin-left: 3px; } /* 12px from the logo */
+.bug.football .b-row .score { background: var(--paper); color: var(--ink); }
 .bug.football .b-row.bottom .score { box-shadow: inset 0 1px 0 rgba(14,15,19,.16); }
-.bug.football .b-side { position: relative; z-index: 1; width: 124px; background: var(--clock); color: #fff; gap: 2px; padding: 0 6px; }
-.bug.football .b-side .per { font-size: 20px; }
-.bug.football .b-side .time { font-size: 42px; line-height: 1.05; }
-.bug.football .b-side .rc { font-size: 14px; }
-.bug.football .b-side.brk .time { font-size: 30px; letter-spacing: 1.5px; }
+.bug.football .b-side { position: relative; z-index: 1; background: var(--clock); color: #fff; }
 .bug.football .b-down { position: relative; height: 46px; border-radius: 0 0 4px 4px; color: #fff;
   transition: height .32s cubic-bezier(.2,.8,.2,1), opacity .18s ease; }
 .bug.football.down-off .b-down { height: 0; }
@@ -78,41 +60,20 @@
 .bug.football .b-down .line { font-size: 31px; }
 .bug.football .b-down .spot { margin-left: auto; font-size: .68em; }
 .bug.football .b-down .ev { font-size: 28px; letter-spacing: 3px; }
-.bug.football .b-info { width: auto; gap: 0; white-space: nowrap; }
 .bug.football .b-info.team { background: linear-gradient(100deg, var(--sd), var(--sc) 70%); color: #fff; padding-bottom: 3px; }
-.bug.football.b .callout { font-size: 36px; }
-.bug.football.b .callout .shape { justify-content: flex-start; padding-left: 24px; gap: 18px; }
-.bug.football.b .callout .words { flex-direction: column; align-items: flex-start; gap: 6px; }
-.bug.football.b .callout .who { font-size: 28px; }
 
 /* ---------- C: angled bottom-center plates (away left, home right), the down cell on top of the clock block ---------- */
-.bug.football .c-plate { --plate-logo: 78px; width: 470px; height: 62px; border-bottom-width: 5px; }
-/* 10px between items, 22px between logo and name */
-.bug.football .c-plate > .in { padding: 0 24px; gap: 10px; }
-.bug.football .c-plate.left > .in { padding-right: 52px; }
-.bug.football .c-plate.right > .in { padding-left: 52px; }
-.bug.football .c-plate .logo { margin-top: -22px; } /* both logos break out above the plate */
-.bug.football .c-plate.left .logo { margin-right: 12px; }
-.bug.football .c-plate.right .logo { margin-left: 12px; }
-.bug.football .c-plate .logo.mono b { font-size: 30px; }
-.bug.football .c-plate .name { font-size: 34px; }
+.bug.football .c-plate { width: 582px; } /* room for the ball beside EVERGREEN VALLEY; the same as soccer */
+/* the ball stays beside the name; the empty space falls between it and the logo */
+.bug.football .c-plate .name { flex: 0 1 auto; }
 .bug.football .c-plate .poss { width: 36px; }
-.bug.football .c-plate .score { font-size: 52px; min-width: 64px; }
-/* Timeouts under each plate, on a thin dark strip that follows the plate slant */
-.bug.football .c-meta { bottom: -27px; height: 26px; padding: 0 14px; }
-.bug.football .c-meta::before { background: rgba(10,12,20,.82); }
-.bug.football .c-slot.left .c-meta { left: 34px; }
-.bug.football .c-slot.right .c-meta { right: 34px; }
-.bug.football .c-meta .pips { gap: 6px; }
+.bug.football .c-plate.left .poss { margin-left: auto; }
+.bug.football .c-plate.right .poss { margin-right: auto; }
 .bug.football .c-slot.right .c-meta .pips { flex-direction: row-reverse; }
-.bug.football .c-meta .pips i { width: 26px; height: 6px; }
-.bug.football .c-center { width: 250px; height: 84px; background: var(--clock); padding: 0 30px; }
-.bug.football .c-center .per { font-size: 19px; line-height: 1.1; }
-.bug.football .c-center .time { font-size: 46px; line-height: 1; }
-.bug.football .c-center .rc { font-size: 13px; margin-top: 2px; }
-.bug.football .c-center.rc-on .per { font-size: 17px; }
-.bug.football .c-center.rc-on .time { font-size: 42px; }
-.bug.football .c-center.brk .time { font-size: 36px; letter-spacing: 1.5px; }
+.bug.football .c-center { width: 250px; background: var(--clock); }
+/* the running clock line fits under the standard sizes with tighter lines */
+.bug.football .c-center.rc-on .per { line-height: 20px; }
+.bug.football .c-center.rc-on .time { line-height: 44px; }
 /* Down cell: stands on the clock block and continues its slant (12% of 250px per 84px of height, so 14px over 40px).
    It lifts above the note bar while that is up, and drops behind the clock block when closed. */
 .bug.football .c-down { position: absolute; z-index: 2; left: 50%; bottom: 84px; width: 190px; height: 40px; margin-left: -95px;
@@ -129,8 +90,3 @@
 .bug.football.note-up.down-off .c-down { transition-delay: .32s, 0s; }
 /* a cell that opens while a message is up comes out above the note bar, not across its text */
 .bug.football.note-up:not(.down-off) .c-down .body, .bug.football.note-up.down-hid:not(.down-off) .c-down .ev { transition-delay: .2s; }
-/* Note bar: spans the tops of the plates; the logos and names slide out while it is up (bug.css) */
-.bug.football .c-note { bottom: 62px; }
-.bug.football .c-note .txt { top: -4px; } /* centers it between the bar's top edge and the clock block */
-.bug.football.c .callout { --ring: 1.7em; height: 84px; font-size: 42px; }
-.bug.football.c .callout .shape { clip-path: polygon(23px 0, calc(100% - 23px) 0, 100% 100%, 0 100%); }
