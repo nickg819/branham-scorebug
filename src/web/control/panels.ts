@@ -22,7 +22,7 @@ const isSoccer = (s: GameState): s is SoccerState => s.sport === 'soccer';
 
 // a sport's panel takes only that sport's state
 function only<S extends GameState>(is: (s: GameState) => s is S, p: Panel<S>): Panel<GameState> {
-	return { root: p.root, update: (s) => { if (is(s)) p.update(s); } };
+	return { ...p, update: (s) => { if (is(s)) p.update(s); } };
 }
 
 function onlyClock<S extends GameState>(is: (s: GameState) => s is S, c: ClockPanel<S>): ClockPanel<GameState> {

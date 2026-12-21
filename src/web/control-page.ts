@@ -13,7 +13,10 @@ const app: HTMLElement = found;
 
 // the cards are built once per sport; later state messages only update values
 let post: (a: Action) => void = () => undefined;
-const act = (a: Action): void => post(a);
+const act = (a: Action): void => {
+	if (a.type === 'resetGame' || a.type === 'loadPack') set?.panels.forEach((p) => p.newGame?.());
+	post(a);
+};
 const banner = packBanner(act);
 app.append(h('h1', '', 'Scorebug Control'), status, banner.root);
 

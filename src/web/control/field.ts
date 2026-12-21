@@ -5,6 +5,7 @@ export interface Field {
 	root: HTMLElement;
 	input: HTMLInputElement;
 	setValue(v: string): void;
+	enable(on: boolean): void;
 }
 
 function textField(placeholder: string, inputMode: 'numeric' | 'text'): HTMLInputElement {
@@ -32,13 +33,18 @@ export function field(
 	input.addEventListener('input', () => {
 		err.textContent = '';
 	});
-	const root = h('span', 'field', input, button('Set', submit, 'set'), err);
+	const set = button('Set', submit, 'set');
+	const root = h('span', 'field', input, set, err);
 	return {
 		root,
 		input,
 		// never overwrite what the operator is typing
 		setValue(v) {
 			if (document.activeElement !== input) input.value = v;
+		},
+		enable(on) {
+			input.disabled = !on;
+			set.disabled = !on;
 		},
 	};
 }

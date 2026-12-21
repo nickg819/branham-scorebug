@@ -13,24 +13,27 @@ interface PlayerBox {
 	root: HTMLElement;
 	player(): string;
 	takeCoach(): boolean;
+	clearCoach(): void;
 	show(pending: string): void;
 }
 
-// what is typed goes to the hub as the team's pending name; Coach stays here and clears after one card
+// what is typed goes to the hub as the team's pending name; Coach stays here and clears after one card or a new game
 function playerBox(team: Team, name: HTMLElement, post: Post): PlayerBox {
 	const input = Object.assign(h('input', 'player-in'), { type: 'text', maxLength: PLAYER_MAX, placeholder: '8 J. SMITH (optional)' });
 	input.addEventListener('input', () => post({ type: 'player', team, player: input.value }));
 	let was = '';
 	const coach = Object.assign(h('input', ''), { type: 'checkbox' });
+	const clearCoach = (): void => { coach.checked = false; };
 	const root = row(teamLabel('Player', name, input), input, h('label', 'chk', coach, 'Coach'));
 	return {
 		root,
 		player: () => input.value,
 		takeCoach() {
 			const on = coach.checked;
-			coach.checked = false;
+			clearCoach();
 			return on;
 		},
+		clearCoach,
 		show(pending) {
 			const text = boxText({ text: input.value, focused: document.activeElement === input, was, pending });
 			if (text !== input.value) input.value = text;
@@ -98,6 +101,7 @@ export function soccerTeamCard(team: Team, post: Post): Panel<SoccerState> {
 	root.classList.add('team', 'soccer-team');
 	return {
 		root,
+		newGame: box.clearCoach,
 		update(s) {
 			const info = s.teams[team];
 			swatch.style.background = info.color;

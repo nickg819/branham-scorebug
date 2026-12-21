@@ -26,21 +26,28 @@ function periodSelect(post: Post): { root: HTMLSelectElement; update(s: SoccerSt
 
 interface ClockParts { face: HTMLElement; run: HTMLButtonElement; per: HTMLSelectElement }
 
-// the card's rows; nothing here reads state
-function clockCard(post: Post, { face, run, per }: ClockParts): HTMLElement {
+// the card's rows; enable switches the controls that only work in timed periods
+function clockCard(post: Post, { face, run, per }: ClockParts): { root: HTMLElement; enable(on: boolean): void } {
 	const nudges = NUDGES.map(([ms, text]) => button(text, () => post({ type: 'clockNudge', ms })));
 	const set = field('23:41', checkSoccerClock, (ms) => post({ type: 'clockSet', ms }), 'text');
 	const setLbl = label('Set clock');
 	const perLbl = label('Period');
 	nameBy(set.input, setLbl);
 	nameBy(per, perLbl);
-	return card(
+	const root = card(
 		'Clock and period',
 		row(face, run, h('span', 'steps', ...nudges)),
 		row(setLbl, set.root),
 		row(perLbl, per),
 		row(h('span', 'lbl'), button('Next period', () => post({ type: 'period', step: 1 })), button('Final', () => post({ type: 'final' }))),
 	);
+	return {
+		root,
+		enable(on) {
+			[run, ...nudges].forEach((b) => { b.disabled = !on; });
+			set.enable(on);
+		},
+	};
 }
 
 export function soccerClockPanel(post: Post): ClockPanel<SoccerState> {
@@ -48,20 +55,21 @@ export function soccerClockPanel(post: Post): ClockPanel<SoccerState> {
 	const face = h('span', 'clockface', '0:00');
 	const run = button('Start', () => post({ type: 'clockToggle' }), 'go');
 	const per = periodSelect(post);
+	const controls = clockCard(post, { face, run, per: per.root });
 	const tick = (now: number): void => {
 		if (!state) return;
 		const p = periodOf(state);
 		face.textContent = isTimed(p) ? shownSoccerClock(state.clock, now) : p.label;
 	};
 	return {
-		root: clockCard(post, { face, run, per: per.root }),
+		root: controls.root,
 		tick,
 		update(s) {
 			state = s;
 			const running = s.clock.runningSince !== null;
 			run.textContent = running ? 'Stop' : 'Start';
 			run.classList.toggle('stop', running);
-			run.disabled = !isTimed(periodOf(s));
+			controls.enable(isTimed(periodOf(s)));
 			per.update(s);
 		},
 	};

@@ -6,6 +6,7 @@ export type Post = (a: Action) => void;
 export interface Panel<S = BasketballState> {
 	root: HTMLElement;
 	update(s: S): void;
+	newGame?(): void; // drops what the operator set for the old game
 }
 
 // a panel with a clock face that redraws between hub states

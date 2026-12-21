@@ -27,7 +27,7 @@ button:hover { background: #4a4d5a; }
 button.go { background: #1f7a44; }
 button.go.stop { background: #a32a2a; }
 button.warn { background: #5a2a2a; }
-button:disabled { opacity: 0.45; cursor: not-allowed; }
+button:disabled, input:disabled { opacity: 0.45; cursor: not-allowed; }
 input { font: 600 17px "Barlow Condensed", sans-serif; padding: 4px 8px; border-radius: 5px; border: 1px solid #4a4d5a; background: #16171b; color: #fff; min-width: 0; }
 input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--bonus); outline-offset: 1px; }
 .field { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
