@@ -8,6 +8,7 @@ import { BRANHAM, SOCCER_NFHS } from '../../src/shared/constants';
 import { freshSoccerGame } from '../../src/shared/soccer/rules';
 import type { SoccerState } from '../../src/shared/types';
 import { pressKey } from '../../src/plugin/keys';
+import { asBasketball } from '../hub/basketball-hub';
 
 let hub: Hub | null = null;
 let port = 0;
@@ -25,7 +26,7 @@ async function startHub(seed?: SoccerState): Promise<Hub> {
 
 describe('pressKey', () => {
 	it('ten fast home +1 presses add exactly ten', async () => {
-		const h = await startHub();
+		const h = asBasketball(await startHub());
 		const before = h.getState().scores.home.score;
 		for (let i = 0; i < 10; i++) expect(pressKey(h, 'score', { team: 'home', delta: 1 })).toBe(true);
 		expect(h.getState().scores.home.score).toBe(before + 10);

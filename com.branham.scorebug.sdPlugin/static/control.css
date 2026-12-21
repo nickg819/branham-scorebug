@@ -76,6 +76,12 @@ button.sub:hover { background: #2f3139; color: #fff; }
 .shootout-status { font-size: 17px; font-weight: 600; }
 .rules-msg { margin-bottom: 8px; }
 
+/* volleyball dock */
+
+/* baseball dock */
+
+/* football dock */
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition-property: color, background-color, border-color, outline-color, opacity; scroll-behavior: auto; }
 }

@@ -1,6 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { GameState, SoccerState } from '../shared/types';
+import { addedModule, isAddedState } from '../shared/added-sports';
+import type { BasketballState, GameState, SoccerState } from '../shared/types';
 import { clockRemaining } from '../shared/rules';
 
 export interface SavedState {
@@ -34,19 +35,30 @@ export async function loadState(dir: string): Promise<SavedState | null> {
 	}
 }
 
-const PARTS = ['rules', 'teams', 'scores', 'clock', 'note'] as const;
+const PARTS = ['rules', 'teams', 'clock', 'note'] as const;
+const SIDES = ['home', 'away'] as const;
+
+const hasObject = (v: unknown): boolean => typeof v === 'object' && v !== null;
 
 // isSaved only checks the version; a hand-edited or damaged file can still lack parts
 function checkShape(s: GameState): void {
-	for (const k of PARTS) if (typeof s[k] !== 'object' || s[k] === null) throw new Error(`state.json has no ${k}`);
-	for (const t of ['home', 'away'] as const) if (!s.teams[t] || !s.scores[t]) throw new Error(`state.json has no ${t} team`);
+	for (const k of PARTS) if (!hasObject(s[k])) throw new Error(`state.json has no ${k}`);
+	for (const t of SIDES) if (!s.teams[t]) throw new Error(`state.json has no ${t} team`);
+	if (isAddedState(s)) addedModule(s.sport).checkShape(s);
+	else checkScored(s);
+}
+
+// basketball and soccer both keep a score per team
+function checkScored(s: BasketballState | SoccerState): void {
+	if (!hasObject(s.scores)) throw new Error('state.json has no scores');
+	for (const t of SIDES) if (!s.scores[t]) throw new Error(`state.json has no ${t} team`);
 	if (s.sport === 'soccer') checkSoccerShape(s);
 }
 
 function checkSoccerShape(s: SoccerState): void {
 	if (typeof s.period !== 'string') throw new Error('state.json has no period');
-	if (typeof s.pending !== 'object' || s.pending === null) throw new Error('state.json has no pending');
-	for (const t of ['home', 'away'] as const) {
+	if (!hasObject(s.pending)) throw new Error('state.json has no pending');
+	for (const t of SIDES) {
 		if (!Array.isArray(s.scores[t].pk)) throw new Error(`state.json has no ${t} kicks`);
 		if (typeof s.pending[t] !== 'string') throw new Error(`state.json has no ${t} pending name`);
 	}
@@ -56,9 +68,10 @@ function checkSoccerShape(s: SoccerState): void {
 export function restoreState(saved: SavedState): GameState {
 	const { state, savedAt } = saved;
 	checkShape(state);
-	return {
+	const restored = {
 		...state,
 		clock: { remainingMs: clockRemaining(state.clock, savedAt), runningSince: null },
 		note: { ...state.note, until: null },
 	};
+	return isAddedState(restored) ? addedModule(restored.sport).restore(restored) : restored;
 }

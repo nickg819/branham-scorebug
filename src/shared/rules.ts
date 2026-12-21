@@ -1,3 +1,4 @@
+import { freshCore } from './core';
 import type { Clock, Design, BasketballState, Rules, Team, TeamInfo, TeamState } from './types';
 
 export function other(team: Team): Team {
@@ -34,16 +35,11 @@ function freshTeam(rules: Rules): TeamState {
 
 export function freshGame(rules: Rules, teams: Record<Team, TeamInfo>, design: Design): BasketballState {
 	return {
-		version: 1,
-		sport: 'basketball',
-		design,
+		...freshCore('basketball', teams, design),
 		rules,
-		teams,
 		scores: { home: freshTeam(rules), away: freshTeam(rules) },
 		period: 1,
 		clock: { remainingMs: rules.periodMin * 60000, runningSince: null },
-		visible: true,
-		note: { text: '', team: 'none', until: null },
 	};
 }
 

@@ -61,3 +61,23 @@ export function select(options: [string, string][], onPick: (v: string) => void)
 export function section(title: string, ...kids: HTMLElement[]): HTMLElement {
 	return h('section', 's-card', h('h2', '', title), ...kids);
 }
+
+export interface NumSpec {
+	range: [number, number];
+	get(): number;
+	set(v: number): void;
+}
+
+// a whole-number input kept inside its range; onChange runs only for a valid value
+export function numInput(spec: NumSpec, onChange: () => void): HTMLInputElement {
+	const [lo, hi] = spec.range;
+	const el = h('input', 's-num');
+	Object.assign(el, { type: 'number', min: String(lo), max: String(hi), step: '1', required: true, value: String(spec.get()) });
+	el.addEventListener('input', () => {
+		const v = Number(el.value);
+		if (el.value === '' || !Number.isInteger(v) || v < lo || v > hi) return; // the field shows as invalid; download checks it
+		spec.set(v);
+		onChange();
+	});
+	return el;
+}

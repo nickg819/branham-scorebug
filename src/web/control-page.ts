@@ -2,7 +2,8 @@ import type { Action, GameState, HubMessage, Sport } from '../shared/types';
 import { connect } from './client';
 import { h } from './control/dom';
 import { packBanner } from './control/pack';
-import { panelsFor, type PanelSet } from './control/panels';
+import { panelsFor } from './control/panels';
+import type { PanelSet } from './control/panelset';
 
 const CLOCK_MS = 100;
 
@@ -46,7 +47,7 @@ function onMessage(m: HubMessage): void {
 	state = s;
 	cards.panels.forEach((p) => p.update(s));
 	banner.update(m.meta, s.sport);
-	cards.clock.tick(now());
+	cards.clock?.tick(now());
 	up = true;
 	showStatus();
 }
@@ -60,5 +61,5 @@ const client = connect(onMessage, onStatus);
 post = (a) => void client.post(a);
 now = client.now;
 window.setInterval(() => {
-	if (state && set) set.clock.tick(now());
+	if (state) set?.clock?.tick(now());
 }, CLOCK_MS);

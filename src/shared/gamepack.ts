@@ -1,9 +1,12 @@
+import { addedModule, isAdded } from './added-sports';
 import { BRANHAM, NEUTRAL_COLORS, NFHS, SOCCER_NFHS } from './constants';
-import { NAME_MAX, RULE_RANGES, SHORT_MAX, SOCCER_RANGES, type RuleNumKey } from './limits';
+import { RULE_RANGES, SOCCER_RANGES } from './limits';
+import { checkChoice, checkHeader, checkNumbers, checkRulesObject, checkTeams, checkVersion, isObj } from './packcheck';
+import type { Obj } from './parse';
 import { freshGame } from './rules';
 import { freshSoccerGame } from './soccer/rules';
 import type {
-	BasketballPack, BasketballState, Design, GamePack, GameState, PackTeamInfo, Rules, SoccerPack, SoccerRules, SoccerState, Team, TeamInfo,
+	BasketballPack, BasketballState, GamePack, GameState, PackTeamInfo, Rules, SoccerPack, SoccerRules, SoccerState, Team, TeamInfo,
 } from './types';
 
 export const PACK_FOLDER = 'Branham Scorebug Game';
@@ -20,96 +23,18 @@ export const DEFAULT_PACK: BasketballPack = {
 	},
 };
 
-type Obj = Record<string, unknown>;
-
-const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
-const HEX = /^#[0-9a-fA-F]{6}$/;
-const LOGOS = ['logos/home.png', 'logos/away.png'] as const;
-
 function checkRules(raw: unknown, errors: string[]): Rules {
-	const src: Obj = isObj(raw) ? raw : {};
-	if (raw !== undefined && !isObj(raw)) errors.push('rules must be an object');
-	const rules: Rules = { ...NFHS };
-	for (const key of Object.keys(RULE_RANGES) as RuleNumKey[]) {
-		const [lo, hi] = RULE_RANGES[key];
-		const v = src[key] ?? NFHS[key];
-		if (typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi) rules[key] = v;
-		else errors.push(`rules.${key} must be ${lo}-${hi}`);
-	}
-	const reset = src.foulReset ?? NFHS.foulReset;
-	if (reset === 'quarter' || reset === 'half') rules.foulReset = reset;
-	else errors.push('rules.foulReset must be quarter or half');
-	return rules;
+	const src = checkRulesObject(raw, errors);
+	const nums = checkNumbers(src, RULE_RANGES, NFHS, errors);
+	const foulReset = checkChoice(src, 'foulReset', ['quarter', 'half'] as const, NFHS.foulReset, 'rules.foulReset must be quarter or half', errors);
+	return { ...nums, foulReset };
 }
-
-type SoccerRuleKey = keyof typeof SOCCER_RANGES;
 
 function checkSoccerRules(raw: unknown, errors: string[]): SoccerRules {
-	const src: Obj = isObj(raw) ? raw : {};
-	if (raw !== undefined && !isObj(raw)) errors.push('rules must be an object');
-	const rules: SoccerRules = { ...SOCCER_NFHS };
-	for (const key of Object.keys(SOCCER_RANGES) as SoccerRuleKey[]) {
-		const [lo, hi] = SOCCER_RANGES[key];
-		const v = src[key] ?? SOCCER_NFHS[key];
-		if (typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi) rules[key] = v;
-		else errors.push(`rules.${key} must be ${lo}-${hi}`);
-	}
-	const type = src.gameType ?? SOCCER_NFHS.gameType;
-	if (type === 'regular' || type === 'playoff') rules.gameType = type;
-	else errors.push('rules.gameType must be regular or playoff');
-	return rules;
-}
-
-function checkText(v: unknown, path: string, max: number, errors: string[]): string {
-	const text = typeof v === 'string' ? v.trim() : '';
-	if (!text) errors.push(`${path} is required`);
-	else if (text.length > max) errors.push(`${path} is ${max} characters at most`);
-	return text;
-}
-
-function checkColor(v: unknown, path: string, errors: string[]): string {
-	if (typeof v === 'string' && HEX.test(v)) return v.toLowerCase();
-	errors.push(`${path} must be #rrggbb`);
-	return '';
-}
-
-function checkLogo(v: unknown, path: string, errors: string[]): PackTeamInfo['logo'] {
-	if (v === null || v === undefined) return null;
-	const found = LOGOS.find((l) => l === v);
-	if (found) return found;
-	errors.push(`${path} must be logos/home.png, logos/away.png or null`);
-	return null;
-}
-
-function checkTeam(raw: unknown, side: Team, errors: string[]): PackTeamInfo {
-	const path = `teams.${side}`;
-	const t: Obj = isObj(raw) ? raw : {};
-	if (!isObj(raw)) errors.push(`${path} is required`);
-	return {
-		name: checkText(t.name, `${path}.name`, NAME_MAX, errors),
-		short: checkText(t.short, `${path}.short`, SHORT_MAX, errors),
-		color: checkColor(t.color, `${path}.color`, errors),
-		dark: checkColor(t.dark, `${path}.dark`, errors),
-		accent: checkColor(t.accent, `${path}.accent`, errors),
-		logo: checkLogo(t.logo, `${path}.logo`, errors),
-	};
-}
-
-function checkVersion(r: Obj, version: 1 | 2, errors: string[]): void {
-	if (r.version !== version) errors.push(`version must be ${version}`);
-}
-
-function checkHeader(r: Obj, errors: string[]): { design: Design; title: string } {
-	if (r.design !== 'b' && r.design !== 'c') errors.push('design must be b or c');
-	const title = typeof r.title === 'string' ? r.title.trim() : '';
-	if (!title) errors.push('title is required');
-	return { design: r.design === 'b' ? 'b' : 'c', title };
-}
-
-function checkTeams(r: Obj, errors: string[]): Record<Team, PackTeamInfo> {
-	const teams = isObj(r.teams) ? r.teams : {};
-	if (!isObj(r.teams)) errors.push('teams is required');
-	return { home: checkTeam(teams.home, 'home', errors), away: checkTeam(teams.away, 'away', errors) };
+	const src = checkRulesObject(raw, errors);
+	const nums = checkNumbers(src, SOCCER_RANGES, SOCCER_NFHS, errors);
+	const gameType = checkChoice(src, 'gameType', ['regular', 'playoff'] as const, SOCCER_NFHS.gameType, 'rules.gameType must be regular or playoff', errors);
+	return { ...nums, gameType };
 }
 
 // a missing sport reads as basketball, as packs made before soccer have none
@@ -128,10 +53,17 @@ function parseSoccer(raw: Obj, errors: string[]): SoccerPack {
 	return { version: 2, sport: 'soccer', design, title, rules, teams: checkTeams(raw, errors) };
 }
 
+// a sport that is not built yet has no pack parser and reads as basketball, so its packs fail as they always did
+function parseBySport(raw: Obj, errors: string[]): GamePack {
+	if (raw.sport === 'soccer') return parseSoccer(raw, errors);
+	const parsePack = isAdded(raw.sport) ? addedModule(raw.sport).parsePack : null;
+	return parsePack ? parsePack(raw, errors) : parseBasketball(raw, errors);
+}
+
 export function parseGamePack(raw: unknown): { ok: true; pack: GamePack } | { ok: false; errors: string[] } {
 	if (!isObj(raw)) return { ok: false, errors: ['game.json must be an object'] };
 	const errors: string[] = [];
-	const pack = raw.sport === 'soccer' ? parseSoccer(raw, errors) : parseBasketball(raw, errors);
+	const pack = parseBySport(raw, errors);
 	return errors.length ? { ok: false, errors } : { ok: true, pack };
 }
 
@@ -152,5 +84,6 @@ export function packToGame(pack: GamePack): GameState;
 export function packToGame(pack: GamePack): GameState {
 	const teams = hubTeams(pack);
 	if (pack.sport === 'soccer') return freshSoccerGame({ ...pack.rules }, teams, pack.design);
-	return freshGame({ ...pack.rules }, teams, pack.design);
+	if (pack.sport === 'basketball') return freshGame({ ...pack.rules }, teams, pack.design);
+	return addedModule(pack.sport).fresh({ ...pack.rules }, teams, pack.design);
 }
