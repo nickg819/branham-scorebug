@@ -1,4 +1,3 @@
-import { shownCountdown } from '../shared/countdown';
 import { FIELDS, downText, spotText } from '../shared/football/field';
 import { tryNumber } from '../shared/football/helpers';
 import { clockView } from '../shared/football/view';

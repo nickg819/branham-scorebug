@@ -244,9 +244,9 @@ describe('penalties and the flag', () => {
 		expect(run(s, pen('offsetting')).events).toEqual([{ type: 'strip', text: 'OFFSETTING PENALTIES \u00b7 REPLAY THE DOWN', team: null, glyphs: ['flag'] }]);
 		expect(run(s, pen('pickedUp')).events).toEqual([{ type: 'strip', text: 'FLAG PICKED UP', team: null, glyphs: ['flag'] }]);
 	});
-	it('a blank name reads PENALTY', () => {
+	it('a blank name leaves the name out', () => {
 		const r = run(s, { ...pen('declined'), name: '' });
-		expect(strips(r.events)[0]).toMatchObject({ text: 'PENALTY DECLINED \u00b7 PENALTY \u00b7 WILLOW GLEN' });
+		expect(strips(r.events)[0]).toMatchObject({ text: 'PENALTY DECLINED \u00b7 WILLOW GLEN' });
 	});
 	it('flag null throws the flag and stops the clock', () => {
 		const running = { ...game(), clock: { remainingMs: 600000, runningSince: 1000 } };

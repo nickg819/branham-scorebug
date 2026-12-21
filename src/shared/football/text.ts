@@ -12,12 +12,14 @@ export function tryText(name: string, good: boolean, points: 1 | 2, who: string)
 
 export const turnoverText = (head: string, newOffense: string): string => `${head}${DOT}${newOffense} BALL`;
 
+// a blank part (an unnamed foul, no yards) leaves no empty slot
+const joined = (...parts: string[]): string => parts.filter(Boolean).join(DOT);
+
 export function penaltyText(result: 'enforce' | 'declined' | 'offsetting' | 'pickedUp', foul: Foul, teamName: string): string {
 	if (result === 'offsetting') return `OFFSETTING PENALTIES${DOT}REPLAY THE DOWN`;
 	if (result === 'pickedUp') return 'FLAG PICKED UP';
-	if (result === 'declined') return `PENALTY DECLINED${DOT}${foul.name}${DOT}${teamName}`;
-	const yards = foul.yards ? `${DOT}${foul.yards} YARD${foul.yards === 1 ? '' : 'S'}` : '';
-	return `PENALTY${DOT}${foul.name}${DOT}${teamName}${yards}`;
+	if (result === 'declined') return joined('PENALTY DECLINED', foul.name, teamName);
+	return joined('PENALTY', foul.name, teamName, foul.yards ? `${foul.yards} YARD${foul.yards === 1 ? '' : 'S'}` : '');
 }
 
 export const timeoutText = (name: string, left: number): string => `${name}${DOT}${left} TIMEOUT${left === 1 ? '' : 'S'} LEFT`;

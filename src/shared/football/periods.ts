@@ -15,6 +15,9 @@ export function otNum(p: FbPeriod): number {
 
 export const isPlayPeriod = (p: FbPeriod): boolean => PLAY.includes(p);
 
+// a quarter or an overtime: there is a ball and a down
+export const inPlay = (s: FootballState): boolean => isPlayPeriod(s.period) || otNum(s.period) > 0;
+
 // regulation, then every overtime reached (at least OT1 when overtime is allowed), then FT
 export function periodOrder(s: FootballState): FbPeriod[] {
 	const n = Math.max(otNum(s.period), s.rules.overtime ? 1 : 0);
@@ -68,6 +71,11 @@ export function enterPeriod(s: FootballState, p: FbPeriod): FootballState {
 	return { ...s, period: p, scores, ball: ballFor(s, p), flag: false, clock: { remainingMs: periodMs(s.rules, p), runningSince: null } };
 }
 
+// going back to a regulation period changes only the period, the clock and the flag
+export function returnToPeriod(s: FootballState, p: FbPeriod): FootballState {
+	return { ...s, period: p, flag: false, clock: { remainingMs: periodMs(s.rules, p), runningSince: null } };
+}
+
 const margin = (s: FootballState): number => Math.abs(s.scores.home.score - s.scores.away.score);
 
 // the running clock rule applies once the lead and the point in the game are both reached
@@ -96,10 +104,12 @@ export function tryPoints(s: FootballState): 1 | 2 {
 	return n > 0 && from > 0 && n >= from ? 2 : 1;
 }
 
-// flag football: a team trailing after its score and try may keep the ball
+// flag football: a team trailing after its score and try may keep the ball, while the other team's first series has not moved
 export function canComeback(s: FootballState): boolean {
 	const last = s.lastScorer;
-	if (s.rules.mode !== 'flag' || !last || s.ball.phase === 'try1' || s.ball.phase === 'try2') return false;
+	if (s.rules.mode !== 'flag' || !last || !isPlayPeriod(s.period)) return false;
+	const { ball } = s;
+	if (ball.phase !== 'downs' || ball.off !== other(last) || ball.down !== 1 || ball.p !== FIELDS.flag.start) return false;
 	return s.scores[last].score < s.scores[other(last)].score;
 }
 

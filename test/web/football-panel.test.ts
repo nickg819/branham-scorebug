@@ -137,7 +137,7 @@ describe('seriesButtons', () => {
 		expect(seriesButtons(sample({ period: 'HT' })).kickoff).toBe(false);
 	});
 	it('offers the comeback to a flag team that scored and still trails', () => {
-		const s = sample({ lastScorer: 'home', scores: { home: { score: 6, to: 3 }, away: { score: 14, to: 3 } } }, {}, 'flag');
+		const s = sample({ lastScorer: 'home', scores: { home: { score: 6, to: 3 }, away: { score: 14, to: 3 } } }, { off: 'away', p: 14, ltg: 20, down: 1 }, 'flag');
 		expect(seriesButtons(s).comeback).toBe(true);
 	});
 });

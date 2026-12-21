@@ -2,7 +2,7 @@ import { periodLabel } from '../../../shared/football/periods';
 import { clockView } from '../../../shared/football/view';
 import type { FootballState } from '../../../shared/football/types';
 import { button, card, h, label, nameBy, row, segmented, type ClockPanel, type Post } from '../dom';
-import { field } from '../field';
+import { field, type Field } from '../field';
 import { checkCountdown } from '../validate';
 import { isTimed, quarterOptions, RC_MODES, rcLine, twoMinuteState } from './view';
 
@@ -44,49 +44,72 @@ function runningClockRow(post: Post): { rows: HTMLElement[]; update(s: FootballS
 	};
 }
 
-export function footballClockPanel(post: Post): ClockPanel<FootballState> {
-	let state: FootballState | null = null;
-	const face = h('span', 'clockface', '0:00');
-	const run = button('Start', () => post({ type: 'clockToggle' }), 'go');
-	const nudges = NUDGES.map(([ms, text]) => button(text, () => post({ type: 'clockNudge', ms })));
-	const set = field('6:42', checkCountdown, (ms) => post({ type: 'clockSet', ms }), 'text');
-	const per = quarterSelect(post);
-	const next = button('Next period', () => post({ type: 'period', step: 1 }));
-	const two = button('Two-minute timeout', () => post({ type: 'twoMinute' }));
-	const rc = runningClockRow(post);
+interface Controls {
+	face: HTMLElement;
+	run: HTMLButtonElement;
+	nudges: HTMLButtonElement[];
+	set: Field;
+	per: ReturnType<typeof quarterSelect>;
+	next: HTMLButtonElement;
+	two: HTMLButtonElement;
+	rc: ReturnType<typeof runningClockRow>;
+}
+
+function controls(post: Post): Controls {
+	return {
+		face: h('span', 'clockface', '0:00'),
+		run: button('Start', () => post({ type: 'clockToggle' }), 'go'),
+		nudges: NUDGES.map(([ms, text]) => button(text, () => post({ type: 'clockNudge', ms }))),
+		set: field('6:42', checkCountdown, (ms) => post({ type: 'clockSet', ms }), 'text'),
+		per: quarterSelect(post),
+		next: button('Next period', () => post({ type: 'period', step: 1 })),
+		two: button('Two-minute timeout', () => post({ type: 'twoMinute' })),
+		rc: runningClockRow(post),
+	};
+}
+
+function clockCard(c: Controls): HTMLElement {
 	const setLbl = label('Set clock');
 	const perLbl = label('Quarter');
-	nameBy(set.input, setLbl);
-	nameBy(per.root, perLbl);
-	const root = card(
+	nameBy(c.set.input, setLbl);
+	nameBy(c.per.root, perLbl);
+	return card(
 		'Clock and quarter',
-		row(face, run, h('span', 'steps', ...nudges)),
-		row(setLbl, set.root),
-		row(perLbl, per.root, next),
-		row(h('span', 'lbl'), two),
-		...rc.rows,
+		row(c.face, c.run, h('span', 'steps', ...c.nudges)),
+		row(setLbl, c.set.root),
+		row(perLbl, c.per.root, c.next),
+		row(h('span', 'lbl'), c.two),
+		...c.rc.rows,
 	);
-	const tick = (now: number): void => {
-		if (!state) return;
-		face.textContent = clockView(state, now).time;
-		rc.update(state, now);
-	};
+}
+
+function showControls(c: Controls, s: FootballState): void {
+	const running = s.clock.runningSince !== null;
+	c.run.textContent = running ? 'Stop' : 'Start';
+	c.run.classList.toggle('stop', running);
+	[c.run, ...c.nudges].forEach((b) => { b.disabled = !isTimed(s); });
+	c.set.enable(isTimed(s));
+	const t = twoMinuteState(s);
+	c.two.hidden = !t.show;
+	c.two.disabled = !t.enabled;
+	c.next.disabled = s.period === 'FT';
+	c.per.update(s);
+	c.rc.update(s, Date.now());
+}
+
+export function footballClockPanel(post: Post): ClockPanel<FootballState> {
+	let state: FootballState | null = null;
+	const c = controls(post);
 	return {
-		root,
-		tick,
+		root: clockCard(c),
+		tick(now) {
+			if (!state) return;
+			c.face.textContent = clockView(state, now).time;
+			c.rc.update(state, now);
+		},
 		update(s) {
 			state = s;
-			const running = s.clock.runningSince !== null;
-			run.textContent = running ? 'Stop' : 'Start';
-			run.classList.toggle('stop', running);
-			[run, ...nudges].forEach((b) => { b.disabled = !isTimed(s); });
-			set.enable(isTimed(s));
-			const t = twoMinuteState(s);
-			two.hidden = !t.show;
-			two.disabled = !t.enabled;
-			next.disabled = s.period === 'FT';
-			per.update(s);
-			rc.update(s, Date.now());
+			showControls(c, s);
 		},
 	};
 }

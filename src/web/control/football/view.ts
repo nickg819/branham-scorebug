@@ -1,7 +1,7 @@
 import { FIELDS } from '../../../shared/football/field';
 import { tryNumber } from '../../../shared/football/helpers';
 import {
-	canComeback, isPlayPeriod, mercyNow, otNum, periodLabel, periodMs, periodOrder, runningClockOn, timeoutsFor, tryPoints,
+	canComeback, inPlay, isPlayPeriod, mercyNow, otNum, periodLabel, periodMs, periodOrder, runningClockOn, timeoutsFor, tryPoints,
 } from '../../../shared/football/periods';
 import type { FbPeriod, FootballMode, FootballState, RcMode } from '../../../shared/football/types';
 import { heroView } from '../../../shared/football/view';
@@ -51,7 +51,7 @@ export const hasFieldGoal = (s: FootballState): boolean => s.rules.mode === 'foo
 
 // what the hub would refuse: a down outside a quarter or overtime, or while a try is on the field
 export function playFacts(s: FootballState): { downs: boolean; open: boolean } {
-	const live = isPlayPeriod(s.period) || otNum(s.period) > 0;
+	const live = inPlay(s);
 	const tryOn = s.ball.phase === 'try1' || s.ball.phase === 'try2';
 	return { downs: live && s.ball.phase === 'downs', open: live && !tryOn };
 }

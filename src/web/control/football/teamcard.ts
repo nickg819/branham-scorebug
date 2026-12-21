@@ -3,7 +3,7 @@ import type { Team } from '../../../shared/types';
 import { button, card, h, label, row, type Panel, type Post } from '../dom';
 import { type PlayerBox, playerBox } from '../playerbox';
 import { hasFieldGoal, timeoutsLine } from './view';
-import { timeoutsFor } from '../../../shared/football/periods';
+import { inPlay, timeoutsFor } from '../../../shared/football/periods';
 
 export interface FootballTeamCard extends Panel<FootballState> {
 	player(): string;
@@ -48,7 +48,7 @@ export function footballTeamCard(team: Team, post: Post): FootballTeamCard {
 			score.fg.hidden = !hasFieldGoal(s);
 			box.show(s.pending[team]);
 			to.count.textContent = timeoutsLine(s, team);
-			to.use.disabled = s.scores[team].to <= 0;
+			to.use.disabled = s.scores[team].to <= 0 || !inPlay(s);
 			to.back.disabled = s.scores[team].to >= timeoutsFor(s.rules, s.period);
 		},
 	};

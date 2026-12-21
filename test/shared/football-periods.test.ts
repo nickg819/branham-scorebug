@@ -119,7 +119,7 @@ describe('running clock', () => {
 		expect(mercyNow(s, 0)).toBe(true);
 	});
 	it('a lead of 0 points never counts and 0 means off', () => {
-		const s = { ...at(game(), 'Q4', 0, 0), rules: { ...FB_CIF.football, mercyPts: 0 } };
+		const s = { ...at(game(), 'Q4', 40, 0), rules: { ...FB_CIF.football, mercyPts: 0 } };
 		expect(mercyNow(s, 0)).toBe(false);
 	});
 	it('off, on and break periods', () => {
@@ -139,7 +139,9 @@ describe('tryPoints and comeback', () => {
 		expect(tryPoints(at(game(), 'OT5'))).toBe(1);
 	});
 	it('comeback only in flag, after the try, for a trailing scorer', () => {
-		const scored = (mode: 'football' | 'flag', who: Team | null, home: number, away: number): FootballState => ({ ...at(game(mode), 'Q2', home, away), lastScorer: who });
+		const scored = (mode: 'football' | 'flag', who: Team | null, home: number, away: number): FootballState => ({
+			...at(game(mode), 'Q2', home, away), lastScorer: who, ball: { off: who === 'home' ? 'away' : 'home', p: 14, ltg: 20, down: 1, phase: 'downs' },
+		});
 		expect(canComeback(scored('flag', 'home', 6, 12))).toBe(true);
 		expect(canComeback(scored('football', 'home', 6, 12))).toBe(false);
 		expect(canComeback(scored('flag', 'home', 12, 6))).toBe(false);

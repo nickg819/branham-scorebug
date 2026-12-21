@@ -5,7 +5,7 @@ import { enforce, flip, gain as playGain, newSeries, otSeries as startOt } from 
 import type { Foul } from './field';
 import { done, fieldOf, hero, POP, strip, tryNumber } from './helpers';
 import type { FbHandler, FbResult } from './helpers';
-import { canComeback, isPlayPeriod, otNum } from './periods';
+import { canComeback, inPlay, otNum } from './periods';
 import { other } from '../rules';
 import { comebackText, penaltyText, turnoverText } from './text';
 import type { Ball, FootballState } from './types';
@@ -20,9 +20,8 @@ const setBall = (s: FootballState, ball: Ball): FbResult => (sameBall(s.ball, ba
 const inOt = (s: FootballState): boolean => otNum(s.period) > 0;
 
 // plays only happen in a quarter or an overtime, and a down only outside a try
-const live = (s: FootballState): boolean => isPlayPeriod(s.period) || inOt(s);
-const downs = (s: FootballState): boolean => live(s) && s.ball.phase === 'downs';
-const open = (s: FootballState): boolean => live(s) && tryNumber(s) === 0;
+const downs = (s: FootballState): boolean => inPlay(s) && s.ball.phase === 'downs';
+const open = (s: FootballState): boolean => inPlay(s) && tryNumber(s) === 0;
 
 // in overtime every new series is goal to go
 const series = (s: FootballState, b: Ball): Ball => (inOt(s) ? { ...b, ltg: fieldOf(s).len } : b);
@@ -49,12 +48,16 @@ export const toGo: FbHandler<'toGo'> = (s, a) => {
 	return setBall(s, { ...s.ball, ltg: Math.min(f.len, s.ball.p + Math.max(1, a.yards)), phase: 'downs' });
 };
 
+// a spot starts a series when asked to, after a kickoff, or when it reaches the line to gain
+const startsSeries = (s: FootballState, first: boolean, p: number): boolean =>
+	first || s.ball.phase === 'kickoff' || (s.ball.phase === 'downs' && p >= s.ball.ltg);
+
 // side names the half the yard line is in; the same line is p from the offense's own goal when that is its own side
 export const spot: FbHandler<'spot'> = (s, a) => {
 	const f = fieldOf(s);
 	const yard = Math.min(a.yard, f.len / 2);
-	const p = a.side === s.ball.off ? yard : f.len - yard;
-	return setBall(s, a.first ? series(s, newSeries(f, s.ball.off, p)) : { ...s.ball, p: Math.min(f.len - 1, Math.max(1, p)) });
+	const p = Math.min(f.len - 1, Math.max(1, a.side === s.ball.off ? yard : f.len - yard));
+	return setBall(s, startsSeries(s, a.first, p) ? series(s, newSeries(f, s.ball.off, p)) : { ...s.ball, p });
 };
 
 export const gain: FbHandler<'gain'> = (s, a) => {
@@ -65,7 +68,7 @@ export const gain: FbHandler<'gain'> = (s, a) => {
 };
 
 export const firstDown: FbHandler<'firstDown'> = (s) => {
-	if (!open(s)) return done(s);
+	if (!downs(s)) return done(s);
 	const ball = series(s, newSeries(fieldOf(s), s.ball.off, s.ball.p));
 	return withBall(s, ball, [firstDownEvent(ball)]);
 };
@@ -106,7 +109,7 @@ function enforced(s: FootballState, foul: Foul): Ball {
 }
 
 export const penalty: FbHandler<'penalty'> = (s, a) => {
-	const foul: Foul = { name: a.name.trim().toUpperCase() || 'PENALTY', yards: a.yards, team: a.team, effect: a.effect };
+	const foul: Foul = { name: a.name.trim().toUpperCase(), yards: a.yards, team: a.team, effect: a.effect };
 	const ball = a.result === 'enforce' ? enforced(s, foul) : s.ball;
 	const next = s.flag || ball !== s.ball ? { ...s, flag: false, ball } : s;
 	const team = a.result === 'enforce' || a.result === 'declined' ? a.team : null;

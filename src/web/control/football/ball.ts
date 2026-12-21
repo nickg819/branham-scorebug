@@ -25,7 +25,10 @@ const relabeled = (f: Field, text: string): Field => {
 	return f;
 };
 
-function spotRow(state: () => FootballState | null, post: Post): { rows: HTMLElement[]; show(s: FootballState): void } {
+interface SpotForm { rows: HTMLElement[]; side: ReturnType<typeof teamSelect>; yard: HTMLInputElement }
+
+// the side, the yard line and the two buttons; Enter in the box sets the spot only
+function spotForm(state: () => FootballState | null, post: Post): SpotForm {
 	const half = (): number => FIELDS[state()?.rules.mode ?? 'football'].len / 2;
 	const side = teamSelect();
 	const yard = Object.assign(h('input', 'num-in'), { type: 'text', inputMode: 'numeric', placeholder: 'yd' });
@@ -42,6 +45,11 @@ function spotRow(state: () => FootballState | null, post: Post): { rows: HTMLEle
 	nameBy(yard, lbl);
 	nameBy(side.root, lbl);
 	const rows = [row(lbl, side.root, yard), row(button('Set spot', send(false)), button('1st down here', send(true))), row(err)];
+	return { rows, side, yard };
+}
+
+function spotRow(state: () => FootballState | null, post: Post): { rows: HTMLElement[]; show(s: FootballState): void } {
+	const { rows, side, yard } = spotForm(state, post);
 	let key = '';
 	return {
 		rows,
@@ -58,7 +66,7 @@ function spotRow(state: () => FootballState | null, post: Post): { rows: HTMLEle
 	};
 }
 
-function playRows(state: () => FootballState | null, post: Post): { rows: HTMLElement[]; next: HTMLButtonElement; gain: Field } {
+function playRows(post: Post): { rows: HTMLElement[]; next: HTMLButtonElement; gain: Field } {
 	const gain = relabeled(field('yds', (t) => checkInt(t, -MAX_YARDS, MAX_YARDS), (yards) => { gain.input.value = ''; post({ type: 'gain', yards }); }), 'Gain');
 	const gl = label('Gain');
 	nameBy(gain.input, gl);
@@ -141,7 +149,7 @@ export function ballPanel(deps: BallDeps, post: Post): Panel<FootballState> {
 	const cur = (): FootballState | null => state;
 	const situation = h('p', 'situation');
 	situation.setAttribute('role', 'status');
-	const [setup, spot, play, tries, moves] = [setupRows(cur, post), spotRow(cur, post), playRows(cur, post), tryRows(cur, deps, post), moveRows(post)];
+	const [setup, spot, play, tries, moves] = [setupRows(cur, post), spotRow(cur, post), playRows(post), tryRows(cur, deps, post), moveRows(post)];
 	const bar = button('Down bar', () => post({ type: 'downBar', on: null }));
 	const hint = h('p', 'hint');
 	const root = card('Ball and downs', situation, ...setup.rows, ...spot.rows, ...play.rows, ...moves.rows, ...tries.rows, row(bar), hint);

@@ -5,7 +5,7 @@ import type { FbHandler, FbResult } from './helpers';
 import { done, hero, leader, strip } from './helpers';
 import { HERO_EVENT_MS } from './constants';
 import {
-	enterPeriod, latchRunningClock, MAX_OT, nextPeriod, otNum, periodMs, periodOrder, runningClockOn, timeoutsFor,
+	enterPeriod, inPlay, latchRunningClock, MAX_OT, nextPeriod, otNum, periodMs, periodOrder, returnToPeriod, runningClockOn, timeoutsFor,
 } from './periods';
 import { runningClockText, timeoutText } from './text';
 import type { FbPeriod, FootballState } from './types';
@@ -38,8 +38,15 @@ export const tick: FbHandler<'tick'> = (s, _a, now) => {
 	return done(expireNote(expired ? { ...s, clock: { remainingMs: 0, runningSince: null } } : s, now));
 };
 
+// back to a regulation period: scores, timeouts and the ball stay as they are
+function goesBack(s: FootballState, id: FbPeriod): boolean {
+	const order = periodOrder(s);
+	return otNum(id) === 0 && order.indexOf(id) < order.indexOf(s.period);
+}
+
 function enter(s: FootballState, id: FbPeriod): FbResult {
 	if (id === s.period) return done(s);
+	if (goesBack(s, id)) return done(returnToPeriod(s, id));
 	return done(enterPeriod(s, id), id === 'FT' ? [{ type: 'final' }] : []);
 }
 
@@ -65,7 +72,7 @@ const setTimeouts = (s: FootballState, team: Team, to: number): FootballState =>
 
 export const teamTimeout: FbHandler<'teamTimeout'> = (s, a, now) => {
 	const left = s.scores[a.team].to - 1;
-	if (left < 0) return done(s);
+	if (left < 0 || !inPlay(s)) return done(s);
 	const events = [{ type: 'teamTimeout' as const, team: a.team, left }, strip(timeoutText(s.teams[a.team].name, left), a.team)];
 	return done(setTimeouts(stopClock(s, now), a.team, left), events);
 };

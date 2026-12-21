@@ -2,8 +2,10 @@ import { shownCountdown } from '../countdown';
 import type { Team } from '../types';
 import { downText, spotText } from './field';
 import { fieldOf, tryNumber } from './helpers';
-import { isPlayPeriod, otNum, periodLabel, periodMs, runningClockOn } from './periods';
+import { inPlay, otNum, periodLabel, periodMs, runningClockOn } from './periods';
 import type { FootballState } from './types';
+
+export { inPlay };
 
 export interface FbClockView {
 	per: string;
@@ -19,9 +21,6 @@ export function clockView(s: FootballState, now: number): FbClockView {
 	if (periodMs(s.rules, s.period) > 0) return { per: label, time: shownCountdown(s.clock, now), brk: false, rc };
 	return { per: otNum(s.period) ? 'OVERTIME' : '', time: label, brk: true, rc };
 }
-
-// a quarter or overtime: there is a ball and a down
-export const inPlay = (s: FootballState): boolean => isPlayPeriod(s.period) || otNum(s.period) > 0;
 
 // the down cell: down and distance or the special down, and the spot; null in breaks
 export function heroView(s: FootballState, shorts: Record<Team, string>): { main: string; spot: string } | null {

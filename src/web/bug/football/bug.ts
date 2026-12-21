@@ -39,6 +39,7 @@ export class FootballBug extends BugBase<FootballState> {
 		const corrected = isCorrection(this.s, s);
 		const newPeriod = this.s !== null && this.s.period !== s.period;
 		this.begin(s);
+		this.root.classList.toggle('fb-final', s.period === 'FT');
 		if (corrected) this.dropMessages();
 		else if (newPeriod) this.dropTimeout();
 		this.tick(now);
