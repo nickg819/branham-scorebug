@@ -38,7 +38,7 @@
       <li>Download the plugin file: <a class="g-btn" data-release href="#">Download the plugin</a></li>
       <li>Double-click <code>com.branham.scorebug.streamDeckPlugin</code> in your Downloads folder. The Stream Deck app opens and asks to install it. Click <strong>Install</strong>.</li>
       <li>If you have a 15-key Stream Deck MK.2, download the ready-made keys: <a class="g-btn" href="js/Branham-Scorebug.streamDeckProfile" download>Download the key layout</a> Double-click the file, and the Stream Deck app adds a profile named <strong>Branham Scorebug</strong>. Install the plugin first, or the keys will be blank.</li>
-      <li>The profile opens to one folder per sport. Softball uses the <strong>Baseball</strong> folder, and flag football uses the <strong>Football</strong> folder. Inside a folder, the top left key goes back, and the arrow in the top right corner opens the next page. For most team keys, the visiting team is in the middle row and Branham is right below it.</li>
+      <li>The profile opens to one folder per sport. Softball uses the <strong>Baseball</strong> folder, and flag football uses the <strong>Football</strong> folder. Inside a folder, the top left key goes back, and the arrow in the top right corner opens the next page and shows its number. For most team keys, the visiting team is in the middle row and Branham is right below it.</li>
       <li>Open the folder for your sport before each game. Loading a game pack changes what the keys show, but it does not open the folder for you.</li>
       <li>If you use a different Stream Deck model, or you want your own layout, drag keys onto it. In the actions list on the right, open the <strong>Branham Scorebug</strong> category and drag the keys you want:
         <ul>
@@ -50,6 +50,7 @@
         </ul>
         A key for another sport shows a dimmed face with that sport's name, and pressing it only flashes the alert.</li>
       <li>Until you load a game of a folder's sport, its keys are gray and do nothing except for one gold key, such as <strong>LOAD A BASEBALL GAME</strong>. Press it twice to replace the game on the bug. It loads the game pack waiting in the control panel if that pack is for the same sport. Otherwise it starts a new game from the last pack you loaded, if that was for the same sport, or with the teams on the bug and the standard rules. Softball and flag football need a game pack from the setup page. Show/Hide Bug, Note and Horn always work.</li>
+      <li>The ready-made layout has no Note or Horn key. Write and show notes in the control panel. If you want either key, drag it onto your Stream Deck.</li>
       <li>The <strong>Note</strong> key shows the last note saved in the control panel, and pressing it again hides the note. To give a key its own note, type the note in the key's settings.</li>
       <li>The <strong>Horn</strong> key plays a horn through the Scorebug source in OBS, and nothing on the bug changes. To hear it on the stream, open the source's properties and check <strong>Control audio via OBS</strong>, then make sure the source is not muted in the Audio Mixer.</li>
       <li>When you install a newer version of the plugin later, restart OBS afterwards. If you cannot restart it, right-click the Scorebug source and choose <strong>Refresh</strong>, then refresh the control panel dock too. The bug and the control panel do not reload themselves, so until then they keep running the old version.</li>
@@ -186,11 +187,11 @@
 
   <section class="g-card">
     <h3>Volleyball keys <span class="g-when g-every">Volleyball</span></h3>
-    <p>On an MK.2, the volleyball folder of the <strong>Branham Scorebug</strong> layout has three pages. On each page the opponent's keys are in the middle row, with Branham's below them. The first two pages cover what a gym scoreboard's controller does.</p>
+    <p>On an MK.2, the volleyball folder of the <strong>Branham Scorebug</strong> layout has three pages. On each page the opponent's keys are in the middle row, with Branham's below them.</p>
     <ul>
       <li><strong>Page 1:</strong> Game Clock, Next Period and Show/Hide Bug, then Score +1, Ace, Kill, Block and Score -1 for each team.</li>
-      <li><strong>Page 2:</strong> Horn and the set number, back and forward, then Timeout, Serve, Sub +1, Sets Won +1 and Sets Won -1 for each team.</li>
-      <li><strong>Page 3:</strong> a minute off or onto the break between sets, and Note, then Sub -1, a yellow card, a red card, a delay warning and a delay penalty for each team.</li>
+      <li><strong>Page 2:</strong> Set Break, which takes a minute off the countdown between sets or adds one, then Timeout, a yellow card, a red card, a delay warning and a delay penalty for each team.</li>
+      <li><strong>Page 3:</strong> corrections: the set number, back and forward, then Serve, Sets Won +1 and Sets Won -1 for each team.</li>
     </ul>
     <p>With another model, drag these keys from the <strong>Branham Scorebug</strong> category:</p>
     <ul>
@@ -202,7 +203,7 @@
       <li><strong>Volleyball Set Number</strong>: +1 or -1. It moves the bug to the next set or back one, to fix a mistake. Use Next Period to start the next set.</li>
       <li><strong>Volleyball Serve</strong>: pick a team. It sets the server, and the key has a white frame while that team serves.</li>
       <li><strong>Timeout</strong>: pick a team. It starts one of that team's timeouts, and the key shows how many are left this set.</li>
-      <li><strong>Game Clock</strong>: it starts and pauses the countdown between sets, and ends a timeout that is running. During play the key shows the set number. <strong>Clock Adjust</strong> changes the countdown between sets.</li>
+      <li><strong>Game Clock</strong>: it starts and pauses the countdown between sets, and ends a timeout that is running. During play the key shows the set number. <strong>Clock Adjust</strong> changes the countdown between sets. Its key reads SET BREAK, and it only works between sets.</li>
       <li><strong>Next Period</strong>: it starts the next set once a set is over. During play it does nothing and the key flashes the alert. The key reads NEXT SET between sets.</li>
     </ul>
     <p class="g-note">Show/Hide Bug and Note work as in the other sports. A point pressed between sets, or any key that would change nothing, only flashes the alert. In a basketball or soccer game, the volleyball keys show a dimmed face that says VOLLEYBALL.</p>
@@ -261,7 +262,7 @@
   <section class="g-card">
     <h3>Substitutions <span class="g-when g-every">Volleyball</span></h3>
     <ol>
-      <li>Press the team's Volleyball Sub key set to +1, or <strong>Sub +1</strong> on the team's card, for each substitution. The card shows how many the team has used this set. <strong>-1</strong> takes one back. Each team has 18 a set by default, and the count stops at the limit.</li>
+      <li>Press <strong>Sub +1</strong> on the team's card in the control panel for each substitution. The ready-made layout has no Sub key, but you can add Volleyball Sub to your own. The card shows how many the team has used this set. <strong>-1</strong> takes one back. Each team has 18 a set by default, and the count stops at the limit.</li>
       <li>When a team has three or fewer substitutions left, each +1 also shows a message with the count, such as BRANHAM &middot; SUB 15 OF 18.</li>
     </ol>
   </section>
@@ -284,8 +285,8 @@
     <p>On a Stream Deck MK.2, the <strong>Branham Scorebug</strong> layout has a <strong>Baseball</strong> folder, and softball uses the same folder. The folder has three pages:</p>
     <ul>
       <li><strong>Page 1:</strong> the pitches, an out and the hits, with each team's Run +1 at the side.</li>
-      <li><strong>Page 2:</strong> a walk, an intentional walk, hit by pitch, on error, the bases, both pitchers, Note and Run -1.</li>
-      <li><strong>Page 3:</strong> corrections to the count and the outs, the pitch count +1 and -1 and Error +1 for each team, back a half, Line Score, Horn and Final.</li>
+      <li><strong>Page 2:</strong> a walk, an intentional walk, hit by pitch, on error, the bases, both pitchers and Run -1.</li>
+      <li><strong>Page 3:</strong> corrections to the count and the outs, the pitch count +1 and -1 and Error +1 for each team, back a half, Line Score and Final.</li>
     </ul>
     <p>These keys run the game:</p>
     <ul>
@@ -351,7 +352,7 @@
       <li>Open the <strong>Football</strong> folder of the <strong>Branham Scorebug</strong> profile. There is no separate football profile to install. The top-left key of each page in the folder is Back.</li>
       <li>Page 1 has Game Clock, Next Period and Show/Hide Bug, then a touchdown and a field goal for each team, next down, first down, Flag, a change of possession, and the try, good or no good.</li>
       <li>Page 2 has the ball: back a down, yards to go -1 and +1, the ball forward or back 1, 5 or 10 yards, next down, first down, and a Timeout for each team.</li>
-      <li>Page 3 has a kickoff, an interception, a fumble, a safety and Score -1 for each team, the overtime series, the comeback, Two-Minute, Down Bar, Horn and Note.</li>
+      <li>Page 3 has a kickoff, an interception, a fumble, a safety and Score -1 for each team, the overtime series, the comeback, Two-Minute and Down Bar.</li>
       <li>Page 4 has the clock, a minute or a second at a time, Score +1 for each team, and back a period.</li>
       <li><strong>Football Score</strong> awards a touchdown, a field goal or a safety to its team and shows the message on the bug. A touchdown also starts the try. In flag football there are no kicks, so the field goal key shows NO FG and does nothing.</li>
       <li><strong>Try</strong> records the try, good or no good, and only works while a try is on the field. Outside a try its face is dimmed and a press shows the alert.</li>

@@ -13,7 +13,7 @@ const team = (id, t, settings = {}) => key(id, { team: t, ...settings });
 const A = (id, settings) => team(id, 'away', settings);
 const H = (id, settings) => team(id, 'home', settings);
 const clockBy = (seconds) => key('clockadjust', { seconds: String(seconds) });
-const [clock, next, show, note] = ['clock', 'period', 'visibility', 'note'].map((id) => key(id));
+const [clock, next, show] = ['clock', 'period', 'visibility'].map((id) => key(id));
 const pts = (delta) => ({ delta: String(delta) });
 const play = (kind) => key('play', { play: kind });
 const pitch = (kind) => key('pitch', { pitch: kind });
@@ -22,7 +22,6 @@ const fix = (f) => key('countfix', { fix: f });
 const downs = (what) => key('downs', { downs: what });
 
 const previous = key('period', { step: '-1' });
-const horn = key('horn');
 
 const BACK = 'back';
 const NEXT = 'next';
@@ -37,28 +36,28 @@ const clockRow = [BACK, clockBy(-60), clockBy(-1), clockBy(1), clockBy(60)];
 const SPORTS = {
 	basketball: [
 		[game, ...teamRows(both('score', pts(1)), both('score', pts(2)), both('score', pts(3)), both('score', pts(-1)), both('score', pts(-2)))],
-		[clockRow, ...teamRows(both('timeout', { kind: '60' }), both('timeout', { kind: '30' }), both('foul', pts(1)), both('foul', pts(-1)), [key('doublefoul'), note])],
+		[clockRow, ...teamRows(both('timeout', { kind: '60' }), both('timeout', { kind: '30' }), both('foul', pts(1)), both('foul', pts(-1)), [key('doublefoul'), null])],
 	],
 	soccer: [
 		[game, ...teamRows(
 			both('score', pts(1)), both('score', pts(-1)),
 			both('card', { cardKind: 'yellow' }), both('card', { cardKind: 'second' }), both('card', { cardKind: 'red' }),
 		)],
-		[clockRow, ...teamRows(both('pk', { pkResult: 'make' }), both('pk', { pkResult: 'miss' }), both('pk', { pkResult: 'undo' }), [horn, null], [key('final'), note])],
+		[clockRow, ...teamRows(both('pk', { pkResult: 'make' }), both('pk', { pkResult: 'miss' }), both('pk', { pkResult: 'undo' }), [key('final'), null])],
 	],
-	// pages 1 and 2 hold what a gym scoreboard's controller has, page 3 the break clock, cards and corrections
+	// page 1 the rally, page 2 the countdown between sets, timeouts and cards, page 3 corrections
 	volleyball: [
 		[game, ...teamRows(both('score', pts(1)), both('call', { call: 'ace' }), both('call', { call: 'kill' }), both('call', { call: 'block' }), both('score', pts(-1)))],
 		[
-			[BACK, horn, key('setnumber', { step: '-1' }), key('setnumber', { step: '1' }), NEXT],
-			...teamRows(both('timeout'), both('serve'), both('sub', { step: '1' }), both('setswon', { step: '1' }), both('setswon', { step: '-1' })),
-		],
-		[
-			[BACK, clockBy(-60), clockBy(60), null, note],
+			[BACK, clockBy(-60), clockBy(60), null, NEXT],
 			...teamRows(
-				both('sub', { step: '-1' }), both('vbcard', { vbCard: 'yellow' }), both('vbcard', { vbCard: 'red' }),
+				both('timeout'), both('vbcard', { vbCard: 'yellow' }), both('vbcard', { vbCard: 'red' }),
 				both('vbcard', { vbCard: 'delayW' }), both('vbcard', { vbCard: 'delayP' }),
 			),
+		],
+		[
+			[BACK, key('setnumber', { step: '-1' }), key('setnumber', { step: '1' })],
+			...teamRows(both('serve'), both('setswon', { step: '1' }), both('setswon', { step: '-1' })),
 		],
 	],
 	// pitches, then hits; runs sit in the last column
@@ -69,15 +68,15 @@ const SPORTS = {
 			[play('single'), play('double'), play('triple'), play('hr'), H('score', pts(1))],
 		],
 		[
-			[BACK, play('walk'), play('ibb'), note, NEXT],
+			[BACK, play('walk'), play('ibb'), play('hbp'), NEXT],
 			[base('1'), base('2'), base('3'), base('clear'), A('score', pts(-1))],
-			[play('hbp'), play('error'), A('pitcher'), H('pitcher'), H('score', pts(-1))],
+			[play('error'), null, A('pitcher'), H('pitcher'), H('score', pts(-1))],
 		],
 		[
 			[BACK, fix('ball-1'), fix('strike-1'), fix('out-1'), fix('out+1')],
 			...teamRows(
 				both('pitcher', { pitches: '1' }), both('pitcher', { pitches: '-1' }), both('teamstat', { stat: 'errors', delta: '1' }),
-				[previous, key('linescore')], [horn, key('final')],
+				[previous, key('linescore')], [key('final'), null],
 			),
 		],
 	],
@@ -96,7 +95,7 @@ const SPORTS = {
 			[BACK, key('series', { series: 'kickoff' }), key('turnover', { turnover: 'interception' }), key('turnover', { turnover: 'fumble' }), NEXT],
 			...teamRows(
 				both('fbscore', { fbScore: 'safety' }), both('score', pts(-1)),
-				[key('series', { series: 'otSeries' }), key('series', { series: 'comeback' })], [key('twominute'), key('downbar')], [horn, note],
+				[key('series', { series: 'otSeries' }), key('series', { series: 'comeback' })], [key('twominute'), key('downbar')],
 			),
 		],
 		[clockRow, ...teamRows(both('score', pts(1)), [previous, null])],
@@ -126,10 +125,11 @@ function addPage(id, keys, icons = []) {
 	for (const i of icons) files[`${dir}/Images/${i}.png`] = readFileSync(`scripts/deck-icons/${i}.png`);
 }
 
-function gridKeys(rows, nextPage, sport) {
+// arrow is the picture of the next page's number
+function gridKeys(rows, nextPage, arrow, sport) {
 	const out = {};
 	rows.forEach((row, y) => row.forEach((k, x) => {
-		if (k) out[`${x},${y}`] = k === BACK ? back() : k === NEXT ? folder(nextPage, NEXT) : pluginKey({ ...k, settings: { ...k.settings, sport } });
+		if (k) out[`${x},${y}`] = k === BACK ? back() : k === NEXT ? folder(nextPage, arrow) : pluginKey({ ...k, settings: { ...k.settings, sport } });
 	}));
 	return out;
 }
@@ -141,7 +141,10 @@ const homeKeys = {};
 sports.forEach((s, x) => {
 	const ids = SPORTS[s].map(() => randomUUID());
 	homeKeys[`${x},0`] = folder(ids[0], s);
-	SPORTS[s].forEach((rows, i) => addPage(ids[i], gridKeys(rows, ids[i + 1], s), ids[i + 1] ? [NEXT] : []));
+	SPORTS[s].forEach((rows, i) => {
+		const arrow = `${NEXT}-${i + 2}`;
+		addPage(ids[i], gridKeys(rows, ids[i + 1], arrow, s), ids[i + 1] ? [arrow] : []);
+	});
 });
 addPage(home, homeKeys, sports);
 addPage(blank, null);

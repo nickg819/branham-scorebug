@@ -77,7 +77,7 @@ const setNumber: Builder<VolleyballState> = (set, s) => {
 
 // the break between sets is the only time that can be set
 const clockAdjust: Builder<VolleyballState> = (set, s, now) =>
-	spec(NEUTRAL, 'BREAK', phaseOf(s) === 'break' ? shownCountdown(s.clock, now) : '-', adjustLabel(set.seconds));
+	spec(NEUTRAL, 'SET BREAK', adjustLabel(set.seconds) ?? '?', phaseOf(s) === 'break' ? shownCountdown(s.clock, now) : 'AFTER SET');
 
 const serve = forTeam<VolleyballState>('SERVE', (t, _set, s) => {
 	const lit = server(current(s)) === t;

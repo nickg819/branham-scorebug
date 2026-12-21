@@ -224,7 +224,7 @@ describe('scoreboard keys', () => {
 		expect(actionFor('setNumber', { step: '-1' }, 'volleyball', at([setOf(2, 1)]))).toBeNull();
 	});
 	it('Clock Adjust shows the break and is blank during a set', () => {
-		expect(keySpecFor('clockAdjust', { seconds: '60' }, demo(), 0)).toMatchObject({ top: 'BREAK', main: '-', bottom: '+1m' });
+		expect(keySpecFor('clockAdjust', { seconds: '60' }, demo(), 0)).toMatchObject({ top: 'SET BREAK', main: '+1m', bottom: 'AFTER SET' });
 	});
 	it('Horn sounds in every sport without changing the game', () => {
 		const sent: unknown[] = [];
