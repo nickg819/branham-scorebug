@@ -171,7 +171,7 @@ describe('copySiteAssets', () => {
 			const stills = path.join(root, 'backgrounds');
 			const out = path.join(root, 'js');
 			mkdirSync(stills);
-			for (const f of ['gym-palo-alto.webp', 'soccer-field.webp']) writeFileSync(path.join(stills, f), 'x');
+			for (const f of ['gym-palo-alto.webp', 'soccer-field.webp', 'branham-football.webp', 'branham-baseball.webp']) writeFileSync(path.join(stills, f), 'x');
 			expect(() => copySiteAssets(stills, out)).not.toThrow();
 			expect(existsSync(path.join(out, 'volleyball.webp'))).toBe(false);
 			writeFileSync(path.join(stills, 'volleyball.webp'), 'x');

@@ -81,7 +81,7 @@ p { margin: 0; }
 
 .s-frame[data-sport="volleyball"] { background: url("js/volleyball.webp") center / cover, linear-gradient(#3b3f4a 0 55%, #b98a55 55%); }
 
-.s-frame[data-sport="baseball"] { --dirt: #62442d; --infield: #1f4627; --photo: none;
+.s-frame[data-sport="baseball"] { --dirt: #62442d; --infield: #1f4627; --photo: url("js/baseball.webp");
   background: var(--photo) center / cover no-repeat, linear-gradient(180deg, rgba(4,6,12,.1), rgba(4,6,12,.42)),
     radial-gradient(13% 8% at 50% 102%, var(--dirt) 0 96%, transparent 100%), radial-gradient(3.4% 1.8% at 50% 82%, #6f4e34 0 94%, transparent 100%),
     radial-gradient(30% 25% at 50% 97%, var(--infield) 0 97%, transparent 100%), radial-gradient(53% 47% at 50% 104%, var(--dirt) 0 97%, transparent 100%),
