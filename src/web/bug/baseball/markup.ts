@@ -7,12 +7,12 @@ import { TEAM_ORDER, sideOf } from '../sides';
 // Team text and logos are filled in by the BaseballBug. B rows show the short name, C plates the full name.
 const FX = '<div class="fx"><i class="flash"></i><i class="shine"></i></div>';
 
-// game state: inning, diamond with outs, count; FINAL and the strikeout stamp lie over it
-const GS = `<div class="inn"><i class="arrow"></i><span class="lab"></span><span class="inum num"></span></div>
+// game state: inning, diamond with outs, count; FINAL and the strikeout stamp lie over it. per and time carry the shared sizes
+const GS = `<div class="inn"><i class="arrow"></i><span class="per lab"></span><span class="time inum num"></span></div>
     <div class="dia-col"><div class="dia"><i data-base="2"></i><i data-base="3"></i><i data-base="1"></i></div>
       <div class="outs"><i></i><i></i><i></i></div></div>
     <div class="cnt num"><span class="bl"></span><span class="dash">-</span><span class="st"></span></div>
-    <div class="fin"><span class="ftxt"></span></div><div class="kst"><b>K</b></div>`;
+    <div class="fin"><span class="time ftxt"></span></div><div class="kst"><b>K</b></div>`;
 
 function bRow(team: Team): string {
 	return `<div class="b-row ${sideOf('b', team)}" data-team="${team}">
