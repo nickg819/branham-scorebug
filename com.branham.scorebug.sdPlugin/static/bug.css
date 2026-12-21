@@ -92,7 +92,7 @@
 .c-plate .logo { width: var(--plate-logo); height: var(--plate-logo); margin-top: -26px; } /* both logos break out above the plate */
 .c-plate .logo.mono b { font-size: 36px; }
 .c-plate .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 40px; font-weight: 700; letter-spacing: 1.5px; color: #fff; }
-.c-plate.right .name { text-align: right; }
+.c-plate.left .name { text-align: right; } /* names sit beside the score */
 .c-plate .score { position: relative; font-size: 62px; font-weight: 800; color: #fff; min-width: 80px; text-align: center; }
 /* The padding holds the dark strip behind the row; offsets keep the text where it was. */
 .c-meta { position: absolute; bottom: -31px; display: flex; align-items: center; gap: 12px; padding: 4px 10px; isolation: isolate;
@@ -131,13 +131,11 @@
 .c.note-up .c-note .txt { opacity: 1; transition-delay: .45s; }
 /* While the note bar is up the logos slide out to straddle the plate ends (about a third over the edge), the names follow,
    and the tabs above lift clear of the bar. */
-.c-plate .logo, .c-plate .name { transition: translate .36s ease-in-out .45s; }
-.c.note-up .c-plate .logo, .c.note-up .c-plate .name { transition-delay: 0s; }
+.c-plate .logo { transition: translate .36s ease-in-out .45s; }
+.c.note-up .c-plate .logo { transition-delay: 0s; }
 /* while a message is up about 65% of each logo stays on the bar, for any --plate-logo */
 .c.note-up .c-plate.left .logo { translate: calc(var(--plate-logo) * -2 / 3 + 2px) 0; }
 .c.note-up .c-plate.right .logo { translate: calc(var(--plate-logo) * 2 / 3 - 2px) 0; }
-.c.note-up .c-plate.left .name { translate: calc(var(--plate-logo) * -2 / 3 + 16px) 0; }
-.c.note-up .c-plate.right .name { translate: calc(var(--plate-logo) * 2 / 3 - 16px) 0; }
 .c-tab { transition: clip-path .32s cubic-bezier(.2,.8,.2,1), translate .36s ease-in-out .2s; }
 .c.note-up .c-tab { translate: 0 -50px; transition-delay: 0s, 0s; }
 .c.note-up .c-event { bottom: 128px; }
