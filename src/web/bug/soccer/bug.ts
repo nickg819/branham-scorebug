@@ -31,6 +31,7 @@ export class SoccerBug implements ScoreBug {
 	private teamsKey = '';
 	private clockKey = '';
 	private noteKey = '';
+	private landing = false; // a goal's count-up is waiting for its callout to wipe off
 	private logoVersion = '';
 	private shown: Partial<Record<Team, number>> = {};
 	private slots: Partial<Record<Team, string>> = {};
@@ -87,7 +88,10 @@ export class SoccerBug implements ScoreBug {
 
 	private renderTeam(s: SoccerState, team: Team, pk: boolean): void {
 		const t = s.scores[team];
-		if (this.shown[team] !== t.score) this.writeScore(team, t.score);
+		if (this.shown[team] !== t.score) {
+			if (this.landing) this.clearCallout(); // a score change under the callout ends it; a new goal plays its own
+			this.writeScore(team, t.score);
+		}
 		this.shown[team] = t.score;
 		setCards(this.teamEl(team, '.cards'), t.reds);
 		const slots = pk ? pkHTML(pkSlotClasses(s, team)) : '';
@@ -209,10 +213,12 @@ export class SoccerBug implements ScoreBug {
 		if (!this.state.visible) return; // render already shows the new score
 		this.goalCallout(e.team);
 		this.writeScore(e.team, e.from);
+		this.landing = true;
 		this.timers.set('goal', () => this.goalLands(e), GOAL_MS - WIPE_MS);
 	}
 
 	private goalLands(e: Goal): void {
+		this.landing = false;
 		const el = this.teamEl(e.team, '.score');
 		countUp(el, e.from, e.to, 750);
 		anim(el, [{ transform: 'scale(1.35)' }, { transform: 'none' }], { duration: 750, easing: BACK });
@@ -234,6 +240,7 @@ export class SoccerBug implements ScoreBug {
 	private clearCallout(): void {
 		this.timers.clear('callout');
 		this.timers.clear('goal');
+		this.landing = false;
 		this.root.classList.remove('callout-up');
 		this.root.querySelector('.callout')?.remove();
 		const s = this.s;
