@@ -150,6 +150,69 @@
 					"ShowTitle": false
 				}
 			]
+		},
+		{
+			"Name": "Card",
+			"UUID": "com.branham.scorebug.card",
+			"Icon": "imgs/actions/card",
+			"Tooltip": "Soccer: show a card for a team.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/card",
+					"ShowTitle": false
+				}
+			],
+			"PropertyInspectorPath": "ui/team-card.html"
+		},
+		{
+			"Name": "Penalty Kick",
+			"UUID": "com.branham.scorebug.pk",
+			"Icon": "imgs/actions/pk",
+			"Tooltip": "Soccer: record or undo a penalty kick for a team.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/pk",
+					"ShowTitle": false
+				}
+			],
+			"PropertyInspectorPath": "ui/team-pk.html"
+		},
+		{
+			"Name": "Final Whistle",
+			"UUID": "com.branham.scorebug.final",
+			"Icon": "imgs/actions/final",
+			"Tooltip": "Soccer: go to FINAL.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/final",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Clock Adjust",
+			"UUID": "com.branham.scorebug.clockadjust",
+			"Icon": "imgs/actions/clockadjust",
+			"Tooltip": "Move the game clock by a second or a minute.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/clockadjust",
+					"ShowTitle": false
+				}
+			],
+			"PropertyInspectorPath": "ui/clock-adjust.html"
 		}
 	]
 }

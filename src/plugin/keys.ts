@@ -1,31 +1,19 @@
 import { parseAction } from '../shared/actions';
 import { clockRemaining, fmtClock, periodLabel } from '../shared/rules';
-import type { Action, BasketballState, GameState, Team, TimeoutKind } from '../shared/types';
+import { pkAllowed } from '../shared/soccer/rules';
+import type { Action, BasketballState, GameState, Sport } from '../shared/types';
+import {
+	adjustLabel, forTeam, inertFace, NEUTRAL, signed, spec, type Builder, type KeyKind, type KeySettings, type KeySpec,
+} from './keyspec';
+import { SOCCER_BUILDERS } from './soccer-keys';
 
-export type KeyKind = 'score' | 'foul' | 'timeout' | 'clock' | 'period' | 'visibility' | 'note' | 'doubleFoul';
+export type { KeyKind, KeySettings, KeySpec } from './keyspec';
 
-export type KeySettings = { team?: Team; delta?: number | string; kind?: TimeoutKind; text?: string; noteTeam?: Team | 'none' };
-
-export interface KeySpec { bg: string; fg: string; top: string; main: string; bottom?: string; highlight?: string }
-
-const NEUTRAL = '#1b1c20';
-const WHITE = '#ffffff';
 const GOLD = '#f5c518';
 const NOTE_CHARS = 12;
+const SOCCER = inertFace('SOCCER');
 
-const spec = (bg: string, top: string, main: string, bottom?: string, highlight?: string): KeySpec =>
-	({ bg, fg: WHITE, top, main, bottom, highlight });
-
-const signed = (d: number | string | undefined): string | undefined =>
-	d === undefined || Number.isNaN(Number(d)) ? undefined : Number(d) > 0 ? `+${Number(d)}` : String(Number(d));
-
-type Builder = (set: KeySettings, s: BasketballState, now: number) => KeySpec;
-
-// team-bound keys show a placeholder until the inspector sets a team
-const forTeam = (label: string, build: (t: Team, set: KeySettings, s: BasketballState) => KeySpec): Builder =>
-	(set, s) => (set.team === 'home' || set.team === 'away' ? build(set.team, set, s) : spec(NEUTRAL, label, '?'));
-
-const BUILDERS: Record<KeyKind, Builder> = {
+const BUILDERS: Record<KeyKind, Builder<BasketballState>> = {
 	score: forTeam('SCORE', (t, set, s) => spec(s.teams[t].color, s.teams[t].short, String(s.scores[t].score), signed(set.delta))),
 	foul: forTeam('FOUL', (t, set, s) => {
 		const hot = s.scores[t].fouls >= s.rules.bonusAt;
@@ -40,19 +28,26 @@ const BUILDERS: Record<KeyKind, Builder> = {
 		return spec(running ? '#1f7a3a' : '#7a1f1f', 'CLOCK', fmtClock(clockRemaining(s.clock, now)), running ? 'RUNNING' : 'STOPPED');
 	},
 	period: (_set, s) => spec(NEUTRAL, 'PERIOD', periodLabel(s.period, s.rules.periods), 'NEXT'),
-	visibility: (_set, s) => spec(s.visible ? '#1f7a3a' : '#3a3b42', 'BUG', s.visible ? 'LIVE' : 'HIDDEN'),
-	note: (set, s) => {
-		const bg = set.noteTeam === 'home' || set.noteTeam === 'away' ? s.teams[set.noteTeam].color : NEUTRAL;
-		return spec(bg, 'NOTE', typeof set.text === 'string' && set.text ? set.text.slice(0, NOTE_CHARS) : 'NOTE');
-	},
+	visibility: (_set, s) => visibility(s),
+	note: (set, s) => noteFace(set, s),
 	doubleFoul: () => spec(NEUTRAL, 'DOUBLE', 'FOUL'),
+	clockAdjust: (set, s, now) => spec(NEUTRAL, 'CLOCK', fmtClock(clockRemaining(s.clock, now)), adjustLabel(set.seconds)),
+	card: () => SOCCER,
+	pk: () => SOCCER,
+	final: () => SOCCER,
 };
 
-// soccer keys come later; a soccer state gets an inert face
-const SOCCER_FACE: KeySpec = spec(NEUTRAL, 'SOCCER', '--');
+const visibility = (s: GameState): KeySpec => spec(s.visible ? '#1f7a3a' : '#3a3b42', 'BUG', s.visible ? 'LIVE' : 'HIDDEN');
+
+function noteFace(set: KeySettings, s: GameState): KeySpec {
+	const bg = set.noteTeam === 'home' || set.noteTeam === 'away' ? s.teams[set.noteTeam].color : NEUTRAL;
+	return spec(bg, 'NOTE', typeof set.text === 'string' && set.text ? set.text.slice(0, NOTE_CHARS) : 'NOTE');
+}
 
 export function keySpecFor(kind: KeyKind, settings: KeySettings, s: GameState, now: number): KeySpec {
-	return s.sport === 'basketball' ? BUILDERS[kind](settings, s, now) : SOCCER_FACE;
+	if (s.sport === 'basketball') return BUILDERS[kind](settings, s, now);
+	const build = SOCCER_BUILDERS[kind];
+	return build ? build(settings, s, now) : kind === 'visibility' ? visibility(s) : noteFace(settings, s);
 }
 
 const esc = (t: string): string =>
@@ -84,29 +79,63 @@ export function renderKeySvg(k: KeySpec): string {
 
 const TEAMS: readonly string[] = ['home', 'away'];
 
-function candidate(kind: KeyKind, set: KeySettings): unknown {
-	const delta = set.delta === undefined ? undefined : Number(set.delta);
+const amount = (set: KeySettings): number | undefined => (set.delta === undefined ? undefined : Number(set.delta));
+
+// kinds that mean the same thing in both sports
+function shared(kind: KeyKind, set: KeySettings): unknown {
+	switch (kind) {
+		case 'clock': return { type: 'clockToggle' };
+		case 'visibility': return { type: 'visible' };
+		case 'note': return set.text?.trim() ? { type: 'note', text: set.text, team: TEAMS.includes(set.noteTeam ?? '') ? set.noteTeam : 'none' } : null;
+		case 'clockAdjust': return set.seconds === undefined || set.seconds === '' ? null : { type: 'clockNudge', ms: Number(set.seconds) * 1000 };
+		default: return undefined;
+	}
+}
+
+function basketball(kind: KeyKind, set: KeySettings): unknown {
+	const delta = amount(set);
 	switch (kind) {
 		case 'score': return { type: 'score', team: set.team, delta };
 		case 'foul': return { type: 'foul', team: set.team, delta };
 		case 'timeout': return { type: 'useTimeout', team: set.team, kind: set.kind === undefined ? undefined : String(set.kind) };
-		case 'clock': return { type: 'clockToggle' };
 		case 'period': return { type: 'period', step: 1 };
-		case 'visibility': return { type: 'visible' };
-		case 'note': return set.text?.trim() ? { type: 'note', text: set.text, team: TEAMS.includes(set.noteTeam ?? '') ? set.noteTeam : 'none' } : null;
 		case 'doubleFoul': return { type: 'doubleFoul' };
+		default: return null;
 	}
 }
 
-// null when settings are incomplete or out of range
-export function actionFor(kind: KeyKind, settings: KeySettings): Action | null {
-	return parseAction(candidate(kind, settings));
+function soccer(kind: KeyKind, set: KeySettings): unknown {
+	switch (kind) {
+		case 'score': return amount(set) === -1 ? { type: 'score', team: set.team, delta: -1 } : amount(set) === 1 ? { type: 'goal', team: set.team, player: '' } : null;
+		case 'card': return { type: 'card', team: set.team, kind: set.cardKind, player: '', coach: false };
+		case 'pk': return set.pkResult === 'undo' ? { type: 'pkUndo', team: set.team } : { type: 'pk', team: set.team, result: set.pkResult };
+		case 'period': return { type: 'period', step: 1 };
+		case 'final': return { type: 'final' };
+		default: return null;
+	}
 }
 
+// null when settings are incomplete, out of range, or the key belongs to the other sport
+export function actionFor(kind: KeyKind, settings: KeySettings, sport: Sport = 'basketball'): Action | null {
+	const common = shared(kind, settings);
+	if (common !== undefined) return parseAction(common);
+	return parseAction(sport === 'soccer' ? soccer(kind, settings) : basketball(kind, settings));
+}
+
+// a kick outside the shootout or after it is decided, or an undo with none to take back
+function refused(s: GameState | undefined, a: Action): boolean {
+	if (s?.sport !== 'soccer') return false;
+	if (a.type === 'pk') return !pkAllowed(s, a.team);
+	return a.type === 'pkUndo' && s.scores[a.team].pk.length === 0;
+}
+
+type PressHub = { dispatch(a: Action): void; getState?(): GameState };
+
 // one press = one dispatch; false means the key shows an alert instead
-export function pressKey(hub: { dispatch(a: Action): void }, kind: KeyKind, settings: KeySettings): boolean {
-	const action = actionFor(kind, settings);
-	if (!action) return false;
+export function pressKey(hub: PressHub, kind: KeyKind, settings: KeySettings): boolean {
+	const state = hub.getState?.();
+	const action = actionFor(kind, settings, state?.sport);
+	if (!action || refused(state, action)) return false;
 	hub.dispatch(action);
 	return true;
 }

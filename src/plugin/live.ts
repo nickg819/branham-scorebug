@@ -48,7 +48,7 @@ export class LiveKeys {
 	// once a second, only clock keys change on their own
 	private tick(): void {
 		if (!this.hub || this.hub.getState().clock.runningSince === null) return;
-		for (const t of this.keys.values()) if (t.kind === 'clock') this.draw(t);
+		for (const t of this.keys.values()) if (t.kind === 'clock' || t.kind === 'clockAdjust') this.draw(t);
 	}
 
 	private spec(t: Tracked): KeySpec | null {

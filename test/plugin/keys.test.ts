@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { BRANHAM, NFHS } from '../../src/shared/constants';
+import { BRANHAM, NFHS, SOCCER_NFHS } from '../../src/shared/constants';
 import { freshGame } from '../../src/shared/rules';
-import type { BasketballState, TeamInfo } from '../../src/shared/types';
+import { freshSoccerGame } from '../../src/shared/soccer/rules';
+import type { BasketballState, SoccerState, TeamInfo } from '../../src/shared/types';
 import { actionFor, keySpecFor, renderKeySvg } from '../../src/plugin/keys';
 
 const AWAY: TeamInfo = { name: 'VISITORS', short: 'VIS', color: '#802020', dark: '#400', accent: '#fff', logo: null };
@@ -134,5 +135,87 @@ describe('font size', () => {
 	it('draws long labels smaller than 26', () => {
 		const svg = decodeURIComponent(renderKeySvg({ bg: '#000000', fg: '#ffffff', top: 'PIONEERS FOUL', main: '3', bottom: 'RUNNING' }));
 		expect(svg).toMatch(/font-size="1\d"[^>]*>PIONEERS FOUL</);
+	});
+});
+
+const WG: TeamInfo = { name: 'WILLOW GLEN', short: 'WG', color: '#a9152b', dark: '#55000f', accent: '#fec64f', logo: null };
+const soccer = (rules = SOCCER_NFHS): SoccerState => freshSoccerGame(rules, { home: BRANHAM, away: WG }, 'b');
+const playoff = (): SoccerState => soccer({ ...SOCCER_NFHS, gameType: 'playoff' });
+
+describe('soccer key faces', () => {
+	it('score shows team, score and the amount', () => {
+		const s = soccer();
+		s.scores.home.score = 2;
+		expect(keySpecFor('score', { team: 'home', delta: 1 }, s, 0)).toMatchObject({ bg: '#151d41', top: 'BRH', main: '2', bottom: '+1' });
+		expect(keySpecFor('score', { team: 'home', delta: 2 }, s, 0)).toMatchObject({ top: 'SCORE', main: '?', bottom: 'USE +1/-1' });
+	});
+
+	it('card shows the count framed in the card color', () => {
+		const s = soccer();
+		s.scores.away.yellows = 1;
+		s.scores.away.reds = 1;
+		expect(keySpecFor('card', { team: 'away', cardKind: 'yellow' }, s, 0)).toMatchObject({ top: 'WG YELLOW', main: '1', highlight: '#f7d117' });
+		expect(keySpecFor('card', { team: 'away', cardKind: 'red' }, s, 0)).toMatchObject({ main: '1', highlight: '#e0262f' });
+	});
+
+	it('pk shows made/taken, the result and lights when up', () => {
+		const s = playoff();
+		s.period = 'PK';
+		s.pkFirst = 'home';
+		s.scores.home.pk = ['make', 'make', 'miss', 'make'];
+		s.scores.away.pk = ['make', 'miss', 'miss', 'make'];
+		expect(keySpecFor('pk', { team: 'home', pkResult: 'make' }, s, 0)).toMatchObject({ top: 'BRH PK', main: '3/4', bottom: 'MAKE', highlight: '#ffffff' });
+		expect(keySpecFor('pk', { team: 'away', pkResult: 'miss' }, s, 0).highlight).toBeUndefined();
+		expect(keySpecFor('pk', { team: 'away', pkResult: 'undo' }, s, 0).bottom).toBe('UNDO');
+	});
+
+	it('pk in a regular-season game says NO PKs', () => {
+		expect(keySpecFor('pk', { team: 'home', pkResult: 'make' }, soccer(), 0)).toMatchObject({ top: 'NO PKs', main: '-' });
+	});
+
+	it('clock shows the label in a break and the time while running', () => {
+		const s = soccer();
+		s.period = 'ER';
+		expect(keySpecFor('clock', {}, s, 0).main).toBe('END OF REG');
+		const r = soccer();
+		r.clock = { remainingMs: 23 * 60000 + 41000, runningSince: 5000 };
+		expect(keySpecFor('clock', {}, r, 5000)).toMatchObject({ main: '23:41', bg: '#1f7a3a' });
+	});
+
+	it('period, final and clock adjust', () => {
+		const s = soccer();
+		s.period = 'OT1';
+		expect(keySpecFor('period', {}, s, 0)).toMatchObject({ main: 'OT 1', bottom: 'NEXT' });
+		expect(keySpecFor('final', {}, s, 0)).toMatchObject({ top: 'END GAME', main: 'FINAL' });
+		expect(keySpecFor('clockAdjust', { seconds: 60 }, s, 0).bottom).toBe('+1m');
+		expect(keySpecFor('clockAdjust', { seconds: '-1' }, s, 0).bottom).toBe('-1s');
+		expect(keySpecFor('clockAdjust', { seconds: '-60' }, game(), 0).bottom).toBe('-1m');
+	});
+
+	it('off-sport keys draw the dimmed face with the other sport name', () => {
+		for (const k of ['foul', 'timeout', 'doubleFoul'] as const) {
+			expect(keySpecFor(k, { team: 'home' }, soccer(), 0)).toMatchObject({ top: 'BASKETBALL', main: '-', bg: '#2a2b30', fg: '#8d8f9c' });
+			expect(actionFor(k, { team: 'home', delta: 1, kind: '60' }, 'soccer')).toBeNull();
+		}
+		for (const k of ['card', 'pk', 'final'] as const) {
+			expect(keySpecFor(k, { team: 'home', cardKind: 'red', pkResult: 'make' }, game(), 0)).toMatchObject({ top: 'SOCCER', main: '-' });
+			expect(actionFor(k, { team: 'home', cardKind: 'red', pkResult: 'make' })).toBeNull();
+		}
+	});
+});
+
+describe('soccer actionFor', () => {
+	it('builds goal, card, pk and clock actions', () => {
+		expect(actionFor('score', { team: 'home', delta: 1 }, 'soccer')).toEqual({ type: 'goal', team: 'home', player: '' });
+		expect(actionFor('score', { team: 'home', delta: -1 }, 'soccer')).toEqual({ type: 'score', team: 'home', delta: -1 });
+		expect(actionFor('score', { team: 'home', delta: 2 }, 'soccer')).toBeNull();
+		expect(actionFor('card', { team: 'away', cardKind: 'second' }, 'soccer')).toEqual({ type: 'card', team: 'away', kind: 'second', player: '', coach: false });
+		expect(actionFor('card', { team: 'away' }, 'soccer')).toBeNull();
+		expect(actionFor('pk', { team: 'away', pkResult: 'undo' }, 'soccer')).toEqual({ type: 'pkUndo', team: 'away' });
+		expect(actionFor('pk', { team: 'away', pkResult: 'miss' }, 'soccer')).toEqual({ type: 'pk', team: 'away', result: 'miss' });
+		expect(actionFor('final', {}, 'soccer')).toEqual({ type: 'final' });
+		expect(actionFor('clockAdjust', { seconds: '-60' })).toEqual({ type: 'clockNudge', ms: -60000 });
+		expect(actionFor('clockAdjust', { seconds: '-60' }, 'soccer')).toEqual({ type: 'clockNudge', ms: -60000 });
+		expect(actionFor('clockAdjust', {})).toBeNull();
 	});
 });

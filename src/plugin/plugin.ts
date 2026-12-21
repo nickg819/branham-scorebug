@@ -32,7 +32,7 @@ async function main(): Promise<void> {
 	for (const sig of ['SIGINT', 'SIGTERM'] as const) {
 		process.once(sig, () => void hub.stop().catch((err: unknown) => log('hub: stop failed', err)).finally(() => process.exit(0)));
 	}
-	for (const A of [keys.ScoreAction, keys.FoulAction, keys.TimeoutAction, keys.ClockAction, keys.PeriodAction, keys.VisibilityAction, keys.NoteAction, keys.DoubleFoulAction]) {
+	for (const A of [keys.ScoreAction, keys.FoulAction, keys.TimeoutAction, keys.ClockAction, keys.PeriodAction, keys.VisibilityAction, keys.NoteAction, keys.DoubleFoulAction, keys.CardAction, keys.PkAction, keys.FinalAction, keys.ClockAdjustAction]) {
 		streamDeck.actions.registerAction(new A());
 	}
 	await streamDeck.connect();

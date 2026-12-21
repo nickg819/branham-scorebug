@@ -60,3 +60,15 @@ export class NoteAction extends KeyBase { protected readonly kind = 'note'; }
 
 @action({ UUID: `${ID}.doublefoul` })
 export class DoubleFoulAction extends KeyBase { protected readonly kind = 'doubleFoul'; }
+
+@action({ UUID: `${ID}.card` })
+export class CardAction extends KeyBase { protected readonly kind = 'card'; }
+
+@action({ UUID: `${ID}.pk` })
+export class PkAction extends KeyBase { protected readonly kind = 'pk'; }
+
+@action({ UUID: `${ID}.final` })
+export class FinalAction extends KeyBase { protected readonly kind = 'final'; }
+
+@action({ UUID: `${ID}.clockadjust` })
+export class ClockAdjustAction extends KeyBase { protected readonly kind = 'clockAdjust'; }
