@@ -1,6 +1,12 @@
 # Branham Scorebug
 
-A basketball and soccer scorebug for OBS, run from a Stream Deck. A Stream Deck plugin hosts a local hub at `http://127.0.0.1:41530`. The hub serves the on-air bug at `/bug` (an OBS Browser Source) and the control panel at `/control` (an OBS Custom Browser Dock). A static setup page, published with GitHub Pages, makes a game pack zip for each game. The operator picks the sport on the setup page, and loading the pack switches the bug, the control panel and the Stream Deck keys to that sport. The operator unzips it into `Documents/Branham Scorebug Game`.
+A basketball and soccer scorebug for OBS, run from a Stream Deck. A Stream Deck plugin hosts a local hub at `http://127.0.0.1:41530`. The hub serves the on-air bug at `/bug` (an OBS Browser Source) and the control panel at `/control` (an OBS Custom Browser Dock). A static setup page, published with GitHub Pages, makes a game pack zip for each game.
+
+For each game, the operator:
+
+1. Picks the sport on the setup page, enters the opponent and downloads the zip.
+2. Unzips it and puts the `Branham Scorebug Game` folder in Documents.
+3. Clicks Load in the control panel. The bug, the control panel and the Stream Deck keys switch to the pack's sport.
 
 The operator's guide is `site/guide.html` and the game-day list is `site/checklist.html`.
 

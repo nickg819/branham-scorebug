@@ -40,6 +40,7 @@
           <li>Soccer only: Card, Penalty Kick and Final Whistle.</li>
         </ul>
         A key for the other sport shows a dimmed face with that sport's name, and pressing it only flashes the alert.</li>
+      <li>When you install a newer version of the plugin later, restart OBS afterwards. If you cannot restart it, right-click the Scorebug source and choose <strong>Refresh</strong>, then refresh the control panel dock too. The bug and the control panel do not reload themselves, so until then they keep running the old version.</li>
     </ol>
   </section>
 
@@ -146,7 +147,8 @@
       <li>Press <strong>Next period</strong>, on the control panel or the Stream Deck, to move on. After the first half the period becomes HALFTIME. Press Start to run the halftime countdown, then Next period for the second half.</li>
       <li>After the second half or an overtime period, if one team is ahead, Next period goes straight to FINAL. If the score is tied, it goes to END OF REG and then overtime. In a regular-season game, a tie after the last overtime period ends as a tie. In a playoff game it goes to penalty kicks.</li>
       <li>To end a game from any period, including a tie you do not want to play overtime for, press <strong>Final Whistle</strong> on the Stream Deck or <strong>Final</strong> on the control panel. No overtime is played.</li>
-      <li>To fix the clock, use the Clock Adjust keys or the -1m, -1s, +1s and +1m buttons. To set it directly, type a time such as <code>23:41</code>, or just <code>23</code> for 23 minutes, in the <strong>Set clock</strong> box. You can also choose a period from the <strong>Period</strong> dropdown if the game gets out of step.</li>
+      <li>To fix the clock, use the Clock Adjust keys or the -1m, -1s, +1s and +1m buttons. To set it directly, type a time such as <code>23:41</code>, or just <code>23</code> for 23 minutes, in the <strong>Set clock</strong> box.</li>
+      <li>If the game gets out of step, or you press Next period or Final by mistake, choose the right period from the <strong>Period</strong> dropdown. This resets the clock to that period's full length, so set the clock afterwards.</li>
     </ol>
   </section>
 
@@ -156,7 +158,7 @@
     <ol>
       <li>When the period changes to PKs, the bug opens a row of kick slots for each team.</li>
       <li>After each kick, press the team's Penalty Kick key set to make or miss, or <strong>Make</strong> or <strong>Miss</strong> in the PKs row of the team's card. A made kick shows a green check, and a miss shows a red cross.</li>
-      <li>The bug highlights the team that is up next, and the control panel marks it too. If you press a kick for the other team, it is still recorded. Check the count if the highlight looks wrong.</li>
+      <li>The bug highlights the team that is up next, and the control panel marks it too. Before the first kick, neither team is marked as up. If you press a kick for the other team, it is still recorded. Check the count if the highlight looks wrong.</li>
       <li>To fix a mistake, press <strong>Undo</strong>, or the Penalty Kick key set to undo. It removes that team's last kick.</li>
       <li>The control panel shows who is up, and who has won once the shootout is decided. After that no more kicks are accepted. Press <strong>Next period</strong> to go to FINAL, where the bug shows the winner and the shootout score.</li>
     </ol>
