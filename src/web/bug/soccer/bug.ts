@@ -1,15 +1,23 @@
-import { made, periodOf } from '../../../shared/soccer/rules';
+import { GOAL_MS, NOTE_UP_MS, WIPE_MS } from '../../../shared/constants';
+import { leader, made, periodOf } from '../../../shared/soccer/rules';
+import { cardText, finalText, goalText, playingWithText } from '../../../shared/soccer/text';
 import { clockView, pkSlotClasses } from '../../../shared/soccer/view';
 import type { Design, GameEvent, GameState, SoccerState, Team, TeamInfo } from '../../../shared/types';
-import { all, anim, must, quiet } from '../anim';
+import { BACK, Timers, all, anim, must, quiet } from '../anim';
 import type { ScoreBug } from '../bug';
 import { countUp, fitText, stopCount } from '../fit';
 import { logoEl } from '../markup';
 import { TEAM_ORDER } from '../sides';
 import { SOCCER_DESIGNS, type SoccerDesignSpec } from './designs';
+import { buildGoalCallout, playGoalCallout } from './events';
 import { SOCCER_SKELETON, pkHTML, setCards } from './markup';
+import { SoccerNotes } from './notes';
+
+type Goal = Extract<GameEvent, { type: 'goal' }>;
+type Carded = Extract<GameEvent, { type: 'carded' }>;
 
 const POP: Keyframe[] = [{ transform: 'scale(0)' }, { transform: 'scale(1.3)', offset: 0.6 }, { transform: 'none' }];
+const CARD_IN: Keyframe[] = [{ transform: 'translateY(-16px) rotate(-20deg) scale(1.7)', opacity: 0 }, { transform: 'none', opacity: 1 }];
 const BREAK_MIN = 16; // fitText floor for break labels in the clock cell
 
 // one soccer bug on screen, drawn from SoccerState; no network here
@@ -17,9 +25,12 @@ export class SoccerBug implements ScoreBug {
 	readonly sport = 'soccer';
 	readonly design: Design;
 	private readonly d: SoccerDesignSpec;
+	private readonly timers = new Timers();
+	private readonly notes: SoccerNotes;
 	private s: SoccerState | null = null;
 	private teamsKey = '';
 	private clockKey = '';
+	private noteKey = '';
 	private logoVersion = '';
 	private shown: Partial<Record<Team, number>> = {};
 	private slots: Partial<Record<Team, string>> = {};
@@ -30,6 +41,7 @@ export class SoccerBug implements ScoreBug {
 		this.d = SOCCER_DESIGNS[design];
 		root.className = `bug soccer ${design}`;
 		root.innerHTML = SOCCER_SKELETON[design];
+		this.notes = new SoccerNotes(root, this.d, this.timers);
 	}
 
 	private teamEl(team: Team, sel: string): HTMLElement {
@@ -44,6 +56,7 @@ export class SoccerBug implements ScoreBug {
 	render(s: GameState, now: number): void {
 		if (s.sport !== 'soccer') return;
 		this.s = s;
+		this.notes.state = s;
 		this.applyTeams(s.teams);
 		this.tick(now);
 		const pk = periodOf(s).kind === 'pk';
@@ -52,6 +65,9 @@ export class SoccerBug implements ScoreBug {
 			this.fitNames(); // C's shootout total takes room from the names
 		}
 		TEAM_ORDER.forEach((team) => this.renderTeam(s, team, pk));
+		const noteKey = `${s.note.until !== null}|${s.note.text}|${s.note.team}`;
+		if (noteKey !== this.noteKey) this.notes.sync();
+		this.noteKey = noteKey;
 	}
 
 	// clock cell; break labels shrink to fit it
@@ -71,12 +87,8 @@ export class SoccerBug implements ScoreBug {
 
 	private renderTeam(s: SoccerState, team: Team, pk: boolean): void {
 		const t = s.scores[team];
-		if (this.shown[team] !== t.score) {
-			const score = this.teamEl(team, '.score');
-			stopCount(score);
-			score.textContent = String(t.score);
-			this.shown[team] = t.score;
-		}
+		if (this.shown[team] !== t.score) this.writeScore(team, t.score);
+		this.shown[team] = t.score;
 		setCards(this.teamEl(team, '.cards'), t.reds);
 		const slots = pk ? pkHTML(pkSlotClasses(s, team)) : '';
 		if (this.slots[team] !== slots) this.teamEl(team, '.pk').innerHTML = slots;
@@ -108,6 +120,13 @@ export class SoccerBug implements ScoreBug {
 		all('.c-plate .name', this.root).forEach((el) => fitText(el));
 	}
 
+	// stops any count-up on the score and shows n
+	private writeScore(team: Team, n: number): void {
+		const el = this.teamEl(team, '.score');
+		stopCount(el);
+		el.textContent = String(n);
+	}
+
 	private cancelAnimations(): void {
 		this.root.getAnimations({ subtree: true }).forEach((a) => a.cancel());
 	}
@@ -115,6 +134,7 @@ export class SoccerBug implements ScoreBug {
 	// stops whatever is playing and puts the bug on screen
 	private reveal(): void {
 		this.cancelAnimations();
+		this.clearCallout();
 		this.root.style.visibility = 'visible';
 		this.live = true;
 	}
@@ -127,12 +147,22 @@ export class SoccerBug implements ScoreBug {
 	// visible with no animation (design swap, static preview)
 	show(): void {
 		this.reveal();
+		this.timers.clear('enter');
+		this.notes.entering = false;
+		this.notes.sync();
 	}
 
 	enter(): void {
 		this.reveal();
 		this.d.enter(this.root);
 		this.popIn();
+		// the note bar waits until the entrance has played out
+		this.notes.entering = true;
+		this.notes.sync();
+		this.timers.set('enter', () => {
+			this.notes.entering = false;
+			this.notes.sync();
+		}, 1300);
 	}
 
 	// logos, red markers and shootout slots pop in, the scores count up, then one shine
@@ -152,6 +182,8 @@ export class SoccerBug implements ScoreBug {
 
 	exit(): void {
 		this.live = false;
+		this.clearCallout();
+		this.notes.reset();
 		quiet(this.d.exit(this.root).finished.then(() => {
 			if (!this.s?.visible) this.root.style.visibility = 'hidden';
 		}));
@@ -161,11 +193,69 @@ export class SoccerBug implements ScoreBug {
 	play(e: GameEvent, s: GameState): void {
 		if (s.sport !== 'soccer') return;
 		this.s = s;
-		if (e.type === 'enter') this.enter();
-		else if (e.type === 'exit') this.exit();
+		this.notes.state = s;
+		switch (e.type) {
+			case 'goal': return this.goal(e);
+			case 'carded': return this.carded(e);
+			case 'pkKick': return this.pkKick(e.team, e.index);
+			case 'final': return this.notes.event(finalText(s), leader(s), NOTE_UP_MS);
+			case 'enter': return this.enter();
+			case 'exit': return this.exit();
+		}
+	}
+
+	// the callout takes the bug; as it wipes off, the score counts up and the strip names the goal
+	private goal(e: Goal): void {
+		if (!this.state.visible) return; // render already shows the new score
+		this.goalCallout(e.team);
+		this.writeScore(e.team, e.from);
+		this.timers.set('goal', () => this.goalLands(e), GOAL_MS - WIPE_MS);
+	}
+
+	private goalLands(e: Goal): void {
+		const el = this.teamEl(e.team, '.score');
+		countUp(el, e.from, e.to, 750);
+		anim(el, [{ transform: 'scale(1.35)' }, { transform: 'none' }], { duration: 750, easing: BACK });
+		this.teamEl(e.team, '.flash').animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 1000, easing: 'ease-out' });
+		this.notes.event(goalText(this.state.teams[e.team].name, e.player, e.minute), e.team, NOTE_UP_MS);
+	}
+
+	private goalCallout(team: Team): void {
+		this.clearCallout();
+		this.root.classList.add('callout-up');
+		this.timers.set('callout', () => this.root.classList.remove('callout-up'), GOAL_MS - WIPE_MS); // as the wipe-off starts
+		const t = this.state.teams[team];
+		const c = buildGoalCallout(t, logoEl(t, this.logoVersion));
+		must(this.d.calloutHost, this.root).appendChild(c);
+		playGoalCallout(c);
+	}
+
+	// a goal still under its callout shows its new score at once
+	private clearCallout(): void {
+		this.timers.clear('callout');
+		this.timers.clear('goal');
+		this.root.classList.remove('callout-up');
+		this.root.querySelector('.callout')?.remove();
+		const s = this.s;
+		if (s) TEAM_ORDER.forEach((team) => this.writeScore(team, s.scores[team].score));
+	}
+
+	// a player sent off drops in a red marker, then the strip says how many the team has left
+	private carded(e: Carded): void {
+		const name = this.state.teams[e.team].name;
+		const then = e.playingWith === null ? null : { text: playingWithText(name, e.playingWith), team: e.team };
+		const rc = then && this.teamEl(e.team, '.cards').lastElementChild;
+		if (rc) anim(rc, CARD_IN, { duration: 520, delay: 120, easing: BACK });
+		this.notes.event(cardText(e.kind, name, e.player, e.coach, e.minute), e.team, NOTE_UP_MS, e.kind, then);
+	}
+
+	private pkKick(team: Team, index: number): void {
+		const slot = this.teamEl(team, '.pk').children[index];
+		if (slot) anim(slot, POP, { duration: 320, easing: BACK });
 	}
 
 	destroy(): void {
+		this.timers.clearAll();
 		this.cancelAnimations();
 		this.root.remove();
 	}

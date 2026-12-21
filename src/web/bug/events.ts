@@ -33,13 +33,19 @@ export function buildCallout(t: TeamInfo, logo: HTMLElement): HTMLElement {
 	return c;
 }
 
-// wipe in, hold, wipe off; the overall timing is linear so wipe-in and wipe-off each take the same 360ms
-export function playCallout(c: HTMLElement): void {
+// wipe on, hold, wipe off, then remove; linear overall so the wipe-on and wipe-off each take wipeMs
+export function wipeCallout(c: HTMLElement, ms: number, wipeMs: number): void {
+	const k = wipeMs / ms;
 	c.style.visibility = 'visible';
 	quiet(c.animate([
-		{ clipPath: 'inset(0 100% 0 0)', easing: 'ease-out' }, { clipPath: 'inset(0 0 0 0)', offset: 0.15 },
-		{ clipPath: 'inset(0 0 0 0)', offset: 0.85, easing: 'ease-in' }, { clipPath: 'inset(0 0 0 100%)' },
-	], { duration: 2400, easing: 'linear' }).finished.then(() => c.remove()));
+		{ clipPath: 'inset(0 100% 0 0)', easing: 'ease-out' }, { clipPath: 'inset(0 0 0 0)', offset: k },
+		{ clipPath: 'inset(0 0 0 0)', offset: 1 - k, easing: 'ease-in' }, { clipPath: 'inset(0 0 0 100%)' },
+	], { duration: ms, easing: 'linear' }).finished.then(() => c.remove()));
+}
+
+// +3: 2400ms on screen, 360ms wipes
+export function playCallout(c: HTMLElement): void {
+	wipeCallout(c, 2400, 360);
 	anim(must('.big', c), [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.2)', offset: 0.6 }, { transform: 'none', opacity: 1 }],
 		{ duration: 500, delay: 200, easing: 'ease-out' });
 }

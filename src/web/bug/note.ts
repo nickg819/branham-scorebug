@@ -1,7 +1,8 @@
 import { NEUTRAL_COLORS } from '../../shared/constants';
 import type { BasketballState, Team } from '../../shared/types';
-import { Timers, anim, must } from './anim';
+import { Timers, must } from './anim';
 import type { DesignSpec } from './designs';
+import { NoteBar } from './notebar';
 import { noteSide } from './sides';
 
 export interface NoteContent {
@@ -14,10 +15,11 @@ export class Notes {
 	state: BasketballState | null = null;
 	entering = true; // no note until the bug has entered or been shown
 	private temp: NoteContent | null = null;
-	private barKey: string | null = null;
-	private sweepOut: Animation | null = null;
+	private readonly bar: NoteBar | null;
 
-	constructor(private readonly root: HTMLElement, private readonly d: DesignSpec, private readonly timers: Timers) {}
+	constructor(private readonly root: HTMLElement, private readonly d: DesignSpec, private readonly timers: Timers) {
+		this.bar = d.noteBar ? new NoteBar(root, d.noteBar) : null;
+	}
 
 	// short-lived message (foul, timeout); when it expires the operator's note comes back, if one is up
 	event(text: string, team: Team | null, ms: number): void {
@@ -41,7 +43,7 @@ export class Notes {
 	sync(): void {
 		const live = Boolean(this.state?.visible) && !this.entering;
 		const c = live ? this.content() : null;
-		if (this.d.noteBar) this.setBar(c);
+		if (this.bar) this.setBar(this.bar, c);
 		else this.setStripNote(c);
 	}
 
@@ -56,33 +58,11 @@ export class Notes {
 		return team && this.state ? this.state.teams[team] : NEUTRAL_COLORS;
 	}
 
-	private setBar(c: NoteContent | null): void {
-		if (!c) return this.hideBar();
-		const key = `${c.text}|${c.team}`;
-		if (key === this.barKey) return;
-		this.sweepOut?.cancel();
-		const bar = must(this.d.noteBar ?? '', this.root);
-		const wasUp = this.root.classList.contains('note-up');
-		this.barKey = key;
-		bar.dataset.side = noteSide(this.d.id, c.team);
-		const t = this.colors(c.team);
-		bar.style.setProperty('--nc', t.color);
-		bar.style.setProperty('--ncd', t.dark);
-		bar.style.setProperty('--nca', t.accent);
-		must('.txt', bar).textContent = c.text;
-		this.root.classList.add('note-up');
-		// color sweeps in from the team's side and fades to black across the bar
-		anim(must('.sweep', bar), [{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 360, delay: wasUp ? 0 : 450, easing: 'ease-in-out' });
-		if (wasUp) anim(must('.txt', bar), [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'ease-in-out' });
-	}
-
-	private hideBar(): void {
-		if (this.barKey) {
-			const sweep = must(`${this.d.noteBar} .sweep`, this.root);
-			this.sweepOut = sweep.animate([{ transform: 'none' }, { transform: 'scaleX(0)' }], { duration: 360, easing: 'ease-in-out', fill: 'forwards' });
-		}
-		this.barKey = null;
-		this.root.classList.remove('note-up');
+	private setBar(bar: NoteBar, c: NoteContent | null): void {
+		bar.set(c && {
+			key: `${c.text}|${c.team}`, side: noteSide(this.d.id, c.team), colors: this.colors(c.team),
+			fill: (txt) => { txt.textContent = c.text; },
+		});
 	}
 
 	private fillStrip(text: string, team: Team | null): HTMLElement {
