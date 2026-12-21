@@ -19,6 +19,8 @@ export function contrastRatio(a: string, b: string): number {
 	return (hi + 0.05) / (lo + 0.05);
 }
 
-// Plates are dark enough for white text, so an accent darker than its plate is lost on it: white instead.
+const LARGE_TEXT = 3; // the least contrast large text needs
+
+// the accent where it reads as large text on the plate, else white, which always reads there
 export const accentText = (t: { accent: string; color: string }): string =>
-	(luminance(t.accent) > luminance(t.color) ? t.accent : '#ffffff');
+	(contrastRatio(t.accent, t.color) >= LARGE_TEXT ? t.accent : '#ffffff');

@@ -54,7 +54,8 @@ class Panel implements LogoPanel {
 	private circle: CircleColor | null = null;
 	private result: LogoResult | null = null;
 	private opts: CleanOptions = { remove: true, tolerance: 40, badge: false };
-	private run = 0;
+	private run = 0; // the latest load or cleanup
+	private paintRun = 0; // the latest circle; a color change must not cancel a load
 	private sliderTimer = 0;
 	private readonly file = h('input', 's-hidden');
 	private readonly orig = figure('Original');
@@ -138,26 +139,29 @@ class Panel implements LogoPanel {
 			if (run !== this.run) return;
 			this.mark = { pixels, light, png: png?.bytes };
 			this.events.onMark(pixels);
-			await this.paint(run);
+			await this.paint();
 		} catch {
 			if (run === this.run) this.showError('The logo could not be cleaned up. Try a different file.');
 		}
 	}
 
-	private async paint(run: number): Promise<void> {
+	private async paint(): Promise<void> {
 		if (!this.mark) return;
+		const run = ++this.paintRun;
 		const { pixels, light, png } = this.mark;
 		this.circle = circleFor(light, this.info);
 		const r = await toPng(paintCircle(pixels, toRgb(this.circle.color)));
-		if (run !== this.run) return revoke(r);
+		if (run !== this.paintRun) return revoke(r);
 		this.setResult({ ...r, mark: png });
 		this.renderControls();
 	}
 
 	recolor(): void {
 		if (!this.mark?.light || circleFor(true, this.info).color === this.circle?.color) return;
-		const run = ++this.run;
-		this.paint(run).catch(() => this.showError('The circle behind the logo could not be painted. Try a different file.'));
+		const run = this.run;
+		this.paint().catch(() => {
+			if (run === this.run) this.showError('The circle behind the logo could not be painted. Try a different file.');
+		});
 	}
 
 	private setResult(r: LogoResult | null): void {
@@ -171,6 +175,7 @@ class Panel implements LogoPanel {
 	// a ready PNG: shown as both original and cleaned, nothing to adjust
 	setPrepared(r: LogoResult | null): void {
 		this.run++;
+		this.paintRun++;
 		this.src = null;
 		this.mark = null;
 		this.setOriginal(null);
