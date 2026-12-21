@@ -52,7 +52,7 @@ function rally(s: VolleyballState, team: Team, now: number, say: StripText | nul
 	const sideOut = server(set) !== team;
 	const played = { ...patchSet(s, { log: [...set.log, team], serve: null }), timeout: null, clock: STOPPED };
 	const winner = setWinner(played.rules, played.sets[played.cur], played.cur);
-	const next = winner ? { ...played, clock: { remainingMs: s.rules.breakMin * 60000, runningSince: now } } : played;
+	const next = phaseOf(played) === 'break' ? { ...played, clock: { remainingMs: s.rules.breakMin * 60000, runningSince: now } } : played;
 	const to = points(next.sets[next.cur], team);
 	return done(next, [{ type: 'rally', team, to, sideOut, say, won: winner ? wonCallout(next, winner) : null }]);
 }
@@ -129,13 +129,12 @@ function goToSet(s: VolleyballState, index: number): VolleyballResult {
 
 const setSet: Handler<'setSet'> = (s, a) => goToSet(s, a.index);
 
+// a set opened earlier keeps its serve, timeouts and subs, even with no points yet
 function nextSet(s: VolleyballState): VolleyballResult {
 	if (phaseOf(s) !== 'break') return done(s);
 	const index = s.cur + 1;
-	const kept = s.sets[index]?.log.length ? s.sets[index] : newSet(other(s.sets[s.cur].first));
-	const sets = [...s.sets.slice(0, index), kept, ...s.sets.slice(index + 1)];
-	const next = { ...s, sets, cur: index, timeout: null, clock: STOPPED };
-	const first = server(kept);
+	const next = { ...s, sets: addSets(s.sets, index), cur: index, timeout: null, clock: STOPPED };
+	const first = server(next.sets[index]);
 	return done(next, [strip(setStartText(s.rules, index, s.teams[first].name), first)]);
 }
 
@@ -157,13 +156,13 @@ const tick: Handler<'tick'> = (s, _a, now) => {
 	return done(expireNote(expired ? { ...s, timeout: null, clock: STOPPED } : s, now));
 };
 
-// a new format drops sets past the limit and re-derives the phase; a reopened set loses its break countdown
+// a new format drops sets past the limit and re-derives the phase; a countdown stays only while its timeout or break does
 function applyRules(s: VolleyballState, rules: VolleyballRules): VolleyballResult {
 	if ((Object.keys(rules) as (keyof VolleyballRules)[]).every((k) => rules[k] === s.rules[k])) return done(s);
 	const cur = Math.min(s.cur, rules.bestOf - 1);
 	const next = { ...s, rules, cur, sets: s.sets.slice(0, rules.bestOf) };
-	const playing = phaseOf(next) === 'play';
-	return done(playing ? (next.timeout ? next : { ...next, clock: STOPPED }) : { ...next, timeout: null });
+	const keepsClock = phaseOf(next) === (next.timeout ? 'play' : 'break');
+	return done(keepsClock ? next : { ...next, timeout: null, clock: STOPPED });
 }
 
 const vbSetting: Handler<'vbSetting'> = (s, a) => applyRules(s, { ...s.rules, [a.key]: a.value });

@@ -73,6 +73,11 @@ describe('winning a set', () => {
 		expect(rally.won?.who).toBe('BRANHAM WINS 3-1');
 		expect(rally.won?.strip.text).toBe('FINAL \u00b7 BRANHAM WINS 3-1');
 	});
+	it('leaves the clock stopped at 0 when the match is won', () => {
+		const r = run(at([set(25, 20), set(25, 20), set(24, 20)]), point('home'));
+		expect(phaseOf(r.state)).toBe('final');
+		expect(r.state.clock).toEqual({ remainingMs: 0, runningSince: null });
+	});
 	it('ignores points in a break and after the match', () => {
 		const b = at([set(25, 20)]);
 		const r = run(b, point('away'));
@@ -292,6 +297,14 @@ describe('sets', () => {
 		expect(r.state.clock).toEqual({ remainingMs: 0, runningSince: null });
 		expect(r.events).toEqual([{ type: 'strip', text: 'SET 2 \u00b7 WILLOW GLEN SERVES', team: 'away', glyphs: [] }]);
 	});
+	it('period +1 keeps the serve, timeouts and subs of a set opened earlier', () => {
+		const opened: VbSet = { ...newSet('home'), serve: 'away', to: { home: 1, away: 0 }, subs: { home: 0, away: 3 } };
+		const s = { ...at([set(25, 20), opened]), cur: 0 };
+		const r = run(s, { type: 'period', step: 1 });
+		expect(r.state.cur).toBe(1);
+		expect(r.state.sets[1]).toEqual(opened);
+		expect(r.events).toEqual([{ type: 'strip', text: 'SET 2 \u00b7 WILLOW GLEN SERVES', team: 'away', glyphs: [] }]);
+	});
 	it('period -1 and setSet go back with the log intact', () => {
 		const s = at([set(25, 20), set(3, 2, 'away')]);
 		expect(run(s, { type: 'period', step: -1 }).state.cur).toBe(0);
@@ -348,6 +361,25 @@ describe('rules and resets', () => {
 		const won = run(at([set(24, 20)]), point('home')).state;
 		const r = run(won, { type: 'vbSetting', key: 'setPts', value: 30 });
 		expect(phaseOf(r.state)).toBe('play');
+		expect(r.state.clock).toEqual({ remainingMs: 0, runningSince: null });
+	});
+	it('a new target that ends the set drops a running timeout and its clock', () => {
+		const s = { ...at([set(21, 15)]), timeout: 'away' as Team, clock: { remainingMs: 60000, runningSince: 5 } };
+		const r = run(s, { type: 'vbSetting', key: 'setPts', value: 21 });
+		expect(phaseOf(r.state)).toBe('break');
+		expect(r.state.timeout).toBeNull();
+		expect(r.state.clock).toEqual({ remainingMs: 0, runningSince: null });
+	});
+	it('a rule that leaves the timeout or the break in place leaves its clock running', () => {
+		const clock = { remainingMs: 60000, runningSince: 5 };
+		const cap: Action = { type: 'vbSetting', key: 'cap', value: 5 };
+		expect(run({ ...at([set(3, 2)]), timeout: 'away', clock }, cap).state).toMatchObject({ timeout: 'away', clock });
+		expect(run({ ...at([set(25, 20)]), clock }, cap).state.clock).toEqual(clock);
+	});
+	it('a shorter format that ends the match stops the break countdown', () => {
+		const s = { ...at([set(25, 20), set(25, 20)]), clock: { remainingMs: 60000, runningSince: 5 } };
+		const r = run(s, { type: 'vbSetting', key: 'bestOf', value: 3 });
+		expect(phaseOf(r.state)).toBe('final');
 		expect(r.state.clock).toEqual({ remainingMs: 0, runningSince: null });
 	});
 	it('an unchanged rule does nothing', () => {
