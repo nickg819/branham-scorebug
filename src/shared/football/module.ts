@@ -1,14 +1,14 @@
-import { coreHandlers, freshCore, runHandlers } from '../core';
 import type { SportModule } from '../sport-module';
-import type { FootballState } from './types';
-
-const HANDLERS = coreHandlers<FootballState>();
+import { checkFootballShape, parseFootballPack } from './pack';
+import { freshFootball } from './periods';
+import { footballParsers } from './parsers';
+import { reduceFootball } from './reducer';
 
 export const football: SportModule<'football'> = {
-	parsers: {},
-	reduce: (s, a, now) => runHandlers(HANDLERS, s, a, now),
-	parsePack: null,
-	fresh: (rules, teams, design) => ({ ...freshCore('football', teams, design), rules }),
-	checkShape: () => undefined,
+	parsers: footballParsers,
+	reduce: reduceFootball,
+	parsePack: parseFootballPack,
+	fresh: freshFootball,
+	checkShape: checkFootballShape,
 	restore: (s) => s,
 };

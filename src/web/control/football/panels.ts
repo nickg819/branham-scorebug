@@ -1,10 +1,29 @@
-import type { Post } from '../dom';
-import { notePanel } from '../note';
-import type { PanelSet } from '../panelset';
+import type { FootballState } from '../../../shared/football/types';
+import type { GameState } from '../../../shared/types';
+import { h, type Panel, type Post } from '../dom';
 import { resetPanel } from '../game';
+import { notePanel } from '../note';
+import { clockForSport, forSport, type PanelSet } from '../panelset';
 import { topPanel } from '../top';
+import { ballPanel } from './ball';
+import { footballClockPanel } from './clock';
+import { flagPanel } from './flag';
+import { footballRulesPanel } from './rules';
+import { footballTeamCard } from './teamcard';
 
-// not built yet: the shared cards only, and no clock face
+const isFootball = (s: GameState): s is FootballState => s.sport === 'football';
+const fb = (p: Panel<FootballState>): Panel<GameState> => forSport(isFootball, p);
+
+const HINT = 'Player is used by the next score or try, then cleared. Safety scores 2 for the team that made it.';
+
 export function footballPanels(post: Post): PanelSet {
-	return { sport: 'football', panels: [topPanel(post), notePanel(post), resetPanel(post, 'football')], clock: null };
+	const clock = clockForSport(isFootball, footballClockPanel(post));
+	const hint: Panel<GameState> = { root: h('p', 'hint team-hint', HINT), update: () => undefined };
+	const teams = { away: footballTeamCard('away', post), home: footballTeamCard('home', post) };
+	const ball = ballPanel({ players: { away: teams.away.player, home: teams.home.player } }, post);
+	const panels = [
+		topPanel(post), clock, fb(ball), fb(flagPanel(post)), fb(teams.away), fb(teams.home), hint,
+		notePanel(post), fb(footballRulesPanel(post)), resetPanel(post, 'football'),
+	];
+	return { sport: 'football', panels, clock };
 }
