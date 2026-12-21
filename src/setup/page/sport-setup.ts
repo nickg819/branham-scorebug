@@ -12,7 +12,7 @@ export interface SportSetup<K extends AddedSport> {
 	id: K;
 	label: string;
 	ready: boolean; // false keeps the sport out of the Sport dropdown
-	modes: Array<{ mode: string; label: string }>; // [] means no Mode dropdown; the first is the default
+	modes: Array<{ mode: string; label: string }>; // each is its own line in the Sport dropdown; the first is the default
 	modeOf(r: RulesOf<K>): string; // '' without modes
 	fresh(): RulesOf<K>;
 	setMode(r: RulesOf<K>, mode: string): RulesOf<K>;

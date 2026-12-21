@@ -4,24 +4,21 @@
 	var sport = document.getElementById("sport");
 	var control = document.getElementById("control");
 	var topics = document.getElementById("topics");
-	var groups = document.querySelectorAll("[data-sport]");
+	var parts = document.querySelectorAll("[data-sport]"); // each lists the sports it is for
 
-	groups.forEach(function (g) {
-		g.querySelectorAll("h3").forEach(function (h, i) { h.id = g.dataset.sport + "-" + (i + 1); });
-	});
-
-	function topicLink(h) {
+	function topicLink(h, i) {
 		var a = document.createElement("a");
+		h.id = sport.value + "-" + (i + 1);
 		a.href = "#" + h.id;
-		a.textContent = h.firstChild.textContent.trim();
+		a.textContent = h.textContent;
 		return a;
 	}
 
 	function show() {
-		groups.forEach(function (g) { g.hidden = g.dataset.sport !== sport.value; });
+		parts.forEach(function (p) { p.hidden = p.dataset.sport.split(" ").indexOf(sport.value) === -1; });
 		control.hidden = topics.hidden = sport.value === "";
-		var shown = document.querySelectorAll("[data-sport]:not([hidden]) h3");
-		topics.replaceChildren.apply(topics, Array.prototype.map.call(shown, topicLink));
+		var shown = Array.prototype.filter.call(document.querySelectorAll("[data-sport] h3"), function (h) { return !h.closest("[hidden]"); });
+		topics.replaceChildren.apply(topics, shown.map(topicLink));
 	}
 
 	function fromAddress() {

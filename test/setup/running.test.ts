@@ -13,8 +13,8 @@ describe('running a game page', () => {
 	});
 	it('has one hidden section for every sport it offers', () => {
 		const offered = [...page.matchAll(/<option value="(\w+)"/g)].map((m) => m[1]);
-		const sections = [...page.matchAll(/<section class="g-group" data-sport="(\w+)" [^>]*hidden>/g)].map((m) => m[1]);
-		expect(sections).toEqual(offered);
+		const sections = [...page.matchAll(/<section class="g-group" data-sport="([\w ]+)" [^>]*hidden>/g)].flatMap((m) => m[1].split(' '));
+		expect([...sections].sort()).toEqual([...offered].sort());
 	});
 	it('gives both local addresses ahead of the sports', () => {
 		expect(page).toContain('href="http://127.0.0.1:41530/bug"');

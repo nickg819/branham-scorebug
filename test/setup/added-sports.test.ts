@@ -27,23 +27,23 @@ describe('the sport list', () => {
 
 	it('offers only built sports: every added choice has a pack parser', () => {
 		for (const c of sportChoices()) {
-			if (c.id === 'basketball' || c.id === 'soccer') continue;
-			expect(ADDED[c.id].parsePack).not.toBeNull();
+			if (c.sport === 'basketball' || c.sport === 'soccer') continue;
+			expect(ADDED[c.sport].parsePack).not.toBeNull();
 		}
 	});
 
-	it('lists the five sports in order once they are ready', () => {
+	it('lists every sport in order once they are ready', () => {
 		const was = ADDED_IDS.map((id) => SETUPS[id].ready);
 		ADDED_IDS.forEach((id) => { SETUPS[id].ready = true; });
 		try {
-			expect(sportChoices().map((c) => c.label)).toEqual(['Basketball', 'Soccer', 'Football', 'Volleyball', 'Baseball']);
+			expect(sportChoices().map((c) => c.label)).toEqual(['Basketball', 'Soccer', 'Football', 'Flag football', 'Volleyball', 'Baseball', 'Softball']);
 		} finally {
 			ADDED_IDS.forEach((id, i) => { SETUPS[id].ready = was[i]; });
 		}
 	});
 
 	it('offers no sport that is not ready', () => {
-		const ids = sportChoices().map((c) => c.id);
+		const ids = sportChoices().map((c) => c.sport);
 		for (const id of ADDED_IDS) expect(ids.includes(id)).toBe(SETUPS[id].ready);
 	});
 
@@ -59,16 +59,14 @@ describe('toPack', () => {
 
 	it('makes a version 2 pack for each ready sport and mode, and the hub accepts it', () => {
 		for (const c of sportChoices()) {
-			if (c.id === 'basketball' || c.id === 'soccer') continue;
-			const setup = addedSetup(c.id);
-			for (const { mode } of setup.modes.length ? setup.modes : [{ mode: '' }]) {
-				const m = initialModel();
-				m.game.sport = c.id;
-				if (mode) setAddedRules(m.game, c.id, setup.setMode(addedRules(m.game, c.id), mode));
-				const pack = toPack(m);
-				expect([pack.version, pack.sport]).toEqual([2, c.id]);
-				expect(parseGamePack(JSON.parse(JSON.stringify(pack))).ok).toBe(true);
-			}
+			const { sport, mode } = c;
+			if (sport === 'basketball' || sport === 'soccer') continue;
+			const m = initialModel();
+			m.game.sport = sport;
+			if (mode) setAddedRules(m.game, sport, addedSetup(sport).setMode(addedRules(m.game, sport), mode));
+			const pack = toPack(m);
+			expect([pack.version, pack.sport]).toEqual([2, sport]);
+			expect(parseGamePack(JSON.parse(JSON.stringify(pack))).ok).toBe(true);
 		}
 	});
 });

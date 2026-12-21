@@ -92,7 +92,7 @@ export const footballSetup: SportSetup<'football'> = {
 	fresh: () => cif('football'),
 	setMode: (r, mode) => (isMode(mode) ? cif(mode) : r),
 	setLevel: (r) => r,
-	rulesHint: 'CIF defaults for the mode. Change them for JV or league rules.',
+	rulesHint: 'CIF defaults. Change them for JV or league rules.',
 	block,
 	sample,
 	buttons,

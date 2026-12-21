@@ -26,9 +26,11 @@
       <option value="">Select sport</option>
       <option value="basketball">Basketball</option>
       <option value="soccer">Soccer</option>
+      <option value="football">Football</option>
+      <option value="flag">Flag football</option>
       <option value="volleyball">Volleyball</option>
-      <option value="baseball">Baseball or softball</option>
-      <option value="football">Football or flag football</option>
+      <option value="baseball">Baseball</option>
+      <option value="softball">Softball</option>
     </select>
   </div>
 
@@ -245,13 +247,13 @@
 
   </section>
 
-  <section class="g-group" data-sport="baseball" aria-labelledby="g-baseball" hidden>
-  <header class="g-group-h"><h2 id="g-baseball">Running a baseball or softball game</h2><p>Use these during a baseball or softball broadcast. Both sports use the same bug, control panel and keys.</p></header>
+  <section class="g-group" data-sport="baseball softball" aria-labelledby="g-baseball" hidden>
+  <header class="g-group-h"><h2 id="g-baseball">Running a <span data-sport="baseball">baseball</span><span data-sport="softball">softball</span> game</h2><p>Baseball and softball use the same bug, control panel and keys.</p></header>
 
   <section class="g-card">
-    <h3>Baseball keys</h3>
-    <p>On the setup page, choose <strong>Baseball</strong> in the Sport dropdown, then pick <strong>Baseball</strong> or <strong>Softball</strong> in the Mode dropdown that appears beside it. The Mode loads that sport's CCS rules. You can change any number before you download the pack.</p>
-    <p>On a Stream Deck MK.2, the <strong>Branham Scorebug</strong> layout has a <strong>Baseball</strong> folder, and softball uses the same folder. The folder has three pages:</p>
+    <h3>The keys</h3>
+    <p>On the setup page, choose <strong><span data-sport="baseball">Baseball</span><span data-sport="softball">Softball</span></strong> in the Sport dropdown. It loads the sport's CCS rules. You can change any number before you download the pack.</p>
+    <p>On a Stream Deck MK.2, the <strong>Branham Scorebug</strong> layout has a <strong>Baseball</strong> folder<span data-sport="softball">, and softball uses the same folder</span>. The folder has three pages:</p>
     <ul>
       <li><strong>Page 1:</strong> the pitches, an out and the hits, with each team's Run +1 at the side.</li>
       <li><strong>Page 2:</strong> a walk, an intentional walk, hit by pitch, on error, the bases, both pitchers and Run -1.</li>
@@ -289,7 +291,7 @@
     <h3>Innings, runs and the end of the game</h3>
     <ol>
       <li>Press <strong>Next half</strong>, on the control panel or with the Next Period key, to start the next half. After the top of an inning it starts the bottom. After the bottom it starts the top of the next inning. Each new half clears the count, outs and runners.</li>
-      <li>When the setup page sets a tiebreaker inning (softball playoffs use 10), every half from that inning on starts with a runner on 2nd, and the bug shows TIEBREAKER.</li>
+      <li>When the setup page sets a tiebreaker inning<span data-sport="softball"> (playoffs use 10)</span>, every half from that inning on starts with a runner on 2nd, and the bug shows TIEBREAKER.</li>
       <li>Press <strong>Run +1</strong> on a team's card, or its Score key set to +1, when a run scores. A run can be added at any time, to either team. <strong>-1</strong> takes a run off. A run with a name typed in the Player box shows RUN SCORES and the name.</li>
       <li>If a run rule or the last inning has decided the game, Next half ends the game instead of starting another half, even when you did not enter every out. The bug shows FINAL with the winner and the score. A tie after the last inning does not end the game: Next half starts an extra inning.</li>
       <li>The Inning card tells you what to do. <strong>Walk-off: BRANHAM leads. Press Final.</strong> means the home team took the lead in the last inning or later, so the game is over at once, and you press Final. <strong>Run rule: BRANHAM leads by 10+ after 5. Next half calls Final.</strong> means a team is ahead by at least that many runs after that inning, and the Next half button ends the game. <strong>Game over: BRANHAM leads. Next half calls Final.</strong> means the last inning is done with one team ahead. The names and numbers change with the game, and the Final button turns gold. The bug's final text says RUN RULE only when a run rule ended the game.</li>
@@ -303,30 +305,43 @@
     <ol>
       <li>Every pitch, and every play except an intentional walk, adds one to the fielding team's pitcher. Use <strong>Pitches -1</strong> and <strong>+1</strong> on the team's card to fix the count.</li>
       <li>To change pitchers, type the new pitcher in the card's <strong>Pitcher</strong> box and press <strong>Pitching change</strong>. The count starts again at 0. <strong>Show pitcher</strong>, or the Pitcher key, puts the name and pitch count on the bug.</li>
-      <li>When the setup page has a pitch limit, the count turns gold within 10 pitches of the limit and red at the limit and above. The Pitcher key frames itself the same way. With the limit set to 0, the count shows with no color. Baseball packs start with a limit; softball packs do not.</li>
+      <li data-sport="softball">Softball has no pitch limit, so the count shows with no color.</li>
+      <li data-sport="baseball">When the setup page has a pitch limit, the count turns gold within 10 pitches of the limit and red at the limit and above. The Pitcher key frames itself the same way. With the limit set to 0, the count shows with no color. Baseball packs start with a limit.</li>
       <li>The line score comes up after each half and goes down by itself, unless you turned off <strong>Line score after each half</strong> on the setup page. After a strikeout it waits for the strikeout stamp. It also comes up with the FINAL strip. Press <strong>Show line score</strong> or the Line Score key to show or hide it yourself. It leaves when the bug is hidden.</li>
     </ol>
   </section>
 
   </section>
 
-  <section class="g-group" data-sport="football" aria-labelledby="g-football" hidden>
-  <header class="g-group-h"><h2 id="g-football">Running a football game</h2><p>Use these during a football or flag football broadcast. Flag football uses the same keys, except that Two-Minute and Comeback work in flag football only, and Field Goal and Kickoff work in football only. The plays, scores and flags work the same way in both unless a card says otherwise.</p></header>
+  <section class="g-group" data-sport="football flag" aria-labelledby="g-football" hidden>
+  <header class="g-group-h"><h2 id="g-football">Running a <span data-sport="football">football</span><span data-sport="flag">flag football</span> game</h2><p data-sport="football">Use these during a football broadcast.</p><p data-sport="flag">Use these during a flag football broadcast. Flag football uses the football keys, but Field Goal and Kickoff do nothing.</p></header>
+
+  <section class="g-card" data-sport="flag">
+    <h3>What is different from football</h3>
+    <ol>
+      <li>The field is 80 yards, and the spot reads MIDFIELD at the center. The line to gain is the next zone line, at 20, 40, 60 and 80 yards, not 10 yards ahead.</li>
+      <li>There is no kicking. The Field Goal keys show NO FG and the Kickoff key shows NO KICKOFF. After a score, the other team starts a series at its own 14-yard line.</li>
+      <li>Tries are 1 point from the 3-yard line or 2 points from the 10-yard line. Overtime starts at the 20-yard line.</li>
+      <li>After a score, a trailing team may keep the ball. Press the Series key set to comeback, or <strong>Comeback</strong>, and the team gets 4th down at its own 20.</li>
+      <li>Press <strong>Two-Minute</strong>, or the Two-Minute key, to stop the clock for the two-minute timeout in the 2nd and 4th quarters.</li>
+    </ol>
+  </section>
 
   <section class="g-card">
-    <h3>Football keys and profile</h3>
-    <p>On the setup page, choose <strong>Football</strong> as the sport, then pick <strong>Football</strong> or <strong>Flag football</strong> in the Mode dropdown beside it. Flag football uses the same keys as football. The pack carries the mode, so the bug, the control panel and the keys follow it when you load the pack.</p>
+    <h3>The keys and the profile</h3>
+    <p>On the setup page, choose <strong><span data-sport="football">Football</span><span data-sport="flag">Flag football</span></strong> in the Sport dropdown. The bug, the control panel and the keys follow it when you load the pack.</p>
     <ol>
       <li>Open the <strong>Football</strong> folder of the <strong>Branham Scorebug</strong> profile. There is no separate football profile to install. The top-left key of each page in the folder is Back.</li>
       <li><strong>Page 1, the ball:</strong> Game Clock, Next Period and Show/Hide Bug, then the ball forward or back 1, 5 or 10 yards, next down, first down, and a Ball key for each team.</li>
       <li><strong>Page 2, scoring:</strong> an extra point, a 2-point play and no good, then a touchdown, a field goal, a safety, +1 and -1 for each team.</li>
       <li><strong>Page 3, the clock and the rest:</strong> the clock a minute or a second at a time, a Timeout for each team, Flag, Kickoff, Interception, Fumble, yards to go -1 and +1, back a down, and Down Bar.</li>
-      <li><strong>Football Score</strong> awards a touchdown, a field goal or a safety to its team and shows the message on the bug. A touchdown also starts the try. In flag football there are no kicks, so the field goal key shows NO FG and does nothing.</li>
+      <li><strong>Football Score</strong> awards a touchdown, a field goal or a safety to its team and shows the message on the bug. A touchdown also starts the try.<span data-sport="flag"> There are no kicks, so the field goal key shows NO FG and does nothing.</span></li>
       <li><strong>Extra Point</strong> records the play after a touchdown, which the rulebook calls the try: 1 point good, 2 points good or no good. It only works after a touchdown. At other times its face is dimmed and a press shows the alert.</li>
       <li>The <strong>Ball</strong> key is Turnover set to possession for one team. It gives that team the ball, and it has a white frame while the team has it. Pressed again, it starts 1st down where the ball is.</li>
       <li><strong>Downs</strong> moves to the next down, calls a first down at the current spot, goes back a down, changes the yards to go, or moves the ball on the same down. Forward is toward the end zone the offense is attacking. <strong>Flag</strong> throws the flag, and a second press clears it. <strong>Turnover</strong> gives the ball to the other team after an interception, a fumble or a plain change of possession, and shows that team's short name.</li>
-      <li><strong>Series</strong> starts a kickoff (football) or the comeback (flag football). The ready-made layout has no Comeback or Two-Minute key, because they only work in flag football. Use the control panel, or add them to your own layout. A key that does nothing in the current situation, such as Kickoff in flag football or in overtime, shows a dimmed face and shows the alert when pressed.</li>
-      <li><strong>Two-Minute</strong> stops the clock for the two-minute timeout in flag football, in the 2nd and 4th quarters. <strong>Down Bar</strong> hides or shows the down and distance, and its face says SHOWN or HIDDEN.</li>
+      <li><strong>Series</strong> starts <span data-sport="football">a kickoff</span><span data-sport="flag">the comeback. The ready-made layout has no Comeback or Two-Minute key. Use the control panel, or add them to your own layout</span>. A key that does nothing in the current situation, such as Kickoff in <span data-sport="football">overtime</span><span data-sport="flag">flag football</span>, shows a dimmed face and shows the alert when pressed.</li>
+      <li data-sport="flag"><strong>Two-Minute</strong> stops the clock for the two-minute timeout in the 2nd and 4th quarters.</li>
+      <li><strong>Down Bar</strong> hides or shows the down and distance, and its face says SHOWN or HIDDEN.</li>
       <li><strong>Score</strong> adds or removes one point for a team. <strong>Timeout</strong> uses one timeout for a team and shows how many it has left under TO. <strong>Game Clock</strong> starts and stops the clock, <strong>Clock Adjust</strong> moves it by the amount on the key, and <strong>Next Period</strong> moves to the next quarter, halftime, overtime or the final.</li>
       <li>Typing a player's number and name in the <strong>Player</strong> box on a team's card in the control panel puts that name in the next score or try message for the team. The box clears afterward.</li>
     </ol>
@@ -335,9 +350,9 @@
   <section class="g-card">
     <h3>Starting the game</h3>
     <ol>
-      <li>Before the opening kickoff or snap, open the <strong>Ball and downs</strong> card in the control panel. In football the bug opens on KICKOFF. From the Stream Deck, press the Ball key of the team that received the kick. It starts at its own 20. Move the ball to where the return ended, then press the same Ball key again to make it 1st and 10 there. From the control panel, once the kickoff is returned, set <strong>Offense</strong> to the team that has the ball, choose the side and type the yard line in <strong>Ball on</strong>, then press <strong>1st down here</strong>. Use <strong>Set spot</strong> (or Enter) only to correct the ball inside the same series.</li>
-      <li>In flag football the first series starts at the offense's own 14-yard line, so there is no kickoff. Set <strong>Offense</strong> to the team that starts with the ball.</li>
-      <li>Check the quarter length and the timeouts in the <strong>Game rules</strong> section. The mode's CIF values are loaded from the pack. <strong>Use CIF rules</strong> puts them back after an edit.</li>
+      <li data-sport="football">Before the opening kickoff, open the <strong>Ball and downs</strong> card in the control panel. The bug opens on KICKOFF. From the Stream Deck, press the Ball key of the team that received the kick. It starts at its own 20. Move the ball to where the return ended, then press the same Ball key again to make it 1st and 10 there. From the control panel, once the kickoff is returned, set <strong>Offense</strong> to the team that has the ball, choose the side and type the yard line in <strong>Ball on</strong>, then press <strong>1st down here</strong>. Use <strong>Set spot</strong> (or Enter) only to correct the ball inside the same series.</li>
+      <li data-sport="flag">There is no kickoff. The first series starts at the offense's own 14-yard line. On the <strong>Ball and downs</strong> card in the control panel, set <strong>Offense</strong> to the team that starts with the ball.</li>
+      <li>Check the quarter length and the timeouts in the <strong>Game rules</strong> section. The sport's CIF values are loaded from the pack. <strong>Use CIF rules</strong> puts them back after an edit.</li>
       <li>Press <strong>Start</strong> on the clock card, or the Game Clock key, when the clock starts. Press it again when it stops.</li>
     </ol>
   </section>
@@ -358,7 +373,7 @@
   <section class="g-card">
     <h3>Setting the spot after a punt or kick</h3>
     <ol>
-      <li>After a punt, a kickoff return or any change of possession that is not a turnover, press the Ball key of the team that now has the ball, move the ball to the spot, then press that Ball key again. In the control panel, first set <strong>Offense</strong> to the team that now has the ball.</li>
+      <li>After a punt<span data-sport="football">, a kickoff return</span> or any change of possession that is not a turnover, press the Ball key of the team that now has the ball, move the ball to the spot, then press that Ball key again. In the control panel, first set <strong>Offense</strong> to the team that now has the ball.</li>
       <li>In <strong>Ball on</strong>, choose the side of the field and type the yard line, then press <strong>1st down here</strong>. Use <strong>Set spot</strong> (or Enter) only to correct the ball inside the same series.</li>
       <li>If only the down or the distance is wrong, set <strong>Down</strong> and <strong>To go</strong> directly.</li>
     </ol>
@@ -367,11 +382,11 @@
   <section class="g-card">
     <h3>Scores and tries</h3>
     <ol>
-      <li>Press the Football Score key, or <strong>Touchdown +6</strong>, <strong>Field goal +3</strong> or <strong>Safety +2</strong> on the team's card. The bug shows the score, with the player's name if one is typed in the Player box.</li>
-      <li>After a touchdown the ball is placed for the try. In football a try is placed at the 3-yard line. In flag football the 1-point try is from the 3 and the 2-point try from the 10.</li>
+      <li>Press the Football Score key, or <strong>Touchdown +6</strong>, <span data-sport="football"><strong>Field goal +3</strong> </span>or <strong>Safety +2</strong> on the team's card. The bug shows the score, with the player's name if one is typed in the Player box.</li>
+      <li>After a touchdown the ball is placed for the try. <span data-sport="football">The try is at the 3-yard line.</span><span data-sport="flag">The 1-point try is from the 3 and the 2-point try from the 10.</span></li>
       <li>Choose <strong>1 pt</strong> or <strong>2 pts</strong> on the card if the team goes for two, then press <strong>Good</strong> or <strong>No good</strong>. On the Stream Deck, press Extra Point +1, 2-Point +2 or No Good. A good try adds its points. A try that fails adds nothing, and the bug says so.</li>
       <li>The rules field <strong>2-point try required from overtime</strong> sets when every try is worth 2. From the overtime number it names, every try is a 2-point try. A value of 0 means never.</li>
-      <li>After the try, football goes to a kickoff, and flag football starts the other team's series.</li>
+      <li>After the try, <span data-sport="football">the bug goes to KICKOFF</span><span data-sport="flag">the other team's series starts</span>.</li>
       <li>To take back a point, use <strong>-1</strong> on the team's card or the Score key set to -1. To correct a larger mistake, press -1 as many times as needed.</li>
     </ol>
   </section>
@@ -401,7 +416,7 @@
     <ol>
       <li>When the 4th quarter ends tied and overtime is on in the rules, <strong>Next period</strong> goes to OT. Otherwise it goes to FINAL. After an overtime, if the score is still tied, Next period goes to the next overtime.</li>
       <li>Entering an overtime gives the team that had the ball a goal-to-go series at the yard line set in <strong>Overtime start</strong> in the rules.</li>
-      <li>After a try, a field goal or a turnover, the other team's series starts at that yard line by itself. To start a series again by hand, press <strong>Start OT series</strong> on the Ball and downs card. The Football folder has no key for this.</li>
+      <li>After a try<span data-sport="football">, a field goal</span> or a turnover, the other team's series starts at that yard line by itself. To start a series again by hand, press <strong>Start OT series</strong> on the Ball and downs card. The Football folder has no key for this.</li>
       <li>Overtime has no clock and no kickoffs. Each team gets the overtime timeouts in the rules.</li>
       <li>If overtime was entered by mistake, going back to the 4th keeps overtime's timeouts and spot, so give timeouts back and set the ball again.</li>
     </ol>
@@ -412,17 +427,6 @@
     <ol>
       <li>To take the down and distance off the bug, press the Down Bar key or the <strong>Down bar</strong> button on the Ball and downs card. The key reads SHOWN or HIDDEN. The button reads <strong>Down bar: Shown</strong> or <strong>Down bar: Hidden</strong>. In both designs the down and distance cell leaves the bug when it is hidden.</li>
       <li>Press it again to show the cell. The setting is kept if the plugin restarts. A hidden cell still opens for a message such as 1ST DOWN, and it never shows during halftime or after the game.</li>
-    </ol>
-  </section>
-
-  <section class="g-card">
-    <h3>What is different in flag football <span class="g-when g-every">Flag football</span></h3>
-    <ol>
-      <li>The field is 80 yards, and the spot reads MIDFIELD at the center. The line to gain is the next zone line, at 20, 40, 60 and 80 yards, not 10 yards ahead.</li>
-      <li>There is no kicking. The Field Goal keys show NO FG and the Kickoff key shows NO KICKOFF. After a score, the other team starts a series at its own 14-yard line.</li>
-      <li>Tries are 1 point from the 3-yard line or 2 points from the 10-yard line. Overtime starts at the 20-yard line.</li>
-      <li>After a score, a trailing team may keep the ball. Press the Series key set to comeback, or <strong>Comeback</strong>, and the team gets 4th down at its own 20.</li>
-      <li>Press <strong>Two-Minute</strong>, or the Two-Minute key, to stop the clock for the two-minute timeout in the 2nd and 4th quarters.</li>
     </ol>
   </section>
 

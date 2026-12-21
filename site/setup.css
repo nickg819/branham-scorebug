@@ -34,10 +34,10 @@ p { margin: 0; }
 .s-text[type="text"] { text-transform: uppercase; }
 .s-text::placeholder { text-transform: none; color: #8b8e9b; }
 .s-num { width: 72px; }
-/* Sport, or Sport and Mode side by side, fills the width of the Date and Level row under it */
+/* Sport fills the width of the Date and Level row under it */
 .s-match { display: grid; gap: 12px; width: fit-content; max-width: 100%; }
 .s-sportrow { width: 0; min-width: 100%; }
-.s-sportrow > .s-field { flex: 1 1 0; min-width: 138px; }
+.s-sportrow > .s-field { flex: 1 1 0; }
 .s-text:invalid:not(:placeholder-shown), .s-num:invalid { border-color: var(--err); }
 /* the chevron sits as far from the edge as the calendar icon in the Date box */
 .s-select { appearance: none; padding-right: 34px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' fill='none' stroke='%23e9e9ee' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");

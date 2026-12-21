@@ -50,7 +50,7 @@
 .bug.football:not(.down-off) .b-rows { border-bottom-left-radius: 0; }
 .bug.football:not(.down-off) .b-side { border-bottom-right-radius: 0; }
 .bug.football .b-row .chip { background: none; }
-.bug.football .b-row .poss { width: 34px; margin-right: 12px; }
+.bug.football .b-row .poss { width: 34px; margin-right: 22px; } /* as far from the score as a name from its logo */
 .bug.football .b-row .score { background: var(--paper); color: var(--ink); }
 .bug.football .b-row.bottom .score { box-shadow: inset 0 1px 0 rgba(14,15,19,.16); }
 .bug.football .b-side { position: relative; z-index: 1; background: var(--clock); color: #fff; }

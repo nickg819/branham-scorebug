@@ -40,15 +40,23 @@ export function sportInfo(id: Sport): SportInfo {
 
 const ORDER: Sport[] = ['basketball', 'soccer', 'football', 'volleyball', 'baseball'];
 
-// the Sport dropdown: built sports only, in this order
-export function sportChoices(): Array<{ id: Sport; label: string }> {
-	return ORDER.flatMap<{ id: Sport; label: string }>((id) => {
-		if (!isAdded(id)) return [{ id, label: sportInfo(id).label }];
-		return SETUPS[id].ready ? [{ id, label: SETUPS[id].label }] : [];
-	});
+// one line of the Sport dropdown; softball and flag football are modes of baseball and football
+export interface SportChoice {
+	id: string;
+	sport: Sport;
+	mode: string; // '' for a sport without modes
+	label: string;
 }
 
-export const isSport = (v: string): v is Sport => sportChoices().some((c) => c.id === v);
+function choicesOf(sport: Sport): SportChoice[] {
+	if (!isAdded(sport)) return [{ id: sport, sport, mode: '', label: sportInfo(sport).label }];
+	const { ready, modes, label } = SETUPS[sport];
+	if (!ready) return [];
+	return modes.length ? modes.map((m) => ({ id: m.mode, sport, mode: m.mode, label: m.label })) : [{ id: sport, sport, mode: '', label }];
+}
+
+// the Sport dropdown: built sports only, in this order
+export const sportChoices = (): SportChoice[] => ORDER.flatMap(choicesOf);
 
 const NFHS_HINT = 'NFHS defaults. Change them for JV or tournament rules.';
 

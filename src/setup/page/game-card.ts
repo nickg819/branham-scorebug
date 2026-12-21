@@ -4,7 +4,7 @@ import { isAdded } from '../../shared/added-sports';
 import type { Design } from '../../shared/types';
 import { h, segmented } from '../../web/control/dom';
 import { addedRules, pickLevel, setAddedRules, type GameDraft } from './model';
-import { addedSetup, isSport, rulesHint, sportChoices } from './sports';
+import { addedSetup, rulesHint, sportChoices } from './sports';
 import { btn, field, numInput, section, select } from './ui';
 
 // the pack check (parseGamePack) has the final say
@@ -72,57 +72,47 @@ function rulesBlock(g: GameDraft, onChange: () => void): HTMLElement {
 	});
 }
 
-// the Mode dropdown beside Sport; it is in the page only while the picked sport has modes
-function modeField(g: GameDraft, redraw: () => void): { root: HTMLElement; show(row: HTMLElement): void } {
-	const pick = select([], (mode) => {
-		if (!isAdded(g.sport)) return;
-		const setup = addedSetup(g.sport);
-		setAddedRules(g, g.sport, setup.setMode(addedRules(g, g.sport), mode));
-		redraw();
-	});
-	const root = field('Mode', pick);
-	return {
-		root,
-		show(row) {
-			const id = g.sport;
-			const setup = isAdded(id) ? addedSetup(id) : null;
-			if (!isAdded(id) || !setup?.modes.length) return root.remove();
-			pick.replaceChildren(...setup.modes.map((m) => Object.assign(h('option', '', m.label), { value: m.mode })));
-			pick.value = setup.modeOf(addedRules(g, id));
-			row.append(root);
-		},
-	};
+// a mode's rules load when it is picked; picking it again keeps the edits
+function pickSport(g: GameDraft, id: string): void {
+	const choice = sportChoices().find((c) => c.id === id);
+	if (!choice) return;
+	const { sport, mode } = choice;
+	g.sport = sport;
+	if (!mode || !isAdded(sport)) return;
+	const setup = addedSetup(sport);
+	const rules = addedRules(g, sport);
+	if (setup.modeOf(rules) !== mode) setAddedRules(g, sport, setup.setMode(rules, mode));
 }
 
+// the picked line of the Sport dropdown
+const choiceId = (g: GameDraft): string => (isAdded(g.sport) && addedSetup(g.sport).modeOf(addedRules(g, g.sport))) || g.sport;
+
 interface SportPart {
-	row: HTMLElement; // Sport, then Mode when the sport has modes
+	row: HTMLElement;
 	rulesNote: HTMLElement;
 	rules: HTMLElement;
 	showRules(): void;
 }
 
-// the Sport dropdown with the parts that follow the picked sport: Mode, rules line and rules block
+// the Sport dropdown with the parts that follow the picked sport: rules line and rules block
 function sportPart(g: GameDraft, onChange: () => void): SportPart {
 	const rules = h('div', 's-rulesbox');
 	const rulesNote = h('p', 's-hint', rulesHint(g.sport));
 	const row = h('div', 's-row s-sportrow');
-	const mode = modeField(g, () => { part.showRules(); onChange(); });
 	const part: SportPart = {
 		row, rulesNote, rules,
 		showRules() {
 			rules.replaceChildren(rulesBlock(g, onChange));
 			rulesNote.textContent = rulesHint(g.sport);
 			rulesNote.hidden = rulesNote.textContent === '';
-			mode.show(row);
 		},
 	};
 	const sport = select(sportChoices().map((c): [string, string] => [c.id, c.label]), (v) => {
-		if (!isSport(v)) return;
-		g.sport = v;
+		pickSport(g, v);
 		part.showRules();
 		onChange();
 	});
-	sport.value = g.sport;
+	sport.value = choiceId(g);
 	part.showRules();
 	row.prepend(h('label', 's-field', h('span', 's-label', 'Sport'), sport));
 	return part;

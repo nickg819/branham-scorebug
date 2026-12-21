@@ -2,6 +2,7 @@
 // so the page starts over on "Select sport" and last game's checks never carry over.
 (function () {
 	var KEY = "branham-scorebug-checklist";
+	var SHARED_FOLDERS = { softball: "Baseball", flag: "Football" }; // on the Stream Deck
 	var today = new Date().toDateString();
 	var sport = document.getElementById("sport");
 	var list = document.getElementById("list");
@@ -23,9 +24,12 @@
 	// steps with no data-sport belong to every sport
 	function inSport(item) { return !item.dataset.sport || item.dataset.sport.split(" ").indexOf(sport.value) !== -1; }
 
+	function fill(which, text) { list.querySelectorAll(which).forEach(function (el) { el.textContent = text; }); }
+
 	function show() {
-		var name = sport.value.charAt(0).toUpperCase() + sport.value.slice(1);
-		list.querySelectorAll("[data-sport-name]").forEach(function (el) { el.textContent = name; });
+		var name = sport.options[sport.selectedIndex].text;
+		fill("[data-sport-name]", name);
+		fill("[data-folder-name]", SHARED_FOLDERS[sport.value] || name);
 		var done = state.done[sport.value] || [];
 		boxes.forEach(function (b) {
 			b.closest("li").hidden = !inSport(b.closest("li"));
