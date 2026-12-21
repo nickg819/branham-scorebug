@@ -43,13 +43,14 @@ export function pipsHTML(s: BasketballState, team: Team): string {
 	return row(t.to60, tot.to60, 'p60') + row(t.to30, tot.to30, 'p30');
 }
 
-// circle in the team color with the short name's first letters, same box as the logo
+// circle in the team color, same box as the logo: a short name of up to 4 letters, or the first 3 of a longer one
 function monogram(t: TeamInfo): HTMLElement {
 	const el = document.createElement('span');
 	el.className = 'logo mono';
 	el.style.background = t.color;
 	const txt = document.createElement('b');
-	txt.textContent = t.short.slice(0, 3);
+	txt.textContent = t.short.length === 4 ? t.short : t.short.slice(0, 3);
+	txt.classList.toggle('four', t.short.length === 4);
 	el.append(txt);
 	return el;
 }

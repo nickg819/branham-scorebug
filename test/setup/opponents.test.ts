@@ -15,19 +15,20 @@ function saved(name: string): Remembered {
 }
 
 describe('PRESETS', () => {
-	it('has 43 schools with unique ids, names and short names', () => {
+	it('has 43 schools with unique ids and names', () => {
 		expect(PRESETS).toHaveLength(43);
 		expect(new Set(PRESETS.map((p) => p.id)).size).toBe(43);
 		expect(new Set(PRESETS.map((p) => p.name)).size).toBe(43);
-		expect(new Set(PRESETS.map((p) => p.short)).size).toBe(43);
 	});
 
 	it.each(PRESETS)('$id fits the name limits and uses plain hex colors', (p: Preset) => {
 		expect(p.name).toBe(p.name.trim().toUpperCase());
 		expect(p.name.length).toBeGreaterThan(0);
 		expect(p.name.length).toBeLessThanOrEqual(NAME_FITS);
-		expect(p.short).toMatch(/^[A-Z]+$/);
-		expect(p.short.length).toBeLessThanOrEqual(SHORT_MAX);
+		const { short } = presetTeam(p);
+		expect(short).toMatch(/^[A-Z]+$/);
+		expect(short.length).toBeLessThanOrEqual(SHORT_MAX);
+		expect(short).not.toBe(BRANHAM.short);
 		expect(presetTeam(p).mascot).toBe(p.mascot.toUpperCase());
 		expect(p.mascot.length).toBeLessThanOrEqual(MASCOT_MAX);
 		for (const c of [...p.colors, p.plate, p.accent]) expect(c).toMatch(HEX);

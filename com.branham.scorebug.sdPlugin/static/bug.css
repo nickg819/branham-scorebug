@@ -13,6 +13,7 @@
 .bug { position: absolute; z-index: 2; visibility: hidden; }
 .logo { display: block; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
 .logo.mono { border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; letter-spacing: 1px; line-height: 1; }
+.logo.mono .four { transform: scale(.8); letter-spacing: 0; }
 .num { font-variant-numeric: tabular-nums; }
 .name { white-space: nowrap; }
 .pips { display: flex; gap: 5px; }

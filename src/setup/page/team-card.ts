@@ -4,6 +4,7 @@ import type { Team, TeamInfo } from '../../shared/types';
 import type { RGBAImage } from '../logo';
 import { opponentChoices, presetLogoPath, presetTeam, PRESETS, type Choice, type Preset } from '../opponents';
 import { rememberedTeams, type Remembered } from '../remembered';
+import { shortFromName } from '../short-name';
 import { colorsPanel, type ColorsPanel, type Rival } from './colors-panel';
 import { blobOf, dataUrlToBytes, pngResult } from './image';
 import { logoPanel, type LogoPanel } from './logo-panel';
@@ -22,12 +23,6 @@ const HEAD: Record<Team, [string, string]> = {
 	home: ['Branham (home)', 'On the right in the large design, on the bottom row in the small one.'],
 	away: ['Opponent (away)', 'On the left in the large design, on the top row in the small one.'],
 };
-
-// 'WILLOW GLEN' -> 'WG', 'LYNBROOK' -> 'LYN'
-export function shortFromName(name: string): string {
-	const words = name.trim().toUpperCase().split(/\s+/).filter(Boolean);
-	return words.length > 1 ? words.map((w) => w[0]).join('').slice(0, 6) : (words[0] ?? '').slice(0, 3);
-}
 
 function option(value: string, text: string): HTMLOptionElement {
 	return Object.assign(h('option', '', text), { value });
@@ -62,7 +57,7 @@ class Card implements TeamCard {
 	readonly root: HTMLElement;
 	private shortByHand: boolean;
 	private readonly name = textInput(NAME_MAX, 'e.g. WILLOW GLEN', (v) => this.setName(v));
-	private readonly short = textInput(SHORT_MAX, 'e.g. WG', (v) => this.setShort(v));
+	private readonly short = textInput(SHORT_MAX, 'e.g. WGHS', (v) => this.setShort(v));
 	private readonly mascot = textInput(MASCOT_MAX, 'e.g. RAMS', (v) => this.setMascot(v));
 	private readonly logo: LogoPanel;
 	private readonly colors: ColorsPanel;
