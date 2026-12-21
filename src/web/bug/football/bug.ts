@@ -1,8 +1,8 @@
 import { NOTE_UP_MS } from '../../../shared/constants';
 import { HERO_EVENT_MS } from '../../../shared/football/constants';
-import { timeoutsFor } from '../../../shared/football/periods';
+import { inPlay, timeoutsFor } from '../../../shared/football/periods';
 import type { FootballState } from '../../../shared/football/types';
-import { clockView, inPlay, isCorrection } from '../../../shared/football/view';
+import { clockView, isCorrection } from '../../../shared/football/view';
 import type { Design, GameEvent, GameState, Team } from '../../../shared/types';
 import { BACK, all, anim, must } from '../anim';
 import { BugBase } from '../base';

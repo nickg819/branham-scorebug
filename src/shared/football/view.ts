@@ -5,8 +5,6 @@ import { fieldOf, tryNumber } from './helpers';
 import { inPlay, otNum, periodLabel, periodMs, runningClockOn } from './periods';
 import type { FootballState } from './types';
 
-export { inPlay };
-
 export interface FbClockView {
 	per: string;
 	time: string;

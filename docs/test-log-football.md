@@ -100,5 +100,14 @@ Football and flag football, at rest, with a flag, in a try, and in overtime: `sc
 | Mode dropdown | Present for Football only. Pass |
 | Football and flag football previews | Both modes load; three key previews. Pass |
 | Two-color lines in the previews | Only the neutral plate edge shared with the other sports, the white top of the down box, and white or 25% white timeout pips. Pass |
-| Football and flag football background photos | `js/football.webp` and `js/flag-football.webp` return 404; the preview shows the CSS fallback (dark top, green bottom). Open |
+| Football and flag football background photos | Kept out of git, so a build without them returns 404 and shows the drawn field (dark top, green bottom). As designed |
 | Guide football section at 1400 and 390 px | Eleven headings, no sideways scroll, no broken images, text wraps cleanly. Pass |
+
+### After the final review fixes
+
+| Check | Result |
+|---|---|
+| Set spot after a kickoff, football and flag football | First down at the spot with the right line to gain. Pass |
+| Back from the 4th quarter to the 3rd | Timeouts used stay used. Pass |
+| Timeout button at halftime | Disabled for both teams. Pass |
+| FINAL in designs B and C | Timeout marks and their tabs are gone, nothing else moves. Pass |

@@ -21,7 +21,7 @@
 .bug.football .time { max-width: 100%; overflow: hidden; text-align: center; white-space: nowrap; }
 .bug.football .rc { display: none; color: var(--bonus); font-size: 13px; font-weight: 800; letter-spacing: 1.5px; line-height: 1; white-space: nowrap; }
 .bug.football .rc-on .rc { display: block; }
-.bug.football.fb-final .pips { visibility: hidden; }
+.bug.football.fb-final .pips, .bug.football.fb-final .c-meta { visibility: hidden; }
 
 /* Down and distance, with the event layer that slides up over it */
 .bug.football .hero { overflow: hidden; }

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { clockView, downOpen, heroView, inPlay, isCorrection } from '../../src/shared/football/view';
-import { freshFootball } from '../../src/shared/football/periods';
+import { clockView, downOpen, heroView, isCorrection } from '../../src/shared/football/view';
+import { freshFootball, inPlay } from '../../src/shared/football/periods';
 import { FB_CIF } from '../../src/shared/football/constants';
 import { BRANHAM } from '../../src/shared/constants';
 import type { Ball, FbPeriod, FootballMode, FootballState } from '../../src/shared/football/types';
