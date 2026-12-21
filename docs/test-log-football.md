@@ -37,7 +37,7 @@ Football was loaded and played (touchdown, flag, Q4, a 36-point lead, down bar h
 | OT touchdown, then 2-point try, good | Try from the 3; the other team starts goal to go at its spot, no kickoff. Pass |
 | OT: kickoff, field goal, safety, turnover, turnover on downs | Kickoff refused; after each of the others the next team starts goal to go at the 10, with no kick. Pass |
 | Next period from OT with a leader | FINAL, "FINAL · WILLOW GLEN WINS". Pass |
-| Final after an overtime | Timeout pips go back to three a side, two shown used, instead of the one overtime timeout. Minor, see the report |
+| Final after an overtime | Timeout marks showed a wrong total (three a side); they are now hidden at FINAL. Fixed |
 
 ### Flag football, design C and B
 
