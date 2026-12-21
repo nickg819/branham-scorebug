@@ -120,5 +120,6 @@
 .bug.volleyball .c-hist em i.w { color: #fff; }
 .bug.volleyball.ev-on .c-hist { opacity: 0; } /* the TIMEOUT cell takes its place */
 .bug.volleyball .c-note { bottom: 62px; }
+.bug.volleyball .c-note .txt { margin: 0 64px; padding-top: 0; letter-spacing: .12em; } /* clear of the logos and the center block; long text shrinks to this width */
 .bug.volleyball.c .callout { --ring: 1.7em; height: 84px; font-size: 42px; }
 .bug.volleyball.c .callout .shape { clip-path: polygon(23px 0, calc(100% - 23px) 0, 100% 100%, 0 100%); }

@@ -1,18 +1,22 @@
+import { NOTE_UP_MS } from '../../../shared/constants';
 import { phaseOf, pointForTeam, points, server, setsWon } from '../../../shared/volleyball/rules';
 import type { VolleyballState } from '../../../shared/volleyball/types';
 import { type CenterView, centerView, histCells, isCorrection, setCells } from '../../../shared/volleyball/view';
 import type { Design, GameEvent, GameState, Team, TeamInfo } from '../../../shared/types';
-import { all, anim, must } from '../anim';
+import { BACK, all, anim, must } from '../anim';
 import { BugBase } from '../base';
 import type { BugFactory } from '../bug';
 import { countUp, fitText, stopCount } from '../fit';
 import { TEAM_ORDER } from '../sides';
 import { VOLLEYBALL_DESIGNS, type VolleyballDesignSpec } from './designs';
+import { type Rally, type TimeoutCalled, WON_TIMING, type Won, timeoutStrip } from './events';
 import { VOLLEYBALL_SKELETON, cellsHTML, histRowHTML, histStripHTML, pipsHTML } from './markup';
+import { fitWonLine } from './won-line';
 
 const POP: Keyframe[] = [{ transform: 'scale(0)' }, { transform: 'scale(1.3)', offset: 0.6 }, { transform: 'none' }];
 const NAME_MIN = 19; // fits EVERGREEN VALLEY on a C plate
 const HIST_COL = 34; // px per finished set in B
+const NOTE_MIN = 14; // fitText floor for C's note bar
 
 // one volleyball bug on screen, drawn from VolleyballState; no network here
 export class VolleyballBug extends BugBase<VolleyballState> {
@@ -24,6 +28,12 @@ export class VolleyballBug extends BugBase<VolleyballState> {
 		const spec = VOLLEYBALL_DESIGNS[design];
 		super(root, design, { spec, skeleton: VOLLEYBALL_SKELETON[design], cls: 'volleyball' });
 		this.d = spec;
+		if (spec.noteBar) this.keepNoteFitted(must(`${spec.noteBar} .txt`, root));
+	}
+
+	// a card can name both schools; whatever fills the note bar shrinks to stay between the logos
+	private keepNoteFitted(txt: HTMLElement): void {
+		new MutationObserver(() => fitText(txt, NOTE_MIN)).observe(txt, { childList: true });
 	}
 
 	// B shows short names in a box that grows to hold them
@@ -34,7 +44,9 @@ export class VolleyballBug extends BugBase<VolleyballState> {
 	render(s: GameState, now: number): void {
 		if (s.sport !== 'volleyball') return;
 		const corrected = isCorrection(this.s, s);
+		const stale = corrected || this.s?.cur !== s.cur;
 		this.begin(s);
+		if (stale && this.landingPending) this.clearCallout(); // the set it announces was reopened or left behind
 		if (corrected) this.notes.reset();
 		this.tick(now);
 		this.draw(must('.cells', this.root), cellsHTML(setCells(s)));
@@ -122,9 +134,38 @@ export class VolleyballBug extends BugBase<VolleyballState> {
 		if (s.sport !== 'volleyball') return;
 		this.hold(s);
 		switch (e.type) {
+			case 'rally': return this.rally(e);
+			case 'teamTimeout': return this.timeoutCalled(e);
+			case 'strip': return this.notes.event({ text: e.text, team: e.team, glyphs: e.glyphs }, NOTE_UP_MS);
 			case 'enter': return this.enter();
 			case 'exit': return this.exit();
 		}
+	}
+
+	// the score ticks up with a small punch and the ball pops in on a side out; then the set callout, or the call or card
+	private rally(e: Rally): void {
+		if (!this.state.visible) return; // render already shows the new score
+		const score = this.teamEl(e.team, '.score');
+		countUp(score, e.to - 1, e.to, 300);
+		anim(score, [{ transform: 'scale(1.22)' }, { transform: 'none' }], { duration: 420, easing: BACK });
+		if (e.won) return this.won(e, e.won);
+		if (e.sideOut) anim(this.teamEl(e.team, '.ball'), POP, { duration: 340, easing: BACK });
+		if (e.say) this.notes.event(e.say, NOTE_UP_MS);
+	}
+
+	// as the callout wipes off, the sets-won cell punches and the strip gives the result, then the call or card that ended it
+	private won(e: Rally, { word, who, strip }: Won): void {
+		this.wordCallout(e.team, word, who, WON_TIMING, (fresh) => {
+			this.landScore({ el: this.teamEl(e.team, '.sw'), flash: this.teamEl(e.team, '.flash'), punch: 1.5, ms: 700 });
+			if (fresh) this.notes.event(strip, NOTE_UP_MS, e.say);
+		});
+		fitWonLine(this.root, this.state.teams[e.team]);
+	}
+
+	private timeoutCalled(e: TimeoutCalled): void {
+		all(`[data-team="${e.team}"] .pips i.used`, this.root).at(-1)?.animate(
+			[{ backgroundColor: '#fff', transform: 'scaleY(2.4)' }, { backgroundColor: 'rgba(255,255,255,.25)', transform: 'none' }], { duration: 700 });
+		this.notes.event(timeoutStrip(e, this.state.teams[e.team], this.design), NOTE_UP_MS);
 	}
 }
 
