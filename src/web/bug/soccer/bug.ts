@@ -213,16 +213,18 @@ export class SoccerBug implements ScoreBug {
 		this.goalCallout(e.team);
 		this.writeScore(e.team, e.from);
 		this.landing = true;
-		this.timers.set('goal', () => this.goalLands(e), GOAL_MS - WIPE_MS);
+		const { posted } = this.notes;
+		this.timers.set('goal', () => this.goalLands(e, posted), GOAL_MS - WIPE_MS);
 	}
 
-	private goalLands(e: Goal): void {
+	// posted: the message count when the goal's callout started
+	private goalLands(e: Goal, posted: number): void {
 		this.landing = false;
 		const el = this.teamEl(e.team, '.score');
 		countUp(el, e.from, e.to, 750);
 		anim(el, [{ transform: 'scale(1.35)' }, { transform: 'none' }], { duration: 750, easing: BACK });
 		this.teamEl(e.team, '.flash').animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 1000, easing: 'ease-out' });
-		if (this.state.period === 'FT') return; // the FINAL note stays the last word
+		if (this.notes.posted !== posted) return; // a card or FINAL came after this goal; its message stays
 		this.notes.event(goalText(this.state.teams[e.team].name, e.player, e.minute), e.team, NOTE_UP_MS);
 	}
 

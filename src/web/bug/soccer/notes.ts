@@ -27,6 +27,7 @@ function fillText(el: HTMLElement, n: SoccerNote): void {
 export class SoccerNotes {
 	state: SoccerState | null = null;
 	entering = true; // no note until the bug has entered or been shown
+	posted = 0; // event messages so far; a follow-up belongs to its own message and is not counted
 	private temp: SoccerNote | null = null;
 	private readonly bar: NoteBar | null;
 
@@ -36,9 +37,14 @@ export class SoccerNotes {
 
 	// short-lived message (goal, card, final), optionally followed by one more; then the operator's note comes back
 	event(text: string, team: Team | null, ms: number, glyph: CardKind | null = null, then: FollowUp | null = null): void {
-		this.temp = { text, team, glyph };
+		this.posted++;
+		this.show({ text, team, glyph }, ms, then);
+	}
+
+	private show(n: SoccerNote, ms: number, then: FollowUp | null): void {
+		this.temp = n;
 		this.timers.set('temp', () => {
-			if (then) return this.event(then.text, then.team, ms);
+			if (then) return this.show({ ...then, glyph: null }, ms, null);
 			this.temp = null;
 			this.sync();
 		}, ms);
