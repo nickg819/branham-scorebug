@@ -1,7 +1,7 @@
 // The one place the plugin download link is set. Set OWNER and REPO once the GitHub repository exists.
 (function () {
-	var OWNER = "";
-	var REPO = "";
+	var OWNER = "nickg819";
+	var REPO = "branham-scorebug";
 	var FILE = "com.branham.scorebug.streamDeckPlugin";
 	var ready = OWNER !== "" && REPO !== "";
 	var url = "https://github.com/" + OWNER + "/" + REPO + "/releases/latest/download/" + FILE;
