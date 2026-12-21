@@ -74,11 +74,11 @@
 .bug.soccer.b .callout .who { font-size: 28px; }
 
 /* ---------- C: angled bottom-center plates (away left, home right), slimmer than basketball ---------- */
-.bug.soccer .c-plate { width: 450px; height: 62px; border-bottom-width: 5px; }
+.bug.soccer .c-plate { --plate-logo: 78px; width: 450px; height: 62px; border-bottom-width: 5px; }
 .bug.soccer .c-plate > .in { padding: 0 24px; }
 .bug.soccer .c-plate.left > .in { padding-right: 50px; }
 .bug.soccer .c-plate.right > .in { padding-left: 50px; }
-.bug.soccer .c-plate .logo { width: 78px; height: 78px; margin-top: -22px; } /* both logos break out above the plate */
+.bug.soccer .c-plate .logo { margin-top: -22px; } /* both logos break out above the plate */
 .bug.soccer .c-plate .logo.mono b { font-size: 30px; }
 .bug.soccer .c-plate .name { font-size: 34px; }
 .bug.soccer .c-plate .score { font-size: 52px; min-width: 64px; }
@@ -101,9 +101,5 @@
 .bug.soccer .c-center.brk .time { font-size: 34px; letter-spacing: 1.5px; }
 /* Note bar: spans the tops of the slimmer plates; the logos and names slide out while it is up */
 .bug.soccer .c-note { bottom: 62px; }
-.bug.soccer.c.note-up .c-plate.left .logo { translate: -50px 0; }
-.bug.soccer.c.note-up .c-plate.right .logo { translate: 50px 0; }
-.bug.soccer.c.note-up .c-plate.left .name { translate: -36px 0; }
-.bug.soccer.c.note-up .c-plate.right .name { translate: 36px 0; }
 .bug.soccer.c .callout { --ring: 1.7em; height: 84px; font-size: 42px; }
 .bug.soccer.c .callout .shape { clip-path: polygon(23px 0, calc(100% - 23px) 0, 100% 100%, 0 100%); }

@@ -128,7 +128,7 @@ function shared(kind: KeyKind, set: KeySettings): unknown {
 }
 
 // a kind with no face in the sport is inert there, so its press does nothing
-const hasFace = (sport: Sport, kind: KeyKind): boolean => kind === 'visibility' || kind === 'note' || keysOf(sport).faces[kind] !== undefined;
+const hasFace = (sport: Sport, kind: KeyKind): boolean => SHARED_FACES[kind] !== undefined || keysOf(sport).faces[kind] !== undefined;
 
 // null when settings are incomplete, out of range, or the key is inert in the sport
 export function actionFor(kind: KeyKind, settings: KeySettings, sport: Sport = 'basketball', state?: GameState): Action | null {
@@ -148,7 +148,7 @@ function refused(s: GameState | undefined, a: Action): boolean {
 
 type PressHub = { dispatch(a: Action): void; getState?(): GameState };
 
-// a stub sport must change the state, or the key alerts
+// a sport with dryRun must change the state, or the key alerts
 const changes = (s: GameState, a: Action): boolean => {
 	const r = reduce(s, a, Date.now());
 	return r.state !== s || r.events.length > 0;

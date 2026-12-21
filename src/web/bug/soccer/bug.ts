@@ -4,7 +4,7 @@ import { clockView, isCorrection, pkSlotClasses } from '../../../shared/soccer/v
 import type { Design, GameEvent, GameState, SoccerState, Team, TeamInfo } from '../../../shared/types';
 import { BACK, all, anim, must } from '../anim';
 import { BugBase } from '../base';
-import { countUp, fitText } from '../fit';
+import { fitText } from '../fit';
 import { TEAM_ORDER } from '../sides';
 import { GOAL_TIMING } from '../word-callout';
 import { SOCCER_DESIGNS, type SoccerDesignSpec } from './designs';
@@ -24,7 +24,6 @@ export class SoccerBug extends BugBase<SoccerState> {
 	readonly sport = 'soccer';
 	private readonly d: SoccerDesignSpec;
 	private clockKey = '';
-	private landing = false; // a goal's count-up is waiting for its callout to wipe off
 	private shown: Partial<Record<Team, number>> = {};
 	private slots: Partial<Record<Team, string>> = {};
 
@@ -71,7 +70,7 @@ export class SoccerBug extends BugBase<SoccerState> {
 	private renderTeam(s: SoccerState, team: Team, pk: boolean): void {
 		const t = s.scores[team];
 		if (this.shown[team] !== t.score) {
-			if (this.landing) this.clearCallout(); // a score change under the callout ends it; a new goal plays its own
+			if (this.landingPending) this.clearCallout(); // a score change under the callout ends it; a new goal plays its own
 			this.writeScore(team, t.score);
 		}
 		this.shown[team] = t.score;
@@ -113,28 +112,18 @@ export class SoccerBug extends BugBase<SoccerState> {
 	// the callout takes the bug; as it wipes off, the score counts up and the strip names the goal
 	private goal(e: Goal): void {
 		if (!this.state.visible) return; // render already shows the new score
-		this.wordCallout(e.team, 'GOAL', this.state.teams[e.team].name, GOAL_TIMING);
+		this.wordCallout(e.team, 'GOAL', this.state.teams[e.team].name, GOAL_TIMING, (fresh) => this.goalLands(e, fresh));
 		this.writeScore(e.team, e.from);
-		this.landing = true;
-		const { posted } = this.notes;
-		this.timers.set('goal', () => this.goalLands(e, posted), GOAL_TIMING.ms - GOAL_TIMING.wipeMs);
 	}
 
-	// posted: the message count when the goal's callout started
-	private goalLands(e: Goal, posted: number): void {
-		this.landing = false;
-		const el = this.teamEl(e.team, '.score');
-		countUp(el, e.from, e.to, 750);
-		anim(el, [{ transform: 'scale(1.35)' }, { transform: 'none' }], { duration: 750, easing: BACK });
-		this.teamEl(e.team, '.flash').animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 1000, easing: 'ease-out' });
-		if (this.notes.posted !== posted) return; // a card or FINAL came after this goal; its message stays
-		this.notes.event(goalStrip(e, this.state.teams[e.team]), NOTE_UP_MS);
+	// fresh is false when a card or FINAL came after this goal; its message stays
+	private goalLands(e: Goal, fresh: boolean): void {
+		this.landScore({ el: this.teamEl(e.team, '.score'), flash: this.teamEl(e.team, '.flash'), count: { from: e.from, to: e.to } });
+		if (fresh) this.notes.event(goalStrip(e, this.state.teams[e.team]), NOTE_UP_MS);
 	}
 
 	// a goal still under its callout shows its new score at once
 	protected override clearCallout(): void {
-		this.timers.clear('goal');
-		this.landing = false;
 		super.clearCallout();
 		const s = this.s;
 		if (s) TEAM_ORDER.forEach((team) => this.writeScore(team, s.scores[team].score));

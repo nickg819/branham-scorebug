@@ -23,7 +23,8 @@ export function buildWordCallout(t: TeamInfo, logo: HTMLElement, word: string, w
 	c.innerHTML = '<div class="shape"><i class="shine"></i><span class="ring"></span>'
 		+ '<span class="words"><span class="big"></span><span class="who"></span></span></div>';
 	must('.ring', c).append(logo);
-	must('.big', c).append(...[...word].map((ch) => Object.assign(document.createElement('b'), { textContent: ch })));
+	// a plain space would collapse to no width in the flex row
+	must('.big', c).append(...[...word].map((ch) => Object.assign(document.createElement('b'), { textContent: ch === ' ' ? '\u00a0' : ch })));
 	must('.who', c).textContent = who;
 	return c;
 }

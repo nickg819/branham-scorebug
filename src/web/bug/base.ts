@@ -1,5 +1,5 @@
 import type { CoreState, Design, GameEvent, GameState, Sport, Team, TeamInfo } from '../../shared/types';
-import { Timers, all, anim, must, quiet } from './anim';
+import { BACK, Timers, all, anim, must, quiet } from './anim';
 import type { ScoreBug } from './bug';
 import { countUp, stopCount } from './fit';
 import { logoEl } from './markup';
@@ -23,6 +23,18 @@ export interface BugParts {
 	cls: string; // the sport's class on the root, so its stylesheet can scope to it
 }
 
+// what a callout's landing does to a score; defaults are the 750 ms count-up with a 1.35 punch
+export interface ScoreLanding {
+	el: HTMLElement; // the number that punches (a score cell, or a sets-won cell)
+	flash?: Element | null; // a team color wash that fades out
+	count?: { from: number; to: number }; // omit for a cell that does not count up
+	punch?: number;
+	ms?: number;
+}
+
+// runs as the callout starts to wipe off; fresh is false when a card or FINAL was posted since the callout began
+export type Landing = (fresh: boolean) => void;
+
 const ENTER_MS = 1300; // the note bar waits until the entrance has played out
 
 // the shell every sport's bug shares: entrance, exit, teams and logos, notes, the word callout
@@ -36,6 +48,7 @@ export abstract class BugBase<S extends CoreState> implements ScoreBug {
 	private noteKey = '';
 	private logoVersion = '';
 	private live = false;
+	private landing = false;
 
 	constructor(readonly root: HTMLElement, design: Design, private readonly parts: BugParts) {
 		this.design = design;
@@ -97,22 +110,48 @@ export abstract class BugBase<S extends CoreState> implements ScoreBug {
 		el.textContent = String(n);
 	}
 
-	// the callout takes the bug for timing.ms; the team name under the word is always white
-	protected wordCallout(team: Team, word: string, who: string, timing: CalloutTiming): void {
+	// the callout takes the bug for timing.ms; the team name under the word is always white.
+	// landing runs once, as the wipe-off starts, unless the callout is cleared or replaced first
+	protected wordCallout(team: Team, word: string, who: string, timing: CalloutTiming, landing?: Landing): void {
 		this.clearCallout();
 		this.root.classList.add('callout-up');
-		this.timers.set('callout', () => this.root.classList.remove('callout-up'), timing.ms - timing.wipeMs); // as the wipe-off starts
+		const wipeAt = timing.ms - timing.wipeMs;
+		this.timers.set('callout', () => this.root.classList.remove('callout-up'), wipeAt);
+		if (landing) this.armLanding(landing, wipeAt);
 		const t = this.state.teams[team];
 		const c = buildWordCallout(t, logoEl(t, this.logoVersion), word, who);
 		must(this.parts.spec.calloutHost, this.root).appendChild(c);
 		playWordCallout(c, timing);
 	}
 
-	// a sport extends this to finish a count-up that was waiting for the callout
+	private armLanding(landing: Landing, ms: number): void {
+		const { posted } = this.notes;
+		this.landing = true;
+		this.timers.set('land', () => {
+			this.landing = false;
+			landing(this.notes.posted === posted);
+		}, ms);
+	}
+
+	// true while a landing waits for its callout to wipe off
+	protected get landingPending(): boolean {
+		return this.landing;
+	}
+
+	// cancels a waiting landing; a sport extends this to show the scores as they stand
 	protected clearCallout(): void {
+		this.timers.clear('land');
+		this.landing = false;
 		this.timers.clear('callout');
 		this.root.classList.remove('callout-up');
 		this.root.querySelector('.callout')?.remove();
+	}
+
+	// the score effect a callout lands with: count up, punch, flash
+	protected landScore({ el, flash, count, punch = 1.35, ms = 750 }: ScoreLanding): void {
+		if (count) countUp(el, count.from, count.to, ms);
+		anim(el, [{ transform: `scale(${punch})` }, { transform: 'none' }], { duration: ms, easing: BACK });
+		flash?.animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 1000, easing: 'ease-out' });
 	}
 
 	protected popLogos(): void {

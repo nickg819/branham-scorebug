@@ -42,7 +42,7 @@ export interface SportKeys<S extends GameState> {
 	faces: Partial<Record<KeyKind, Builder<S>>>;
 	// raw action, checked by parseAction; null refuses the press
 	action(kind: KeyKind, set: KeySettings, s?: S): unknown;
-	// true while the sport is a stub: a press that changes nothing alerts
+	// true: a press that changes nothing alerts instead of sending (stubs and built sports alike)
 	dryRun: boolean;
 }
 

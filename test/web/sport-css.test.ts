@@ -27,6 +27,17 @@ const unprefixed = (text: string, sport: string): string[] =>
 const logoPaint = (text: string): string[] => rules(text).filter((r) => r.selectors.some((s) => /(^|\s)(img)?\.logo$/.test(s)))
 	.flatMap((r) => r.props.filter((p) => LOGO_BANNED.includes(p)));
 
+// the plate logo's size is the --plate-logo variable; the note-up offsets are computed from it
+const plateLogoSized = (text: string): string[] => rules(text)
+	.filter((r) => r.selectors.some((s) => /\.c-plate\b[^,]*\.logo$/.test(s)))
+	.flatMap((r) => r.props.filter((p) => p === 'width' || p === 'height'));
+
+describe.each(['soccer', ...SPORTS])('%s.css plate logo', (sport) => {
+	it('sizes the plate logo through --plate-logo, not width or height', () => {
+		expect(plateLogoSized(readFileSync(`${STATIC}/${sport}.css`, 'utf8'))).toEqual([]);
+	});
+});
+
 describe.each(SPORTS)('%s.css', (sport) => {
 	const text = (): string => readFileSync(`${STATIC}/${sport}.css`, 'utf8');
 
@@ -42,6 +53,11 @@ describe('the rule checks', () => {
 		expect(unscoped(sample, 'x')).toEqual(['.x']);
 		expect(unprefixed(sample, 'x')).toEqual(['spin']);
 		expect(logoPaint(sample)).toEqual(['padding']);
+	});
+
+	it('see width or height on the plate logo, and pass the variable', () => {
+		expect(plateLogoSized('.bug.x .c-plate .logo { width: 9px; height: 9px; margin-top: 1px }')).toEqual(['width', 'height']);
+		expect(plateLogoSized('.bug.x .c-plate { --plate-logo: 80px } .bug.x .c-plate .logo { margin-top: -22px } .bug.x .c-plate .logo.mono b { width: 3px }')).toEqual([]);
 	});
 
 	it('pass a clean sheet', () => {
