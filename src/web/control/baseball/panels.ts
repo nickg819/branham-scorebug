@@ -1,10 +1,25 @@
-import type { Post } from '../dom';
-import { notePanel } from '../note';
-import type { PanelSet } from '../panelset';
+import type { GameState } from '../../../shared/types';
+import type { BaseballState } from '../../../shared/baseball/types';
 import { resetPanel } from '../game';
+import { notePanel } from '../note';
+import type { Panel, Post } from '../dom';
+import { forSport, type PanelSet } from '../panelset';
 import { topPanel } from '../top';
+import { inningPanel, linePanel } from './inning';
+import { pitchPanel } from './pitch';
+import { playPanel } from './play';
+import { baseballRulesPanel } from './rules';
+import { baseballTeamCard } from './teamcard';
 
-// not built yet: the shared cards only, and no clock face
+const isBaseball = (s: GameState): s is BaseballState => s.sport === 'baseball';
+
+// the cards top to bottom; the game has no clock
 export function baseballPanels(post: Post): PanelSet {
-	return { sport: 'baseball', panels: [topPanel(post), notePanel(post), resetPanel(post, 'baseball')], clock: null };
+	const bb = (p: Panel<BaseballState>): Panel<GameState> => forSport(isBaseball, p);
+	const panels = [
+		topPanel(post), bb(inningPanel(post)), bb(pitchPanel(post)), bb(playPanel(post)),
+		bb(baseballTeamCard('away', post)), bb(baseballTeamCard('home', post)), bb(linePanel(post)),
+		notePanel(post), bb(baseballRulesPanel(post)), resetPanel(post, 'baseball'),
+	];
+	return { sport: 'baseball', panels, clock: null };
 }
