@@ -28,8 +28,12 @@ export const setsWon = (s: VolleyballState, team: Team): number =>
 
 const needed = (r: VolleyballRules): number => Math.ceil(r.bestOf / 2);
 
+// won enough sets; the tally falls short when sets were skipped by hand
+export const hasMajority = (s: VolleyballState, team: Team): boolean => setsWon(s, team) >= needed(s.rules);
+
+// the deciding set always ends the match, whatever the tally
 export const matchWinner = (s: VolleyballState): Team | null =>
-	TEAMS.find((t) => setsWon(s, t) >= needed(s.rules)) ?? null;
+	TEAMS.find((t) => hasMajority(s, t)) ?? (isDeciding(s.rules, s.cur) ? setWinner(s.rules, s.sets[s.cur], s.cur) : null);
 
 export function phaseOf(s: VolleyballState): VbPhase {
 	if (!setWinner(s.rules, s.sets[s.cur], s.cur)) return 'play';
@@ -43,7 +47,8 @@ export const server = (set: VbSet): Team => set.serve ?? set.log[set.log.length 
 export function pointForTeam(s: VolleyballState, team: Team): 'set' | 'match' | null {
 	if (phaseOf(s) !== 'play') return null;
 	if (winnerWith(s.rules, s.sets[s.cur], s.cur, team) !== team) return null;
-	return setsWon(s, team) + 1 >= needed(s.rules) ? 'match' : 'set';
+	const decides = isDeciding(s.rules, s.cur) && matchWinner(s) === null;
+	return decides || setsWon(s, team) + 1 >= needed(s.rules) ? 'match' : 'set';
 }
 
 // the first team (home first) that wins the set, or the match, with its next point

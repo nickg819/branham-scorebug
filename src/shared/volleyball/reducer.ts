@@ -6,7 +6,7 @@ import { clockRemaining } from '../rules';
 import type { Action, Clock, GameEvent, StripText, Team } from '../types';
 import { VB_NFHS } from './constants';
 import {
-	CARD_SPEC, freshVolleyball, newSet, phaseOf, points, server, setWinner, setsWon,
+	CARD_SPEC, freshVolleyball, hasMajority, matchWinner, newSet, phaseOf, points, server, setWinner, setsWon,
 } from './rules';
 import { callText, cardText, matchWonText, setStartText, setWonText, subText } from './text';
 import type { VbSet, VolleyballEvent, VolleyballRules, VolleyballState } from './types';
@@ -32,17 +32,15 @@ const addSets = (sets: VbSet[], upTo: number): VbSet[] => {
 	return list;
 };
 
+// sets skipped by hand can leave the match winner short in the set count, so the last set's points stand in for it
 function wonCallout(s: VolleyballState, winner: Team): NonNullable<VolleyballEvent['won']> {
 	const name = s.teams[winner].name;
 	const set = s.sets[s.cur];
+	const ended = matchWinner(s) === winner;
 	const line = `${points(set, winner)}-${points(set, other(winner))}`;
-	if (phaseOf(s) === 'final') {
-		const sets = `${setsWon(s, winner)}-${setsWon(s, other(winner))}`;
-		const text = matchWonText(name, sets);
-		return { word: 'MATCH', who: `${name} WINS ${sets}`.toUpperCase(), strip: { text, team: winner, glyphs: [] } };
-	}
-	const text = setWonText(name, s.cur + 1, line);
-	return { word: `SET ${s.cur + 1}`, who: `${name} WINS ${line}`.toUpperCase(), strip: { text, team: winner, glyphs: [] } };
+	const tally = ended && hasMajority(s, winner) ? `${setsWon(s, winner)}-${setsWon(s, other(winner))}` : line;
+	const text = ended ? matchWonText(name, tally) : setWonText(name, s.cur + 1, line);
+	return { word: ended ? 'MATCH' : `SET ${s.cur + 1}`, who: `${name} WINS ${tally}`.toUpperCase(), strip: { text, team: winner, glyphs: [] } };
 }
 
 // one rally to `team`; a point during play also ends any timeout and may end the set

@@ -99,6 +99,36 @@ describe('winning a set', () => {
 	});
 });
 
+describe('the last set with sets skipped by hand', () => {
+	const skipped = (h: number, a: number): VolleyballState => at([set(25, 20), set(0, 0), set(0, 0), set(0, 0), set(h, a)]);
+	it('is match point for a team with too few sets won', () => {
+		expect(pointForTeam(skipped(14, 12), 'home')).toBe('match');
+		expect(pointForTeam(skipped(12, 14), 'away')).toBe('match');
+	});
+	it('ends the match with no break and no set 6', () => {
+		const r = run(skipped(14, 12), point('home'));
+		expect(phaseOf(r.state)).toBe('final');
+		expect(r.state.clock).toEqual({ remainingMs: 0, runningSince: null });
+		expect(run(r.state, { type: 'period', step: 1 }).state).toBe(r.state);
+	});
+	it('announces the match with the points of the last set', () => {
+		const won = eventsOf(run(skipped(14, 12), point('home')).events, 'rally')[0].won;
+		expect(won?.word).toBe('MATCH');
+		expect(won?.who).toBe('BRANHAM WINS 15-12');
+		expect(won?.strip.text).toBe('FINAL \u00b7 BRANHAM WINS 15-12');
+	});
+	it('ends a best of 3 in set 3', () => {
+		const r = run(at([set(0, 0), set(0, 0), set(14, 3)], { ...VB_NFHS, bestOf: 3 }), point('home'));
+		expect(phaseOf(r.state)).toBe('final');
+	});
+	it('a set played after the match was won is announced as a set', () => {
+		const s = at([set(25, 1), set(25, 1), set(25, 1), set(20, 24)]);
+		const won = eventsOf(run(s, point('away')).events, 'rally')[0].won;
+		expect(won?.word).toBe('SET 4');
+		expect(won?.who).toBe('WILLOW GLEN WINS 25-20');
+	});
+});
+
 describe('serve', () => {
 	it('flags a side out only when the receiver scores', () => {
 		const first = run(fresh(), point('away'));

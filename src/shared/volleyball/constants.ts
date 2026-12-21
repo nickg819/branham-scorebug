@@ -12,3 +12,6 @@ export const VB_RANGES: Record<Exclude<keyof VolleyballRules, 'bestOf' | 'winBy'
 	setPts: [5, 50], decPts: [5, 50], cap: [0, 20], toPerSet: [0, 5], toSec: [15, 120], breakMin: [1, 10], subsPerSet: [0, 30],
 };
 export const VB_CHOICES: Record<'bestOf' | 'winBy', readonly number[]> = { bestOf: [3, 5], winBy: [1, 2] };
+
+// when the set scores show
+export const HIST_MODES: readonly string[] = ['auto', 'on', 'off'];

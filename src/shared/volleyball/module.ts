@@ -1,11 +1,11 @@
 import { checkChoice, checkHeader, checkNumbers, checkRulesObject, checkTeams, checkVersion, isObj } from '../packcheck';
-import type { Obj } from '../parse';
+import { type Obj, int, oneOf } from '../parse';
 import type { SportModule } from '../sport-module';
-import { VB_CHOICES, VB_NFHS, VB_RANGES } from './constants';
+import { HIST_MODES, VB_CHOICES, VB_NFHS, VB_RANGES } from './constants';
 import { VOLLEYBALL_PARSERS } from './parsers';
 import { reduceVolleyball } from './reducer';
 import { freshVolleyball } from './rules';
-import type { VolleyballPack, VolleyballRules, VolleyballState } from './types';
+import type { VbSet, VolleyballPack, VolleyballRules, VolleyballState } from './types';
 
 const SIDES = ['home', 'away'] as const;
 
@@ -27,22 +27,41 @@ function parsePack(raw: Obj, errors: string[]): VolleyballPack {
 	return { version: 2, sport: 'volleyball', design, title, rules, teams: checkTeams(raw, errors) };
 }
 
-const hasList = (v: unknown): boolean => Array.isArray(v);
+const isTeam = (v: unknown): boolean => oneOf(v, SIDES);
+const isTeamOrNone = (v: unknown): boolean => v === null || isTeam(v);
+const isCountPair = (v: unknown): boolean => isObj(v) && SIDES.every((t) => int(v[t], 0, Infinity));
 
-function checkSet(set: unknown): void {
-	const s: Obj = isObj(set) ? set : {};
-	if (!hasList(s.log)) throw new Error('state.json has no set log');
-	if (!isObj(s.to) || !isObj(s.subs)) throw new Error('state.json has no set timeouts or subs');
+function need(ok: boolean, what: string): void {
+	if (!ok) throw new Error(`state.json has no ${what}`);
+}
+
+function checkSavedRules(raw: unknown): void {
+	const errors: string[] = [];
+	need(isObj(raw), 'rules');
+	const rules = raw as Obj;
+	Object.keys(VB_NFHS).forEach((k) => need(rules[k] !== undefined, `rules.${k}`));
+	checkRules(rules, errors);
+	need(errors.length === 0, `usable rules: ${errors.join(', ')}`);
+}
+
+function checkSet(raw: unknown): void {
+	const s: Partial<Record<keyof VbSet, unknown>> = isObj(raw) ? raw : {};
+	need(Array.isArray(s.log) && s.log.every(isTeam), 'set log');
+	need(isCountPair(s.to) && isCountPair(s.subs), 'set timeouts or subs');
+	need(isTeam(s.first), 'first server');
+	need(isTeamOrNone(s.serve), 'set server');
 }
 
 // a damaged file must fail here, not later in the reducer or the views
 function checkShape(s: VolleyballState): void {
-	if (!isObj(s.rules)) throw new Error('state.json has no rules');
-	if (!hasList(s.sets) || s.sets.length === 0) throw new Error('state.json has no sets');
-	if (!Number.isInteger(s.cur) || !s.sets[s.cur]) throw new Error('state.json has no current set');
+	checkSavedRules(s.rules);
+	need(Array.isArray(s.sets) && s.sets.length > 0, 'sets');
+	need(int(s.cur, 0, s.rules.bestOf - 1) && Boolean(s.sets[s.cur]), 'current set');
 	s.sets.forEach(checkSet);
-	if (!isObj(s.pending)) throw new Error('state.json has no pending');
-	for (const t of SIDES) if (typeof s.pending[t] !== 'string') throw new Error(`state.json has no ${t} pending name`);
+	need(isTeamOrNone(s.timeout), 'timeout team');
+	need(oneOf(s.hist, HIST_MODES), 'set score mode');
+	need(isObj(s.pending), 'pending');
+	SIDES.forEach((t) => need(typeof s.pending[t] === 'string', `${t} pending name`));
 }
 
 // a running timeout cannot resume, so it is dropped

@@ -1,12 +1,11 @@
 import { int, name, oneOf, simple, withTeam } from '../parse';
 import type { Obj, Parser } from '../parse';
 import type { Action, Team } from '../types';
-import { VB_CHOICES, VB_RANGES } from './constants';
+import { HIST_MODES, VB_CHOICES, VB_RANGES } from './constants';
 import type { VbCall, VbCardKind, VolleyballRules } from './types';
 
 const CALLS: readonly string[] = ['ace', 'kill', 'block'];
 const CARDS: readonly string[] = ['yellow', 'red', 'dq', 'delayW', 'delayP'];
-const MODES: readonly string[] = ['auto', 'on', 'off'];
 const MAX_SETS = Math.max(...VB_CHOICES.bestOf);
 
 function call(o: Obj): Action | null {
@@ -39,6 +38,6 @@ export const VOLLEYBALL_PARSERS: Record<string, Parser> = {
 	sub: (o) => withTeam(o, (t) => (o.step === 1 || o.step === -1 ? { type: 'sub', team: t, step: o.step } : null)),
 	serve: (o) => withTeam(o, (t) => ({ type: 'serve', team: t })),
 	setSet: (o) => (int(o.index, 0, MAX_SETS - 1) ? { type: 'setSet', index: o.index } : null),
-	hist: (o) => (oneOf(o.mode, MODES) ? { type: 'hist', mode: o.mode as 'auto' | 'on' | 'off' } : null),
+	hist: (o) => (oneOf(o.mode, HIST_MODES) ? { type: 'hist', mode: o.mode as 'auto' | 'on' | 'off' } : null),
 	vbSetting,
 };

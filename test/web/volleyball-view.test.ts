@@ -44,6 +44,17 @@ describe('centerView', () => {
 	});
 });
 
+describe('the last set won with sets skipped by hand', () => {
+	const skipped = at([HOME, set(0, 0), set(0, 0), set(0, 0), set(15, 12)]);
+	it('shows FINAL, not a next set', () => {
+		expect(centerView(skipped, NOW, 'b')).toEqual({ per: '', time: 'FINAL', team: null });
+		expect(centerView(skipped, NOW, 'c').time).toBe('FINAL');
+	});
+	it('turns off the sets never played', () => {
+		expect(setCells(skipped)).toEqual(['won-home', 'off', 'off', 'off', 'won-home']);
+	});
+});
+
 describe('setCells', () => {
 	it('has one cell per possible set', () => {
 		expect(setCells(at([HOME, VISITOR, set(19, 17)]))).toEqual(['won-home', 'won-away', 'cur', '', '']);
