@@ -1,41 +1,72 @@
 import { parseAction } from '../shared/actions';
+import { reduce } from '../shared/reducer';
 import { clockRemaining, fmtClock, periodLabel } from '../shared/rules';
 import { isTimed, periodOf, pkAllowed } from '../shared/soccer/rules';
-import type { Action, BasketballState, GameState, Sport } from '../shared/types';
+import type { Action, BasketballState, GameState, Sport, SportState } from '../shared/types';
+import { BASEBALL_KEYS } from './baseball-keys';
+import { FOOTBALL_KEYS } from './football-keys';
 import {
-	adjustLabel, forTeam, inertFace, NEUTRAL, signed, spec, type Builder, type KeyKind, type KeySettings, type KeySpec,
+	adjustLabel, amount, forTeam, inertFace, NEUTRAL, signed, spec, type KeyKind, type KeySettings, type KeySpec, type SportKeys,
 } from './keyspec';
-import { SOCCER_BUILDERS } from './soccer-keys';
+import { SOCCER_KEYS } from './soccer-keys';
+import { VOLLEYBALL_KEYS } from './volleyball-keys';
 
 export type { KeyKind, KeySettings, KeySpec } from './keyspec';
 
 const GOLD = '#f5c518';
 const NOTE_CHARS = 12;
-const SOCCER = inertFace('SOCCER');
 
-const BUILDERS: Record<KeyKind, Builder<BasketballState>> = {
-	score: forTeam('SCORE', (t, set, s) => spec(s.teams[t].color, s.teams[t].short, String(s.scores[t].score), signed(set.delta))),
-	foul: forTeam('FOUL', (t, set, s) => {
-		const hot = s.scores[t].fouls >= s.rules.bonusAt;
-		return spec(s.teams[t].color, `${s.teams[t].short} FOUL`, String(s.scores[t].fouls), signed(set.delta), hot ? GOLD : undefined);
-	}),
-	timeout: forTeam('TIMEOUT', (t, set, s) => {
-		const kind = set.kind ?? '60';
-		return spec(s.teams[t].color, `${s.teams[t].short} ${kind}s`, String(kind === '60' ? s.scores[t].to60 : s.scores[t].to30));
-	}),
-	clock: (_set, s, now) => {
-		const running = s.clock.runningSince !== null;
-		return spec(running ? '#1f7a3a' : '#7a1f1f', 'CLOCK', fmtClock(clockRemaining(s.clock, now)), running ? 'RUNNING' : 'STOPPED');
+function basketball(kind: KeyKind, set: KeySettings): unknown {
+	const delta = amount(set);
+	switch (kind) {
+		case 'score': return { type: 'score', team: set.team, delta };
+		case 'foul': return { type: 'foul', team: set.team, delta };
+		case 'timeout': return { type: 'useTimeout', team: set.team, kind: set.kind === undefined ? undefined : String(set.kind) };
+		case 'period': return { type: 'period', step: 1 };
+		case 'doubleFoul': return { type: 'doubleFoul' };
+		default: return null;
+	}
+}
+
+const BASKETBALL_KEYS: SportKeys<BasketballState> = {
+	label: 'BASKETBALL',
+	faces: {
+		score: forTeam('SCORE', (t, set, s) => spec(s.teams[t].color, s.teams[t].short, String(s.scores[t].score), signed(set.delta))),
+		foul: forTeam('FOUL', (t, set, s) => {
+			const hot = s.scores[t].fouls >= s.rules.bonusAt;
+			return spec(s.teams[t].color, `${s.teams[t].short} FOUL`, String(s.scores[t].fouls), signed(set.delta), hot ? GOLD : undefined);
+		}),
+		timeout: forTeam('TIMEOUT', (t, set, s) => {
+			const kind = set.kind ?? '60';
+			return spec(s.teams[t].color, `${s.teams[t].short} ${kind}s`, String(kind === '60' ? s.scores[t].to60 : s.scores[t].to30));
+		}),
+		clock: (_set, s, now) => {
+			const running = s.clock.runningSince !== null;
+			return spec(running ? '#1f7a3a' : '#7a1f1f', 'CLOCK', fmtClock(clockRemaining(s.clock, now)), running ? 'RUNNING' : 'STOPPED');
+		},
+		period: (_set, s) => spec(NEUTRAL, 'PERIOD', periodLabel(s.period, s.rules.periods), 'NEXT'),
+		doubleFoul: () => spec(NEUTRAL, 'DOUBLE', 'FOUL'),
+		clockAdjust: (set, s, now) => spec(NEUTRAL, 'CLOCK', fmtClock(clockRemaining(s.clock, now)), adjustLabel(set.seconds)),
 	},
-	period: (_set, s) => spec(NEUTRAL, 'PERIOD', periodLabel(s.period, s.rules.periods), 'NEXT'),
-	visibility: (_set, s) => visibility(s),
-	note: (set, s) => noteFace(set, s),
-	doubleFoul: () => spec(NEUTRAL, 'DOUBLE', 'FOUL'),
-	clockAdjust: (set, s, now) => spec(NEUTRAL, 'CLOCK', fmtClock(clockRemaining(s.clock, now)), adjustLabel(set.seconds)),
-	card: () => SOCCER,
-	pk: () => SOCCER,
-	final: () => SOCCER,
+	action: basketball,
+	dryRun: false,
 };
+
+// in this order; a kind's inert face is named for the first sport with a face for it
+export const SPORT_KEYS: { [K in Sport]: SportKeys<SportState<K>> } = {
+	basketball: BASKETBALL_KEYS,
+	soccer: SOCCER_KEYS,
+	volleyball: VOLLEYBALL_KEYS,
+	baseball: BASEBALL_KEYS,
+	football: FOOTBALL_KEYS,
+};
+
+const ORDER: readonly Sport[] = ['basketball', 'soccer', 'volleyball', 'baseball', 'football'];
+
+// TypeScript cannot match SPORT_KEYS[sport] to a state of that sport, so callers get the table with the states unioned
+const keysOf = (sport: Sport): SportKeys<GameState> => SPORT_KEYS[sport] as unknown as SportKeys<GameState>;
+
+export const homeSport = (kind: KeyKind): Sport => ORDER.find((sport) => keysOf(sport).faces[kind]) ?? 'basketball';
 
 const visibility = (s: GameState): KeySpec => spec(s.visible ? '#1f7a3a' : '#3a3b42', 'BUG', s.visible ? 'LIVE' : 'HIDDEN');
 
@@ -44,11 +75,16 @@ function noteFace(set: KeySettings, s: GameState): KeySpec {
 	return spec(bg, 'NOTE', typeof set.text === 'string' && set.text ? set.text.slice(0, NOTE_CHARS) : 'NOTE');
 }
 
+const SHARED_FACES: Partial<Record<KeyKind, (set: KeySettings, s: GameState) => KeySpec>> = {
+	visibility: (_set, s) => visibility(s),
+	note: noteFace,
+};
+
 export function keySpecFor(kind: KeyKind, settings: KeySettings, s: GameState, now: number): KeySpec {
-	if (s.sport === 'basketball') return BUILDERS[kind](settings, s, now);
-	const build = SOCCER_BUILDERS[kind];
-	if (build && s.sport === 'soccer') return build(settings, s, now);
-	return kind === 'visibility' ? visibility(s) : noteFace(settings, s);
+	const shared = SHARED_FACES[kind];
+	if (shared) return shared(settings, s);
+	const build = keysOf(s.sport).faces[kind];
+	return build ? build(settings, s, now) : inertFace(keysOf(homeSport(kind)).label);
 }
 
 const esc = (t: string): string =>
@@ -80,9 +116,7 @@ export function renderKeySvg(k: KeySpec): string {
 
 const TEAMS: readonly string[] = ['home', 'away'];
 
-const amount = (set: KeySettings): number | undefined => (set.delta === undefined ? undefined : Number(set.delta));
-
-// kinds that mean the same thing in both sports
+// kinds that mean the same thing in every sport
 function shared(kind: KeyKind, set: KeySettings): unknown {
 	switch (kind) {
 		case 'clock': return { type: 'clockToggle' };
@@ -93,34 +127,15 @@ function shared(kind: KeyKind, set: KeySettings): unknown {
 	}
 }
 
-function basketball(kind: KeyKind, set: KeySettings): unknown {
-	const delta = amount(set);
-	switch (kind) {
-		case 'score': return { type: 'score', team: set.team, delta };
-		case 'foul': return { type: 'foul', team: set.team, delta };
-		case 'timeout': return { type: 'useTimeout', team: set.team, kind: set.kind === undefined ? undefined : String(set.kind) };
-		case 'period': return { type: 'period', step: 1 };
-		case 'doubleFoul': return { type: 'doubleFoul' };
-		default: return null;
-	}
-}
+// a kind with no face in the sport is inert there, so its press does nothing
+const hasFace = (sport: Sport, kind: KeyKind): boolean => kind === 'visibility' || kind === 'note' || keysOf(sport).faces[kind] !== undefined;
 
-function soccer(kind: KeyKind, set: KeySettings): unknown {
-	switch (kind) {
-		case 'score': return amount(set) === -1 ? { type: 'score', team: set.team, delta: -1 } : amount(set) === 1 ? { type: 'goal', team: set.team, player: '' } : null;
-		case 'card': return { type: 'card', team: set.team, kind: set.cardKind, player: '', coach: false };
-		case 'pk': return set.pkResult === 'undo' ? { type: 'pkUndo', team: set.team } : { type: 'pk', team: set.team, result: set.pkResult };
-		case 'period': return { type: 'period', step: 1 };
-		case 'final': return { type: 'final' };
-		default: return null;
-	}
-}
-
-// null when settings are incomplete, out of range, or the key belongs to the other sport
-export function actionFor(kind: KeyKind, settings: KeySettings, sport: Sport = 'basketball'): Action | null {
+// null when settings are incomplete, out of range, or the key is inert in the sport
+export function actionFor(kind: KeyKind, settings: KeySettings, sport: Sport = 'basketball', state?: GameState): Action | null {
+	if (!hasFace(sport, kind)) return null;
 	const common = shared(kind, settings);
 	if (common !== undefined) return parseAction(common);
-	return parseAction(sport === 'soccer' ? soccer(kind, settings) : basketball(kind, settings));
+	return parseAction(keysOf(sport).action(kind, settings, state));
 }
 
 // a clock press outside timed periods, a kick outside the shootout or after it is decided, or an undo with none to take back
@@ -133,11 +148,18 @@ function refused(s: GameState | undefined, a: Action): boolean {
 
 type PressHub = { dispatch(a: Action): void; getState?(): GameState };
 
+// a stub sport must change the state, or the key alerts
+const changes = (s: GameState, a: Action): boolean => {
+	const r = reduce(s, a, Date.now());
+	return r.state !== s || r.events.length > 0;
+};
+
 // one press = one dispatch; false means the key shows an alert instead
 export function pressKey(hub: PressHub, kind: KeyKind, settings: KeySettings): boolean {
 	const state = hub.getState?.();
-	const action = actionFor(kind, settings, state?.sport);
+	const action = actionFor(kind, settings, state?.sport, state);
 	if (!action || refused(state, action)) return false;
+	if (state && keysOf(state.sport).dryRun && !changes(state, action)) return false;
 	hub.dispatch(action);
 	return true;
 }

@@ -1,13 +1,18 @@
 import type { CardKind, GameState, Kick, Team, TimeoutKind } from '../shared/types';
+import type { BaseballKind, BaseballSettings } from './baseball-keys';
+import type { FootballKind, FootballSettings } from './football-keys';
+import type { VolleyballKind, VolleyballSettings } from './volleyball-keys';
 
 export type KeyKind =
 	| 'score' | 'foul' | 'timeout' | 'clock' | 'period' | 'visibility' | 'note' | 'doubleFoul'
-	| 'card' | 'pk' | 'final' | 'clockAdjust';
+	| 'card' | 'pk' | 'final' | 'clockAdjust'
+	| VolleyballKind | BaseballKind | FootballKind;
 
+// type aliases, not interfaces: the SDK needs an index signature
 export type KeySettings = {
 	team?: Team; delta?: number | string; kind?: TimeoutKind; text?: string; noteTeam?: Team | 'none';
 	cardKind?: CardKind; pkResult?: Kick | 'undo'; seconds?: number | string;
-};
+} & VolleyballSettings & BaseballSettings & FootballSettings;
 
 export interface KeySpec { bg: string; fg: string; top: string; main: string; bottom?: string; highlight?: string }
 
@@ -27,8 +32,21 @@ export const forTeam = <S extends GameState>(label: string, build: (t: Team, set
 	(set, s) => (set.team === 'home' || set.team === 'away' ? build(set.team, set, s) : spec(NEUTRAL, label, '?'));
 
 // a key built for the other sport: dimmed, named for its sport
-export const inertFace = (sport: 'BASKETBALL' | 'SOCCER'): KeySpec =>
-	({ bg: '#2a2b30', fg: '#8d8f9c', top: sport, main: '-' });
+export const inertFace = (label: string): KeySpec =>
+	({ bg: '#2a2b30', fg: '#8d8f9c', top: label, main: '-' });
+
+// what one sport contributes to the Stream Deck keys; a sport's file is the only place it is written
+export interface SportKeys<S extends GameState> {
+	label: string;
+	// only the kinds this sport uses; the rest draw an inert face
+	faces: Partial<Record<KeyKind, Builder<S>>>;
+	// raw action, checked by parseAction; null refuses the press
+	action(kind: KeyKind, set: KeySettings, s?: S): unknown;
+	// true while the sport is a stub: a press that changes nothing alerts
+	dryRun: boolean;
+}
+
+export const amount = (set: KeySettings): number | undefined => (set.delta === undefined ? undefined : Number(set.delta));
 
 // clockAdjust amount: whole minutes read +1m, others +1s
 export function adjustLabel(seconds: number | string | undefined): string | undefined {

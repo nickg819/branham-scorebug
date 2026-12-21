@@ -1,14 +1,14 @@
 import { isTimed, made, nextKicker, periodOf, shownSoccerClock } from '../shared/soccer/rules';
 import type { CardKind, SoccerState, Team } from '../shared/types';
 import {
-	adjustLabel, forTeam, inertFace, NEUTRAL, signed, spec, WHITE, type Builder, type KeyKind,
+	adjustLabel, amount, forTeam, inertFace, NEUTRAL, signed, spec, WHITE, type Builder, type KeyKind, type KeySettings,
+	type SportKeys,
 } from './keyspec';
 
 const YELLOW = '#f7d117';
 const RED = '#e0262f';
 const GREEN = '#1f7a3a';
 const STOPPED = '#7a1f1f';
-const BASKETBALL = inertFace('BASKETBALL');
 
 const CARD_TOP: Record<CardKind, string> = { yellow: 'YELLOW', second: '2ND YEL', red: 'RED' };
 
@@ -49,9 +49,20 @@ const clockAdjust: Builder<SoccerState> = (set, s, now) => {
 	return spec(NEUTRAL, 'CLOCK', isTimed(p) ? shownSoccerClock(s.clock, now) : p.label, adjustLabel(set.seconds));
 };
 
-// soccer faces for the kinds that differ from basketball; visibility and note are shared
-export const SOCCER_BUILDERS: Partial<Record<KeyKind, Builder<SoccerState>>> = {
-	score, card, pk, clock, period, clockAdjust,
-	final: () => spec(NEUTRAL, 'END GAME', 'FINAL'),
-	foul: () => BASKETBALL, timeout: () => BASKETBALL, doubleFoul: () => BASKETBALL,
+function action(kind: KeyKind, set: KeySettings): unknown {
+	switch (kind) {
+		case 'score': return amount(set) === -1 ? { type: 'score', team: set.team, delta: -1 } : amount(set) === 1 ? { type: 'goal', team: set.team, player: '' } : null;
+		case 'card': return { type: 'card', team: set.team, kind: set.cardKind, player: '', coach: false };
+		case 'pk': return set.pkResult === 'undo' ? { type: 'pkUndo', team: set.team } : { type: 'pk', team: set.team, result: set.pkResult };
+		case 'period': return { type: 'period', step: 1 };
+		case 'final': return { type: 'final' };
+		default: return null;
+	}
+}
+
+export const SOCCER_KEYS: SportKeys<SoccerState> = {
+	label: 'SOCCER',
+	faces: { score, card, pk, clock, period, clockAdjust, final: () => spec(NEUTRAL, 'END GAME', 'FINAL') },
+	action,
+	dryRun: false,
 };
