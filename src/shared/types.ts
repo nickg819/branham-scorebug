@@ -78,6 +78,46 @@ export interface BasketballState extends CoreState {
 	period: number;
 }
 
+export type GameType = 'regular' | 'playoff';
+export type Kick = 'make' | 'miss';
+export type CardKind = 'yellow' | 'second' | 'red';
+
+export interface SoccerRules {
+	gameType: GameType;
+	halfMin: number;
+	htMin: number;
+	otMin: number;
+	otPeriods: number;
+}
+
+// reds counts players sent off; pk lists the team's kicks in order
+export interface SoccerTeamState {
+	score: number;
+	yellows: number;
+	reds: number;
+	pk: Kick[];
+}
+
+export type PeriodKind = 'play' | 'halftime' | 'break' | 'pk' | 'final';
+
+// ot is the overtime number for play periods inside overtime
+export interface PeriodDef {
+	id: string;
+	label: string;
+	kind: PeriodKind;
+	ot?: number;
+}
+
+// pending is the player name typed in the dock for each team and not yet used
+export interface SoccerState extends CoreState {
+	sport: 'soccer';
+	rules: SoccerRules;
+	scores: Record<Team, SoccerTeamState>;
+	period: string;
+	pkFirst: Team | null;
+	pending: Record<Team, string>;
+}
+
 // widened to a union of sports later
 export type GameState = BasketballState;
 

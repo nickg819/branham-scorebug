@@ -1,4 +1,4 @@
-import type { Rules, TeamInfo } from './types';
+import type { Rules, SoccerRules, TeamInfo } from './types';
 
 export const HUB_PORT = 41530;
 
@@ -14,3 +14,9 @@ export const NFHS: Rules = { periods: 4, periodMin: 8, otMin: 4, to60: 3, to30: 
 export const NEUTRAL_COLORS = { color: '#4a4d5a', dark: '#2a2c33', accent: '#ffffff' };
 
 export const BRANHAM: TeamInfo = { name: 'BRANHAM', short: 'BRH', color: '#151d41', dark: '#0b1029', accent: '#ffffff', logo: '/logos/home.png' };
+
+// NFHS soccer: 2 x 40 min, 10 min halftime, two 10 min overtimes
+export const SOCCER_NFHS: SoccerRules = { gameType: 'regular', halfMin: 40, htMin: 10, otMin: 10, otPeriods: 2 };
+export const GOAL_MS = 3000;
+export const WIPE_MS = 360;
+export const PLAYERS_ON_FIELD = 11;
