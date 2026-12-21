@@ -77,6 +77,13 @@ button.sub:hover { background: #2f3139; color: #fff; }
 .rules-msg { margin-bottom: 8px; }
 
 /* volleyball dock */
+.vb-team .lbl { width: 54px; }
+.vb-team .steps { margin-left: 0; }
+.vb-team .steps button { padding: 5px 6px; }
+.vb-serve { min-width: 0; max-width: 100%; }
+.vb-serve button { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vb-timer { font-size: 28px; min-width: 64px; }
+.hint.alert { color: var(--bonus); }
 
 /* baseball dock */
 
