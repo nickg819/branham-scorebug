@@ -24,7 +24,7 @@ export function floatPoints(el: HTMLElement, pts: number, beside: boolean): void
 export function buildCallout(t: TeamInfo, logo: HTMLElement): HTMLElement {
 	const c = document.createElement('div');
 	c.className = 'callout';
-	c.innerHTML = '<div class="shape"><span class="ring"></span><span class="big">+3</span><span class="who"></span></div>';
+	c.innerHTML = '<div class="shape"><span class="ring"></span><span class="words"><span class="big">+3</span><span class="who"></span></span></div>';
 	const shape = must('.shape', c);
 	shape.style.background = `linear-gradient(100deg, ${t.dark}, ${t.color} 60%)`;
 	must('.ring', c).append(logo);
