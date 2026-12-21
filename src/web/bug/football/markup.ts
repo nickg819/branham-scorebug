@@ -5,7 +5,7 @@ import { TEAM_ORDER, sideOf } from '../sides';
 // Team text and logos are filled in by the FootballBug. B rows show the short name, C plates the full name.
 const FX = '<div class="fx"><i class="flash"></i><i class="shine"></i></div>';
 
-// a drawn football; both teams keep its room on the logo side of the name, so a name never moves or resizes when the ball changes hands
+// a drawn football; both teams keep its room (beside the score in B, on the logo side of the name in C), so nothing moves when it changes hands
 const BALL = `<span class="poss"><svg viewBox="0 0 40 24" aria-hidden="true">
     <path d="M2 12C10 1.5 30 1.5 38 12C30 22.5 10 22.5 2 12Z" fill="#8a4a22" stroke="#fff" stroke-width="2"/>
     <path d="M13 12H27M16.5 9.5V14.5M20 9.5V14.5M23.5 9.5V14.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></span>`;
@@ -19,8 +19,8 @@ const hero = (cls: string): string => `<div class="hero ${cls}"><div class="body
 function bRow(team: Team): string {
 	return `<div class="b-row ${sideOf('b', team)}" data-team="${team}">
     <div class="chip"><i class="logo"></i></div>
-    ${BALL}<div class="mid"><div class="title"><span class="name"></span></div><div class="meta"><span class="pips"></span></div></div>
-    <span class="score num"></span>${FX}</div>`;
+    <div class="mid"><div class="title"><span class="name"></span></div><div class="meta"><span class="pips"></span></div></div>
+    ${BALL}<span class="score num"></span>${FX}</div>`;
 }
 
 function cSlot(team: Team): string {
