@@ -3,7 +3,7 @@ import { BACK, Timers, all, anim, must, quiet } from './anim';
 import type { ScoreBug } from './bug';
 import { countUp, stopCount } from './fit';
 import { logoEl } from './markup';
-import { TEAM_ORDER } from './sides';
+import { TEAM_ORDER, nameIn } from './sides';
 import { StripNotes } from './strip-notes';
 import { mountCallout } from './callout-name';
 import { type CalloutTiming, buildWordCallout, playWordCallout } from './word-callout';
@@ -69,7 +69,7 @@ export abstract class BugBase<S extends CoreState> implements ScoreBug {
 
 	// the team's name as the bug writes it
 	protected nameFor(t: TeamInfo): string {
-		return t.name;
+		return nameIn(this.design, t);
 	}
 
 	// takes the state: teams and logos when they change, the note bar when the operator's note changes

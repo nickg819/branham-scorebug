@@ -51,9 +51,9 @@
 /* Type sizes, margins and padding below are the standard for every sport. A sport file sets only what is its own. */
 
 /* ---------- B: compact corner box (away row on top, home row below) ---------- */
-.b { left: 64px; top: 52px; }
-.b-box { position: relative; display: flex; border-radius: 4px; box-shadow: 0 8px 22px rgba(0,0,0,.45); }
-.b-rows { width: 446px; background: rgba(14,15,19,.9); border-radius: 4px 0 0 4px; }
+.b { left: 64px; top: 52px; display: grid; }
+.b-box { position: relative; justify-self: start; display: flex; border-radius: 4px; box-shadow: 0 8px 22px rgba(0,0,0,.45); }
+.b-rows { min-width: 262px; background: rgba(14,15,19,.9); border-radius: 4px 0 0 4px; }
 .b-row { position: relative; display: flex; align-items: center; height: 66px; }
 .b-row + .b-row { border-top: 1px solid rgba(255,255,255,.1); }
 .b-row .chip { width: 62px; align-self: stretch; display: grid; place-items: center; background: linear-gradient(135deg, var(--tc), var(--td)); }
@@ -65,19 +65,20 @@
 .b-row .title { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .b-row .name { flex: 0 1 auto; min-width: 0; overflow: hidden; font-size: 32px; font-weight: 700; letter-spacing: 1.5px; line-height: 1; }
 /* Bonus in B: a small gold box with a black B after the name (user request; the prototype had a BONUS tab beside
-   the box). It always holds its space, so long names shrink to fit with it included. */
+   the box). It always holds its space, so the box keeps its width. */
 .b-row .bonus-b { flex: none; width: 28px; height: 28px; border-radius: 3px; display: grid; place-items: center; background: var(--bonus);
   color: var(--ink); font-size: 23px; font-weight: 800; line-height: 1; opacity: 0; transition: opacity .35s cubic-bezier(.2,.8,.2,1); }
 .b-row .bonus-b.on { opacity: 1; }
 .b-row .meta { display: flex; align-items: center; gap: 10px; margin-top: 5px; }
 .b-row .pips i { width: 15px; height: 4px; }
 .b-row .fouls, .b-row .tol { font-size: 15px; }
+.b-row .fouls { min-width: 57px; } /* two digits, so the box keeps its width */
 .b-row .score { position: relative; width: 66px; align-self: stretch; display: grid; place-items: center; font-size: 42px; font-weight: 800; background: var(--tc); }
 .b-side { width: 112px; padding: 0 6px; gap: 3px; border-radius: 0 4px 4px 0; background: #f4f4f6; color: var(--ink); display: flex; flex-direction: column;
   align-items: center; justify-content: center; }
 .b-side .per { font-size: 20px; font-weight: 700; color: #555a66; }
 .b-side .time { font-size: 42px; font-weight: 800; line-height: 1; }
-.b-info { margin-top: 6px; width: 558px; height: 38px; display: flex; align-items: center; padding: 0 16px; gap: 12px;
+.b-info { margin-top: 6px; white-space: nowrap; height: 38px; display: flex; align-items: center; padding: 0 16px; gap: 12px;
   background: #fff; color: var(--ink); font-size: 23px; font-weight: 800; letter-spacing: 1.5px; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
 .b-info .dot { width: 14px; height: 14px; border-radius: 2px; }
 .b .callout { inset: 0; font-size: 40px; }

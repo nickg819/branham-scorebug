@@ -1,3 +1,6 @@
+import { all } from './anim';
+
+const PLATE_NAME_MIN = 19; // px; every listed school fits at full size
 const counts = new WeakMap<Element, number>();
 
 // stops any count running on el; a newer count on an element wins
@@ -36,4 +39,8 @@ export function shrinkUntil(el: HTMLElement, min: number, fits: () => boolean): 
 export function fitText(el: HTMLElement, min = 24): void {
 	el.style.fontSize = '';
 	shrinkUntil(el, min, () => !overflows(el));
+}
+
+export function fitPlateNames(root: HTMLElement): void {
+	all('.c-plate .name', root).forEach((el) => fitText(el, PLATE_NAME_MIN));
 }
