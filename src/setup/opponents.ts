@@ -2,7 +2,8 @@ import type { TeamInfo } from '../shared/types';
 import { darkShade, ensureWhiteText } from './colors';
 import type { Remembered } from './remembered';
 
-// Built-in presets: every school Branham hosts in basketball and soccer, 2026-27 (MaxPreps, Dec. 20, 2026).
+// Built-in presets: every school with a varsity game at Branham in the sports the bug covers (MaxPreps, Dec. 20, 2026).
+// 2026-27, plus 2025-26 for the spring sports.
 // Logos are transparent marks sized for the circle, in site/opponents/logos (scripts/prepare-opponent-logos.mjs).
 
 export interface Preset {
@@ -68,6 +69,44 @@ export const PRESETS: Preset[] = [
 		colors: ['#a9152b', '#fec64f'], plate: '#a9152b', accent: '#fec64f' },
 	{ id: 'piedmont-hills', name: 'PIEDMONT HILLS', short: 'PH', school: 'Piedmont Hills High', mascot: 'Pirates', city: 'San Jose',
 		colors: ['#000000', W, '#8f0018'], plate: '#8f0018', accent: W },
+	{ id: 'san-mateo', name: 'SAN MATEO', short: 'SM', school: 'San Mateo High', mascot: 'Bearcats', city: 'San Mateo',
+		colors: ['#eb562a', '#000000'], plate: '#eb562a', accent: W },
+	{ id: 'santa-clara', name: 'SANTA CLARA', short: 'SCL', school: 'Santa Clara High', mascot: 'Bruins', city: 'Santa Clara',
+		colors: ['#0090ff', '#ffb000'], plate: '#0090ff', accent: '#ffb000' },
+	{ id: 'andrew-hill', name: 'ANDREW HILL', short: 'AH', school: 'Andrew P. Hill High', mascot: 'Falcons', city: 'San Jose',
+		colors: ['#000000', '#fbb426', '#57585c'], plate: '#fbb426', accent: W },
+	{ id: 'james-lick', name: 'JAMES LICK', short: 'JL', school: 'James Lick High', mascot: 'Comets', city: 'San Jose',
+		colors: ['#336633', W, '#000000'], plate: '#336633', accent: W },
+	{ id: 'watsonville', name: 'WATSONVILLE', short: 'WAT', school: 'Watsonville High', mascot: 'Wildcatz', city: 'Watsonville',
+		colors: ['#020925', '#f2bc2a'], plate: '#f2bc2a', accent: W },
+	{ id: 'presentation', name: 'PRESENTATION', short: 'PRES', school: 'Presentation High', mascot: 'Panthers', city: 'San Jose',
+		colors: ['#1e3bff', '#dcb100'], plate: '#1e3bff', accent: '#dcb100' },
+	{ id: 'los-altos', name: 'LOS ALTOS', short: 'LA', school: 'Los Altos High', mascot: 'Eagles', city: 'Los Altos',
+		colors: ['#0057b8', '#003979', W], plate: '#0057b8', accent: W },
+	{ id: 'evergreen-valley', name: 'EVERGREEN', short: 'EV', school: 'Evergreen Valley High', mascot: 'Cougars', city: 'San Jose',
+		colors: ['#007373', '#000000', W], plate: '#007373', accent: W },
+	{ id: 'gunn', name: 'GUNN', short: 'GUNN', school: 'Henry M. Gunn High', mascot: 'Titans', city: 'Palo Alto',
+		colors: ['#cc0033', '#000000', W], plate: '#cc0033', accent: W },
+	{ id: 'hillsdale', name: 'HILLSDALE', short: 'HIL', school: 'Hillsdale High', mascot: 'Knights', city: 'San Mateo',
+		colors: ['#06274c', '#7abbe8', '#cc023f'], plate: '#7abbe8', accent: W },
+	{ id: 'oak-grove', name: 'OAK GROVE', short: 'OG', school: 'Oak Grove High', mascot: 'Eagles', city: 'San Jose',
+		colors: ['#15295a', '#ffc50d'], plate: '#ffc50d', accent: W },
+	{ id: 'monterey', name: 'MONTEREY', short: 'MON', school: 'Monterey High', mascot: 'Toreadors', city: 'Monterey',
+		colors: ['#05683a', '#ffc519'], plate: '#05683a', accent: '#ffc519' },
+	{ id: 'archbishop-mitty', name: 'MITTY', short: 'AM', school: 'Archbishop Mitty High', mascot: 'Monarchs', city: 'San Jose',
+		colors: ['#000000', '#a2926b'], plate: '#a2926b', accent: W },
+	{ id: 'mountain-view', name: 'MOUNTAIN VIEW', short: 'MV', school: 'Mountain View High', mascot: 'Spartans', city: 'Mountain View',
+		colors: ['#1e2a1e', '#ffc50c'], plate: '#ffc50c', accent: W },
+	{ id: 'homestead', name: 'HOMESTEAD', short: 'HOM', school: 'Homestead High', mascot: 'Mustangs', city: 'Cupertino',
+		colors: ['#003d22', W], plate: '#003d22', accent: W },
+	{ id: 'prospect', name: 'PROSPECT', short: 'PRO', school: 'Prospect High', mascot: 'Panthers', city: 'Saratoga',
+		colors: ['#2359a7', '#e8c31b'], plate: '#2359a7', accent: '#e8c31b' },
+	{ id: 'fremont', name: 'FREMONT', short: 'FRE', school: 'Fremont High', mascot: 'Firebirds', city: 'Sunnyvale',
+		colors: ['#993333', W], plate: '#993333', accent: W },
+	{ id: 'los-gatos', name: 'LOS GATOS', short: 'LG', school: 'Los Gatos High', mascot: 'Wildcats', city: 'Los Gatos',
+		colors: ['#fd9206', '#000000'], plate: '#fd9206', accent: W },
+	{ id: 'cupertino', name: 'CUPERTINO', short: 'CUP', school: 'Cupertino High', mascot: 'Pioneers', city: 'Cupertino',
+		colors: ['#8c2a32', '#ffa622'], plate: '#8c2a32', accent: '#ffa622' },
 ];
 
 export const presetLogoPath = (p: Preset): string => `opponents/logos/${p.id}.png`;

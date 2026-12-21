@@ -126,7 +126,7 @@ class Card implements TeamCard {
 	reloadRemembered(): void {
 		const { presets, saved } = opponentChoices(PRESETS, rememberedTeams());
 		this.choices = { p: presets, s: saved };
-		const groups = [group('Home opponents this season', presets, 'p')];
+		const groups = [group('Home opponents', presets, 'p')];
 		if (saved.length) groups.push(group('Your saved teams', saved, 's'));
 		this.picker.replaceChildren(option('', 'Choose an opponent...'), ...groups);
 	}

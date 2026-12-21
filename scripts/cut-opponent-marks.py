@@ -13,6 +13,7 @@ def load(name):
 
 
 def flat(im, bg=WHITE):
+    im = im.convert('RGBA')
     out = Image.new('RGB', im.size, bg)
     out.paste(im, mask=im.getchannel('A'))
     return out
@@ -213,6 +214,113 @@ def hollister():
     save(art, circle(art.size, r * k), 'hollister')
 
 
-for cut in (palo_alto, leigh, king_city, silver_creek, pioneer, leland, willow_glen, san_jose, gilroy, santa_teresa, lincoln, christopher,
-            hollister):
+def posterize(rgb, k, palette):
+    """enlarge a small or dithered file and snap it back to its flat colors"""
+    big = up(rgb, k).filter(ImageFilter.GaussianBlur(k * .7))
+    pal = Image.new('P', (1, 1))
+    pal.putpalette([v for color in palette for v in color] + list(palette[0]) * (256 - len(palette)))
+    return big.quantize(palette=pal, dither=Image.Dither.NONE).convert('RGB')
+
+
+def head_crop(rgb, x, y, r, school, k=4):
+    """a detailed figure, cropped by the circle itself: a round badge"""
+    art = up(rgb.crop((x - r, y - r, x + r, y + r)), k)
+    save(art, circle(art.size, r * k), school)
+
+
+def archbishop_mitty():
+    # the letters with their black line, without the disc; the file's web-safe green-gold goes back to the school's gold
+    k = 2
+    im = load('archbishop-mitty/maxpreps-archbishop-mitty.gif').convert('RGB')
+    gray = up(im, k).convert('L').filter(ImageFilter.GaussianBlur(1))
+    dark = ImageChops.multiply(gray.point(lambda v: 255 if v < 128 else 0), circle(gray.size, gray.width / 2 * .85))
+    disc = flood(dark, [(gray.width // 2, 200 * k)])
+    inside = ImageChops.multiply(ImageOps.invert(disc), circle(gray.size, gray.width / 2 * .8))
+    save(posterize(im, k, [WHITE, (0, 0, 0), (162, 146, 107)]), soft_edge(inside, 1.6), 'archbishop-mitty')
+
+
+def cupertino():
+    head_crop(flat(load('cupertino/maxpreps-cupertino.gif')), 506, 200, 190, 'cupertino')
+
+
+def hillsdale():
+    head_crop(flat(load('hillsdale/maxpreps-hillsdale.gif')), 481, 255, 235, 'hillsdale')
+
+
+def san_mateo():
+    head_crop(flat(load('san-mateo/maxpreps-san-mateo.gif')), 130, 112, 50, 'san-mateo', 10)
+
+
+def homestead():
+    # the school site's one-color horse, rendered from its SVG in white on green
+    render = load('homestead/homestead-logo-render.png').split()[0]
+    one_color(render, (0, 61, 34), 'homestead')
+
+
+def james_lick():
+    # the C without its small "1950"
+    green = (51, 102, 51)
+    rgb = flat(load('james-lick/maxpreps-james-lick.gif'))
+    ImageDraw.Draw(rgb).rectangle([188, 310, 267, 345], fill=green)
+    save(*cut_white(rgb, 3, 200, 1.6), 'james-lick')
+
+
+def monterey():
+    im, k = load('monterey/header_logo_img_aeaqsaao00fr3pajcnp.png'), 12
+    pad = ImageOps.expand(flat(im), 4, 'white')
+    save(*cut_white(posterize(pad, k, [WHITE, (0, 104, 56), (255, 199, 32)]), 1, 200, 1.6), 'monterey')
+
+
+def oak_grove():
+    # the eagle, without the ring: white, navy and gold are open from the corners up to the eagle's black outline
+    k = 3
+    im = flat(load('oak-grove/maxpreps-oak-grove.gif'))
+    ImageDraw.Draw(im).polygon([(429, 195), (437, 203), (443, 211), (499, 212), (505, 208), (470, 199)], fill='white')  # the rim between the wings
+    rgb = up(im, k)
+    r, g, b = rgb.split()
+    light = lightness(rgb).point(lambda v: 255 if v > 150 else 0)
+    navy = ImageChops.subtract(b, r).point(lambda v: 255 if v > 25 else 0)
+    gold = ImageChops.subtract(r, b).point(lambda v: 255 if v > 95 else 0)
+    ring = ImageChops.lighter(light, ImageChops.lighter(navy, gold))
+    eagle = flood(ImageOps.invert(flood(ring, corners(rgb))), [(410 * k, 400 * k)])  # drops the lettering's outlines
+    save(rgb, soft_edge(eagle, 1.6), 'oak-grove')
+
+
+def prospect():
+    im = load('prospect/CUHSD-PHS_LOGO.gif').crop((0, 0, 560, 270))
+    k = 4
+    save(posterize(flat(im), k, [WHITE, (232, 197, 28), (30, 90, 168)]), crisp(im.getchannel('A'), k), 'prospect')
+
+
+def santa_clara():
+    # the bear under the arched name; its gold outline is carried across the top, where the letters touched it
+    blue, gold = (0, 144, 255), (255, 176, 0)
+    top = [(121, 135), (121, 125), (128, 112), (138, 103), (150, 99), (165, 103), (180, 110), (200, 101), (220, 97), (250, 98),
+           (280, 97), (300, 101), (321, 110), (335, 103), (350, 99), (362, 103), (372, 113), (379, 125), (379, 135)]
+    left, right = [(0, 435), (0, 165), (104, 165), (112, 152), (112, 135)], [(388, 135), (388, 152), (396, 165), (500, 165), (500, 435)]
+    k = 4
+    rgb, mask = cut_white(posterize(flat(load('santa-clara/maxpreps-santa-clara.gif')), k, [WHITE, blue, gold]), 1, 200, 1.6)
+    out = Image.new('RGBA', rgb.size)
+    ImageDraw.Draw(out).line([(x * k, y * k) for x, y in top], fill=gold, width=16 * k, joint='curve')
+    out.paste(rgb, mask=ImageChops.multiply(mask, polygon(rgb.size, left + top + right, k, 1)))
+    save(out.convert('RGB'), out.getchannel('A'), 'santa-clara')
+
+
+def evergreen_valley():
+    # the letters, without the black ground or the white line around them
+    k = 2
+    rgb = up(flat(load('evergreen-valley/maxpreps-evergreen-valley.gif')), k)
+    dark = rgb.convert('L').filter(ImageFilter.GaussianBlur(1)).point(lambda v: 255 if v < 40 else 0)
+    save(rgb, soft_edge(ImageOps.invert(grow(flood(dark, corners(rgb)), 5)), 1.6), 'evergreen-valley')
+
+
+def gunn():
+    # red and black only: the white parts are left open, so the white circle shows through
+    save(*cut_white(load('gunn/maxpreps-gunn.gif'), 4, 150, 1.2, everywhere=True), 'gunn')
+
+
+CUTS = (palo_alto, leigh, king_city, silver_creek, pioneer, leland, willow_glen, san_jose, gilroy, santa_teresa, lincoln, christopher,
+        hollister, archbishop_mitty, cupertino, hillsdale, san_mateo, homestead, james_lick, monterey, oak_grove, prospect, santa_clara,
+        evergreen_valley, gunn)
+for cut in CUTS:
     cut()

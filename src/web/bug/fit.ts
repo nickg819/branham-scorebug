@@ -19,9 +19,16 @@ export function countUp(el: HTMLElement, from: number, to: number, duration: num
 	requestAnimationFrame(step);
 }
 
+// scrollWidth rounds, and half a pixel over is enough for an ellipsis: measure the text itself
+function overflows(el: HTMLElement): boolean {
+	const text = document.createRange();
+	text.selectNodeContents(el);
+	return text.getBoundingClientRect().width > el.getBoundingClientRect().width + 0.01;
+}
+
 // long team names shrink to fit their slot instead of being cut off
 export function fitText(el: HTMLElement, min = 24): void {
 	el.style.fontSize = '';
 	let size = parseFloat(getComputedStyle(el).fontSize);
-	while (el.scrollWidth > el.clientWidth && size > min) el.style.fontSize = `${--size}px`;
+	while (overflows(el) && size > min) el.style.fontSize = `${--size}px`;
 }
