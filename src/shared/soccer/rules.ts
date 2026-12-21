@@ -93,11 +93,11 @@ export function minuteAt(s: SoccerState, now: number): number | null {
 	return minutesBefore(s.rules, p) + Math.min(elapsed, len);
 }
 
+// ahead on goals, or on level goals the winner of a decided shootout
 export function leader(s: SoccerState): Team | null {
 	const { home, away } = s.scores;
-	if (home.score !== away.score) return home.score > away.score ? 'home' : 'away';
-	const [mh, ma] = [made(s, 'home'), made(s, 'away')];
-	return mh === ma ? null : mh > ma ? 'home' : 'away';
+	if (home.score === away.score) return pkWinner(s);
+	return home.score > away.score ? 'home' : 'away';
 }
 
 export function nextPeriodId(s: SoccerState): string {

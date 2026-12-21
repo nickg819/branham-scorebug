@@ -4,6 +4,7 @@ import {
 	minuteAt, nextPeriodId, made, nextKicker, pkSlots, pkWinner, pkAllowed, leader, playingWith,
 } from '../../src/shared/soccer/rules';
 import { BRANHAM, SOCCER_NFHS, PLAYERS_ON_FIELD, GOAL_MS, WIPE_MS } from '../../src/shared/constants';
+import { finalText } from '../../src/shared/soccer/text';
 import { SOCCER_RANGES, PLAYER_MAX } from '../../src/shared/limits';
 import type { Kick, SoccerRules, SoccerState, Team, TeamInfo } from '../../src/shared/types';
 
@@ -179,7 +180,13 @@ describe('leader and playing with', () => {
 		expect(leader(at('FT', 2, 1))).toBe('home');
 		expect(leader(at('FT', 0, 1))).toBe('away');
 		expect(leader(at('FT', 1, 1))).toBeNull();
-		expect(leader(shootout('mxm', 'mmmm'))).toBe('away');
+		expect(leader(shootout('mxx', 'mmmm'))).toBe('away');
+	});
+	it('has no leader at FINAL when the shootout was never decided', () => {
+		const s = { ...shootout('mx', 'mm'), period: 'FT' };
+		expect(leader(s)).toBeNull();
+		expect(finalText(s)).toBe('FINAL \u00b7 TIE');
+		expect(leader(shootout('mxm', 'mmmm'))).toBeNull();
 	});
 	it('counts players on the field', () => {
 		const s = game();

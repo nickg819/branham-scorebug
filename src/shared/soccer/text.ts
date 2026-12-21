@@ -1,5 +1,6 @@
-import { made, nextKicker, pkWinner } from './rules';
-import type { CardKind, SoccerState, Team } from '../types';
+import { other } from '../rules';
+import { leader, made, nextKicker, pkWinner } from './rules';
+import type { CardKind, SoccerState } from '../types';
 
 export const DOT = ' \u00b7 ';
 
@@ -21,11 +22,10 @@ export const playingWithText = (name: string, n: number): string => `${name} PLA
 
 export function finalText(s: SoccerState): string {
 	const { home, away } = s.scores;
-	if (home.score !== away.score) return `FINAL${DOT}${s.teams[home.score > away.score ? 'home' : 'away'].name} WINS`;
-	const w = pkWinner(s);
+	const w = leader(s);
 	if (!w) return `FINAL${DOT}TIE`;
-	const lose: Team = w === 'home' ? 'away' : 'home';
-	return `FINAL${DOT}${s.teams[w].name} WINS ${made(s, w)}-${made(s, lose)} ON PKs`;
+	const pks = home.score === away.score ? ` ${made(s, w)}-${made(s, other(w))} ON PKs` : '';
+	return `FINAL${DOT}${s.teams[w].name} WINS${pks}`;
 }
 
 const titleCase = (name: string): string => name.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
@@ -40,6 +40,5 @@ export function shootoutStatus(s: SoccerState): string {
 	if (s.period !== 'PK') return '';
 	const w = pkWinner(s);
 	if (!w) return upNext(s);
-	const lose: Team = w === 'home' ? 'away' : 'home';
-	return `${titleCase(s.teams[w].name)} wins the shootout ${made(s, w)}-${made(s, lose)}. Press Final or Next period.`;
+	return `${titleCase(s.teams[w].name)} wins the shootout ${made(s, w)}-${made(s, other(w))}. Press Final or Next period.`;
 }
