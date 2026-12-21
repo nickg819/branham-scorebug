@@ -1,14 +1,16 @@
-import { mkdtemp } from 'node:fs/promises';
+import { mkdir, mkdtemp } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHub } from '../src/hub/server';
 import { HUB_PORT } from '../src/shared/constants';
 
-// dev hub: temp data dir, the real plugin static folder
+// dev hub: temp data dir (or HUB_DATA, kept across restarts), the real plugin static folder
 const port = Number(process.env.HUB_PORT) || HUB_PORT;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const dataDir = await mkdtemp(path.join(os.tmpdir(), 'scorebug-dev-'));
+const kept = process.env.HUB_DATA || undefined;
+if (kept) await mkdir(kept, { recursive: true });
+const dataDir = kept ?? await mkdtemp(path.join(os.tmpdir(), 'scorebug-dev-'));
 const hub = createHub({
 	dataDir,
 	packDir: path.join(dataDir, 'pack'),
