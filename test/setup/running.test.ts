@@ -1,0 +1,29 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+const read = (f: string): string => readFileSync(`site/${f}`, 'utf8');
+const page = read('running.html');
+const options = (html: string): string[] => [...html.matchAll(/<option value="(\w*)">[^<]*<\/option>/g)].map((m) => m[0]);
+
+describe('running a game page', () => {
+	it('starts on "Select sport" with everything hidden, and offers the same sports as the checklist', () => {
+		expect(options(page)[0]).toBe('<option value="">Select sport</option>');
+		expect(options(page)).toEqual(options(read('checklist.html')));
+		expect(page).toContain('id="control" hidden');
+	});
+	it('has one hidden section for every sport it offers', () => {
+		const offered = [...page.matchAll(/<option value="(\w+)"/g)].map((m) => m[1]);
+		const sections = [...page.matchAll(/<section class="g-group" data-sport="(\w+)" [^>]*hidden>/g)].map((m) => m[1]);
+		expect(sections).toEqual(offered);
+	});
+	it('gives both local addresses ahead of the sports', () => {
+		expect(page).toContain('href="http://127.0.0.1:41530/bug"');
+		const at = page.indexOf('href="http://127.0.0.1:41530/control"');
+		expect(at).toBeGreaterThan(0);
+		expect(at).toBeLessThan(page.indexOf('data-sport='));
+	});
+	it('is the only page with the running instructions', () => {
+		expect(read('guide.html')).not.toMatch(/<h2[^>]*>Running /);
+		expect(page.match(/<section/g)).toHaveLength(page.match(/<\/section>/g)?.length ?? 0);
+	});
+});

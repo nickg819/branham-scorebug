@@ -32,6 +32,7 @@
 			b.checked = done.indexOf(label(b)) !== -1;
 		});
 		list.hidden = sport.value === "";
+		document.getElementById("running").href = "running.html#" + sport.value;
 	}
 
 	function saveChecks() {

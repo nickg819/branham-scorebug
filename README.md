@@ -8,7 +8,7 @@ For each game, the operator:
 2. Unzips it and puts the `Branham Scorebug Game` folder in Documents.
 3. Clicks Load in the control panel. The bug, the control panel and the Stream Deck keys switch to the pack's sport.
 
-The operator's guide is `site/guide.html` and the game-day list is `site/checklist.html`.
+The setup guide is `site/guide.html`, the game-day list is `site/checklist.html`, and `site/running.html` has the instructions for running each sport.
 
 ## Where the code lives
 

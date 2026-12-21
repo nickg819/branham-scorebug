@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Branham Scorebug: running a game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="js/fonts/fonts.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="nav.css">
+</head>
+<body>
+<nav class="g-nav" aria-label="Pages">
+  <a href="index.html">Game setup</a>
+  <a href="guide.html">Setup guide</a>
+  <a href="checklist.html">Game-day checklist</a>
+  <a href="running.html" aria-current="page">Running a game</a>
+</nav>
+<main class="g-page">
+  <h1>Running a game</h1>
+  <p class="g-lead">Select a sport to see how to run the bug during the broadcast.</p>
+  <div class="g-tools">
+    <label for="sport">Sport</label>
+    <select id="sport" autocomplete="off">
+      <option value="">Select sport</option>
+      <option value="basketball">Basketball</option>
+      <option value="soccer">Soccer</option>
+      <option value="volleyball">Volleyball</option>
+      <option value="baseball">Baseball or softball</option>
+      <option value="football">Football or flag football</option>
+    </select>
+  </div>
+
+  <section class="g-card" id="control" hidden>
+    <h2>Control the bug from a browser</h2>
+    <p><a class="g-btn" href="http://127.0.0.1:41530/control" target="_blank" rel="noopener">Open the control panel</a></p>
+    <p>The scorebug has two local addresses. They are the same on every computer.</p>
+    <ul>
+      <li><strong>Control panel:</strong> <code>http://127.0.0.1:41530/control</code></li>
+      <li><strong>Scorebug:</strong> <a href="http://127.0.0.1:41530/bug" target="_blank" rel="noopener"><code>http://127.0.0.1:41530/bug</code></a>, to see the bug without OBS</li>
+    </ul>
+    <ul>
+      <li>The control panel is the same one as the dock in OBS. Every change goes to the bug right away, including while you are streaming.</li>
+      <li>You can use it together with the Stream Deck and the OBS dock. They all stay in step.</li>
+      <li><code>127.0.0.1</code> means "this computer," so the addresses work only on the computer that runs the stream. A phone, a tablet or another computer cannot open them.</li>
+      <li>The Stream Deck app must be open. If a page does not load, open the Stream Deck app and refresh.</li>
+    </ul>
+  </section>
+
+  <section class="g-group" data-sport="basketball" aria-labelledby="g-basketball" hidden>
+  <header class="g-group-h"><h2 id="g-basketball">Running a basketball game</h2><p>Use these during a basketball broadcast.</p></header>
+
+  <section class="g-card">
+    <h3>Basketball keys</h3>
+    <p>On an MK.2, the <strong>Basketball</strong> folder of the <strong>Branham Scorebug</strong> layout has two pages. On each page the opponent's keys are in the middle row, with Branham's below them.</p>
+    <ul>
+      <li><strong>Page 1:</strong> Game Clock, Next Period and Show/Hide Bug, then +1, +2, +3, -1 and -2 for each team.</li>
+      <li><strong>Page 2:</strong> the clock a minute or a second at a time, then a 60-second timeout, a 30-second timeout, Foul +1 and Foul -1 for each team, and Double Foul.</li>
+    </ul>
+  </section>
+
+  <section class="g-card">
+    <h3>Points</h3>
+    <ol>
+      <li>Press the team's +1, +2 or +3 key, or the same button on the team's card in the control panel. The bug shows the points and updates the score.</li>
+      <li>To take points away, press -1 or -2. The control panel has -1.</li>
+      <li>To set a score directly, type it in the <strong>Score</strong> box on the team's card.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>The clock and the quarters</h3>
+    <ol>
+      <li>Press the <strong>Game Clock</strong> key, or <strong>Start</strong> on the control panel. Press it again to stop.</li>
+      <li>At 0:00 the clock stops and the bug announces the end of the quarter. It does not move to the next quarter on its own.</li>
+      <li>Press the <strong>Next Period</strong> key, or <strong>Next &gt;</strong> on the control panel. This sets the clock to the full length of the next period. If the 4th quarter ends in a tie, the next period is overtime.</li>
+      <li>To fix the clock, use the keys on page 2 or <strong>-1s</strong> and <strong>+1s</strong> on the control panel. To set it directly, type a time such as <code>5:30</code> in the <strong>Set clock</strong> box.</li>
+      <li>If you moved to the next period by mistake, press <strong>&lt;</strong> next to Period on the control panel. This also resets the clock to that period's full length, so set the clock afterwards.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Fouls and the bonus</h3>
+    <ol>
+      <li>Press the <strong>Foul +1</strong> key of the team that committed the foul, or <strong>+ Foul</strong> on its card. <strong>Double Foul</strong> adds one to both teams.</li>
+      <li>The bonus turns on by itself. When a team reaches 5 fouls in a quarter, the bug shows the bonus for the other team. Fouls go back to 0 when you move to the next quarter, and they carry into overtime.</li>
+      <li>To show or hide a team's bonus yourself, choose <strong>On</strong> or <strong>Off</strong> next to Bonus on the team's card. <strong>Auto</strong> goes back to counting fouls.</li>
+      <li>To fix the count, press Foul -1, or type the number in the <strong>Fouls</strong> box.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Timeouts</h3>
+    <ol>
+      <li>Press the team's <strong>60s TO</strong> or <strong>30s TO</strong> key, or <strong>Use</strong> on its card. This also stops the game clock. The small number on the key is how many are left.</li>
+      <li>Each team starts with three 60-second and two 30-second timeouts, and gets one more 60-second timeout in each overtime.</li>
+      <li>If you pressed a timeout by mistake, press <strong>Give back</strong> on the team's card.</li>
+    </ol>
+  </section>
+
+  </section>
+
+  <section class="g-group" data-sport="soccer" aria-labelledby="g-soccer" hidden>
+  <header class="g-group-h"><h2 id="g-soccer">Running a soccer game</h2><p>Use these during a soccer broadcast.</p></header>
+
+  <section class="g-card">
+    <h3>Goals and player names</h3>
+    <ol>
+      <li>Press the team's Score key set to +1, or <strong>Goal +1</strong> on the team's card in the control panel. The bug shows the goal and updates the score. A goal pressed while the bug is hidden updates the score only.</li>
+      <li>To show a scorer, type the player's number and name in the <strong>Player</strong> box on that team's card before you press the goal, for example <code>8 J. Smith</code>. The box holds 22 characters.</li>
+      <li>The next goal or card for that team uses the name and then clears the box. It does not matter whether you press the button in the control panel or a key on the Stream Deck. With nothing typed, the bug shows the team's name instead.</li>
+      <li>To take a goal away, press the Score key set to -1, or <strong>-1</strong> on the team's card.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Cards and Coach</h3>
+    <ol>
+      <li>Press the team's Card key, or <strong>Yellow</strong>, <strong>2nd yellow</strong> or <strong>Red</strong> on the team's card in the control panel. The bug shows the card with the player's name if one is typed in the Player box.</li>
+      <li>A red card, or a 2nd yellow, sends a player off. A red marker appears on the bug, and the bug announces how many players the team has left on the field.</li>
+      <li>For a card shown to a coach, check <strong>Coach</strong> on the team's card before you press the card button. The box clears after that one card. Coach cards are only available from the control panel, not from the Stream Deck.</li>
+      <li>To fix a mistake, use <strong>Remove yellow</strong> or <strong>Remove red</strong> on the team's card.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>The clock and the periods</h3>
+    <ol>
+      <li>Press <strong>Start</strong> on the control panel, or the Game Clock key, to start the first half. The clock counts down. Press it again to stop.</li>
+      <li>At 0:00 the clock holds. It does not move to the next period on its own.</li>
+      <li>Press <strong>Next period</strong>, on the control panel or the Stream Deck, to move on. After the first half the period becomes HALFTIME. Press Start to run the halftime countdown, then Next period for the second half.</li>
+      <li>After the second half or an overtime period, if one team is ahead, Next period goes straight to FINAL. If the score is tied, it goes to END OF REG and then overtime. In a regular-season game, a tie after the last overtime period ends as a tie. In a playoff game it goes to penalty kicks.</li>
+      <li>To end a game from any period, including a tie you do not want to play overtime for, press <strong>Final Whistle</strong> on the Stream Deck or <strong>Final</strong> on the control panel. No overtime is played.</li>
+      <li>To fix the clock, use the Clock Adjust keys or the -1m, -1s, +1s and +1m buttons. To set it directly, type a time such as <code>23:41</code>, or just <code>23</code> for 23 minutes, in the <strong>Set clock</strong> box.</li>
+      <li>If the game gets out of step, or you press Next period or Final by mistake, choose the right period from the <strong>Period</strong> dropdown. This resets the clock to that period's full length, so set the clock afterwards.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Penalty kicks</h3>
+    <p>Penalty kicks are used in playoff games only. Set Game type to Playoff on the setup page. In a regular-season game the Penalty Kick keys show NO PKs.</p>
+    <ol>
+      <li>When the period changes to PKs, the bug opens a row of kick slots for each team.</li>
+      <li>After each kick, press the team's Penalty Kick key set to make or miss, or <strong>Make</strong> or <strong>Miss</strong> in the PKs row of the team's card. A made kick shows a green check, and a miss shows a red cross.</li>
+      <li>The bug highlights the team that is up next, and the control panel marks it too. Before the first kick, neither team is marked as up. If you press a kick for the other team, it is still recorded. Check the count if the highlight looks wrong.</li>
+      <li>To fix a mistake, press <strong>Undo</strong>, or the Penalty Kick key set to undo. It removes that team's last kick.</li>
+      <li>The control panel shows who is up, and who has won once the shootout is decided. After that no more kicks are accepted. Press <strong>Next period</strong> to go to FINAL, where the bug shows the winner and the shootout score.</li>
+    </ol>
+  </section>
+
+  </section>
+
+  <section class="g-group" data-sport="volleyball" aria-labelledby="g-volleyball" hidden>
+  <header class="g-group-h"><h2 id="g-volleyball">Running a volleyball match</h2><p>Use these during a volleyball broadcast.</p></header>
+
+  <section class="g-card">
+    <h3>Volleyball keys</h3>
+    <p>On an MK.2, the volleyball folder of the <strong>Branham Scorebug</strong> layout has three pages. On each page the opponent's keys are in the middle row, with Branham's below them.</p>
+    <ul>
+      <li><strong>Page 1:</strong> Next Period and Show/Hide Bug, then Score +1, Ace, Kill, Block and Score -1 for each team.</li>
+      <li><strong>Page 2:</strong> Serve for each team, then Timeout, a yellow card, a red card, a delay warning and a delay penalty for each team.</li>
+      <li><strong>Page 3:</strong> corrections: the set number, back and forward, then Sets Won +1 and Sets Won -1 for each team.</li>
+    </ul>
+    <p>With another model, drag these keys from the <strong>Branham Scorebug</strong> category:</p>
+    <ul>
+      <li><strong>Score</strong>: set to +1, it gives the team a point. Set to -1, it takes back that team's latest point. Any other amount does nothing, and the key reads USE +1/-1.</li>
+      <li><strong>Volleyball Call</strong>: pick a team and Ace, Kill or Block. It gives the team a point and shows the call on the bug.</li>
+      <li><strong>Volleyball Card</strong>: pick a team and Yellow, Red, Disqualify, Delay warning or Delay penalty. The key shows the team's short name and the card in its color.</li>
+      <li><strong>Volleyball Sub</strong>: pick a team and +1 or -1. It counts a substitution, and the key shows how many the team has used this set, such as 15/18.</li>
+      <li><strong>Volleyball Sets Won</strong>: pick a team and +1 or -1. It corrects the sets a team has won without changing any points. Sets you score on the bug count by themselves. The set that wins the match, such as the third in best of 5, ends the match and shows FINAL. -1 takes it back.</li>
+      <li><strong>Volleyball Set Number</strong>: +1 or -1. It moves the bug to the next set or back one, to fix a mistake. Use Next Period to start the next set.</li>
+      <li><strong>Volleyball Serve</strong>: pick a team. It sets the server, and the key has a white frame while that team serves.</li>
+      <li><strong>Timeout</strong>: pick a team. It starts one of that team's timeouts, and the key shows how many are left this set.</li>
+      <li><strong>Game Clock</strong>: it starts and pauses the countdown between sets, and ends a timeout that is running. During play the key shows the set number. <strong>Clock Adjust</strong> changes the countdown between sets. Its key reads SET BREAK, and it only works between sets. The ready-made layout has neither key, because they do nothing during play. Use the control panel, or add them to your own layout.</li>
+      <li><strong>Next Period</strong>: it is gray during play. When a set ends it turns green and reads NEXT SET with the set number and the time left in the break. Press it to start that set. During a timeout it reads END, and a press ends the timeout early.</li>
+    </ul>
+    <p class="g-note">Show/Hide Bug and Note work as in the other sports. A point pressed between sets, or any key that would change nothing, only flashes the alert. In a basketball or soccer game, the volleyball keys show a dimmed face that says VOLLEYBALL.</p>
+  </section>
+
+  <section class="g-card">
+    <h3>Points, calls and player names</h3>
+    <ol>
+      <li>Every rally is one point for the team that wins it. Press the team's Score key set to +1, or <strong>Point +1</strong> on the team's card in the control panel. The bug adds the point and moves the serve to that team.</li>
+      <li>To show how the point was won, press the team's Volleyball Call key, or <strong>Ace +1</strong>, <strong>Kill +1</strong> or <strong>Block +1</strong> on the team's card. A call already gives the point, so do not also press Point +1. The bug shows a message such as ACE with the team's name.</li>
+      <li>To show a player, type the player's number and name in the <strong>Player</strong> box on that team's card before you press the call, for example <code>8 J. Smith</code>. The box holds 22 characters. The next call or card for that team uses the name and then clears the box. With nothing typed, the bug shows the team's name instead.</li>
+      <li>When a point wins a set, the bug shows the set result, and when it wins the match it shows the match result. The set count updates on its own.</li>
+      <li>To take a point away, press the Score key set to -1, or <strong>-1</strong> on the team's card. It removes that team's latest point. If that reopens a set that had ended, the countdown between sets stops.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Cards</h3>
+    <ol>
+      <li>Press the team's Volleyball Card key, or a button in the <strong>Cards</strong> row (Yellow, Red, Disqualify) or the <strong>Delay</strong> row (Warning, Penalty) on the team's card. The bug shows the card, with the player's name if one is typed in the Player box.</li>
+      <li>A yellow card and a delay warning only show the message. A red card, a disqualification and a delay penalty also give the other team a point and the serve, and the message names the team that gets the point.</li>
+      <li>To show a card to the bench, check <strong>Coach</strong> on the team's card before you press the card button. The box clears after that one card. Coach cards are only available from the control panel, not from the Stream Deck.</li>
+      <li>A card shown between sets shows the message and gives no point.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Timeouts</h3>
+    <ol>
+      <li>Press the team's Timeout key, or <strong>Timeout</strong> on the team's card. The center of the bug shows the timeout countdown, and a message names the team and how many timeouts it has left.</li>
+      <li>The countdown ends by itself at 0:00. It also ends when a point is scored, when you press <strong>End timeout</strong> in the control panel, or when you press the END key on the Stream Deck.</li>
+      <li>Each team has 2 timeouts of 60 seconds a set by default. The setup page changes both numbers. The Timeout button is off while a timeout is running, between sets, and when the team has none left.</li>
+      <li>If you pressed a timeout by mistake, press <strong>Give back</strong> on the team's card to return it. If that team's timeout is the one running, Give back also ends it and stops the countdown.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Between sets</h3>
+    <ol>
+      <li>When a set ends, the break countdown starts at the break length, 3 minutes by default. The control panel shows it next to <strong>Timer</strong>. <strong>Pause break</strong> and <strong>Start break</strong> in the control panel pause and resume it.</li>
+      <li>To change the time left, type a time such as <code>2:30</code> in the <strong>Set break</strong> box. The box works only between sets.</li>
+      <li>At 0:00 the countdown holds. It does not start the next set on its own. Press the Next Period key, or <strong>Start set</strong> in the control panel, to start it. The bug names the set and the team that serves first. The first server alternates from set to set.</li>
+      <li>The <strong>Set scores</strong> switch controls the finished sets' scores on the bug. Auto shows them between sets and after the match, On always shows them, and Off hides them.</li>
+      <li>If the match gets out of step, choose the right set from the <strong>Set</strong> dropdown.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Serve and the coin toss</h3>
+    <ol>
+      <li>The serve follows the team that wins each rally, so you do not set it during play. To fix a mistake, press the team's Volleyball Serve key, or the team's name under <strong>Serving</strong> in the control panel. This works only during play.</li>
+      <li>Before the deciding set, a coin toss picks the first server. Start the deciding set, then press the Volleyball Serve key for the team that will serve first, before the first rally. Nothing is needed if that team is already shown serving. The winner of the toss may choose to receive, so go by who serves. The control panel shows a reminder before that set starts and until its first rally.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Substitutions</h3>
+    <ol>
+      <li>Press <strong>Sub +1</strong> on the team's card in the control panel for each substitution. The ready-made layout has no Sub key, but you can add Volleyball Sub to your own. The card shows how many the team has used this set. <strong>-1</strong> takes one back. Each team has 18 a set by default, and the count stops at the limit.</li>
+      <li>When a team has three or fewer substitutions left, each +1 also shows a message with the count, such as BRANHAM &middot; SUB 15 OF 18.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Match format</h3>
+    <p>Pick the Level on the setup page. Varsity is best of 5, and JV, Frosh-Soph and Freshman are best of 3. Sets go to 25 and must be won by 2 points. The deciding set, the fifth in best of 5 and the third in best of 3, goes to 15. The Match format and the other rules can be changed on the setup page after you pick the Level. Use NFHS defaults restores the standard numbers and keeps the match format. The match ends when a team wins 3 sets in best of 5, or 2 sets in best of 3.</p>
+  </section>
+
+  </section>
+
+  <section class="g-group" data-sport="baseball" aria-labelledby="g-baseball" hidden>
+  <header class="g-group-h"><h2 id="g-baseball">Running a baseball or softball game</h2><p>Use these during a baseball or softball broadcast. Both sports use the same bug, control panel and keys.</p></header>
+
+  <section class="g-card">
+    <h3>Baseball keys</h3>
+    <p>On the setup page, choose <strong>Baseball</strong> in the Sport dropdown, then pick <strong>Baseball</strong> or <strong>Softball</strong> in the Mode dropdown that appears beside it. The Mode loads that sport's CCS rules. You can change any number before you download the pack.</p>
+    <p>On a Stream Deck MK.2, the <strong>Branham Scorebug</strong> layout has a <strong>Baseball</strong> folder, and softball uses the same folder. The folder has three pages:</p>
+    <ul>
+      <li><strong>Page 1:</strong> the pitches, an out and the hits, with each team's Run +1 at the side.</li>
+      <li><strong>Page 2:</strong> a walk, an intentional walk, hit by pitch, on error, the bases, both pitchers and Run -1.</li>
+      <li><strong>Page 3:</strong> corrections to the count and the outs, the pitch count +1 and -1 and Error +1 for each team, back a half, Line Score and Final.</li>
+    </ul>
+    <p>These keys run the game:</p>
+    <ul>
+      <li><strong>Pitch</strong>: a ball, strike, foul or called strike 3, set in the key's settings.</li>
+      <li><strong>Baseball Play</strong>: what the batter did, such as an out, single, double, triple, home run, walk or error.</li>
+      <li><strong>Base</strong>: puts a runner on 1st, 2nd or 3rd, or takes one off, or clears the bases.</li>
+      <li><strong>Count Fix</strong>: takes one ball or strike off, or adds or takes off one out.</li>
+      <li><strong>Line Score</strong>: shows or hides the line score.</li>
+      <li><strong>Pitcher</strong>: shows the team's pitcher and pitch count on the bug. It can also add a pitch or take one off.</li>
+      <li><strong>Hits and Errors</strong>: adds or takes off a hit or an error for a team. Hits and errors from Baseball Play count by themselves.</li>
+      <li><strong>Score</strong>: Run +1 or -1 for a team. <strong>Next Period</strong> is Next half, and it also ends a game that is already decided.</li>
+    </ul>
+    <p class="g-note">The control panel has the same controls in its Pitch, Play, Inning, Line score and team cards.</p>
+  </section>
+
+  <section class="g-card">
+    <h3>Pitches and plays</h3>
+    <ol>
+      <li>Press <strong>Ball</strong>, <strong>Strike</strong> or <strong>Foul</strong> for each pitch. A fourth ball is a walk. A foul adds a strike but never makes the third. A third strike, or <strong>Called strike 3</strong>, is a strikeout: the bug stamps it, adds an out and clears the count.</li>
+      <li>Press a play when the batter's turn ends. A single, walk, intentional walk, hit by pitch or error puts the batter on 1st and moves up only the runners who are forced. If that pushes a runner home, the bug counts the run. A single, double, triple or home run adds a hit for the batting team. An error adds an error for the fielding team.</li>
+      <li>A <strong>home run</strong> scores the batter and every runner, clears the bases and shows HOME RUN, or GRAND SLAM with the bases loaded. The strip under it reads SOLO HOME RUN, 2-RUN HOME RUN, 3-RUN HOME RUN or GRAND SLAM, followed by the batter's name when one is typed.</li>
+      <li>A <strong>double</strong> puts the batter on 2nd. A runner who was on 1st goes to 3rd, and runners who were on 2nd or 3rd come off the bases with no run. A <strong>triple</strong> puts the batter on 3rd, and every runner comes off the bases with no run. The bug never scores runners on a double or triple. Add those runs with <strong>Run +1</strong> on the team's card or the Score key, and fix the runners with the base buttons or Base keys.</li>
+      <li>An <strong>out</strong> adds one out and clears the count. The third out ends the half: the bases clear and the line score comes up. For a double play, press <strong>Out</strong> twice, then <strong>Pitches -1</strong> on the fielding team's card, because each press counts a pitch. For a runner caught stealing, press <strong>Out +</strong> in the Fix row, which adds an out without counting a pitch, and take the runner off with the base buttons. Out + does nothing at two outs, so when the steal is the third out, press <strong>Out</strong> and then <strong>Pitches -1</strong>.</li>
+      <li>The pitch and play buttons are disabled when the game is FINAL. If you press a pitch or a play after the third out, the next half starts first.</li>
+      <li>To fix the count or the outs on the panel, use the Fix row: <strong>Ball -</strong>, <strong>Ball +</strong>, <strong>Strike -</strong>, <strong>Strike +</strong>, <strong>Out -</strong> and <strong>Out +</strong>. The <strong>Count Fix</strong> key does one of these four: take off a ball, take off a strike, take off an out or add an out, whichever the key is set to. It has no Ball + or Strike +. The Fix row and the key work during a half, not in a break, and keep balls at 0 to 3, strikes at 0 to 2 and outs at 0 to 2.</li>
+    </ol>
+    <p>To show a batter's name, type it in the <strong>Player</strong> box on the card before the play, for example <code>8 J. Smith</code>. The box shows the team at bat, and between halves the team coming up. The next play, strikeout, walk or run for that team uses the name and then clears it. An <strong>out</strong> clears the name without showing it, so the next batter never gets it. A single, walk, hit by pitch or error with no name still shows its word, but a double or triple with no name shows no strip. With nothing typed, the strip shows no name.</p>
+  </section>
+
+  <section class="g-card">
+    <h3>Innings, runs and the end of the game</h3>
+    <ol>
+      <li>Press <strong>Next half</strong>, on the control panel or with the Next Period key, to start the next half. After the top of an inning it starts the bottom. After the bottom it starts the top of the next inning. Each new half clears the count, outs and runners.</li>
+      <li>When the setup page sets a tiebreaker inning (softball playoffs use 10), every half from that inning on starts with a runner on 2nd, and the bug shows TIEBREAKER.</li>
+      <li>Press <strong>Run +1</strong> on a team's card, or its Score key set to +1, when a run scores. A run can be added at any time, to either team. <strong>-1</strong> takes a run off. A run with a name typed in the Player box shows RUN SCORES and the name.</li>
+      <li>If a run rule or the last inning has decided the game, Next half ends the game instead of starting another half, even when you did not enter every out. The bug shows FINAL with the winner and the score. A tie after the last inning does not end the game: Next half starts an extra inning.</li>
+      <li>The Inning card tells you what to do. <strong>Walk-off: BRANHAM leads. Press Final.</strong> means the home team took the lead in the last inning or later, so the game is over at once, and you press Final. <strong>Run rule: BRANHAM leads by 10+ after 5. Next half calls Final.</strong> means a team is ahead by at least that many runs after that inning, and the Next half button ends the game. <strong>Game over: BRANHAM leads. Next half calls Final.</strong> means the last inning is done with one team ahead. The names and numbers change with the game, and the Final button turns gold. The bug's final text says RUN RULE only when a run rule ended the game.</li>
+      <li>To end a game early, press <strong>Final</strong> on the control panel. The button then reads <strong>Undo final</strong>. Pressing Final again, or Undo final, returns to where the game was, with the outs and runners still in place. It does not go back to the break unless that is where you were.</li>
+      <li>To go back, press <strong>Back a half</strong>. From FINAL it returns to where the game was, like Undo final. From a break it returns to the half that just ended, and from a half in play it goes to the half before. It takes the line score down every time. Going back from a break or a half in play clears the count, outs and runners; going back from FINAL keeps the outs and runners and clears only the count. Runs stay as they are.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Pitchers, pitch count and the line score</h3>
+    <ol>
+      <li>Every pitch, and every play except an intentional walk, adds one to the fielding team's pitcher. Use <strong>Pitches -1</strong> and <strong>+1</strong> on the team's card to fix the count.</li>
+      <li>To change pitchers, type the new pitcher in the card's <strong>Pitcher</strong> box and press <strong>Pitching change</strong>. The count starts again at 0. <strong>Show pitcher</strong>, or the Pitcher key, puts the name and pitch count on the bug.</li>
+      <li>When the setup page has a pitch limit, the count turns gold within 10 pitches of the limit and red at the limit and above. The Pitcher key frames itself the same way. With the limit set to 0, the count shows with no color. Baseball packs start with a limit; softball packs do not.</li>
+      <li>The line score comes up after each half and goes down by itself, unless you turned off <strong>Line score after each half</strong> on the setup page. After a strikeout it waits for the strikeout stamp. It also comes up with the FINAL strip. Press <strong>Show line score</strong> or the Line Score key to show or hide it yourself. It leaves when the bug is hidden.</li>
+    </ol>
+  </section>
+
+  </section>
+
+  <section class="g-group" data-sport="football" aria-labelledby="g-football" hidden>
+  <header class="g-group-h"><h2 id="g-football">Running a football game</h2><p>Use these during a football or flag football broadcast. Flag football uses the same keys, except that Two-Minute and Comeback work in flag football only, and Field Goal and Kickoff work in football only. The plays, scores and flags work the same way in both unless a card says otherwise.</p></header>
+
+  <section class="g-card">
+    <h3>Football keys and profile</h3>
+    <p>On the setup page, choose <strong>Football</strong> as the sport, then pick <strong>Football</strong> or <strong>Flag football</strong> in the Mode dropdown beside it. Flag football uses the same keys as football. The pack carries the mode, so the bug, the control panel and the keys follow it when you load the pack.</p>
+    <ol>
+      <li>Open the <strong>Football</strong> folder of the <strong>Branham Scorebug</strong> profile. There is no separate football profile to install. The top-left key of each page in the folder is Back.</li>
+      <li><strong>Page 1, the ball:</strong> Game Clock, Next Period and Show/Hide Bug, then the ball forward or back 1, 5 or 10 yards, next down, first down, and a Ball key for each team.</li>
+      <li><strong>Page 2, scoring:</strong> an extra point, a 2-point play and no good, then a touchdown, a field goal, a safety, +1 and -1 for each team.</li>
+      <li><strong>Page 3, the clock and the rest:</strong> the clock a minute or a second at a time, a Timeout for each team, Flag, Kickoff, Interception, Fumble, yards to go -1 and +1, back a down, and Down Bar.</li>
+      <li><strong>Football Score</strong> awards a touchdown, a field goal or a safety to its team and shows the message on the bug. A touchdown also starts the try. In flag football there are no kicks, so the field goal key shows NO FG and does nothing.</li>
+      <li><strong>Extra Point</strong> records the play after a touchdown, which the rulebook calls the try: 1 point good, 2 points good or no good. It only works after a touchdown. At other times its face is dimmed and a press shows the alert.</li>
+      <li>The <strong>Ball</strong> key is Turnover set to possession for one team. It gives that team the ball, and it has a white frame while the team has it. Pressed again, it starts 1st down where the ball is.</li>
+      <li><strong>Downs</strong> moves to the next down, calls a first down at the current spot, goes back a down, changes the yards to go, or moves the ball on the same down. Forward is toward the end zone the offense is attacking. <strong>Flag</strong> throws the flag, and a second press clears it. <strong>Turnover</strong> gives the ball to the other team after an interception, a fumble or a plain change of possession, and shows that team's short name.</li>
+      <li><strong>Series</strong> starts a kickoff (football) or the comeback (flag football). The ready-made layout has no Comeback or Two-Minute key, because they only work in flag football. Use the control panel, or add them to your own layout. A key that does nothing in the current situation, such as Kickoff in flag football or in overtime, shows a dimmed face and shows the alert when pressed.</li>
+      <li><strong>Two-Minute</strong> stops the clock for the two-minute timeout in flag football, in the 2nd and 4th quarters. <strong>Down Bar</strong> hides or shows the down and distance, and its face says SHOWN or HIDDEN.</li>
+      <li><strong>Score</strong> adds or removes one point for a team. <strong>Timeout</strong> uses one timeout for a team and shows how many it has left under TO. <strong>Game Clock</strong> starts and stops the clock, <strong>Clock Adjust</strong> moves it by the amount on the key, and <strong>Next Period</strong> moves to the next quarter, halftime, overtime or the final.</li>
+      <li>Typing a player's number and name in the <strong>Player</strong> box on a team's card in the control panel puts that name in the next score or try message for the team. The box clears afterward.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Starting the game</h3>
+    <ol>
+      <li>Before the opening kickoff or snap, open the <strong>Ball and downs</strong> card in the control panel. In football the bug opens on KICKOFF. From the Stream Deck, press the Ball key of the team that received the kick. It starts at its own 20. Move the ball to where the return ended, then press the same Ball key again to make it 1st and 10 there. From the control panel, once the kickoff is returned, set <strong>Offense</strong> to the team that has the ball, choose the side and type the yard line in <strong>Ball on</strong>, then press <strong>1st down here</strong>. Use <strong>Set spot</strong> (or Enter) only to correct the ball inside the same series.</li>
+      <li>In flag football the first series starts at the offense's own 14-yard line, so there is no kickoff. Set <strong>Offense</strong> to the team that starts with the ball.</li>
+      <li>Check the quarter length and the timeouts in the <strong>Game rules</strong> section. The mode's CIF values are loaded from the pack. <strong>Use CIF rules</strong> puts them back after an edit.</li>
+      <li>Press <strong>Start</strong> on the clock card, or the Game Clock key, when the clock starts. Press it again when it stops.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Plays, downs and first downs</h3>
+    <ol>
+      <li>From the Stream Deck, after each play move the ball with the Ball +1, +5 and +10 keys, or the minus keys for a loss, then press Next Down. If the ball reaches the line to gain, it becomes 1st down by itself, so do not press Next Down.</li>
+      <li>From the control panel, after each play, type the gain in yards in the <strong>Gain</strong> box on the Ball and downs card and press Enter. Use a negative number for a loss. The ball moves, and the bug shows the new down and distance and the spot.</li>
+      <li>If the gain reaches the line to gain, the bug and the hub start a first down for you, and the bug flashes <strong>1ST DOWN</strong>. If it does not, they move to the next down.</li>
+      <li>If a fourth-down play ends short of the line to gain, the ball goes to the other team and the bug shows <strong>TURNOVER ON DOWNS</strong>.</li>
+      <li>To move to the next down without moving the ball, press <strong>Next down</strong> or the Downs key set to next down. On 4th down this also gives the ball to the other team. To call a first down at the current spot, press the Downs key set to first down.</li>
+      <li>For an interception or a fumble lost, press <strong>Interception</strong> or <strong>Fumble lost</strong> on the card or the Turnover key. The other team gets the ball where it was, with a new first down.</li>
+    </ol>
+    <p class="g-note">The Gain box, penalties, spots and the down number stay in the control panel on purpose. Each needs a typed number or a choice.</p>
+  </section>
+
+  <section class="g-card">
+    <h3>Setting the spot after a punt or kick</h3>
+    <ol>
+      <li>After a punt, a kickoff return or any change of possession that is not a turnover, press the Ball key of the team that now has the ball, move the ball to the spot, then press that Ball key again. In the control panel, first set <strong>Offense</strong> to the team that now has the ball.</li>
+      <li>In <strong>Ball on</strong>, choose the side of the field and type the yard line, then press <strong>1st down here</strong>. Use <strong>Set spot</strong> (or Enter) only to correct the ball inside the same series.</li>
+      <li>If only the down or the distance is wrong, set <strong>Down</strong> and <strong>To go</strong> directly.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Scores and tries</h3>
+    <ol>
+      <li>Press the Football Score key, or <strong>Touchdown +6</strong>, <strong>Field goal +3</strong> or <strong>Safety +2</strong> on the team's card. The bug shows the score, with the player's name if one is typed in the Player box.</li>
+      <li>After a touchdown the ball is placed for the try. In football a try is placed at the 3-yard line. In flag football the 1-point try is from the 3 and the 2-point try from the 10.</li>
+      <li>Choose <strong>1 pt</strong> or <strong>2 pts</strong> on the card if the team goes for two, then press <strong>Good</strong> or <strong>No good</strong>. On the Stream Deck, press Extra Point +1, 2-Point +2 or No Good. A good try adds its points. A try that fails adds nothing, and the bug says so.</li>
+      <li>The rules field <strong>2-point try required from overtime</strong> sets when every try is worth 2. From the overtime number it names, every try is a 2-point try. A value of 0 means never.</li>
+      <li>After the try, football goes to a kickoff, and flag football starts the other team's series.</li>
+      <li>To take back a point, use <strong>-1</strong> on the team's card or the Score key set to -1. To correct a larger mistake, press -1 as many times as needed.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Timeouts, the clock and the running clock</h3>
+    <ol>
+      <li>Press the team's Timeout key, or <strong>Timeout</strong> on its card. The clock stops, the count goes down, and the bug shows the timeouts left. <strong>Give back</strong> returns one that was pressed by mistake.</li>
+      <li>Timeouts reset at the start of each half, and again for each overtime.</li>
+      <li>Use the Clock Adjust keys, or the nudge buttons and the <strong>Set clock</strong> box on the clock card, to fix the clock. The <strong>Quarter</strong> dropdown corrects the period and resets the clock to that period's length.</li>
+      <li>The running clock rule is set by the lead and the point in the game in the rules. Under <strong>Running clock</strong>, Auto starts it once both are reached and keeps it on for the rest of the game. <strong>On</strong> and <strong>Off</strong> override it. When it starts, the bug shows the message. If a wrong score started it, fix the score, then press <strong>Off</strong> and <strong>Auto</strong>.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>The flag and penalties</h3>
+    <ol>
+      <li>When an official throws a flag, press the Flag key or <strong>Flag thrown</strong>. The clock stops and FLAG shows on the bug. Pressing it again clears the flag with no message.</li>
+      <li>On the <strong>Flag</strong> card, choose the call from the list or type a name, enter the yards, and choose the team the penalty is against.</li>
+      <li>Press <strong>Enforce</strong> to apply it, <strong>Declined</strong> to decline it, <strong>Offsetting</strong> to replay the down, or <strong>Picked up</strong> to remove it. The flag clears, and the strip names the call.</li>
+      <li>An enforced penalty is measured from the previous spot. A penalty against the offense moves the ball back and a penalty against the defense moves it forward. Either way the distance is cut to half the way to the goal line when it would be longer. Some fouls also give an automatic first down or take away a down, and the card applies that for you.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Overtime</h3>
+    <ol>
+      <li>When the 4th quarter ends tied and overtime is on in the rules, <strong>Next period</strong> goes to OT. Otherwise it goes to FINAL. After an overtime, if the score is still tied, Next period goes to the next overtime.</li>
+      <li>Entering an overtime gives the team that had the ball a goal-to-go series at the yard line set in <strong>Overtime start</strong> in the rules.</li>
+      <li>After a try, a field goal or a turnover, the other team's series starts at that yard line by itself. To start a series again by hand, press <strong>Start OT series</strong> on the Ball and downs card. The Football folder has no key for this.</li>
+      <li>Overtime has no clock and no kickoffs. Each team gets the overtime timeouts in the rules.</li>
+      <li>If overtime was entered by mistake, going back to the 4th keeps overtime's timeouts and spot, so give timeouts back and set the ball again.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Hiding the down bar</h3>
+    <ol>
+      <li>To take the down and distance off the bug, press the Down Bar key or the <strong>Down bar</strong> button on the Ball and downs card. The key reads SHOWN or HIDDEN. The button reads <strong>Down bar: Shown</strong> or <strong>Down bar: Hidden</strong>. In both designs the down and distance cell leaves the bug when it is hidden.</li>
+      <li>Press it again to show the cell. The setting is kept if the plugin restarts. A hidden cell still opens for a message such as 1ST DOWN, and it never shows during halftime or after the game.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>What is different in flag football <span class="g-when g-every">Flag football</span></h3>
+    <ol>
+      <li>The field is 80 yards, and the spot reads MIDFIELD at the center. The line to gain is the next zone line, at 20, 40, 60 and 80 yards, not 10 yards ahead.</li>
+      <li>There is no kicking. The Field Goal keys show NO FG and the Kickoff key shows NO KICKOFF. After a score, the other team starts a series at its own 14-yard line.</li>
+      <li>Tries are 1 point from the 3-yard line or 2 points from the 10-yard line. Overtime starts at the 20-yard line.</li>
+      <li>After a score, a trailing team may keep the ball. Press the Series key set to comeback, or <strong>Comeback</strong>, and the team gets 4th down at its own 20.</li>
+      <li>Press <strong>Two-Minute</strong>, or the Two-Minute key, to stop the clock for the two-minute timeout in the 2nd and 4th quarters.</li>
+    </ol>
+  </section>
+
+  </section>
+</main>
+<script src="running.js"></script>
+</body>
+</html>

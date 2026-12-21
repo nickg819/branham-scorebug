@@ -2,14 +2,14 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DESIGN_NAMES } from '../../src/shared/constants';
 
-const PAGES = ['index.html', 'guide.html', 'checklist.html'];
+const PAGES = ['index.html', 'guide.html', 'checklist.html', 'running.html'];
 const page = (f: string): string => readFileSync(`site/${f}`, 'utf8');
 const nav = (f: string): string => /<body>\s*(<nav[\s\S]*?<\/nav>)/.exec(page(f))?.[1] ?? '';
 
 describe('site navigation', () => {
 	it('is the same first thing on every page, apart from the current page mark', () => {
 		const plain = PAGES.map((f) => nav(f).replace(' aria-current="page"', ''));
-		expect(plain[0].match(/<a /g)).toHaveLength(3);
+		expect(plain[0].match(/<a /g)).toHaveLength(4);
 		expect(new Set(plain).size).toBe(1);
 	});
 	it.each(PAGES)('%s marks itself, and loads the shared styles', (f) => {
@@ -20,7 +20,7 @@ describe('site navigation', () => {
 	it('offers the plugin only in the one-time setup, which folds away', () => {
 		const once = /<details[^>]*id="once" open>([\s\S]*?)<\/details>/.exec(page('guide.html'))?.[1] ?? '';
 		expect(once).toContain('data-release');
-		expect(PAGES.map((f) => page(f).split('data-release').length - 1)).toEqual([0, 1, 0]);
+		expect(PAGES.map((f) => page(f).split('data-release').length - 1)).toEqual([0, 1, 0, 0]);
 		expect(page('guide.html')).toContain('src="release.js"');
 	});
 });
