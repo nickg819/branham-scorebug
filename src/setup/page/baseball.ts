@@ -1,4 +1,5 @@
 import { ADDED } from '../../shared/added-sports';
+import { BB_DEFAULTS } from '../../shared/baseball/constants';
 import { h } from '../../web/control/dom';
 import { needs, type SportSetup } from './sport-setup';
 
@@ -10,7 +11,7 @@ export const baseballSetup: SportSetup<'baseball'> = {
 	hint: needs('Baseball and softball need'),
 	modes: [],
 	modeOf: () => '',
-	fresh: () => ({}),
+	fresh: () => ({ ...BB_DEFAULTS }),
 	setMode: (r) => r,
 	setLevel: (r) => r,
 	rulesHint: '',
