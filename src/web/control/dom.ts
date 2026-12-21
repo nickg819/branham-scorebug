@@ -3,9 +3,14 @@ import type { Action, BasketballState } from '../../shared/types';
 export type Post = (a: Action) => void;
 
 // a card of controls; update redraws it from the hub's state
-export interface Panel {
+export interface Panel<S = BasketballState> {
 	root: HTMLElement;
-	update(s: BasketballState): void;
+	update(s: S): void;
+}
+
+// a panel with a clock face that redraws between hub states
+export interface ClockPanel<S = BasketballState> extends Panel<S> {
+	tick(now: number): void;
 }
 
 type Child = Node | string;

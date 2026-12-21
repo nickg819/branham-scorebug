@@ -1,4 +1,5 @@
-:root { --ink: #0e0f13; --bonus: #f5c518; }
+:root { --ink: #0e0f13; --bonus: #f5c518; --card-yellow: #f7d117; --card-red: #e0262f; }
+[hidden] { display: none !important; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { background: #1b1c20; color: #e9e9ee; font-family: "Barlow Condensed", "Arial Narrow", sans-serif; }
 #app { display: grid; gap: 10px; padding: 10px; min-width: 0; }
@@ -53,6 +54,27 @@ input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px s
 .banner { background: #1d3a5f; border: 1px solid #3f78b8; border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; font-size: 17px; font-weight: 600; }
 .banner.bad { background: #4a3a14; border-color: #b8923f; }
 .banner ul { padding-left: 18px; font-weight: 500; font-size: 15px; }
+
+/* soccer team cards, shootout and rules */
+.big { font-size: 34px; font-weight: 800; line-height: 1; min-width: 40px; font-variant-numeric: tabular-nums; }
+.player-in { flex: 1; width: auto; }
+.chk { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 600; color: #c9cad3; cursor: pointer; }
+.chk input { width: 16px; height: 16px; accent-color: var(--bonus); }
+.cardbtn { display: inline-flex; align-items: center; gap: 5px; }
+.soccer-team .lbl { width: 48px; }
+.soccer-team .steps { margin-left: 0; }
+.card-g { display: inline-block; flex: none; width: .56em; height: .76em; border-radius: 2px; border: 1.5px solid #fff; transform: rotate(8deg); box-shadow: 0 1px 3px rgba(0,0,0,.45); }
+.card-g.yellow { background: var(--card-yellow); }
+.card-g.red { background: var(--card-red); }
+/* second yellow: a red card with the yellow peeking out behind it */
+.card-g.second { background: var(--card-red); margin-left: .3em; box-shadow: -.32em -.14em 0 -1px var(--card-yellow), 0 1px 3px rgba(0,0,0,.45); }
+button.sub { background: transparent; box-shadow: inset 0 0 0 1px #4a4d5a; color: #c9cad3; font-size: 15px; padding: 4px 9px; }
+button.sub:hover { background: #2f3139; color: #fff; }
+.state { font-size: 15px; font-weight: 700; letter-spacing: .5px; color: #b8bac4; min-width: 0; }
+.up-tag { font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; background: var(--bonus); color: var(--ink); border-radius: 3px; padding: 1px 6px; }
+.team-hint { padding: 0 4px; }
+.shootout-status { font-size: 17px; font-weight: 600; }
+.rules-msg { margin-bottom: 8px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition-property: color, background-color, border-color, outline-color, opacity; scroll-behavior: auto; }

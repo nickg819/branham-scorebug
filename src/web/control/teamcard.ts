@@ -9,7 +9,7 @@ const MODES: [BonusMode, string][] = [['auto', 'Auto'], ['on', 'On'], ['off', 'O
 const SCORE_STEPS = [1, 2, 3, -1];
 
 // a row label; the control it heads is named by the team name plus this label, e.g. "Branham Score"
-function teamLabel(text: string, team: HTMLElement, control: HTMLElement): HTMLElement {
+export function teamLabel(text: string, team: HTMLElement, control: HTMLElement): HTMLElement {
 	const lbl = label(text);
 	nameBy(control, team, lbl);
 	return lbl;

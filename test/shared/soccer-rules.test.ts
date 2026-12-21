@@ -150,6 +150,7 @@ describe('shootout', () => {
 	it('lets a team with fewer kicks win once it is ahead of what is left', () => {
 		expect(pkWinner(shootout('mmm', 'xmxxx'))).toBe('home');
 		expect(pkWinner(shootout('mmm', 'mmxxx'))).toBe('home');
+		expect(pkWinner(shootout('mmmx', 'mmxxx'))).toBe('home');
 	});
 	it('picks the next kicker from the counts', () => {
 		expect(nextKicker(shootout('', '', null))).toBeNull();

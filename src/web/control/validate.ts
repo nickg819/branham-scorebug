@@ -1,5 +1,6 @@
 import { CLOCK_MAX_MS } from '../../shared/limits';
 import { parseClock } from '../../shared/rules';
+import { parseSoccerClock } from '../../shared/soccer/rules';
 
 export type Checked = { ok: true; value: number } | { ok: false; error: string };
 
@@ -11,9 +12,13 @@ export function checkInt(text: string, min: number, max: number): Checked {
 	return { ok: true, value };
 }
 
-export function checkClock(text: string): Checked {
-	const ms = parseClock(text);
-	if (ms === null) return { ok: false, error: 'Use M:SS, like 5:30' };
+function clockChecked(ms: number | null, error: string): Checked {
+	if (ms === null) return { ok: false, error };
 	if (ms > CLOCK_MAX_MS) return { ok: false, error: 'Use 60:00 or less' };
 	return { ok: true, value: ms };
 }
+
+export const checkClock = (text: string): Checked => clockChecked(parseClock(text), 'Use M:SS, like 5:30');
+
+export const checkSoccerClock = (text: string): Checked =>
+	clockChecked(parseSoccerClock(text), 'Use M:SS or minutes, like 23:41 or 23');

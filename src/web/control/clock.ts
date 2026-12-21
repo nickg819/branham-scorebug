@@ -1,12 +1,8 @@
 import { periodLabel, shownClock } from '../../shared/rules';
 import type { BasketballState } from '../../shared/types';
-import { button, card, h, label, nameBy, row, type Panel, type Post } from './dom';
+import { button, card, h, label, nameBy, row, type ClockPanel, type Post } from './dom';
 import { field } from './field';
 import { checkClock } from './validate';
-
-export interface ClockPanel extends Panel {
-	tick(now: number): void;
-}
 
 export function clockPanel(post: Post): ClockPanel {
 	let state: BasketballState | null = null;

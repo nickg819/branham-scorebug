@@ -1,20 +1,28 @@
-import type { HubMeta } from '../../shared/types';
+import type { HubMeta, Sport } from '../../shared/types';
 import { button, h, row, type Post } from './dom';
+import { packLine } from './soccer/view';
 
-const CONFIRM = 'This starts a new game. Scores, fouls, timeouts and the clock reset. Load it?';
+// names what a load resets for the pack's sport
+const CONFIRM: Record<Sport, string> = {
+	basketball: 'This starts a new game. Scores, fouls, timeouts and the clock reset. Load it?',
+	soccer: 'This starts a new game. Scores, cards, the shootout, the period and the clock reset. Load it?',
+};
 
 export interface PackBanner {
 	root: HTMLElement;
-	update(meta: HubMeta): void;
+	update(meta: HubMeta, loaded: Sport): void;
 }
 
-function pending(title: string, post: Post): HTMLElement {
+function pending(meta: HubMeta, loaded: Sport, post: Post): HTMLElement {
+	const confirmText = CONFIRM[meta.pendingSport ?? 'basketball'];
 	const load = (): void => {
-		if (window.confirm(CONFIRM)) post({ type: 'loadPack' });
+		if (window.confirm(confirmText)) post({ type: 'loadPack' });
 	};
+	const sw = packLine(meta, loaded);
 	return h(
 		'div', 'banner',
-		h('p', '', `New game pack found: ${title}. Load it?`),
+		h('p', '', `New game pack found: ${meta.pendingPack?.title ?? ''}. Load it?`),
+		...(sw ? [h('p', 'switch', sw)] : []),
 		row(button('Load', load, 'go'), button('Not now', () => post({ type: 'dismissPack' }))),
 	);
 }
@@ -29,9 +37,9 @@ export function packBanner(post: Post): PackBanner {
 	const root = h('div', 'banners');
 	return {
 		root,
-		update(meta) {
+		update(meta, loaded) {
 			root.replaceChildren();
-			if (meta.pendingPack) root.append(pending(meta.pendingPack.title, post));
+			if (meta.pendingPack) root.append(pending(meta, loaded, post));
 			if (meta.packErrors.length > 0) root.append(problems(meta.packErrors));
 		},
 	};

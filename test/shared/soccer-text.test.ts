@@ -50,9 +50,14 @@ describe('final text', () => {
 });
 
 describe('shootout status', () => {
-	it('is empty outside a decided shootout', () => {
+	it('is empty outside the shootout', () => {
 		expect(shootoutStatus(state(1, 1))).toBe('');
-		expect(shootoutStatus(state(1, 1, 'm', 'm'))).toBe('');
+		expect(shootoutStatus({ ...state(1, 1, 'mmxmx', 'mmmmx'), period: 'FT' })).toBe('');
+	});
+	it('says who is up while the shootout is undecided', () => {
+		expect(shootoutStatus(state(1, 1, 'm', 'm'))).toBe('Willow Glen is up. Kick 2.');
+		expect(shootoutStatus(state(1, 1, 'mmm', 'mmmm'))).toBe('Branham is up. Kick 4.');
+		expect(shootoutStatus({ ...state(1, 1), period: 'PK' })).toBe('Either team kicks first.');
 	});
 	it('names the winner and the next step', () => {
 		expect(shootoutStatus(state(1, 1, 'mmxmx', 'mmmmx'))).toBe('Willow Glen wins the shootout 4-3. Press Final or Next period.');

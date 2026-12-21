@@ -22,7 +22,7 @@ function foulResetSelect(post: Post): HTMLSelectElement {
 }
 
 // the row's visible label, tied to its control
-function named(control: HTMLElement, text: string): HTMLElement {
+export function named(control: HTMLElement, text: string): HTMLElement {
 	const lbl = h('span', 'slabel', text);
 	nameBy(control, lbl);
 	return lbl;

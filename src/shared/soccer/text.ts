@@ -1,4 +1,4 @@
-import { made, pkWinner } from './rules';
+import { made, nextKicker, pkWinner } from './rules';
 import type { CardKind, SoccerState, Team } from '../types';
 
 export const DOT = ' \u00b7 ';
@@ -30,9 +30,16 @@ export function finalText(s: SoccerState): string {
 
 const titleCase = (name: string): string => name.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
 
+function upNext(s: SoccerState): string {
+	const t = nextKicker(s);
+	return t ? `${titleCase(s.teams[t].name)} is up. Kick ${s.scores[t].pk.length + 1}.` : 'Either team kicks first.';
+}
+
+// during PKs: who is up, or who has won
 export function shootoutStatus(s: SoccerState): string {
+	if (s.period !== 'PK') return '';
 	const w = pkWinner(s);
-	if (!w || s.period !== 'PK') return '';
+	if (!w) return upNext(s);
 	const lose: Team = w === 'home' ? 'away' : 'home';
 	return `${titleCase(s.teams[w].name)} wins the shootout ${made(s, w)}-${made(s, lose)}. Press Final or Next period.`;
 }

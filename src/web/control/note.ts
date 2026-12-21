@@ -1,5 +1,5 @@
 import { NOTE_MAX } from '../../shared/limits';
-import type { BasketballState, Team } from '../../shared/types';
+import type { CoreState, Note, Team } from '../../shared/types';
 import { button, card, h, label, nameBy, row, segmented, type Panel, type Post } from './dom';
 
 type NoteTeam = Team | 'none';
@@ -19,7 +19,7 @@ function noteDraft(post: Post) {
 	sync();
 	return {
 		text, colors, save,
-		seed(n: BasketballState['note']): void {
+		seed(n: Note): void {
 			text.value = n.text;
 			team = n.team;
 			colors.set(team);
@@ -28,7 +28,7 @@ function noteDraft(post: Post) {
 	};
 }
 
-export function notePanel(post: Post): Panel {
+export function notePanel(post: Post): Panel<CoreState> {
 	const d = noteDraft(post);
 	const status = h('span', 'hint');
 	let seeded = false;
@@ -38,7 +38,7 @@ export function notePanel(post: Post): Panel {
 	const root = card('Note bar', row(d.text), row(colorLbl, d.colors.root), row(d.save, hide, status));
 	return {
 		root,
-		update(s: BasketballState) {
+		update(s: CoreState) {
 			if (!seeded) d.seed(s.note);
 			seeded = true;
 			status.textContent = s.note.until !== null ? 'showing' : 'hidden';
