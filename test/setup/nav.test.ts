@@ -23,8 +23,11 @@ describe('site navigation', () => {
 	});
 	it('covers Production Truck in its own section, marked as untested', () => {
 		const truck = /<section class="g-group" id="production-truck"[\s\S]*?\n  <\/section>\n\n  <section class="g-card">\n    <h2>/.exec(page('index.html'))?.[0] ?? '';
-		expect(truck).toContain('They have not been tested with this bug yet.');
+		expect(truck).toContain('have not been tested with this bug yet.');
 		expect(truck).toContain('DistroAV NDI Output');
+		expect(truck).toContain('on the same Mac');
+		expect(truck).toContain('href="#truck-plan-b"');
+		expect(truck).toContain('id="truck-plan-b"');
 		expect(page('index.html')).toContain('href="#production-truck"');
 	});
 	it('offers the plugin only in the one-time setup, which folds away', () => {
