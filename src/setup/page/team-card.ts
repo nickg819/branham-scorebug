@@ -147,10 +147,11 @@ class Card implements TeamCard {
 	}
 
 	private fill(t: TeamInfo, loadLogo: () => void): void {
-		Object.assign(this.d.info, t, { mascot: t.mascot ?? '', logo: null });
+		const mascot = t.mascot ?? '';
+		Object.assign(this.d.info, t, { mascot, logo: null });
 		this.name.value = t.name;
 		this.short.value = t.short;
-		this.mascot.value = t.mascot ?? '';
+		this.mascot.value = mascot;
 		this.shortByHand = true;
 		this.colors.setHandSet(true);
 		this.colors.sync();

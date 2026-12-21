@@ -1,5 +1,6 @@
 import type { TeamInfo } from '../../shared/types';
 import { must } from './anim';
+import { shrinkUntil } from './fit';
 
 const MARGIN = 24; // px clear on both sides of a callout
 const NAME_FLOOR = 24; // px; a name with no mascot shrinks no further
@@ -15,11 +16,16 @@ function fits(c: HTMLElement): boolean {
 }
 
 // a school name too long for its callout gives way to the mascot, or shrinks when there is none.
-// call it once the callout is on the page, before it plays; other text in the line is left alone
-export function fitCalloutName(c: HTMLElement, t: TeamInfo): void {
+// other text in the line is left alone
+function fitName(c: HTMLElement, t: TeamInfo): void {
 	const who = must('.who', c);
 	if (who.textContent !== t.name || fits(c)) return;
 	if (t.mascot) who.textContent = t.mascot;
-	let size = parseFloat(getComputedStyle(who).fontSize);
-	while (!fits(c) && size > NAME_FLOOR) who.style.fontSize = `${--size}px`;
+	shrinkUntil(who, NAME_FLOOR, () => fits(c));
+}
+
+// puts a callout on the page with its name fitted; play it after
+export function mountCallout(host: HTMLElement, c: HTMLElement, t: TeamInfo): void {
+	host.appendChild(c);
+	fitName(c, t);
 }
