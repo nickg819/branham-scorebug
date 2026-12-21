@@ -126,10 +126,10 @@ function addPage(id, keys, icons = []) {
 	for (const i of icons) files[`${dir}/Images/${i}.png`] = readFileSync(`scripts/deck-icons/${i}.png`);
 }
 
-function gridKeys(rows, nextPage) {
+function gridKeys(rows, nextPage, sport) {
 	const out = {};
 	rows.forEach((row, y) => row.forEach((k, x) => {
-		if (k) out[`${x},${y}`] = k === BACK ? back() : k === NEXT ? folder(nextPage, NEXT) : pluginKey(k);
+		if (k) out[`${x},${y}`] = k === BACK ? back() : k === NEXT ? folder(nextPage, NEXT) : pluginKey({ ...k, settings: { ...k.settings, sport } });
 	}));
 	return out;
 }
@@ -141,7 +141,7 @@ const homeKeys = {};
 sports.forEach((s, x) => {
 	const ids = SPORTS[s].map(() => randomUUID());
 	homeKeys[`${x},0`] = folder(ids[0], s);
-	SPORTS[s].forEach((rows, i) => addPage(ids[i], gridKeys(rows, ids[i + 1]), ids[i + 1] ? [NEXT] : []));
+	SPORTS[s].forEach((rows, i) => addPage(ids[i], gridKeys(rows, ids[i + 1], s), ids[i + 1] ? [NEXT] : []));
 });
 addPage(home, homeKeys, sports);
 addPage(blank, null);

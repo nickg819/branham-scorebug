@@ -6,8 +6,9 @@ import type { Action, BasketballState, GameState, Sport, SportState } from '../s
 import { BASEBALL_KEYS } from './baseball-keys';
 import { FOOTBALL_KEYS } from './football-keys';
 import {
-	adjustLabel, amount, forTeam, inertFace, NEUTRAL, signed, spec, type KeyKind, type KeySettings, type KeySpec, type SportKeys,
+	adjustLabel, amount, dimmed, forTeam, inertFace, loadFace, NEUTRAL, signed, spec, type KeyKind, type KeySettings, type KeySpec, type SportKeys,
 } from './keyspec';
+import { IDLE_GAME } from './idle';
 import { SOCCER_KEYS } from './soccer-keys';
 import { VOLLEYBALL_KEYS } from './volleyball-keys';
 
@@ -99,9 +100,20 @@ const SHARED_FACES: Partial<Record<KeyKind, (set: KeySettings, s: GameState) => 
 // a Next Period key set to go back a period
 const goesBack = (kind: KeyKind, set: KeySettings): boolean => kind === 'period' && Number(set.step) === -1;
 
+// a layout key of a sport other than the loaded game's
+const waiting = (kind: KeyKind, set: KeySettings, loaded: Sport): set is KeySettings & { sport: Sport } =>
+	set.sport !== undefined && set.sport !== loaded && !SHARED_FACES[kind] && Object.hasOwn(SPORT_KEYS, set.sport);
+
+// readable but dim; the Next Period key says what to load
+function waitingFace(kind: KeyKind, set: KeySettings & { sport: Sport }, s: GameState, now: number): KeySpec {
+	if (kind === 'period' && !goesBack(kind, set)) return loadFace(keysOf(set.sport).label);
+	return dimmed(keySpecFor(kind, set, IDLE_GAME[set.sport](s.teams), now));
+}
+
 export function keySpecFor(kind: KeyKind, settings: KeySettings, s: GameState, now: number): KeySpec {
 	const shared = SHARED_FACES[kind];
 	if (shared) return shared(settings, s);
+	if (waiting(kind, settings, s.sport)) return waitingFace(kind, settings, s, now);
 	const build = keysOf(s.sport).faces[kind];
 	if (!build) return inertFace(keysOf(homeSport(kind)).label);
 	const face = build(settings, s, now);
@@ -155,7 +167,7 @@ const hasFace = (sport: Sport, kind: KeyKind): boolean => SHARED_FACES[kind] !==
 
 // null when settings are incomplete, out of range, or the key is inert in the sport
 export function actionFor(kind: KeyKind, settings: KeySettings, sport: Sport = 'basketball', state?: GameState): Action | null {
-	if (!hasFace(sport, kind)) return null;
+	if (!hasFace(sport, kind) || waiting(kind, settings, sport)) return null;
 	const common = shared(kind, settings, state);
 	if (common !== undefined) return parseAction(common);
 	return parseAction(keysOf(sport).action(kind, settings, state));

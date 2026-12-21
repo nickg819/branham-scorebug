@@ -46,7 +46,7 @@ const clock: Builder<VolleyballState> = (_set, s, now) => {
 
 const period: Builder<VolleyballState> = (_set, s) => {
 	const phase = phaseOf(s);
-	return spec(NEUTRAL, 'PERIOD', phase === 'break' ? 'NEXT SET' : phase === 'final' ? 'FINAL' : `SET ${s.cur + 1}`);
+	return spec(NEUTRAL, 'MATCH', phase === 'break' ? 'NEXT SET' : phase === 'final' ? 'FINAL' : `SET ${s.cur + 1}`);
 };
 
 const call = forTeam<VolleyballState>('CALL', (t, set, s) =>

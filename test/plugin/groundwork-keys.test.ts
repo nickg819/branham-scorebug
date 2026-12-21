@@ -159,3 +159,30 @@ describe('pressKey', () => {
 		expect(press(s, 'clock').ok).toBe(false);
 	});
 });
+
+describe('a layout key waits for its own sport', () => {
+	const key = (kind: KeyKind, set: object, s = basketball()) => keySpecFor(kind, { sport: 'baseball', ...set }, s, 0);
+	it('reads as itself, dimmed, while another sport is loaded', () => {
+		expect(key('pitch', { pitch: 'ball' })).toMatchObject({ top: 'BALL', main: '0-0', bg: INERT.bg, fg: INERT.fg });
+		expect(key('play', { play: 'single' })).toMatchObject({ main: 'SINGLE', bg: INERT.bg });
+		expect(key('score', { team: 'home', delta: '1' })).toMatchObject({ main: '0', bottom: '+1', bg: INERT.bg });
+	});
+	it('says which game to load on its Next Period key', () => {
+		expect(key('period', {})).toMatchObject({ top: 'LOAD A', main: 'BASEBALL', bottom: 'GAME' });
+		expect(key('period', { step: '-1' })).toMatchObject({ top: 'INNING', bottom: 'BACK' });
+	});
+	it('never changes the loaded game', () => {
+		const sent: Action[] = [];
+		const hub = { dispatch: (a: Action) => { sent.push(a); }, getState: basketball };
+		for (const kind of ['score', 'period', 'clock', 'clockAdjust'] as KeyKind[]) expect(pressKey(hub, kind, { sport: 'baseball', ...SETTINGS })).toBe(false);
+		expect(sent).toEqual([]);
+		expect(pressKey(hub, 'visibility', { sport: 'baseball' })).toBe(true);
+	});
+	it('draws every sport from every loaded game, and lights up in its own', () => {
+		const games = [basketball(), soccer(), ...SPORTS.map(added)];
+		for (const own of games) for (const s of games) {
+			const k = keySpecFor('score', { sport: own.sport, team: 'home', delta: '1' }, s, 0);
+			expect(k.bg === INERT.bg).toBe(own.sport !== s.sport);
+		}
+	});
+});

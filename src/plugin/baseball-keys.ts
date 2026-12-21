@@ -67,7 +67,7 @@ const countFix: Builder<BaseballState> = (set, s) => {
 	return spec(NEUTRAL, f.top, plural(s[f.field], f.word));
 };
 
-const period: Builder<BaseballState> = (_set, s) => spec(NEUTRAL, 'PERIOD', innText(s), s.phase === 'final' ? undefined : 'NEXT');
+const period: Builder<BaseballState> = (_set, s) => spec(NEUTRAL, 'INNING', innText(s), s.phase === 'final' ? undefined : 'NEXT');
 
 const lineScore: Builder<BaseballState> = (_set, s) => spec(NEUTRAL, 'LINE', s.line.on ? 'SHOWN' : 'HIDDEN');
 

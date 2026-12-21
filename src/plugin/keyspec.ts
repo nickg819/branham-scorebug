@@ -1,4 +1,4 @@
-import type { CardKind, GameState, Kick, Team, TimeoutKind } from '../shared/types';
+import type { CardKind, GameState, Kick, Sport, Team, TimeoutKind } from '../shared/types';
 import type { BaseballKind, BaseballSettings } from './baseball-keys';
 import type { FootballKind, FootballSettings } from './football-keys';
 import type { VolleyballKind, VolleyballSettings } from './volleyball-keys';
@@ -11,6 +11,7 @@ export type KeyKind =
 // type aliases, not interfaces: the SDK needs an index signature
 export type KeySettings = {
 	team?: Team; delta?: number | string; kind?: TimeoutKind; text?: string; noteTeam?: Team | 'none';
+	sport?: Sport; // the sport a layout key belongs to; a key without one follows the loaded game
 	cardKind?: CardKind; pkResult?: Kick | 'undo'; seconds?: number | string;
 } & VolleyballSettings & BaseballSettings & FootballSettings;
 
@@ -32,8 +33,10 @@ export const forTeam = <S extends GameState>(label: string, build: (t: Team, set
 	(set, s) => (set.team === 'home' || set.team === 'away' ? build(set.team, set, s) : spec(NEUTRAL, label, '?'));
 
 // a key built for the other sport: dimmed, named for its sport
-export const inertFace = (label: string): KeySpec =>
-	({ bg: '#2a2b30', fg: '#8d8f9c', top: label, main: '-' });
+const DIM = { bg: '#2a2b30', fg: '#8d8f9c' };
+export const inertFace = (label: string): KeySpec => ({ ...DIM, top: label, main: '-' });
+export const dimmed = (k: KeySpec): KeySpec => ({ ...k, ...DIM, highlight: undefined });
+export const loadFace = (label: string): KeySpec => ({ ...DIM, fg: '#f5c518', top: 'LOAD A', main: label, bottom: 'GAME' });
 
 // what one sport contributes to the Stream Deck keys; a sport's file is the only place it is written
 export interface SportKeys<S extends GameState> {
