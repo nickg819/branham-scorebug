@@ -158,17 +158,14 @@ describe('the kept preview state', () => {
 });
 
 describe('copySiteAssets', () => {
-	it('skips a missing optional still, copies one that exists, and fails on a missing tracked still', () => {
+	it('copies every photo, and fails on a missing one', () => {
 		const root = mkdtempSync(path.join(tmpdir(), 'assets-'));
 		try {
 			const stills = path.join(root, 'backgrounds');
 			const out = path.join(root, 'js');
 			mkdirSync(stills);
-			for (const f of ['gym-palo-alto.webp', 'soccer-field.webp', 'branham-football.webp', 'branham-flag-football.webp', 'branham-baseball.webp', 'branham-volleyball.webp']) writeFileSync(path.join(stills, f), 'x');
+			for (const f of ['gym-palo-alto.webp', 'soccer-field.webp', 'branham-football.webp', 'branham-flag-football.webp', 'branham-baseball.webp', 'branham-softball.webp', 'branham-volleyball.webp']) writeFileSync(path.join(stills, f), 'x');
 			expect(() => copySiteAssets(stills, out)).not.toThrow();
-			expect(existsSync(path.join(out, 'softball.webp'))).toBe(false);
-			writeFileSync(path.join(stills, 'softball.webp'), 'x');
-			copySiteAssets(stills, out);
 			expect(existsSync(path.join(out, 'softball.webp'))).toBe(true);
 			rmSync(path.join(stills, 'soccer-field.webp'));
 			expect(() => copySiteAssets(stills, out)).toThrow();

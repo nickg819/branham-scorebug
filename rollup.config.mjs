@@ -29,21 +29,15 @@ const browserBundle = (input, file, extra = []) => ({
 // stylesheets the bug, the dock and the setup page share; a sport branch adds no file here
 const STYLES = ["bug", "soccer", "volleyball", "baseball", "football"];
 
-// stills tracked in git: a missing one fails the build
-const TRACKED_STILLS = { "gym-palo-alto": "gym", "soccer-field": "soccer-field", "branham-football": "football", "branham-flag-football": "flag-football", "branham-baseball": "baseball", "branham-volleyball": "volleyball" };
-
-// game stills kept out of git: copied only when present, and setup.css draws a field when they are not
-const OPTIONAL_STILLS = ["softball"];
+// each sport's photo; a missing one fails the build
+const STILLS = { "gym-palo-alto": "gym", "soccer-field": "soccer-field", "branham-football": "football", "branham-flag-football": "flag-football", "branham-baseball": "baseball", "branham-softball": "softball", "branham-volleyball": "volleyball" };
 
 // the setup page previews the real bug: same stylesheets and fonts, served from site/ (no CDN), plus its sample images
 export function copySiteAssets(stills = "mockups/backgrounds", out = "site/js") {
 	for (const name of STYLES) cpSync(`${SD}/static/${name}.css`, `${out}/${name}.css`);
 	cpSync(`${SD}/static/fonts`, `${out}/fonts`, { recursive: true });
 	cpSync(`${SD}/static/default/logos/home.png`, `${out}/branham.png`);
-	for (const [from, to] of Object.entries(TRACKED_STILLS)) cpSync(`${stills}/${from}.webp`, `${out}/${to}.webp`);
-	for (const name of OPTIONAL_STILLS) {
-		if (existsSync(`${stills}/${name}.webp`)) cpSync(`${stills}/${name}.webp`, `${out}/${name}.webp`);
-	}
+	for (const [from, to] of Object.entries(STILLS)) cpSync(`${stills}/${from}.webp`, `${out}/${to}.webp`);
 }
 
 const siteAssets = () => ({ name: "copy-site-assets", writeBundle: () => copySiteAssets() });

@@ -3,33 +3,142 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Branham Scorebug: game setup</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Branham Scorebug: setup guide</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="js/fonts/fonts.css">
-<link rel="stylesheet" href="js/bug.css">
-<link rel="stylesheet" href="js/soccer.css">
-<link rel="stylesheet" href="js/volleyball.css">
-<link rel="stylesheet" href="js/baseball.css">
-<link rel="stylesheet" href="js/football.css">
-<link rel="stylesheet" href="setup.css">
+<link rel="stylesheet" href="guide.css">
 <link rel="stylesheet" href="nav.css">
 </head>
 <body>
 <nav class="g-nav" aria-label="Pages">
-  <a href="index.html" aria-current="page">Game setup</a>
-  <a href="guide.html">Setup guide</a>
+  <a href="index.html" aria-current="page">Setup guide</a>
+  <a href="game-setup.html">Game setup</a>
   <a href="checklist.html">Game-day checklist</a>
   <a href="running.html">Running a game</a>
 </nav>
-<header class="s-header">
-  <h1>Game setup</h1>
-  <p>Pick the sport and design, set up both teams, check the preview, then download the game pack. Nothing you add here leaves this computer.</p>
-</header>
-<main class="s-layout">
-  <form id="setup" class="s-form" novalidate></form>
-  <aside id="side" class="s-side"></aside>
+<main class="g-page">
+  <h1>Setup guide</h1>
+  <p class="g-lead">Written for a Mac. Windows notes are marked.</p>
+
+  <details class="g-fold" id="once" open>
+  <summary><h2>One-time setup</h2> <span>Steps 1 to 5. Do these once on each computer.</span></summary>
+  <div class="g-group">
+
+  <section class="g-card">
+    <h3>1. Check your software</h3>
+    <ol>
+      <li>Open OBS Studio and choose <strong>OBS Studio &gt; About OBS Studio</strong> (on Windows, <strong>Help &gt; About</strong>). The version must be 31 or newer. If it is older, download the current version from obsproject.com and install it.</li>
+      <li>Open the Stream Deck app and choose <strong>Stream Deck &gt; About Stream Deck</strong>. The version must be 7.1 or newer. Update it from elgato.com if it is older.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>2. Install the plugin</h3>
+    <ol>
+      <li>Download the plugin file: <a class="g-btn" data-release href="#">Download the plugin</a></li>
+      <li>Double-click <code>com.branham.scorebug.streamDeckPlugin</code> in your Downloads folder. The Stream Deck app opens and asks to install it. Click <strong>Install</strong>.</li>
+      <li>If you have a 15-key Stream Deck MK.2, download the ready-made keys: <a class="g-btn" href="js/Branham-Scorebug.streamDeckProfile" download>Download the key layout</a> Double-click the file, and the Stream Deck app adds a profile named <strong>Branham Scorebug</strong>. Install the plugin first, or the keys will be blank.</li>
+      <li>The profile opens to one folder per sport. Softball uses the <strong>Baseball</strong> folder, and flag football uses the <strong>Football</strong> folder. Inside a folder, the top left key goes back, and the arrow in the top right corner opens the next page and shows its number. The large text in the middle of a key is what a press does, such as +2, and the small text under it is the current value. For most team keys, the visiting team is in the middle row and Branham is right below it.</li>
+      <li>Open the folder for your sport before each game. Loading a game pack changes what the keys show, but it does not open the folder for you.</li>
+      <li>If you use a different Stream Deck model, or you want your own layout, drag keys onto it. In the actions list on the right, open the <strong>Branham Scorebug</strong> category and drag the keys you want:
+        <ul>
+          <li>Every sport: Score, Next Period, Show/Hide Bug, Note and Horn. In the settings of Next Period you can choose Back a period instead.</li>
+          <li>Every sport with a game clock: Game Clock and Clock Adjust.</li>
+          <li>Basketball: Foul, Timeout and Double Foul.</li>
+          <li>Soccer: Card, Penalty Kick and Final Whistle.</li>
+          <li>Football, flag football, volleyball, baseball and softball: see the key list for that sport on the <a href="running.html">Running a game</a> page.</li>
+        </ul>
+        A key for another sport shows a dimmed face with that sport's name, and pressing it only flashes the alert.</li>
+      <li>Until you load a game of a folder's sport, its keys are gray and do nothing except for one gold key, such as <strong>LOAD A BASEBALL GAME</strong>. Press it twice to replace the game on the bug. It loads the game pack waiting in the control panel if that pack is for the same sport. Otherwise it starts a new game from the last pack you loaded, if that was for the same sport, or with the teams on the bug and the standard rules. Softball and flag football need a game pack from the setup page. Show/Hide Bug, Note and Horn always work.</li>
+      <li>The ready-made layout has no Note or Horn key. Write and show notes in the control panel. If you want either key, drag it onto your Stream Deck.</li>
+      <li>The <strong>Note</strong> key shows the last note saved in the control panel, and pressing it again hides the note. To give a key its own note, type the note in the key's settings.</li>
+      <li>The <strong>Horn</strong> key plays a horn through the Scorebug source in OBS, and nothing on the bug changes. To hear it on the stream, open the source's properties and check <strong>Control audio via OBS</strong>, then make sure the source is not muted in the Audio Mixer.</li>
+      <li>When you install a newer version of the plugin later, restart OBS afterwards. If you cannot restart it, right-click the Scorebug source and choose <strong>Refresh</strong>, then refresh the control panel dock too. The bug and the control panel do not reload themselves, so until then they keep running the old version.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>3. Add the bug to OBS</h3>
+    <ol>
+      <li>Open the Stream Deck app first. It normally starts when you log in, so this is already done most days.</li>
+      <li>In OBS, open the scene you stream with. In the Sources box, click <strong>+</strong> and choose <strong>Browser</strong>.</li>
+      <li>Name it <code>Scorebug</code> and click <strong>OK</strong>.</li>
+      <li>In the URL box, enter <code>http://127.0.0.1:41530/bug</code>. Set Width to <code>1920</code> and Height to <code>1080</code>.</li>
+      <li>Clear the check box <strong>Shutdown source when not visible</strong>.</li>
+      <li>Clear the check box <strong>Refresh browser when scene becomes active</strong>.</li>
+      <li>Click <strong>OK</strong>. The bug appears when you load a game and show it.</li>
+    </ol>
+    <p class="g-note">If the bug stays blank, OBS was opened before the Stream Deck app. Right-click the Scorebug source in the Sources box and choose <strong>Refresh</strong>.</p>
+  </section>
+
+  <section class="g-card">
+    <h3>4. Add the control panel to OBS</h3>
+    <ol>
+      <li>In the OBS menu bar, open <strong>Docks &gt; Custom Browser Docks</strong>.</li>
+      <li>In the Dock Name box, enter <code>Scorebug</code>.</li>
+      <li>In the URL box, enter <code>http://127.0.0.1:41530/control</code>.</li>
+      <li>Click <strong>Apply</strong>, then <strong>Close</strong>. The control panel opens as a dock. Drag its title bar to place it next to the preview.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>5. Allow access to Documents</h3>
+    <ol>
+      <li>Within about 2 seconds of the plugin starting, macOS asks whether Stream Deck can access your Documents folder. Click <strong>Allow</strong>. This happens once, even before there is a game pack.</li>
+      <li>If you clicked Don't Allow, the control panel says Stream Deck is not allowed to read your Documents folder. Open <strong>System Settings &gt; Privacy &amp; Security &gt; Files and Folders</strong>, find Stream Deck and turn on <strong>Documents Folder</strong>. Then quit and reopen Stream Deck.</li>
+    </ol>
+  </section>
+
+  <button type="button" class="g-clear" id="once-done" hidden>Setup is done, hide these steps</button>
+  </div>
+  </details>
+
+  <section class="g-group" aria-labelledby="g-every">
+  <header class="g-group-h"><h2 id="g-every">Every game</h2><p>Do these before each broadcast.</p></header>
+
+  <section class="g-card">
+    <h3>6. Make the game pack</h3>
+    <ol>
+      <li>Open the <a href="game-setup.html">game setup page</a> in Safari, Chrome or Firefox. Everything you enter stays on your computer and nothing is uploaded.</li>
+      <li>Choose the sport in the <strong>Sport</strong> dropdown. For soccer, set Game type under Rules to <strong>Playoff</strong> if the game can go to penalty kicks.</li>
+      <li>Choose the date and the level, then the design: <strong>Large, Bottom 1/3</strong> or <strong>Small, Upper Left</strong>. The preview changes as you pick.</li>
+      <li>Pick the opponent from the list, or enter their name, short name, mascot and colors and add their logo. Check the preview of the bug.</li>
+      <li>Click <strong>Download game pack</strong>. The file is named like <code>Branham vs Willow Glen 2027-01-09.zip</code> and goes to your Downloads folder.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>7. Put the pack in Documents</h3>
+    <ol>
+      <li>Open your Downloads folder. Safari usually unzips the download for you. If Safari did not unzip it, double-click the zip. A folder named <code>Branham Scorebug Game</code> appears next to it.</li>
+      <li>If the folder is named <code>Branham Scorebug Game 2</code>, rename it to <code>Branham Scorebug Game</code>.</li>
+      <li>Drag the <code>Branham Scorebug Game</code> folder into your Documents folder.</li>
+      <li>If last game's folder is there, macOS asks what to do. Click <strong>Replace</strong>. The folder holds only the current game, so nothing is lost.</li>
+    </ol>
+    <p class="g-note">Windows: the pack goes in <code>Documents\Branham Scorebug Game</code>. If you use Extract All, Windows may create a folder inside a folder. Either works, so you can drag the outer folder.</p>
+  </section>
+
+  <section class="g-card">
+    <h3>8. Load the game</h3>
+    <ol>
+      <li>Look at the control panel in OBS. It shows "New game pack found" with the two team names.</li>
+      <li>Click <strong>Load</strong>. This starts a new game: the score, the clock and everything else about the last game reset. Click <strong>Not now</strong> to keep the current game.</li>
+      <li>If the pack is for a different sport than the last game, the bug, the control panel and the Stream Deck keys change to that sport. Open that sport's folder on the Stream Deck.</li>
+      <li>Check that the teams, colors and logos on the bug match the setup page preview.</li>
+      <li>Use the <a href="checklist.html">game-day checklist</a> before you go live, then <a href="running.html">Running a game</a> during the broadcast.</li>
+    </ol>
+    <p class="g-note">If the message does not appear within a few seconds, check that the folder is named exactly <code>Branham Scorebug Game</code> and sits directly in Documents. If the panel lists errors, fix them on the setup page and download the pack again.</p>
+  </section>
+
+  </section>
+
+  <section class="g-card">
+    <h2>Where the plugin keeps its data</h2>
+    <p>The plugin copies each loaded pack into its own folder, so the game does not depend on Documents once it is loaded. On a Mac that folder is <code>~/Library/Application Support/Branham Scorebug/</code>. On Windows it is <code>%APPDATA%\Branham Scorebug\</code>.</p>
+  </section>
 </main>
-<script src="js/setup.js"></script>
+<script src="release.js"></script>
+<script src="guide.js"></script>
 </body>
 </html>
