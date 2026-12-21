@@ -144,10 +144,19 @@ describe('football actionFor', () => {
 		expect(actionFor('turnover', { turnover: 'possession' }, 'football', { ...s, ball: { ...s.ball, off: 'away' } })).toEqual({ type: 'possession', team: 'home' });
 		expect(actionFor('turnover', { turnover: 'possession' }, 'football')).toBeNull();
 	});
-	it('refuses incomplete settings', () => {
-		expect(actionFor('fbScore', { team: 'home' }, 'football')).toBeNull();
-		expect(actionFor('try', {}, 'football')).toBeNull();
-		expect(actionFor('series', {}, 'football')).toBeNull();
+	it('an unset setting presses what the inspector shows first', () => {
+		expect(actionFor('fbScore', { team: 'home' }, 'football')).toEqual({ type: 'touchdown', team: 'home', player: '' });
+		expect(actionFor('try', {}, 'football')).toEqual({ type: 'tryResult', good: true, player: '' });
+		expect(actionFor('downs', {}, 'football')).toEqual({ type: 'nextDown' });
+		expect(actionFor('turnover', {}, 'football')).toEqual({ type: 'turnover', kind: 'interception' });
+		expect(actionFor('series', {}, 'football')).toEqual({ type: 'kickoff' });
+	});
+	it('an unset setting draws the same face as the default', () => {
+		expect(face('fbScore', { team: 'home' })).toEqual(face('fbScore', { team: 'home', fbScore: 'touchdown' }));
+		expect(face('downs', {})).toEqual(face('downs', { downs: 'next' }));
+		expect(face('turnover', {})).toEqual(face('turnover', { turnover: 'interception' }));
+		expect(face('series', {})).toEqual(face('series', { series: 'kickoff' }));
+		expect(face('try', {}, inTry(sample()))).toEqual(face('try', { tryResult: 'good' }, inTry(sample())));
 	});
 	it('the eight kinds press nothing in another sport', () => {
 		expect(actionFor('fbScore', { team: 'home', fbScore: 'touchdown' }, 'soccer')).toBeNull();

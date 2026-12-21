@@ -9,7 +9,7 @@ const RESULTS: [PenaltyResult, string][] = [['enforce', 'Enforce'], ['declined',
 const YARD_RESULTS: PenaltyResult[] = ['enforce', 'declined'];
 
 // the Call list: picking a foul fills the name and yards; the list is rebuilt only when the mode changes
-function callSelect(onPick: (f: FoulOption) => void): { root: HTMLSelectElement; load(mode: FootballMode): void; picked(): FoulOption } {
+function callSelect(onPick: (f: FoulOption) => void): { root: HTMLSelectElement; load(mode: FootballMode): void } {
 	const root = h('select', 'call-in');
 	let list: FoulOption[] = [];
 	let mode: FootballMode | null = null;
@@ -17,7 +17,6 @@ function callSelect(onPick: (f: FoulOption) => void): { root: HTMLSelectElement;
 	root.addEventListener('change', () => onPick(picked()));
 	return {
 		root,
-		picked,
 		load(next) {
 			if (next === mode) return;
 			mode = next;

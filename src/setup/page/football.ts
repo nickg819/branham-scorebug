@@ -6,6 +6,8 @@ import { needs, type KeyDef, type PreviewStep, type SportSetup } from './sport-s
 import { btn, field, numInput, select } from './ui';
 
 type NumKey = keyof typeof FB_RANGES;
+type Teams = Parameters<typeof ADDED.football.fresh>[1];
+type Design = Parameters<typeof ADDED.football.fresh>[2];
 
 const LABELS: Record<NumKey, string> = {
 	qtrMin: 'Minutes per quarter', htMin: 'Halftime minutes', toPerHalf: 'Timeouts per half', otTimeouts: 'Timeouts per overtime',
@@ -19,7 +21,7 @@ const cif = (mode: FootballMode): FootballRules => ({ ...FB_CIF[mode] });
 const isMode = (m: string): m is FootballMode => m === 'football' || m === 'flag';
 
 // the spec's moment: 2nd quarter, 6:42, 14-10, Branham ball 3rd and 4 on the Willow Glen 35 (the 24 on the 80-yard field)
-function sample(rules: FootballRules, teams: Parameters<typeof ADDED.football.fresh>[1], design: Parameters<typeof ADDED.football.fresh>[2]): FootballState {
+function sample(rules: FootballRules, teams: Teams, design: Design): FootballState {
 	const s = ADDED.football.fresh(rules, teams, design);
 	const flag = rules.mode === 'flag';
 	return {
@@ -51,9 +53,12 @@ const keys: KeyDef[] = [
 
 // the number fields, then the overtime and running clock choices
 function ruleFields(get: () => FootballRules, set: (r: FootballRules) => void): { rows: HTMLElement[]; sync(): void } {
-	const nums = (Object.keys(LABELS) as NumKey[]).map((key) => ({
-		key, el: numInput({ range: [FB_RANGES[key].min, FB_RANGES[key].max], get: () => get()[key], set: (v) => set({ ...get(), [key]: v }) }, () => undefined),
-	}));
+	const nums = (Object.keys(LABELS) as NumKey[]).map((key) => {
+		let value = get()[key]; // numInput saves, then reports the change
+		const { min, max } = FB_RANGES[key];
+		const el = numInput({ range: [min, max], get: () => value, set: (v) => { value = v; } }, () => set({ ...get(), [key]: value }));
+		return { key, el };
+	});
 	const overtime = select([['yes', 'Yes'], ['no', 'No']], (v) => set({ ...get(), overtime: v === 'yes' }));
 	const from = select(MERCY_FROM, (v) => {
 		const next = MERCY_FROM.find(([id]) => id === v)?.[0];

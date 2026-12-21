@@ -49,8 +49,7 @@ const score = forTeam<FootballState>('SCORE', (t, set, s) => {
 });
 
 const fbScore = forTeam<FootballState>('SCORE', (t, set, s) => {
-	const kind = set.fbScore;
-	if (!kind) return spec(NEUTRAL, 'SCORE', '?');
+	const kind = set.fbScore ?? 'touchdown';
 	const { short } = s.teams[t];
 	if (kind === 'fieldGoal' && !FIELDS[s.rules.mode].kicking) return dim(short, 'NO FG', 'FG');
 	return spec(s.teams[t].color, short, String(s.scores[t].score), SCORE_TEXT[kind]);
@@ -91,8 +90,7 @@ const flag: Builder<FootballState> = (_set, s) =>
 	s.flag ? { ...spec(FLAG_YELLOW, 'PENALTY', 'FLAG DOWN', 'CLEAR'), fg: INK } : spec(NEUTRAL, 'PENALTY', 'FLAG', 'THROW');
 
 const turnover: Builder<FootballState> = (set, s, now) => {
-	const kind = set.turnover;
-	if (!kind) return spec(NEUTRAL, 'TURNOVER', '?');
+	const kind = set.turnover ?? 'interception';
 	const main = s.teams[other(s.ball.off)].short;
 	const a = turnoverAction(kind, s);
 	return a && works(s, a, now) ? spec(NEUTRAL, TURNOVER_TOP[kind], main) : dim(TURNOVER_TOP[kind], main);
@@ -101,8 +99,7 @@ const turnover: Builder<FootballState> = (set, s, now) => {
 const SERIES_TEXT = { kickoff: 'KICKOFF', otSeries: 'OT SERIES', comeback: 'COMEBACK' } as const;
 
 const series: Builder<FootballState> = (set, s, now) => {
-	const kind = set.series;
-	if (!kind) return spec(NEUTRAL, 'SERIES', '?');
+	const kind = set.series ?? 'kickoff';
 	const main = kind === 'kickoff' && !FIELDS[s.rules.mode].kicking ? 'NO KICKOFF' : SERIES_TEXT[kind];
 	return works(s, { type: kind }, now) ? spec(NEUTRAL, 'SERIES', main) : dim('SERIES', main);
 };
@@ -120,8 +117,8 @@ function turnoverAction(kind: 'interception' | 'fumble' | 'possession', s?: Foot
 	return s ? { type: 'possession', team: other(s.ball.off) } : null;
 }
 
-const scorer = (set: KeySettings): unknown =>
-	set.fbScore ? { type: set.fbScore, team: set.team, player: '' } : null;
+// an unset setting means what the inspector shows first
+const scorer = (set: KeySettings): unknown => ({ type: set.fbScore ?? 'touchdown', team: set.team, player: '' });
 
 function action(kind: KeyKind, set: KeySettings, s?: FootballState): unknown {
 	switch (kind) {
@@ -129,11 +126,11 @@ function action(kind: KeyKind, set: KeySettings, s?: FootballState): unknown {
 		case 'timeout': return { type: 'teamTimeout', team: set.team };
 		case 'period': return { type: 'period', step: 1 };
 		case 'fbScore': return scorer(set);
-		case 'try': return set.tryResult ? { type: 'tryResult', good: set.tryResult === 'good', player: '' } : null;
-		case 'downs': return set.downs ? { type: set.downs === 'first' ? 'firstDown' : 'nextDown' } : null;
+		case 'try': return { type: 'tryResult', good: set.tryResult !== 'noGood', player: '' };
+		case 'downs': return { type: set.downs === 'first' ? 'firstDown' : 'nextDown' };
 		case 'flag': return { type: 'flag', on: null };
-		case 'turnover': return set.turnover ? turnoverAction(set.turnover, s) : null;
-		case 'series': return set.series ? { type: set.series } : null;
+		case 'turnover': return turnoverAction(set.turnover ?? 'interception', s);
+		case 'series': return { type: set.series ?? 'kickoff' };
 		case 'twoMinute': return { type: 'twoMinute' };
 		case 'downBar': return { type: 'downBar', on: null };
 		default: return null;
