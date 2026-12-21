@@ -27,6 +27,7 @@ The soccer bug follows the approved prototype: NFHS rules, a 40:00 countdown clo
 - **Player names on keys (December 20, 2026):** the Stream Deck Goal and Card keys use the player name typed in the OBS dock's Player box for that team, the same pending name the dock's own buttons use, and then clear it. The pending name lives in the hub so the keys can read it.
 - **Profile switching (December 20, 2026):** when a pack of the other sport is loaded, the plugin switches the Stream Deck to that sport's profile on its own. It never switches at startup.
 - **Out-of-turn penalty kicks (December 20, 2026):** during PKs, a kick for the team that is not up next is accepted and recorded, never blocked. The bug keeps highlighting the team that is up next, and Undo fixes a mistake.
+- **No two-color lines (December 20, 2026):** no two-color line appears anywhere near a team, in either sport and in the shipped basketball bug. Every team element uses one solid team color; the team's accent color never appears as a line, stripe, edge or underline beside the team's main color. This removes C's accent stripe under the plate, B's two-tone underline under the short name, the two-tone timeout and foul pips, the accent edge inside the event callout and the accent top border of the note bar, on the bug, the setup page preview and the key images. Layouts keep their sizes: a removed line becomes nothing or the same solid team color, never a shift. This supersedes the prototypes and the basketball design wherever they draw such a line.
 - **Clock corrections on keys (December 20, 2026):** the soccer profile has a clock start/stop key on page 1 and +1s, -1s, +1m and -1m keys on page 2. NFHS has no added time, and the referee may have the timer correct the clock (NFHS soccer rule 5-3-2i).
 
 ## Approaches considered
@@ -164,7 +165,7 @@ All timings are the prototype's.
 - **FINAL:** the note above.
 - **Note bar and strip:** as basketball (810 ms in, 5 s hold). B's strip is white for a plain note and takes the team's colors for anything about a team. Card messages carry the glyph in both designs.
 - **Idle shine** every 25 seconds while visible, as basketball.
-- **No soccer timeout, foul, bonus or banner elements.** Design B shows short names with a two-tone team-color underline; design C uses slimmer plates (450 × 62 px) than basketball, per the prototype.
+- **No soccer timeout, foul, bonus or banner elements.** Design B shows short names with no underline (the user's no-two-color-lines decision replaces the prototype's two-tone underline); design C uses slimmer plates (450 × 62 px) than basketball, per the prototype.
 
 ### Stream Deck actions
 
