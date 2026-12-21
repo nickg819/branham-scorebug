@@ -24,8 +24,8 @@ function bRow(team: Team): string {
 function cSlot(team: Team): string {
 	const side = sideOf('c', team);
 	return `<div class="c-slot ${side}" data-team="${team}">
-    <div class="c-plate ${side}"><div class="in"><i class="logo"></i><span class="name"></span>
-      <i class="bat"></i><span class="score num"></span></div>${FX}</div></div>`;
+    <div class="c-plate ${side}"><div class="in"><i class="logo"></i><i class="bat"></i>
+      <span class="name"></span><span class="score num"></span></div>${FX}</div></div>`;
 }
 
 const B = `<div class="b-box"><div class="b-rows">${TEAM_ORDER.map(bRow).join('')}</div><div class="gs b-side">${GS}</div></div>

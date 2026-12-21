@@ -100,9 +100,12 @@
 .bug.baseball .c-plate.right > .in { padding-left: 50px; }
 .bug.baseball .c-plate .logo { margin-top: -22px; } /* both logos break out above the plate */
 .bug.baseball .c-plate .logo.mono b { font-size: 30px; }
-.bug.baseball .c-plate .name { font-size: 34px; }
+.bug.baseball .c-plate .name { flex: 0 1 auto; font-size: 34px; } /* as wide as its text, beside the score */
 .bug.baseball .c-plate .score { font-size: 52px; min-width: 64px; }
 .bug.baseball .c-plate .bat { width: 18px; height: 18px; }
+/* the marker sits on the logo side of the name, so an empty slot never parts the name from its score */
+.bug.baseball .c-plate.left .bat { margin-left: auto; }
+.bug.baseball .c-plate.right .bat { margin-right: auto; }
 .bug.baseball .c-center { z-index: 3; width: 300px; height: 84px; gap: 16px; padding: 0 40px; }
 .bug.baseball .c-center .inum { font-size: 40px; }
 .bug.baseball .c-note { bottom: 62px; }
