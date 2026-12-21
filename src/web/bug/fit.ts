@@ -1,3 +1,6 @@
+import { all } from './anim';
+
+const PLATE_NAME_MIN = 19; // px; every listed school fits at full size
 const counts = new WeakMap<Element, number>();
 
 // stops any count running on el; a newer count on an element wins
@@ -26,9 +29,18 @@ function overflows(el: HTMLElement): boolean {
 	return text.getBoundingClientRect().width > el.getBoundingClientRect().width + 0.01;
 }
 
+// a pixel at a time, until it fits or reaches min
+export function shrinkUntil(el: HTMLElement, min: number, fits: () => boolean): void {
+	let size = parseFloat(getComputedStyle(el).fontSize);
+	while (!fits() && size > min) el.style.fontSize = `${--size}px`;
+}
+
 // long team names shrink to fit their slot instead of being cut off
 export function fitText(el: HTMLElement, min = 24): void {
 	el.style.fontSize = '';
-	let size = parseFloat(getComputedStyle(el).fontSize);
-	while (overflows(el) && size > min) el.style.fontSize = `${--size}px`;
+	shrinkUntil(el, min, () => !overflows(el));
+}
+
+export function fitPlateNames(root: HTMLElement): void {
+	all('.c-plate .name', root).forEach((el) => fitText(el, PLATE_NAME_MIN));
 }

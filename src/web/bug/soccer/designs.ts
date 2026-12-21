@@ -1,15 +1,10 @@
 import type { Design } from '../../../shared/types';
+import type { BugSpec } from '../base';
 import { DESIGNS as BASKETBALL } from '../designs';
 
 // entrance and exit are basketball's: soccer keeps the same class names for the parts that move
-export interface SoccerDesignSpec {
-	id: Design;
+export interface SoccerDesignSpec extends BugSpec {
 	clock: string; // the clock cell; takes .brk for break labels
-	calloutHost: string;
-	strip: string | null;
-	noteBar: string | null;
-	enter(root: HTMLElement): void;
-	exit(root: HTMLElement): Animation;
 }
 
 const B_SPEC: SoccerDesignSpec = {

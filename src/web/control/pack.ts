@@ -6,6 +6,9 @@ import { packLine } from './soccer/view';
 const CONFIRM: Record<Sport, string> = {
 	basketball: 'This starts a new game. Scores, fouls, timeouts and the clock reset. Load it?',
 	soccer: 'This starts a new game. Scores, cards, the shootout, the period and the clock reset. Load it?',
+	volleyball: 'This starts a new match. Sets, scores, timeouts and substitutions reset. Load it?',
+	baseball: 'This starts a new game. Runs, hits, errors, the count, the inning and pitchers reset. Load it?',
+	football: 'This starts a new game. Scores, timeouts, the ball, the quarter and the clock reset. Load it?',
 };
 
 export interface PackBanner {

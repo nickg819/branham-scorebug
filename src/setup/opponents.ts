@@ -83,7 +83,7 @@ export const PRESETS: Preset[] = [
 		colors: ['#1e3bff', '#dcb100'], plate: '#1e3bff', accent: '#dcb100' },
 	{ id: 'los-altos', name: 'LOS ALTOS', short: 'LA', school: 'Los Altos High', mascot: 'Eagles', city: 'Los Altos',
 		colors: ['#0057b8', '#003979', W], plate: '#0057b8', accent: W },
-	{ id: 'evergreen-valley', name: 'EVERGREEN', short: 'EV', school: 'Evergreen Valley High', mascot: 'Cougars', city: 'San Jose',
+	{ id: 'evergreen-valley', name: 'EVERGREEN VALLEY', short: 'EV', school: 'Evergreen Valley High', mascot: 'Cougars', city: 'San Jose',
 		colors: ['#007373', '#000000', W], plate: '#007373', accent: W },
 	{ id: 'gunn', name: 'GUNN', short: 'GUNN', school: 'Henry M. Gunn High', mascot: 'Titans', city: 'Palo Alto',
 		colors: ['#cc0033', '#000000', W], plate: '#cc0033', accent: W },
@@ -114,7 +114,7 @@ export const presetLogoPath = (p: Preset): string => `opponents/logos/${p.id}.pn
 // plate colors go through the same readability rule as a color picked on the page
 export function presetTeam(p: Preset): TeamInfo {
 	const color = ensureWhiteText(p.plate);
-	return { name: p.name, short: p.short, color, dark: darkShade(color), accent: p.accent, logo: null };
+	return { name: p.name, short: p.short, mascot: p.mascot.toUpperCase(), color, dark: darkShade(color), accent: p.accent, logo: null };
 }
 
 // 'MENLO-ATHERTON' -> 'Menlo-Atherton'

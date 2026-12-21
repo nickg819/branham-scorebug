@@ -7,8 +7,12 @@ import { dataDir, packDir } from '../hub/paths';
 import type { Sport } from '../shared/types';
 import { HUB_PORT } from '../shared/constants';
 import * as keys from './actions';
+import { BASEBALL_ACTIONS } from './baseball-actions';
+import { FOOTBALL_ACTIONS } from './football-actions';
+import { useLive } from './key-base';
 import { LiveKeys } from './live';
 import { sportWatcher, switchDevices } from './profiles';
+import { VOLLEYBALL_ACTIONS } from './volleyball-actions';
 
 const log = (msg: string, err?: unknown): void => {
 	if (err) streamDeck.logger.error(msg, err);
@@ -27,7 +31,7 @@ const staticDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 
 
 async function main(): Promise<void> {
 	const live = new LiveKeys(log);
-	keys.useLive(live);
+	useLive(live);
 	const home = os.homedir();
 	const hub = createHub({ dataDir: dataDir(process.platform, home, process.env), packDir: packDir(home), staticDir, port: HUB_PORT, log });
 	try {
@@ -44,7 +48,8 @@ async function main(): Promise<void> {
 	for (const sig of ['SIGINT', 'SIGTERM'] as const) {
 		process.once(sig, () => void hub.stop().catch((err: unknown) => log('hub: stop failed', err)).finally(() => process.exit(0)));
 	}
-	for (const A of [keys.ScoreAction, keys.FoulAction, keys.TimeoutAction, keys.ClockAction, keys.PeriodAction, keys.VisibilityAction, keys.NoteAction, keys.DoubleFoulAction, keys.CardAction, keys.PkAction, keys.FinalAction, keys.ClockAdjustAction]) {
+	const own = [keys.ScoreAction, keys.FoulAction, keys.TimeoutAction, keys.ClockAction, keys.PeriodAction, keys.VisibilityAction, keys.NoteAction, keys.DoubleFoulAction, keys.CardAction, keys.PkAction, keys.FinalAction, keys.ClockAdjustAction];
+	for (const A of [...own, ...VOLLEYBALL_ACTIONS, ...BASEBALL_ACTIONS, ...FOOTBALL_ACTIONS]) {
 		streamDeck.actions.registerAction(new A());
 	}
 	await streamDeck.connect();

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { parseGamePack, packToGame, DEFAULT_PACK, PACK_FOLDER } from '../../src/shared/gamepack';
 import { NFHS, SOCCER_NFHS } from '../../src/shared/constants';
 import { freshSoccerGame } from '../../src/shared/soccer/rules';
-import type { GamePack } from '../../src/shared/types';
+import type { BasketballPack, GamePack } from '../../src/shared/types';
 
 type Loose = Record<string, unknown>;
 const clone = (): GamePack => structuredClone(DEFAULT_PACK);
@@ -63,6 +63,18 @@ describe('game pack', () => {
 		expect(r.ok && r.pack.teams.away.name).toBe('EAGLES');
 	});
 
+	it('keeps a mascot, leaves a blank one out and rejects a long one', () => {
+		const p = clone();
+		p.teams.away.mascot = ' BEARS ';
+		p.teams.home.mascot = ' ';
+		const r = parseGamePack(p);
+		expect(r.ok && r.pack.teams.away.mascot).toBe('BEARS');
+		expect(r.ok && 'mascot' in r.pack.teams.home).toBe(false);
+		expect(r.ok && packToGame(r.pack).teams.away.mascot).toBe('BEARS');
+		p.teams.away.mascot = 'A'.repeat(15);
+		expect(parseGamePack(p)).toEqual({ ok: false, errors: ['teams.away.mascot is 14 characters at most'] });
+	});
+
 	it('rejects bad fields with specific messages', () => {
 		expect(errorsFor('teams.away.color', 'red')).toContain('teams.away.color must be #rrggbb');
 		expect(errorsFor('teams.home.name', '')).toContain('teams.home.name is required');
@@ -101,7 +113,7 @@ describe('game pack', () => {
 	it('packToGame builds a fresh game with hub logo paths', () => {
 		const pack = parseGamePack(clone());
 		if (!pack.ok) throw new Error('bad');
-		const g = packToGame(pack.pack);
+		const g = packToGame(pack.pack as BasketballPack);
 		expect(g.teams.home.logo).toBe('/logos/home.png');
 		expect(g.teams.away.logo).toBeNull();
 		expect(g.teams.away.name).toBe('VISITORS');

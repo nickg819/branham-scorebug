@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createHub, type Hub } from '../../src/hub/server';
 import { safeJoin } from '../../src/hub/staticfiles';
-import type { GameState, HubMessage } from '../../src/shared/types';
+import type { BasketballState, GameState, HubMessage } from '../../src/shared/types';
 
 let tmp: string;
 let hubs: Hub[] = [];
@@ -42,7 +42,7 @@ function raw(port: number, p: string, headers: Record<string, string> = {}, meth
 		req.end(body);
 	});
 }
-const getState = async (port: number) => (await (await fetch(url(port, '/state'))).json()) as GameState;
+const getState = async (port: number) => (await (await fetch(url(port, '/state'))).json()) as BasketballState;
 
 async function readMessages(res: Response, count: number): Promise<HubMessage[]> {
 	const reader = res.body!.getReader();
@@ -66,7 +66,7 @@ describe('hub server', () => {
 		const port = await make().start();
 		const res = await fetch(url(port, '/state'));
 		expect(res.headers.get('cache-control')).toBe('no-store');
-		const s = (await res.json()) as GameState;
+		const s = (await res.json()) as BasketballState;
 		expect(s.teams.home.name).toBe('BRANHAM');
 		expect(s.scores.home.score).toBe(0);
 	});

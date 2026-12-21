@@ -112,7 +112,7 @@ All setup for a game happens in one web page, before the game (user's decision).
   - **Manual:** color pickers plus a row of swatches taken from the logo. The preview shows the plates, the note bar and the keys in the chosen colors.
 - **Game:** sport (basketball for now), design (B or C), rules (NFHS defaults, adjustable for JV or tournament rules), and optionally the date and level for the file name.
 - **Remembered opponents (my call):** the page keeps teams the operator has already set up in that browser, so a repeat opponent is one click. It is a convenience only; the game pack is the source of truth.
-- **Short name (my call):** used only on the Stream Deck keys, where space is tight. The bug keeps the full name exactly as the prototype shows it.
+- **Short name:** shown in design B and on the Stream Deck keys, where space is tight. Design C and every message use the full name.
 - **Download:** one button produces the game pack, for example `Branham vs Willow Glen 2027-01-09.zip`.
 
 ### Game pack

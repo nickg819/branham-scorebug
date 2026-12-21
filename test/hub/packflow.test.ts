@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHub, type Hub } from '../../src/hub/server';
 import type { SwapFs } from '../../src/hub/packwatch';
 import { DEFAULT_PACK } from '../../src/shared/gamepack';
-import type { GameState, HubMessage, HubMeta } from '../../src/shared/types';
+import { asBasketball } from './basketball-hub';
+import type { BasketballState, GameState, HubMessage, HubMeta } from '../../src/shared/types';
 
 let tmp: string;
 let hubs: Hub[] = [];
@@ -47,7 +48,7 @@ const act = (port: number, type: string) =>
 
 describe('pack flow', () => {
 	it('prompts for a dropped pack and leaves the score alone', async () => {
-		const hub = make();
+		const hub = asBasketball(make());
 		const w = metaWatcher(hub);
 		await hub.start();
 		hub.dispatch({ type: 'score', team: 'home', delta: 3 });
@@ -66,7 +67,7 @@ describe('pack flow', () => {
 		await vi.waitFor(() => expect(w.latest()?.pendingPack).toBeTruthy());
 		await act(port, 'loadPack');
 		await vi.waitFor(() => expect(w.latest()?.pendingPack).toBeNull());
-		const s = (await (await fetch(url(port, '/state'))).json()) as GameState;
+		const s = (await (await fetch(url(port, '/state'))).json()) as BasketballState;
 		expect(s.scores.home.score).toBe(0);
 		expect(s.teams.away.name).toBe('EAGLES');
 		const logo = await fetch(url(port, '/logos/away.png'));

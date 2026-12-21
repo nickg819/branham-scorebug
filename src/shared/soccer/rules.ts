@@ -1,6 +1,9 @@
 import { PLAYERS_ON_FIELD } from '../constants';
-import { other } from '../rules';
-import type { Clock, Design, PeriodDef, SoccerRules, SoccerState, SoccerTeamState, Team, TeamInfo } from '../types';
+import { freshCore } from '../core';
+import { clockRemaining, other } from '../rules';
+import type { Design, PeriodDef, SoccerRules, SoccerState, SoccerTeamState, Team, TeamInfo } from '../types';
+
+export { fmtCountdown as fmtSoccerClock, parseCountdown as parseSoccerClock, shownCountdown as shownSoccerClock } from '../countdown';
 
 const PK_BASE = 5;
 
@@ -42,41 +45,14 @@ function freshTeam(): SoccerTeamState {
 
 export function freshSoccerGame(r: SoccerRules, teams: Record<Team, TeamInfo>, design: Design): SoccerState {
 	return {
-		version: 1,
-		sport: 'soccer',
-		design,
+		...freshCore('soccer', teams, design),
 		rules: r,
-		teams,
 		scores: { home: freshTeam(), away: freshTeam() },
 		period: '1H',
 		pkFirst: null,
 		pending: { home: '', away: '' },
 		clock: { remainingMs: r.halfMin * 60000, runningSince: null },
-		visible: true,
-		note: { text: '', team: 'none', until: null },
 	};
-}
-
-// M:SS, rounding a part second up so 0:00 means time is up
-export function fmtSoccerClock(ms: number): string {
-	const s = Math.ceil(Math.max(0, ms) / 1000);
-	return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
-
-// 'M:SS' or whole minutes -> ms; null if invalid
-export function parseSoccerClock(text: string): number | null {
-	const m = String(text).trim().match(/^(\d+)(?::(\d{1,2}))?$/);
-	if (!m) return null;
-	const sec = m[2] === undefined ? 0 : Number(m[2]);
-	return sec > 59 ? null : (Number(m[1]) * 60 + sec) * 1000;
-}
-
-function remainingAt(c: Clock, now: number): number {
-	return c.runningSince === null ? c.remainingMs : Math.max(0, c.remainingMs - (now - c.runningSince));
-}
-
-export function shownSoccerClock(c: Clock, now: number): string {
-	return fmtSoccerClock(remainingAt(c, now));
 }
 
 // minutes played before a play period starts
@@ -89,7 +65,7 @@ export function minuteAt(s: SoccerState, now: number): number | null {
 	const p = periodOf(s);
 	if (p.kind !== 'play') return null;
 	const len = playMin(s.rules, p);
-	const elapsed = Math.floor((len * 60000 - remainingAt(s.clock, now)) / 60000) + 1;
+	const elapsed = Math.floor((len * 60000 - clockRemaining(s.clock, now)) / 60000) + 1;
 	return minutesBefore(s.rules, p) + Math.min(elapsed, len);
 }
 

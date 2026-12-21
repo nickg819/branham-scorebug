@@ -1,14 +1,14 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BRANHAM } from '../../src/shared/constants';
-import { SHORT_MAX } from '../../src/shared/limits';
+import { MASCOT_MAX, SHORT_MAX } from '../../src/shared/limits';
 import { clashes, contrastRatio } from '../../src/setup/colors';
 import { opponentChoices, presetLogoPath, presetTeam, PRESETS, type Preset } from '../../src/setup/opponents';
 import type { Remembered } from '../../src/setup/remembered';
 
 const HEX = /^#[0-9a-f]{6}$/;
 const CLOCK = '#0f1015';
-const NAME_FITS = 14; // longer names do not fit the bug
+const NAME_FITS = 16; // longer names do not fit the bug
 
 function saved(name: string): Remembered {
 	return { team: { name, short: 'X', color: '#123456', dark: '#0a1a2a', accent: '#ffffff', logo: null }, logoDataUrl: null };
@@ -28,6 +28,8 @@ describe('PRESETS', () => {
 		expect(p.name.length).toBeLessThanOrEqual(NAME_FITS);
 		expect(p.short).toMatch(/^[A-Z]+$/);
 		expect(p.short.length).toBeLessThanOrEqual(SHORT_MAX);
+		expect(presetTeam(p).mascot).toBe(p.mascot.toUpperCase());
+		expect(p.mascot.length).toBeLessThanOrEqual(MASCOT_MAX);
 		for (const c of [...p.colors, p.plate, p.accent]) expect(c).toMatch(HEX);
 		expect(p.colors).toContain(p.plate);
 		expect([...p.colors, '#ffffff']).toContain(p.accent);

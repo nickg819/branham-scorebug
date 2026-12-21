@@ -1,4 +1,4 @@
-import { NAME_MAX, SHORT_MAX } from '../shared/limits';
+import { MASCOT_MAX, NAME_MAX, SHORT_MAX } from '../shared/limits';
 import type { TeamInfo } from '../shared/types';
 
 // Opponents set up before in this browser; a convenience only, the game pack is the source of truth.
@@ -34,7 +34,8 @@ function toEntry(raw: unknown): Remembered | null {
 	if (!isColor(team.color) || !isColor(team.dark) || !isColor(team.accent)) return null;
 	const name = team.name.trim().slice(0, NAME_MAX);
 	const short = team.short.trim().slice(0, SHORT_MAX);
-	const kept: TeamInfo = { name, short, color: team.color, dark: team.dark, accent: team.accent, logo: null };
+	const mascot = isText(team.mascot) ? { mascot: team.mascot.trim().slice(0, MASCOT_MAX) } : {};
+	const kept: TeamInfo = { name, short, ...mascot, color: team.color, dark: team.dark, accent: team.accent, logo: null };
 	return { team: kept, logoDataUrl: isPng(logoDataUrl) ? logoDataUrl : null, ...(isPng(markDataUrl) && { markDataUrl }) };
 }
 

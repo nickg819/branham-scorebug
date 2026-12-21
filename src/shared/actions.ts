@@ -1,9 +1,9 @@
+import { ADDED } from './added-sports';
 import { CLOCK_MAX_MS, NOTE_MAX, PLAYER_MAX, RULE_RANGES, SCORE_RANGE, SOCCER_RANGES } from './limits';
+import { int, name, oneOf, simple, withTeam } from './parse';
+import type { Obj, Parser } from './parse';
 import type { Action, BonusMode, CardKind, Design, Kick, Rules, SoccerRules, Team, TimeoutKind } from './types';
 
-type Obj = Record<string, unknown>;
-
-const TEAMS: readonly string[] = ['home', 'away'];
 const KINDS: readonly string[] = ['60', '30'];
 const MODES: readonly string[] = ['auto', 'on', 'off'];
 const DESIGNS: readonly string[] = ['b', 'c'];
@@ -13,17 +13,6 @@ const UNCARDS: readonly string[] = ['yellow', 'red'];
 const KICKS: readonly string[] = ['make', 'miss'];
 const GAME_TYPES: readonly string[] = ['regular', 'playoff'];
 const PERIOD_ID = /^(1H|HT|2H|ER|PK|FT|OT[1-4]|OTB[2-4])$/;
-
-const int = (v: unknown, min: number, max: number): v is number =>
-	typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max;
-const oneOf = (v: unknown, set: readonly string[]): v is string => typeof v === 'string' && set.includes(v);
-
-const team = (o: Obj): Team | null => (oneOf(o.team, TEAMS) ? (o.team as Team) : null);
-
-function withTeam(o: Obj, build: (t: Team) => Action | null): Action | null {
-	const t = team(o);
-	return t ? build(t) : null;
-}
 
 function setting(o: Obj): Action | null {
 	const key = o.key;
@@ -48,21 +37,14 @@ function soccerSetting(o: Obj): Action | null {
 	return int(o.value, min, max) ? { type: 'soccerSetting', key: key as keyof SoccerRules, value: o.value } : null;
 }
 
-// goal and card names are trimmed; the pending 'player' name is kept as typed
-const name = (v: unknown): string | null => (typeof v === 'string' && v.trim().length <= PLAYER_MAX ? v.trim() : null);
-
 function card(o: Obj): Action | null {
 	const player = name(o.player);
 	if (player === null || !oneOf(o.kind, CARDS) || typeof o.coach !== 'boolean') return null;
 	return withTeam(o, (t) => ({ type: 'card', team: t, kind: o.kind as CardKind, player, coach: o.coach as boolean }));
 }
 
-type Parser = (o: Obj) => Action | null;
-
-const simple = (type: 'doubleFoul' | 'resetFouls' | 'clockToggle' | 'replay' | 'hideNote' | 'nfhs' | 'resetGame' | 'loadPack' | 'dismissPack' | 'final'): Parser =>
-	() => ({ type });
-
-const PARSERS: Record<string, Parser> = {
+// the parsers every sport shares, basketball's and soccer's own among them
+export const PARSERS: Record<string, Parser> = {
 	score: (o) => withTeam(o, (t) => (int(o.delta, -10, 10) ? { type: 'score', team: t, delta: o.delta } : null)),
 	setScore: (o) => withTeam(o, (t) => (int(o.value, ...SCORE_RANGE) ? { type: 'setScore', team: t, value: o.value } : null)),
 	foul: (o) => withTeam(o, (t) => (int(o.delta, -10, 10) ? { type: 'foul', team: t, delta: o.delta } : null)),
@@ -86,15 +68,22 @@ const PARSERS: Record<string, Parser> = {
 	setPeriod: (o) => (typeof o.id === 'string' && PERIOD_ID.test(o.id) ? { type: 'setPeriod', id: o.id } : null),
 	player: (o) => withTeam(o, (t) => (typeof o.player === 'string' && o.player.length <= PLAYER_MAX ? { type: 'player', team: t, player: o.player } : null)),
 	final: simple('final'),
+	teamTimeout: (o) => withTeam(o, (t) => ({ type: 'teamTimeout', team: t })),
+	teamTimeoutBack: (o) => withTeam(o, (t) => ({ type: 'teamTimeoutBack', team: t })),
 	doubleFoul: simple('doubleFoul'), resetFouls: simple('resetFouls'), clockToggle: simple('clockToggle'), replay: simple('replay'),
 	hideNote: simple('hideNote'), nfhs: simple('nfhs'), resetGame: simple('resetGame'), loadPack: simple('loadPack'), dismissPack: simple('dismissPack'),
 };
+
+function parserFor(type: string): Parser | null {
+	if (Object.hasOwn(PARSERS, type)) return PARSERS[type];
+	for (const m of Object.values(ADDED)) if (Object.hasOwn(m.parsers, type)) return m.parsers[type];
+	return null;
+}
 
 // validates untrusted input; 'tick' is internal and never accepted
 export function parseAction(raw: unknown): Action | null {
 	if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null;
 	const o = raw as Obj;
-	const type = o.type;
-	if (typeof type !== 'string' || !Object.hasOwn(PARSERS, type)) return null;
-	return PARSERS[type](o);
+	const parser = typeof o.type === 'string' ? parserFor(o.type) : null;
+	return parser ? parser(o) : null;
 }

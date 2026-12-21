@@ -9,9 +9,9 @@ import { keySpecFor, renderKeySvg, type KeyKind } from '../../src/plugin/keys';
 // User decision (December 20, 2026): no two-color lines near a team. The bug never uses the accent at all.
 
 const STATIC = 'com.branham.scorebug.sdPlugin/static';
-const BUG_CSS = [`${STATIC}/bug.css`, `${STATIC}/soccer.css`];
+const BUG_CSS = ['bug', 'soccer', 'volleyball', 'baseball', 'football'].map((n) => `${STATIC}/${n}.css`);
 const PAGE_CSS = [`${STATIC}/control.css`, 'site/setup.css'];
-const ACCENT_VAR = /--(?:ta|sa|na|nca|[\w-]*accent[\w-]*)(?![\w-])/;
+const ACCENT_VAR = /--(?:ta|sa|na|nca|wa|oa|eva|[\w-]*accent[\w-]*)(?![\w-])/;
 const LINE_PROP = /boxShadow|border|outline|textDecoration|stroke/;
 
 interface Decl { selector: string; prop: string; value: string }
@@ -44,7 +44,7 @@ describe('no two-color lines near a team', () => {
 	});
 
 	it('no TS line puts the accent in a shadow, border, outline, underline or stroke', () => {
-		const bad = [...tsFiles('src/web'), 'src/plugin/keys.ts'].flatMap((f) => readFileSync(f, 'utf8').split('\n')
+		const bad = [...tsFiles('src/web'), ...tsFiles('src/plugin')].flatMap((f) => readFileSync(f, 'utf8').split('\n')
 			.filter((line) => /accent/.test(line) && LINE_PROP.test(line)).map((line) => `${f}: ${line.trim()}`));
 		expect(bad).toEqual([]);
 	});

@@ -1,6 +1,12 @@
 import type { GameState, Sport } from '../shared/types';
 
-export const PROFILES: Record<Sport, string> = { basketball: 'Branham Basketball MK2', soccer: 'Branham Soccer MK2' };
+export const PROFILES: Record<Sport, string> = {
+	basketball: 'Branham Basketball MK2',
+	soccer: 'Branham Soccer MK2',
+	volleyball: 'Branham Volleyball MK2',
+	baseball: 'Branham Baseball MK2',
+	football: 'Branham Football MK2',
+};
 
 export function profileFor(sport: Sport): string {
 	return PROFILES[sport];
