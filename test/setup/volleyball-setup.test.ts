@@ -92,12 +92,11 @@ describe('the page keeps each sport\'s rules', () => {
 });
 
 describe('the Volleyball entry', () => {
-	it('is in the Sport dropdown with its hint and no modes', () => {
+	it('is in the Sport dropdown with no modes', () => {
 		expect(volleyballSetup.ready).toBe(true);
 		expect(sportChoices().map((c) => c.label)).toContain('Volleyball');
 		expect(SETUPS.volleyball).toBe(volleyballSetup);
 		expect(volleyballSetup.label).toBe('Volleyball');
-		expect(volleyballSetup.hint).toBe('Volleyball needs Branham Scorebug plugin 1.2 or newer.');
 		expect(volleyballSetup.modes).toEqual([]);
 		expect(volleyballSetup.modeOf(VB_NFHS)).toBe('');
 		expect(volleyballSetup.setMode(VB_NFHS, 'x')).toEqual(VB_NFHS);

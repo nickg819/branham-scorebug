@@ -4,7 +4,7 @@ import { VB_CHOICES, VB_NFHS, VB_RANGES } from '../../shared/volleyball/constant
 import { newSet, phaseOf, target } from '../../shared/volleyball/rules';
 import type { VbSet, VolleyballRules, VolleyballState } from '../../shared/volleyball/types';
 import { h } from '../../web/control/dom';
-import { needs, type KeyDef, type PreviewStep, type SportSetup } from './sport-setup';
+import type { KeyDef, PreviewStep, SportSetup } from './sport-setup';
 import { btn, field, numInput, select } from './ui';
 
 type NumKey = keyof typeof VB_RANGES;
@@ -105,7 +105,6 @@ export const volleyballSetup: SportSetup<'volleyball'> = {
 	id: 'volleyball',
 	label: 'Volleyball',
 	ready: true,
-	hint: needs('Volleyball needs'),
 	modes: [],
 	modeOf: () => '',
 	fresh: () => ({ ...VB_NFHS }),

@@ -50,12 +50,6 @@ export function sportChoices(): Array<{ id: Sport; label: string }> {
 
 export const isSport = (v: string): v is Sport => sportChoices().some((c) => c.id === v);
 
-const SOCCER_HINT = 'Soccer needs Branham Scorebug plugin 1.1 or newer.';
 const NFHS_HINT = 'NFHS defaults. Change them for JV or tournament rules.';
 
-// basketball works with every version of the plugin, so it has no note
-export function sportHint(sport: Sport): string {
-	if (isAdded(sport)) return SETUPS[sport].hint;
-	return sport === 'soccer' ? SOCCER_HINT : '';
-}
 export const rulesHint = (sport: Sport): string => (isAdded(sport) ? SETUPS[sport].rulesHint : NFHS_HINT);

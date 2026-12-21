@@ -26,7 +26,6 @@ p { margin: 0; }
 .s-row > .s-field { align-self: flex-start; align-content: start; }
 .s-label { font-size: 14px; font-weight: 600; color: #c9cbd4; }
 .s-hint { font-size: 13px; color: var(--dim); }
-.s-hint:empty { display: none; }
 /* 32 px hit area; the negative margin keeps the 22 px line in the layout */
 .s-inline { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; min-height: 32px; margin-block: -5px; }
 .s-hidden { display: none; }

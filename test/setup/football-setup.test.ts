@@ -17,10 +17,9 @@ const union = addedSetup('football');
 const sample = (mode: 'football' | 'flag' = 'football'): FootballState => footballSetup.sample(FB_CIF[mode], TEAMS, 'c') as FootballState;
 
 describe('footballSetup', () => {
-	it('is ready, labeled Football, with the plugin hint', () => {
+	it('is ready, and labeled Football', () => {
 		expect(footballSetup.ready).toBe(true);
 		expect(footballSetup.label).toBe('Football');
-		expect(footballSetup.hint).toBe('Football and flag football need Branham Scorebug plugin 1.2 or newer.');
 		expect(sportChoices().map((c) => c.label)).toContain('Football');
 	});
 

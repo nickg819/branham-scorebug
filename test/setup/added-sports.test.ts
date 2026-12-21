@@ -47,11 +47,6 @@ describe('the sport list', () => {
 		for (const id of ADDED_IDS) expect(ids.includes(id)).toBe(SETUPS[id].ready);
 	});
 
-	it('names the plugin version each new sport needs', () => {
-		expect(SETUPS.volleyball.hint).toBe('Volleyball needs Branham Scorebug plugin 1.2 or newer.');
-		expect(SETUPS.baseball.hint).toBe('Baseball and softball need Branham Scorebug plugin 1.2 or newer.');
-		expect(SETUPS.football.hint).toBe('Football and flag football need Branham Scorebug plugin 1.2 or newer.');
-	});
 });
 
 describe('toPack', () => {

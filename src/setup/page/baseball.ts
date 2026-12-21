@@ -4,7 +4,7 @@ import type { BaseballState } from '../../shared/baseball/types';
 import type { Action } from '../../shared/types';
 import { baseballBlock } from './baseball-block';
 import { freshRules, setLevel, setMode } from './baseball-rules';
-import { needs, type KeyDef, type PreviewStep, type SportSetup } from './sport-setup';
+import type { KeyDef, PreviewStep, SportSetup } from './sport-setup';
 
 const MAX_STEPS = 8;
 
@@ -65,7 +65,6 @@ export const baseballSetup: SportSetup<'baseball'> = {
 	id: 'baseball',
 	label: 'Baseball',
 	ready: true,
-	hint: needs('Baseball and softball need'),
 	modes: [{ mode: 'baseball', label: 'Baseball' }, { mode: 'softball', label: 'Softball' }],
 	modeOf: (r) => r.mode,
 	fresh: freshRules,

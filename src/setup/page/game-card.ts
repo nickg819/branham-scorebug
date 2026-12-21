@@ -4,7 +4,7 @@ import { isAdded } from '../../shared/added-sports';
 import type { Design } from '../../shared/types';
 import { h, segmented } from '../../web/control/dom';
 import { addedRules, pickLevel, setAddedRules, type GameDraft } from './model';
-import { addedSetup, isSport, rulesHint, sportChoices, sportHint } from './sports';
+import { addedSetup, isSport, rulesHint, sportChoices } from './sports';
 import { btn, field, numInput, section, select } from './ui';
 
 // the pack check (parseGamePack) has the final say
@@ -101,12 +101,11 @@ interface SportPart {
 	showRules(): void;
 }
 
-// the Sport dropdown with the parts that follow the picked sport: hint, Mode, rules line and rules block
+// the Sport dropdown with the parts that follow the picked sport: Mode, rules line and rules block
 function sportPart(g: GameDraft, onChange: () => void): SportPart {
 	const rules = h('div', 's-rulesbox');
 	const rulesNote = h('p', 's-hint', rulesHint(g.sport));
 	const row = h('div', 's-row');
-	const hint = h('span', 's-hint', sportHint(g.sport));
 	const mode = modeField(g, () => { part.showRules(); onChange(); });
 	const part: SportPart = {
 		row, rulesNote, rules,
@@ -114,7 +113,6 @@ function sportPart(g: GameDraft, onChange: () => void): SportPart {
 			rules.replaceChildren(rulesBlock(g, onChange));
 			rulesNote.textContent = rulesHint(g.sport);
 			rulesNote.hidden = rulesNote.textContent === '';
-			hint.textContent = sportHint(g.sport);
 			mode.show(row);
 		},
 	};
@@ -127,7 +125,7 @@ function sportPart(g: GameDraft, onChange: () => void): SportPart {
 	sport.value = g.sport;
 	sport.classList.add('s-sport');
 	part.showRules();
-	row.prepend(h('label', 's-field', h('span', 's-label', 'Sport'), sport, hint));
+	row.prepend(h('label', 's-field', h('span', 's-label', 'Sport'), sport));
 	return part;
 }
 

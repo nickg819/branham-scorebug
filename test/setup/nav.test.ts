@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DESIGN_NAMES } from '../../src/shared/constants';
-import { sportHint } from '../../src/setup/page/sports';
 
 const PAGES = ['index.html', 'guide.html', 'checklist.html', 'running.html'];
 const page = (f: string): string => readFileSync(`site/${f}`, 'utf8');
@@ -32,10 +31,5 @@ describe('setup form order', () => {
 	});
 	it('names the designs by size and place', () => {
 		expect(DESIGN_NAMES).toEqual({ c: 'Large, Bottom 1/3', b: 'Small, Upper Left' });
-	});
-	it('says which plugin a sport needs, and nothing for basketball', () => {
-		expect(sportHint('basketball')).toBe('');
-		expect(sportHint('soccer')).toMatch(/^Soccer needs/);
-		expect(sportHint('volleyball')).toMatch(/^Volleyball needs/);
 	});
 });

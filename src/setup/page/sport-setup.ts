@@ -12,7 +12,6 @@ export interface SportSetup<K extends AddedSport> {
 	id: K;
 	label: string;
 	ready: boolean; // false keeps the sport out of the Sport dropdown
-	hint: string; // under the Sport dropdown
 	modes: Array<{ mode: string; label: string }>; // [] means no Mode dropdown; the first is the default
 	modeOf(r: RulesOf<K>): string; // '' without modes
 	fresh(): RulesOf<K>;
@@ -24,7 +23,3 @@ export interface SportSetup<K extends AddedSport> {
 	buttons: Array<[string, PreviewStep<K>]>;
 	keys: KeyDef[];
 }
-
-// the plugin version that first reads the added sports' packs
-export const ADDED_PLUGIN = '1.2';
-export const needs = (subject: string): string => `${subject} Branham Scorebug plugin ${ADDED_PLUGIN} or newer.`;

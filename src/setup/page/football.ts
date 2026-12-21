@@ -2,7 +2,7 @@ import { ADDED } from '../../shared/added-sports';
 import { FB_CIF, FB_RANGES } from '../../shared/football/constants';
 import type { FootballMode, FootballRules, FootballState } from '../../shared/football/types';
 import { h } from '../../web/control/dom';
-import { needs, type KeyDef, type PreviewStep, type SportSetup } from './sport-setup';
+import type { KeyDef, PreviewStep, SportSetup } from './sport-setup';
 import { btn, field, numInput, select } from './ui';
 
 type NumKey = keyof typeof FB_RANGES;
@@ -87,7 +87,6 @@ export const footballSetup: SportSetup<'football'> = {
 	id: 'football',
 	label: 'Football',
 	ready: true,
-	hint: needs('Football and flag football need'),
 	modes: [{ mode: 'football', label: 'Football' }, { mode: 'flag', label: 'Flag football' }],
 	modeOf: (r) => r.mode,
 	fresh: () => cif('football'),
