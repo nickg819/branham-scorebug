@@ -89,10 +89,15 @@
 .c-plate .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 40px; font-weight: 700; letter-spacing: 1.5px; color: #fff; }
 .c-plate.right .name { text-align: right; }
 .c-plate .score { position: relative; font-size: 62px; font-weight: 800; color: #fff; min-width: 80px; text-align: center; }
-.c-meta { position: absolute; bottom: -27px; display: flex; align-items: center; gap: 12px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
-.c-slot.left .c-meta { left: 40px; }
-.c-slot.right .c-meta { right: 40px; flex-direction: row-reverse; }
-.c-meta .pips i { width: 24px; height: 6px; }
+/* The padding holds the dark strip behind the row; offsets keep the text where it was. */
+.c-meta { position: absolute; bottom: -31px; display: flex; align-items: center; gap: 12px; padding: 4px 10px; isolation: isolate;
+  color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+.c-meta::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(10,12,20,.78); }
+.c-slot.left .c-meta { left: 30px; }
+.c-slot.right .c-meta { right: 30px; flex-direction: row-reverse; }
+.c-slot.left .c-meta::before { transform: skewX(-14deg); }
+.c-slot.right .c-meta::before { transform: skewX(14deg); }
+.c-meta .pips i { width: 24px; height: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.7); }
 .c-tab { position: absolute; z-index: 5; top: -38px; padding: 4px 14px; background: var(--bonus); color: var(--ink);
   font-size: 21px; font-weight: 800; letter-spacing: 2px; }
 .c-slot.left .c-tab { left: 140px; }
