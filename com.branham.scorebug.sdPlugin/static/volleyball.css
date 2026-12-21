@@ -1,6 +1,6 @@
 /* Volleyball scorebug, designs B and C. Ported from mockups/volleyball-prototype.html; loads after bug.css.
    Volleyball markup keeps the prototype's class names, so every rule here is scoped to .bug.volleyball and also
-   resets the bug.css basketball properties the prototype does not set. Keyframes are named volleyball-... */
+   resets the bug.css basketball properties the prototype does not set. Shared sizes live in bug.css. Keyframes are named volleyball-... */
 
 .bug.volleyball { --clock: #0f1015; --paper: #f4f4f6; --card-yellow: #f7d117; --card-red: #e0262f; }
 
@@ -11,7 +11,7 @@
 /* Sets won: a small light cell next to the points */
 .bug.volleyball .sw { flex: none; display: grid; place-items: center; background: #cfd1d8; color: var(--ink); font-weight: 800; }
 /* Set cells: one per possible set. A won set is one solid color, the winner's; the current set is outlined. */
-.bug.volleyball .cells { display: flex; gap: 4px; }
+.bug.volleyball .cells { display: flex; gap: 4px; margin-bottom: 5px; }
 .bug.volleyball .cells i { display: block; width: 16px; height: 7px; border-radius: 1px; background: rgba(255,255,255,.16); }
 .bug.volleyball .cells i.cur { background: transparent; box-shadow: inset 0 0 0 1.5px #fff; }
 .bug.volleyball .cells i.won-home { --wc: var(--home); background: var(--wc); }
@@ -27,27 +27,18 @@
 /* Set and match callout: covers the bug; the scoreboard under it fades (bug.css) so no edge or logo peeks out */
 .bug.volleyball .callout .shine { position: absolute; top: 0; bottom: 0; width: 38%; left: 0; transform: translateX(-120%);
   background: linear-gradient(100deg, transparent, rgba(255,255,255,.38), transparent); }
-.bug.volleyball .callout .shape { overflow: hidden; gap: .4em; background: linear-gradient(100deg, var(--td), var(--tc) 60%);
+.bug.volleyball .callout .shape { overflow: hidden; background: linear-gradient(100deg, var(--td), var(--tc) 60%);
   box-shadow: 0 8px 22px rgba(0,0,0,.45); }
-.bug.volleyball .callout .ring { flex: none; }
-.bug.volleyball .callout .words { display: flex; align-items: baseline; gap: .4em; line-height: 1; }
-.bug.volleyball .callout .big { display: flex; font-size: 1.5em; letter-spacing: .04em; }
-.bug.volleyball .callout .big b { display: block; font-weight: 800; }
-.bug.volleyball .callout .who { color: #fff; letter-spacing: .04em; }
 
 /* ---------- B: compact corner box (away row on top, home row below; set cell at the box's end) ---------- */
 .bug.volleyball.b { display: grid; }
 .bug.volleyball .b-box { justify-self: start; box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 8px 22px rgba(0,0,0,.45); }
 .bug.volleyball .b-rows { width: auto; min-width: 300px; }
 .bug.volleyball .b-row { height: 56px; }
-.bug.volleyball .b-row .chip { width: 62px; background: none; }
-.bug.volleyball .b-row .logo { width: 44px; height: 44px; }
-.bug.volleyball .b-row .logo.mono b { font-size: 18px; }
-.bug.volleyball .b-row .mid { flex: 1 0 auto; min-width: auto; display: flex; align-items: flex-end; gap: 12px; padding: 0 12px 0 4px; }
-.bug.volleyball .b-row .name { flex: none; min-width: auto; overflow: visible; font-size: 32px; font-weight: 700; letter-spacing: 1.5px;
-  line-height: 1; padding-bottom: 7px; }
+.bug.volleyball .b-row .chip { background: none; }
+.bug.volleyball .b-row .mid { flex: 1 0 auto; min-width: auto; display: flex; align-items: flex-end; gap: 12px; }
+.bug.volleyball .b-row .name { flex: none; min-width: auto; overflow: visible; padding-bottom: 7px; }
 .bug.volleyball .b-row .pips { margin-bottom: 1px; }
-.bug.volleyball .b-row .pips i { width: 14px; }
 /* Finished sets, one column each; the set winner's number is bright */
 .bug.volleyball .b-row .hist { display: flex; justify-content: flex-end; align-self: stretch; width: 0; overflow: hidden;
   transition: width .32s cubic-bezier(.2,.8,.2,1); }
@@ -57,12 +48,12 @@
 .bug.volleyball .b-row .srv { width: 34px; align-self: stretch; }
 .bug.volleyball .b-row .ball { width: 24px; height: 24px; }
 .bug.volleyball .b-row .sw { width: 38px; align-self: stretch; font-size: 28px; }
-.bug.volleyball .b-row .score { width: 66px; font-size: 42px; background: var(--paper); color: var(--ink); }
+.bug.volleyball .b-row .score { background: var(--paper); color: var(--ink); }
 .bug.volleyball .b-row.bottom .sw, .bug.volleyball .b-row.bottom .score { box-shadow: inset 0 1px 0 rgba(14,15,19,.16); }
-.bug.volleyball .b-side { position: relative; z-index: 1; width: 112px; background: var(--clock); color: #fff; gap: 5px; padding: 0 6px; }
-.bug.volleyball .b-side .per { font-size: 19px; color: #b8bac4; letter-spacing: 1px; white-space: nowrap; line-height: 1; }
+.bug.volleyball .b-side { position: relative; z-index: 1; background: var(--clock); color: #fff; }
+.bug.volleyball .b-side .per { color: #b8bac4; letter-spacing: 1px; white-space: nowrap; }
 .bug.volleyball .b-side .per:empty { display: none; }
-.bug.volleyball .b-side .time { max-width: 100%; overflow: hidden; text-align: center; font-size: 38px; white-space: nowrap; }
+.bug.volleyball .b-side .time { max-width: 100%; overflow: hidden; text-align: center; white-space: nowrap; }
 /* SET POINT and MATCH POINT: a gold tag slides out from the box beside the team's row */
 .bug.volleyball .b-tags { position: absolute; left: 100%; top: 0; display: grid; grid-template-rows: 56px 57px; overflow: hidden; padding-right: 10px; }
 .bug.volleyball .b-tag { align-self: center; justify-self: start; height: 34px; padding: 0 12px; display: flex; align-items: center;
@@ -71,56 +62,36 @@
 .bug.volleyball .b-tag.on { transform: none; }
 .bug.volleyball .b-info { width: auto; gap: 0; white-space: nowrap; }
 .bug.volleyball .b-info.team { background: linear-gradient(100deg, var(--sd), var(--sc) 70%); color: #fff; padding-bottom: 3px; }
-.bug.volleyball.b .callout { font-size: 40px; }
-.bug.volleyball.b .callout .shape { justify-content: flex-start; padding-left: 24px; gap: 20px; }
-.bug.volleyball.b .callout .words { flex-direction: column; align-items: flex-start; gap: 4px; }
-.bug.volleyball.b .callout .who { font-size: 28px; }
 
 /* ---------- C: angled bottom-center plates (away left, home right) ----------
    Wide enough for EVERGREEN VALLEY, the longest listed school, at the full 34px beside the serve ball and sets won. */
-.bug.volleyball .c-plate { --plate-logo: 78px; width: 628px; height: 62px; border-bottom-width: 5px; }
-.bug.volleyball .c-plate > .in { padding: 0 24px; } /* the gap is bug.css's 22px */
-.bug.volleyball .c-plate.left > .in { padding-right: 50px; }
-.bug.volleyball .c-plate.right > .in { padding-left: 50px; }
-.bug.volleyball .c-plate .logo { margin-top: -22px; } /* both logos break out above the plate */
-.bug.volleyball .c-plate .logo.mono b { font-size: 30px; }
-.bug.volleyball .c-plate .name { flex: 0 1 auto; font-size: 34px; }
+.bug.volleyball .c-plate { width: 628px; }
+.bug.volleyball .c-plate .name { flex: 0 1 auto; }
 /* the ball stays beside the name; the empty space falls between it and the logo */
 .bug.volleyball .c-plate.left .srv { margin-left: auto; }
 .bug.volleyball .c-plate.right .srv { margin-right: auto; }
 .bug.volleyball .c-plate .ball { width: 26px; height: 26px; }
 .bug.volleyball .c-plate .sw { width: 34px; height: 34px; border-radius: 2px; background: #fff; font-size: 26px; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
-.bug.volleyball .c-plate .score { font-size: 52px; min-width: 64px; }
 /* Strip under each plate: timeouts left this set, on a thin dark band that follows the plate slant */
-.bug.volleyball .c-meta { height: 30px; gap: 14px; padding: 0 14px; }
-.bug.volleyball .c-meta .pips i { box-shadow: none; }
 .bug.volleyball .c-meta .lab { font-size: 16px; font-weight: 700; letter-spacing: 1.5px; color: #b8bac4; }
-/* SET POINT and MATCH POINT: the tab above the plate; it lifts clear when the note bar rises (bug.css) */
-.bug.volleyball .c-tab { white-space: nowrap; }
-.bug.volleyball .c-slot.left .c-tab { left: 170px; }
-.bug.volleyball .c-slot.right .c-tab { right: 170px; }
-.bug.volleyball .c-center { width: 200px; height: 84px; background: var(--clock); gap: 5px; padding: 0 26px; }
-.bug.volleyball .c-center .per { font-size: 18px; line-height: 1; white-space: nowrap; }
+.bug.volleyball .c-center { background: var(--clock); padding: 0 26px; }
 .bug.volleyball .c-center .per:empty { display: none; }
 .bug.volleyball .c-center.labeled .cells { display: none; } /* no room for both; between sets the set scores above say it instead */
-.bug.volleyball .c-center .time { max-width: 100%; overflow: hidden; text-align: center; font-size: 44px; white-space: nowrap; }
+.bug.volleyball .c-center .time { max-width: 100%; overflow: hidden; text-align: center; white-space: nowrap; }
 /* Cells above the center block: TIMEOUT in the calling team's color, or the set scores.
    Both continue the block's slant and lift above the note bar when it is up. */
-.bug.volleyball .c-event { z-index: 4; bottom: 84px; width: 160px; height: 40px; clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%); }
-.bug.volleyball.note-up .c-event, .bug.volleyball.note-up .c-hist { bottom: 112px; transition-delay: 0s; }
+.bug.volleyball .c-event { z-index: 4; }
+.bug.volleyball.note-up .c-hist { bottom: 112px; transition-delay: 0s; }
 .bug.volleyball .c-hist { position: absolute; z-index: 2; left: 50%; bottom: 84px; transform: translateX(-50%); pointer-events: none;
   height: 40px; display: flex; align-items: center; gap: 2px; padding: 3px 22px 0; white-space: nowrap; background: #111318;
   clip-path: polygon(10px 100%, calc(100% - 10px) 100%, 100% 100%, 0 100%);
   transition: bottom .36s ease-in-out .2s, clip-path .32s cubic-bezier(.2,.8,.2,1), opacity .18s ease; }
 .bug.volleyball .c-hist.on { clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 100%, 0 100%); }
-.bug.volleyball .c-hist .hc { display: flex; align-items: baseline; gap: 7px; padding: 0 9px; }
+.bug.volleyball .c-hist .hc { display: flex; align-items: baseline; gap: 7px; padding: 0 12px; }
 .bug.volleyball .c-hist .hc + .hc { border-left: 1px solid rgba(255,255,255,.14); }
 .bug.volleyball .c-hist b { font-size: 15px; font-weight: 700; letter-spacing: 1px; color: #8d8f9c; }
 .bug.volleyball .c-hist em { font-style: normal; font-size: 24px; font-weight: 800; color: rgba(255,255,255,.45); letter-spacing: .5px; }
 .bug.volleyball .c-hist em i { font-style: normal; }
 .bug.volleyball .c-hist em i.w { color: #fff; }
 .bug.volleyball.ev-on .c-hist { opacity: 0; } /* the TIMEOUT cell takes its place */
-.bug.volleyball .c-note { bottom: 62px; }
-.bug.volleyball .c-note .txt { margin: 0 64px; padding-top: 0; letter-spacing: .12em; } /* clear of the logos and the center block; long text shrinks to this width */
-.bug.volleyball.c .callout { --ring: 1.7em; height: 84px; font-size: 42px; }
-.bug.volleyball.c .callout .shape { clip-path: polygon(23px 0, calc(100% - 23px) 0, 100% 100%, 0 100%); }
+.bug.volleyball .c-note .txt { margin: 0 64px; } /* clear of the logos; long text shrinks to this width */
