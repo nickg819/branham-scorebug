@@ -12,7 +12,7 @@ const markOf = (p: Preset): RGBAImage => {
 	if (!m) throw new Error(p.id);
 	return m;
 };
-const circleOf = (p: Preset): string => circleFor({ light: isMostlyLight(markOf(p)), fixed: p.circle }, presetTeam(p)).color;
+const circleOf = (p: Preset): string => circleFor(isMostlyLight(markOf(p)), presetTeam(p)).color;
 const painted = (p: Preset): RGBAImage => paintCircle(markOf(p), toRgb(circleOf(p)));
 
 // first and last solid pixel of the middle row and the middle column
@@ -33,15 +33,15 @@ describe('preset logos', () => {
 		const m = markOf(p);
 		let past = 0;
 		for (let i = 0; i < 512 * 512; i++) {
-			if (m.data[i * 4 + 3] >= 128 && Math.hypot((i % 512) - 255.5, Math.floor(i / 512) - 255.5) > 256) past++;
+			if (m.data[i * 4 + 3] >= 128 && Math.hypot((i % 512) - 255.5, Math.floor(i / 512) - 255.5) >= 256.5) past++; // wholly outside
 		}
 		expect(past).toBe(0);
 		expect(fitToCircle(m).data).toEqual(m.data);
 	});
 
-	it('uses a colored circle only for Overfelt (white logo) and Leigh (its own green)', () => {
+	it('uses a colored circle only for Overfelt, the one white logo', () => {
 		const colored = PRESETS.filter((p) => circleOf(p) !== '#ffffff').map((p) => [p.id, circleOf(p)]);
-		expect(colored).toEqual([['leigh', '#002a18'], ['overfelt', '#003048']]);
+		expect(colored).toEqual([['overfelt', '#003048']]);
 	});
 
 	it("Branham's default logo is on the same circle", () => {
@@ -52,27 +52,23 @@ describe('preset logos', () => {
 });
 
 describe('circleFor', () => {
-	const light = { light: true };
 	const team = { accent: '#003048', dark: '#61090d', color: '#b01018' };
 
 	it('is white for a logo that is not mostly white', () => {
-		expect(circleFor({ light: false }, team)).toEqual({ color: '#ffffff', reads: true });
+		expect(circleFor(false, team)).toEqual({ color: '#ffffff', reads: true });
 	});
 	it('takes the accent, then the dark shade, then the main color, by what a white logo reads on', () => {
-		expect(circleFor(light, team).color).toBe('#003048');
-		expect(circleFor(light, { ...team, accent: '#ffffff' }).color).toBe('#61090d');
-		expect(circleFor(light, { ...team, accent: '#ffffff', dark: '#f8d000' }).color).toBe('#b01018');
+		expect(circleFor(true, team).color).toBe('#003048');
+		expect(circleFor(true, { ...team, accent: '#ffffff' }).color).toBe('#61090d');
+		expect(circleFor(true, { ...team, accent: '#ffffff', dark: '#f8d000' }).color).toBe('#b01018');
 	});
 	it('picks the darkest and says so when no color reads', () => {
-		expect(circleFor(light, { accent: '#ffffff', dark: '#dddddd', color: '#eeeeee' })).toEqual({ color: '#dddddd', reads: false });
-	});
-	it('keeps a fixed color whatever the logo and the team colors are', () => {
-		for (const l of [true, false]) expect(circleFor({ light: l, fixed: '#002a18' }, team)).toEqual({ color: '#002a18', reads: true });
+		expect(circleFor(true, { accent: '#ffffff', dark: '#dddddd', color: '#eeeeee' })).toEqual({ color: '#dddddd', reads: false });
 	});
 	it('follows an accent change, and the mark stays the same', () => {
 		const mark = fitToCircle({ width: 2, height: 1, data: new Uint8ClampedArray(8).fill(255) }, 64);
 		const at = (accent: string, y: number): number[] => {
-			const img = paintCircle(mark, toRgb(circleFor({ light: isMostlyLight(mark) }, { ...team, accent }).color));
+			const img = paintCircle(mark, toRgb(circleFor(isMostlyLight(mark), { ...team, accent }).color));
 			return [...img.data.slice((y * 64 + 32) * 4, (y * 64 + 32) * 4 + 3)];
 		};
 		expect([at('#003048', 4), at('#5a0a5a', 4)]).toEqual([[0, 48, 72], [90, 10, 90]]);

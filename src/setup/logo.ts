@@ -211,6 +211,7 @@ function circleCover(p: number, size: number): number {
 
 // a pixel over on each side, so no circle shows at the rim
 function drawBadge(out: RGBAImage, img: RGBAImage, b: Box): void {
+  if (img.width === out.width && img.height === out.height && b.x1 - b.x0 + 1 >= out.width - 2) return out.data.set(img.data); // fills it already
   drawScaled(out, img, b, out.width + 2, out.height + 2, -1, -1);
   for (let p = 0; p < out.width * out.height; p++) if (circleCover(p, out.width) === 0) out.data[p * 4 + 3] = 0;
 }

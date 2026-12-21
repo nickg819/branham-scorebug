@@ -48,10 +48,9 @@ export function ensureWhiteText(hex: string, min = WHITE_MIN): string {
   return '#000000';
 }
 
-// The circle behind a logo: a preset's own color, else white. A primarily white logo gets the first team color it reads on:
-// accent, dark shade, main.
-export function circleFor(logo: { light: boolean; fixed?: string }, t: { accent: string; dark: string; color: string }): CircleColor {
-  if (logo.fixed || !logo.light) return { color: logo.fixed ?? WHITE, reads: true };
+// The circle behind a logo: white, or for a primarily white logo the first team color it reads on: accent, dark shade, main.
+export function circleFor(light: boolean, t: { accent: string; dark: string; color: string }): CircleColor {
+  if (!light) return { color: WHITE, reads: true };
   const order = [t.accent, t.dark, t.color];
   const hit = order.find((c) => contrastRatio(c, WHITE) >= WHITE_MIN);
   if (hit) return { color: hit, reads: true };

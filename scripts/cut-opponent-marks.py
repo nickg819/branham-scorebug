@@ -116,12 +116,9 @@ def palo_alto():
 
 
 def leigh():
-    # the official gold and white, redrawn sharp from a 142 px file
-    im, k, gold = ImageOps.expand(load('leigh/header_logo.png'), 4), 10, (252, 183, 19)
-    white = crisp(flat(im, gold).split()[2], k, 3.0, 120)
-    rgb = Image.new('RGB', white.size, gold)
-    rgb.paste(WHITE, mask=white)
-    save(rgb, crisp(im.getchannel('A'), k, 3.2), 'leigh')
+    # green longhorn on white, supplied by the operator; its white details are left open, so the white circle shows through
+    im, k = load('leigh/user-green-longhorn.png'), 4
+    one_color(crisp(ImageOps.invert(flat(im).split()[0]), k), (17, 72, 53), 'leigh')
 
 
 def king_city():
@@ -208,8 +205,12 @@ def christopher():
 
 
 def hollister():
-    # supplied in white only; school red reads better at the bug's small size
-    one_color(load('hollister/sanbenitohs_h_whollister_ver1.png').getchannel('A'), (200, 0, 48), 'hollister')
+    # hat, face and shoulders of the Haybaler, on white: the circle does the cropping, so this is a round badge
+    k, r, pad = 4, 150, 20  # the circle runs past the file's top and right edges
+    im = ImageOps.expand(flat(load('hollister/user-haybaler.png')), pad, 'white')
+    x, y = 462 + pad - r, 148 + pad - r
+    art = up(im.crop((x, y, x + 2 * r, y + 2 * r)), k)
+    save(art, circle(art.size, r * k), 'hollister')
 
 
 for cut in (palo_alto, leigh, king_city, silver_creek, pioneer, leland, willow_glen, san_jose, gilroy, santa_teresa, lincoln, christopher,

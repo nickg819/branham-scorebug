@@ -12,7 +12,6 @@ interface Source {
 	img: RGBAImage;
 	bg: Background;
 	svg: boolean;
-	fixed?: string; // a preset's own circle color
 }
 
 interface Mark {
@@ -29,7 +28,7 @@ export interface LogoEvents {
 export interface LogoPanel {
 	root: HTMLElement;
 	setPrepared(r: LogoResult | null): void;
-	load(f: File, circle?: string): Promise<void>; // as if picked: cleaned up, with its colors offered
+	load(f: File): Promise<void>; // as if picked: cleaned up, with its colors offered
 	recolor(): void; // the team colors changed: a circle that uses them is painted again
 	showError(text: string): void;
 }
@@ -100,14 +99,14 @@ class Panel implements LogoPanel {
 		if (f) void this.load(f);
 	}
 
-	async load(f: File, circle?: string): Promise<void> {
+	async load(f: File): Promise<void> {
 		const run = ++this.run;
 		try {
 			const d = await decodeFile(f);
 			if (run !== this.run) return URL.revokeObjectURL(d.originalUrl);
 			this.setOriginal(d.originalUrl);
 			const bg = classify(d.img);
-			this.src = { img: d.img, bg, svg: d.svg, fixed: circle };
+			this.src = { img: d.img, bg, svg: d.svg };
 			this.opts = { remove: defaultRemove(bg.kind), tolerance: 40, badge: false };
 			this.slider.value = '40';
 			await this.process();
@@ -133,7 +132,7 @@ class Panel implements LogoPanel {
 		const run = ++this.run;
 		try {
 			const pixels = cleanLogo(this.src.img, this.src.bg, this.opts);
-			const light = !this.src.fixed && isMostlyLight(pixels);
+			const light = isMostlyLight(pixels);
 			const png = light ? await toPng(pixels) : null;
 			revoke(png);
 			if (run !== this.run) return;
@@ -145,14 +144,10 @@ class Panel implements LogoPanel {
 		}
 	}
 
-	private circleColor(m: Mark): CircleColor {
-		return circleFor({ light: m.light, fixed: this.src?.fixed }, this.info);
-	}
-
 	private async paint(run: number): Promise<void> {
 		if (!this.mark) return;
-		const { pixels, png } = this.mark;
-		this.circle = this.circleColor(this.mark);
+		const { pixels, light, png } = this.mark;
+		this.circle = circleFor(light, this.info);
 		const r = await toPng(paintCircle(pixels, toRgb(this.circle.color)));
 		if (run !== this.run) return revoke(r);
 		this.setResult({ ...r, mark: png });
@@ -160,7 +155,7 @@ class Panel implements LogoPanel {
 	}
 
 	recolor(): void {
-		if (!this.mark?.light || this.circleColor(this.mark).color === this.circle?.color) return;
+		if (!this.mark?.light || circleFor(true, this.info).color === this.circle?.color) return;
 		const run = ++this.run;
 		this.paint(run).catch(() => this.showError('The circle behind the logo could not be painted. Try a different file.'));
 	}

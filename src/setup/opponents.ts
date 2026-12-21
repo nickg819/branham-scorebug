@@ -15,7 +15,6 @@ export interface Preset {
 	colors: string[]; // school colors as listed by the school
 	plate: string; // the color the plate is built from; colors[0] unless it is black or clashes (see report)
 	accent: string;
-	circle?: string; // a fixed circle color behind the logo, whatever the team colors are
 }
 
 const W = '#ffffff';
@@ -24,7 +23,7 @@ export const PRESETS: Preset[] = [
 	{ id: 'palo-alto', name: 'PALO ALTO', short: 'PALY', school: 'Palo Alto High', mascot: 'Vikings', city: 'Palo Alto',
 		colors: ['#206808', W], plate: '#206808', accent: W },
 	{ id: 'leigh', name: 'LEIGH', short: 'LEI', school: 'Leigh High', mascot: 'Longhorns', city: 'San Jose',
-		colors: ['#fcb713', '#00824b'], plate: '#00824b', accent: '#fcb713', circle: '#002a18' },
+		colors: ['#fcb713', '#00824b'], plate: '#00824b', accent: '#fcb713' },
 	{ id: 'san-jose', name: 'SAN JOSE', short: 'SJ', school: 'San Jose High', mascot: 'Bulldogs', city: 'San Jose',
 		colors: ['#42090c', '#9a999a'], plate: '#42090c', accent: '#9a999a' },
 	{ id: 'yerba-buena', name: 'YERBA BUENA', short: 'YB', school: 'Yerba Buena High', mascot: 'Warriors', city: 'San Jose',

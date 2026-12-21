@@ -167,7 +167,7 @@ class Card implements TeamCard {
 		const run = this.logoRun;
 		try {
 			const f = await fetchLogo(p);
-			if (run === this.logoRun) await this.logo.load(f, p.circle);
+			if (run === this.logoRun) await this.logo.load(f);
 		} catch (err) {
 			if (run !== this.logoRun) return;
 			console.warn('setup: preset logo not loaded', err);
