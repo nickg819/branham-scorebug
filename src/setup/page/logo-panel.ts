@@ -4,7 +4,7 @@ import { isMostlyLight, isSmall, paintCircle, type RGBAImage } from '../logo';
 import { cleanLogo, classify, decodeFile, defaultRemove, revoke, toPng, type Background, type CleanOptions } from './image';
 import type { LogoResult, TeamDraft } from './model';
 import { logoJobs } from './pending';
-import { btn, note, toggle, type Tone } from './ui';
+import { btn, note, noteList, setNotes, toggle, type Tone } from './ui';
 
 const ACCEPT = 'image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg';
 const SLIDER_MS = 120;
@@ -64,7 +64,7 @@ class Panel implements LogoPanel {
 	private readonly clean = figure('Cleaned up');
 	private readonly remove = toggle('Remove background', (on) => this.change({ remove: on }));
 	private readonly slider = h('input', 's-slider');
-	private readonly msg = h('div', 's-msgs');
+	private readonly msg = noteList();
 
 	constructor(private readonly info: TeamDraft['info'], private readonly events: LogoEvents) {
 		this.file.type = 'file';
@@ -218,7 +218,7 @@ class Panel implements LogoPanel {
 		const removable = Boolean(this.src?.bg.color);
 		this.remove.set(removable ? this.opts.remove : false, !removable);
 		this.slider.disabled = !removable || !this.opts.remove;
-		this.msg.replaceChildren(...this.messages());
+		setNotes(this.msg, this.messages());
 	}
 
 	private messages(): HTMLElement[] {
@@ -243,7 +243,7 @@ class Panel implements LogoPanel {
 	}
 
 	show(text: string, tone: Tone): void {
-		this.msg.replaceChildren(note(text, tone));
+		setNotes(this.msg, [note(text, tone)]);
 	}
 }
 

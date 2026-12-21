@@ -125,6 +125,7 @@ function sportPart(g: GameDraft, onChange: () => void): SportPart {
 		onChange();
 	});
 	sport.value = g.sport;
+	sport.classList.add('s-sport');
 	part.showRules();
 	row.prepend(h('label', 's-field', h('span', 's-label', 'Sport'), sport, hint));
 	return part;

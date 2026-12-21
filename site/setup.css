@@ -6,7 +6,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
 h1, h2, h3, .s-btn, .seg button { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; }
-h1 { margin: 0; font-size: 34px; font-weight: 700; letter-spacing: .5px; }
+h1 { margin: 0; font-size: 36px; font-weight: 700; }
 h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: .5px; }
 h3 { margin: 6px 0 0; font-size: 15px; font-weight: 700; letter-spacing: 1.5px; color: var(--dim); text-transform: uppercase; }
 p { margin: 0; }
@@ -26,6 +26,7 @@ p { margin: 0; }
 .s-row > .s-field { align-self: flex-start; align-content: start; }
 .s-label { font-size: 14px; font-weight: 600; color: #c9cbd4; }
 .s-hint { font-size: 13px; color: var(--dim); }
+.s-hint:empty { display: none; }
 /* 32 px hit area; the negative margin keeps the 22 px line in the layout */
 .s-inline { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; min-height: 32px; margin-block: -5px; }
 .s-hidden { display: none; }
@@ -34,6 +35,7 @@ p { margin: 0; }
 .s-text[type="text"] { text-transform: uppercase; }
 .s-text::placeholder { text-transform: none; color: #8b8e9b; }
 .s-num { width: 72px; }
+.s-sport { min-width: 220px; } /* the same width for every sport */
 .s-text:invalid:not(:placeholder-shown), .s-num:invalid { border-color: var(--err); }
 .s-select:disabled { opacity: .7; }
 
@@ -43,12 +45,16 @@ p { margin: 0; }
 .s-btn.s-primary:hover { background: #26934f; }
 .s-btn.s-big { font-size: 22px; padding: 10px 18px; justify-self: start; }
 :is(.s-btn, .s-text, .s-select, .s-num, .seg button, input):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.seg { display: inline-flex; border-radius: 6px; overflow: hidden; }
+.seg { display: inline-flex; }
 .seg button { border-radius: 0; background: #33353f; }
+.seg button:first-child { border-radius: 6px 0 0 6px; }
+.seg button:last-child { border-radius: 0 6px 6px 0; }
+.seg button:focus-visible { position: relative; z-index: 1; }
 .seg button[aria-pressed="true"] { background: var(--gold); color: #0e0f13; }
 
 .s-msgs { display: grid; gap: 8px; }
-.s-msgs:empty { display: none; }
+/* stays in the page while empty, so a screen reader announces the first message */
+.s-msgs:empty { position: absolute; }
 .s-note { display: grid; gap: 8px; font-size: 14px; padding: 8px 10px; border-radius: 6px; background: #1d1e24; border: 1px solid var(--line); }
 .s-note.warn { border-color: rgba(245,197,24,.5); background: rgba(245,197,24,.07); }
 .s-note.error { border-color: rgba(255,154,138,.55); background: rgba(255,154,138,.08); color: #ffd2ca; }
@@ -64,7 +70,7 @@ p { margin: 0; }
   background: repeating-conic-gradient(#3a3c47 0 25%, #2c2e36 0 50%) 0 0 / 16px 16px; }
 .s-logo-img { width: 86%; height: 86%; object-fit: contain; }
 .s-logo { display: grid; gap: 10px; }
-.s-slider { width: 120px; }
+.s-slider { width: 120px; height: 24px; }
 .s-slider:disabled, .s-switch:disabled { opacity: .5; }
 
 .s-colors { display: grid; gap: 10px; }
@@ -97,9 +103,20 @@ p { margin: 0; }
 .s-key { width: 96px; height: 96px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
 .s-keyfig figcaption { font-size: 13px; color: var(--dim); }
 
-.s-download { max-width: 960px; }
+.s-below { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 20px; max-width: 960px; }
+.s-download { flex: 1 1 320px; }
 .s-filename { font-size: 15px; color: #c9cbd4; overflow-wrap: anywhere; }
 .s-how { font-size: 15px; color: var(--ink); }
+
+/* on a short window the preview gives up some width, so the whole column fits without its own scrollbar;
+   --below is the height of everything under the preview, plus the column's margins */
+@media (min-width: 901px) {
+  .s-frame { --below: 344px; max-width: clamp(320px, (100vh - var(--below)) * 16 / 9, 960px); }
+}
+@media (min-width: 901px) and (max-width: 1279px) {
+  .s-frame { --below: 484px; }
+  .s-below .s-key { width: 64px; height: 64px; border-radius: 8px; }
+}
 
 @media (max-width: 900px) {
   .s-layout { grid-template-columns: minmax(0, 1fr); padding: 12px; }

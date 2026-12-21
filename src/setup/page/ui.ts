@@ -14,8 +14,20 @@ export type Tone = 'info' | 'warn' | 'error';
 export function note(text: string, tone: Tone = 'info', ...actions: HTMLElement[]): HTMLElement {
 	const el = h('div', `s-note ${tone}`, h('span', '', text));
 	if (actions.length) el.append(h('div', 's-row', ...actions));
-	if (tone !== 'info') el.setAttribute('role', 'status');
 	return el;
+}
+
+// where notes go; a screen reader announces each one as it is added
+export function noteList(): HTMLElement {
+	const el = h('div', 's-msgs');
+	el.setAttribute('role', 'status');
+	el.setAttribute('aria-atomic', 'false');
+	return el;
+}
+
+// notes that did not change stay in place, so they are not announced again
+export function setNotes(list: HTMLElement, notes: HTMLElement[]): void {
+	if (notes.map((n) => n.outerHTML).join('') !== list.innerHTML) list.replaceChildren(...notes);
 }
 
 export interface Toggle {

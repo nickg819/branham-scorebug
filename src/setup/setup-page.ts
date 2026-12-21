@@ -1,4 +1,5 @@
 import { must } from '../web/bug/anim';
+import { h } from '../web/control/dom';
 import { loadFonts } from '../web/fonts';
 import { downloadCard } from './page/download';
 import { gameCards } from './page/game-card';
@@ -58,7 +59,7 @@ for (const type of ['dragover', 'drop'] as const) {
 }
 const { game, rules } = gameCards(model.game, changed);
 form.append(game, away.root, home.root, rules);
-side.append(preview.root, download.root, preview.keysRoot);
+side.append(preview.root, h('div', 's-below', download.root, preview.keysRoot));
 
 // fonts first, so names in the preview are fitted with the real font
 void logoJobs.track(loadFonts('setup').then(loadBranhamLogo)).finally(redraw);

@@ -2,7 +2,7 @@ import { h } from '../../web/control/dom';
 import { clashes, darkShade, ensureWhiteText, suggestColors, type ColorSuggestion } from '../colors';
 import type { RGBAImage } from '../logo';
 import type { TeamDraft } from './model';
-import { btn, field, note } from './ui';
+import { btn, field, note, noteList, setNotes } from './ui';
 
 export interface Rival {
 	color: () => string;
@@ -44,7 +44,7 @@ class Colors implements ColorsPanel {
 	private readonly accent = picker((v) => this.setOne('accent', v), (v) => this.setOne('accent', v));
 	private readonly swatches = h('div', 's-swatches');
 	private readonly fromLogo: HTMLElement;
-	private readonly notes = h('div', 's-msgs');
+	private readonly notes = noteList();
 
 	constructor(private readonly d: TeamDraft, private readonly rival: Rival | null, private readonly onChange: () => void) {
 		const pickers = h('div', 's-row', field('Main', this.main), field('Dark', this.dark), field('Accent', this.accent));
@@ -114,7 +114,7 @@ class Colors implements ColorsPanel {
 		const out: HTMLElement[] = [];
 		if (this.darkened) out.push(note('The main color was darkened so white scores and names read clearly on it.'));
 		if (this.rival && clashes(this.d.info.color, this.rival.color())) out.push(this.clashNote(this.rival));
-		this.notes.replaceChildren(...out);
+		setNotes(this.notes, out);
 	}
 
 	private clashNote(r: Rival): HTMLElement {

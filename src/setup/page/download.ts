@@ -6,7 +6,7 @@ import { rememberTeam } from '../remembered';
 import { blobOf, bytesToDataUrl } from './image';
 import { toPack, type SetupModel } from './model';
 import { logoJobs } from './pending';
-import { btn, note } from './ui';
+import { btn, note, noteList } from './ui';
 
 const HOW = 'Unzip it, then drag the Branham Scorebug Game folder into Documents and choose Replace.';
 const REVOKE_MS = 10000;
@@ -36,7 +36,7 @@ class Card implements DownloadCard {
 	readonly root: HTMLElement;
 	private model: SetupModel | null = null;
 	private readonly fileName = h('p', 's-filename');
-	private readonly status = h('div', 's-msgs');
+	private readonly status = noteList();
 	private readonly go = btn('Download game pack', () => void this.download(), 's-primary s-big');
 
 	constructor(private readonly form: HTMLFormElement, private readonly onSaved: () => void) {

@@ -26,4 +26,9 @@ describe('running a game page', () => {
 		expect(read('guide.html')).not.toMatch(/<h2[^>]*>Running /);
 		expect(page.match(/<section/g)).toHaveLength(page.match(/<\/section>/g)?.length ?? 0);
 	});
+	it('has a topic list for the script to fill, with a card title for every topic', () => {
+		expect(page).toContain('<nav class="g-topics" id="topics" aria-label="Topics" hidden></nav>');
+		expect(page.match(/<h3>/g)?.length).toBeGreaterThan(25);
+		expect(page).not.toMatch(/<h3 id=/);
+	});
 });
