@@ -30,10 +30,10 @@ const browserBundle = (input, file, extra = []) => ({
 const STYLES = ["bug", "soccer", "volleyball", "baseball", "football"];
 
 // stills tracked in git: a missing one fails the build
-const TRACKED_STILLS = { "gym-palo-alto": "gym", "soccer-field": "soccer-field", "branham-football": "football", "branham-baseball": "baseball", "branham-volleyball": "volleyball" };
+const TRACKED_STILLS = { "gym-palo-alto": "gym", "soccer-field": "soccer-field", "branham-football": "football", "branham-flag-football": "flag-football", "branham-baseball": "baseball", "branham-volleyball": "volleyball" };
 
 // game stills kept out of git: copied only when present, and setup.css draws a field when they are not
-const OPTIONAL_STILLS = ["flag-football", "softball"];
+const OPTIONAL_STILLS = ["softball"];
 
 // the setup page previews the real bug: same stylesheets and fonts, served from site/ (no CDN), plus its sample images
 export function copySiteAssets(stills = "mockups/backgrounds", out = "site/js") {
