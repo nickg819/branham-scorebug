@@ -1,6 +1,6 @@
-import type { BasketballState, HubMessage } from '../shared/types';
+import type { GameState, HubMessage } from '../shared/types';
 import { must } from './bug/anim';
-import { Bug, mountBug } from './bug/bug';
+import { type ScoreBug, mountBug } from './bug/bug';
 import { connect } from './client';
 import { PageFlow, reconcile } from './bug/flow';
 import { loadFonts } from './fonts';
@@ -10,17 +10,18 @@ const CLOCK_MS = 100;
 
 const stage = must('#stage');
 const flow = new PageFlow();
-let bug: Bug | null = null;
-let state: BasketballState | null = null;
+let bug: ScoreBug | null = null;
+let state: GameState | null = null;
 let frozenAt: number | null = null; // hub down: the clock holds its last frame
 let now: () => number = Date.now; // hub-corrected once connected
 
-// first state mounts the bug with its entrance; later ones only redraw (no entrance on reconnect)
-function onState(s: BasketballState): void {
+// first state mounts the bug with its entrance; later ones only redraw (no entrance on reconnect).
+// Every state drains the pending events, so none replay after a sport switch.
+function onState(s: GameState): void {
 	const { first, events } = flow.state();
 	state = s;
 	frozenAt = null;
-	if (!bug || bug.design !== s.design) {
+	if (!bug || bug.sport !== s.sport || bug.design !== s.design) {
 		bug?.destroy();
 		bug = mountBug(stage, s, { animate: first });
 	}
@@ -34,7 +35,7 @@ function onState(s: BasketballState): void {
 
 function onMessage(m: HubMessage): void {
 	if (m.kind === 'event') flow.event(m.event);
-	else if (m.state.sport === 'basketball') onState(m.state); // soccer pages arrive with the soccer bug
+	else onState(m.state);
 }
 
 function onStatus(up: boolean): void {

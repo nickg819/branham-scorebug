@@ -1,7 +1,7 @@
 import { NOTE_UP_MS } from '../../shared/constants';
 import type { BasketballState, Team } from '../../shared/types';
 import { keySpecFor, renderKeySvg, type KeyKind, type KeySettings } from '../../plugin/keys';
-import { Bug, mountBug } from '../../web/bug/bug';
+import { type ScoreBug, mountBug } from '../../web/bug/bug';
 import { h } from '../../web/control/dom';
 import { previewState, type SampleScore, type SetupModel } from './model';
 import { btn } from './ui';
@@ -27,7 +27,7 @@ class BugPreview implements Preview {
 	private readonly frame = h('div', 's-frame');
 	private readonly stage = h('div', 's-stage');
 	private readonly keys = h('div', 's-keys');
-	private bug: Bug | null = null;
+	private bug: ScoreBug | null = null;
 	private model: SetupModel | null = null;
 	private score: SampleScore = { home: 42, away: 38 };
 	private noteUntil: number | null = null; // the sample note, timed as the hub times one on air

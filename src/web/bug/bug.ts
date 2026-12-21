@@ -1,6 +1,6 @@
 import { NOTE_UP_MS } from '../../shared/constants';
 import { inBonus, other, periodLabel, shownClock } from '../../shared/rules';
-import type { Design, GameEvent, BasketballState, Team, TeamInfo, TimeoutKind } from '../../shared/types';
+import type { Design, GameEvent, GameState, BasketballState, Sport, Team, TeamInfo, TimeoutKind } from '../../shared/types';
 import { BACK, Timers, all, anim, must, quiet } from './anim';
 import { DESIGNS, type DesignSpec } from './designs';
 import { buildCallout, floatPoints, playCallout } from './events';
@@ -8,12 +8,29 @@ import { countUp, fitText, stopCount } from './fit';
 import { SKELETON, logoEl, pipsHTML } from './markup';
 import { Notes } from './note';
 import { TEAM_ORDER, sideOf } from './sides';
+import { SoccerBug } from './soccer/bug';
 
 const DOT = '\u00b7';
 const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 'S'}`;
 
+// what the bug page and setup preview drive, whichever sport is on screen
+export interface ScoreBug {
+	readonly sport: Sport;
+	readonly design: Design;
+	readonly onScreen: boolean;
+	render(s: GameState, now: number): void;
+	play(e: GameEvent, s: GameState): void;
+	tick(now: number): void;
+	enter(): void;
+	exit(): void;
+	show(): void;
+	shine(delay?: number): void;
+	destroy(): void;
+}
+
 // one bug on screen, drawn from BasketballState; no network here (the setup page previews with it)
-export class Bug {
+export class Bug implements ScoreBug {
+	readonly sport = 'basketball';
 	readonly design: Design;
 	private readonly d: DesignSpec;
 	private readonly timers = new Timers();
@@ -43,7 +60,8 @@ export class Bug {
 		return this.s;
 	}
 
-	render(s: BasketballState, now: number): void {
+	render(s: GameState, now: number): void {
+		if (s.sport !== 'basketball') return;
 		this.s = s;
 		this.notes.state = s;
 		this.applyTeams(s.teams);
@@ -160,7 +178,8 @@ export class Bug {
 	}
 
 	// one-off animation for a hub event; s is the state that came with it (already rendered)
-	play(e: GameEvent, s: BasketballState): void {
+	play(e: GameEvent, s: GameState): void {
+		if (s.sport !== 'basketball') return;
 		this.s = s;
 		this.notes.state = s;
 		switch (e.type) {
@@ -243,11 +262,11 @@ export interface MountOptions {
 	animate: boolean;
 }
 
-// builds a bug for s.design inside el (a 1920x1080 stage), draws s, and shows it if s.visible
-export function mountBug(el: HTMLElement, s: BasketballState, opts: MountOptions): Bug {
+// builds a bug for s.sport and s.design inside el (a 1920x1080 stage), draws s, and shows it if s.visible
+export function mountBug(el: HTMLElement, s: GameState, opts: MountOptions): ScoreBug {
 	const root = document.createElement('div');
 	el.appendChild(root);
-	const bug = new Bug(root, s.design);
+	const bug: ScoreBug = s.sport === 'soccer' ? new SoccerBug(root, s.design) : new Bug(root, s.design);
 	bug.render(s, Date.now());
 	if (s.visible && opts.animate) bug.enter();
 	else if (s.visible) bug.show();
