@@ -7,7 +7,7 @@ import { FB_CIF } from '../../src/shared/football/constants';
 import { clockView, heroView } from '../../src/shared/football/view';
 import { parseGamePack } from '../../src/shared/gamepack';
 import { BRANHAM, NEUTRAL_COLORS } from '../../src/shared/constants';
-import type { FootballState } from '../../src/shared/football/types';
+import type { FootballRules, FootballState } from '../../src/shared/football/types';
 import type { TeamInfo } from '../../src/shared/types';
 
 const AWAY: TeamInfo = { name: 'WILLOW GLEN', short: 'WG', ...NEUTRAL_COLORS, logo: null };
@@ -104,8 +104,8 @@ describe('football in the model', () => {
 	it('switching the sport away and back keeps the mode and edited rules', () => {
 		const m = initialModel();
 		m.game.sport = 'football';
-		const flag = union.setMode(addedRules(m.game, 'football'), 'flag');
-		setAddedRules(m.game, 'football', { ...footballSetup.fresh(), ...flag, qtrMin: 10 });
+		const flag = union.setMode(addedRules(m.game, 'football'), 'flag') as FootballRules;
+		setAddedRules(m.game, 'football', { ...flag, qtrMin: 10 });
 		m.game.sport = 'soccer';
 		m.game.sport = 'football';
 		expect(addedRules(m.game, 'football')).toMatchObject({ mode: 'flag', qtrMin: 10 });
@@ -114,7 +114,7 @@ describe('football in the model', () => {
 	it('the shared defaults are never changed by a mode switch', () => {
 		const m = initialModel();
 		const rules = addedRules(m.game, 'football');
-		setAddedRules(m.game, 'football', { ...footballSetup.fresh(), ...union.setMode(rules, 'flag'), qtrMin: 3 });
+		setAddedRules(m.game, 'football', { ...(union.setMode(rules, 'flag') as FootballRules), qtrMin: 3 });
 		expect(FB_CIF.flag.qtrMin).toBe(12);
 		expect(FB_CIF.football.htMin).toBe(15);
 	});
