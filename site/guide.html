@@ -171,6 +171,118 @@
   <!-- baseball and softball -->
 
   <!-- football and flag football -->
+  <section class="g-group" aria-labelledby="g-football">
+  <header class="g-group-h"><h2 id="g-football">Running a football game</h2><p>Use these during a football or flag football broadcast. The plays, scores and flags work the same way in both unless a card says otherwise.</p></header>
+
+  <section class="g-card">
+    <h3>Football keys and profile <span class="g-when g-every">Football</span></h3>
+    <p>On the setup page, choose <strong>Football</strong> as the sport, then pick <strong>Football</strong> or <strong>Flag football</strong> in the Mode dropdown beside it. Flag football uses the same keys as football. The pack carries the mode, so the bug, the control panel and the keys follow it when you load the pack.</p>
+    <ol>
+      <li>The keys are in the <strong>Football</strong> folder of the <strong>Branham Scorebug</strong> profile. There is no separate football profile to install. Open the folder from the profile's first page. Its top-left key is Back.</li>
+      <li>Page 1 holds what changes most. Across the top are Game Clock, Next Period and Show/Hide Bug, and the top-right key opens page 2. Below them are two rows, the opponent's and then Branham's. The left keys score a touchdown and a field goal. The middle keys are Downs (next down for the opponent's row, first down for Branham's), Flag, and Turnover (interception). The right keys are Try, good for the opponent's row and no good for Branham's.</li>
+      <li>Page 2 holds the keys used less often: Clock Adjust (-1s and +1s), Down Bar, Note, a Timeout and a Safety for each team, Score -1 for each team, Turnover (fumble), and the Series keys Kickoff and Comeback. It also has Two-Minute, which works in flag football only.</li>
+      <li><strong>Football Score</strong> awards a touchdown, a field goal or a safety to its team and shows the message on the bug. A touchdown also starts the try. In flag football there are no kicks, so the field goal key shows NO FG and does nothing.</li>
+      <li><strong>Try</strong> records the try, good or no good, and only works while a try is on the field. Outside a try it shows a dim dash and flashes the alert.</li>
+      <li><strong>Downs</strong> either moves to the next down or calls a first down at the current spot. <strong>Flag</strong> throws the flag, and a second press clears it. <strong>Turnover</strong> gives the ball to the other team after an interception or a fumble and shows that team's short name.</li>
+      <li><strong>Series</strong> starts a kickoff (football), a new overtime series (in overtime) or the comeback (flag football). A Series key that does nothing in the current situation, such as Kickoff in flag football, shows a dimmed face and flashes the alert when pressed.</li>
+      <li><strong>Two-Minute</strong> stops the clock for the two-minute timeout in flag football, in the 2nd and 4th quarters. <strong>Down Bar</strong> hides or shows the down and distance, and its face says SHOWN or HIDDEN.</li>
+      <li><strong>Score</strong> adds or removes one point for a team. <strong>Timeout</strong> uses one timeout for a team and shows how many it has left, for example BHS TO. <strong>Game Clock</strong> starts and stops the clock, <strong>Clock Adjust</strong> moves it by the amount on the key, and <strong>Next Period</strong> moves to the next quarter, halftime, overtime or the final.</li>
+      <li>Typing a player's number and name in the <strong>Player</strong> box on a team's card in the control panel puts that name in the next score or try message for the team. The box clears afterward.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Starting the game <span class="g-when g-every">Football</span></h3>
+    <ol>
+      <li>Before the opening kickoff or snap, open the <strong>Ball and downs</strong> card in the control panel. In football the bug opens on KICKOFF. Once the kickoff is returned, set <strong>Offense</strong> to the team that has the ball and set the spot.</li>
+      <li>In flag football the first series starts at the offense's own 14-yard line, so there is no kickoff. Set <strong>Offense</strong> to the team that starts with the ball.</li>
+      <li>Check the quarter length and the timeouts in the <strong>Game rules</strong> section. The mode's CIF values are loaded from the pack. <strong>Use CIF rules</strong> puts them back after an edit.</li>
+      <li>Press <strong>Start</strong> on the clock card, or the Game Clock key, when the clock starts. Press it again when it stops.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Plays, downs and first downs <span class="g-when g-every">Football</span></h3>
+    <ol>
+      <li>After each play, type the gain in yards in the <strong>Gain</strong> box on the Ball and downs card and press Enter. Use a negative number for a loss. The ball moves, and the bug shows the new down and distance and the spot.</li>
+      <li>If the gain reaches the line to gain, the card starts a first down for you and the bug flashes <strong>1ST DOWN</strong>. If it does not, the card moves to the next down.</li>
+      <li>If a fourth-down play ends short of the line to gain, the ball goes to the other team and the bug shows <strong>TURNOVER ON DOWNS</strong>.</li>
+      <li>To move to the next down without moving the ball, press <strong>Next down</strong> or the Downs key set to next down. On 4th down this also gives the ball to the other team. To call a first down at the current spot, press the Downs key set to first down.</li>
+      <li>For an interception or a fumble lost, press <strong>Interception</strong> or <strong>Fumble lost</strong> on the card or the Turnover key. The other team gets the ball where it was, with a new first down.</li>
+    </ol>
+    <p class="g-note">The Gain box, penalties, spots and the down number stay in the control panel on purpose. Each needs a typed number or a choice.</p>
+  </section>
+
+  <section class="g-card">
+    <h3>Setting the spot after a punt or kick <span class="g-when g-every">Football</span></h3>
+    <ol>
+      <li>After a punt, a kickoff return or any change of possession that is not a turnover, first set <strong>Offense</strong> to the team that now has the ball.</li>
+      <li>In <strong>Ball on</strong>, choose the side of the field and type the yard line, then press <strong>Set spot</strong>. Press <strong>1st down here</strong> instead to start a new series at that spot.</li>
+      <li>If only the down or the distance is wrong, set <strong>Down</strong> and <strong>To go</strong> directly.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Scores and tries <span class="g-when g-every">Football</span></h3>
+    <ol>
+      <li>Press the Football Score key, or <strong>Touchdown +6</strong>, <strong>Field goal +3</strong> or <strong>Safety +2</strong> on the team's card. The bug shows the score, with the player's name if one is typed in the Player box.</li>
+      <li>After a touchdown the ball is placed for the try. In football a try is placed at the 3-yard line. In flag football the 1-point try is from the 3 and the 2-point try from the 10.</li>
+      <li>Choose <strong>1 pt</strong> or <strong>2 pts</strong> on the card if the team goes for two, then press <strong>Good</strong> or <strong>No good</strong>, or the Try key. A good try adds its points. A try that fails adds nothing, and the bug says so.</li>
+      <li>In overtime, the try is a 2-point try from the overtime number set in the rules, if any.</li>
+      <li>After the try, football goes to a kickoff, and flag football starts the other team's series.</li>
+      <li>To take back a point, use <strong>-1</strong> on the team's card or the Score key set to -1. To correct a larger mistake, press -1 as many times as needed.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Timeouts, the clock and the running clock <span class="g-when g-every">Football</span></h3>
+    <ol>
+      <li>Press the team's Timeout key, or <strong>Timeout</strong> on its card. The clock stops, the count goes down, and the bug shows the timeouts left. <strong>Give back</strong> returns one that was pressed by mistake.</li>
+      <li>Timeouts reset at the start of each half, and again for each overtime.</li>
+      <li>Use the Clock Adjust keys, or the nudge buttons and the <strong>Set clock</strong> box on the clock card, to fix the clock. The <strong>Quarter</strong> dropdown corrects the period and resets the clock to that period's length.</li>
+      <li>The running clock rule is set by the lead and the point in the game in the rules. Under <strong>Running clock</strong>, Auto starts it once both are reached and keeps it on for the rest of the game. <strong>On</strong> and <strong>Off</strong> override it. When it starts, the bug shows the message.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>The flag and penalties <span class="g-when g-every">Football</span></h3>
+    <ol>
+      <li>When an official throws a flag, press the Flag key or <strong>Flag thrown</strong>. The clock stops and FLAG shows on the bug. Pressing it again clears the flag with no message.</li>
+      <li>On the <strong>Flag</strong> card, choose the call from the list or type a name, enter the yards, and choose the team the penalty is against.</li>
+      <li>Press <strong>Enforce</strong> to apply it, <strong>Declined</strong> to decline it, <strong>Offsetting</strong> to replay the down, or <strong>Picked up</strong> to remove it. The flag clears, and the strip names the call.</li>
+      <li>An enforced penalty is measured from the previous spot. A penalty against the offense moves the ball back and a penalty against the defense moves it forward. Either way the distance is cut to half the way to the goal line when it would be longer. Some fouls also give an automatic first down or take away a down, and the card applies that for you.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Overtime <span class="g-when g-every">Football</span></h3>
+    <ol>
+      <li>When the 4th quarter ends tied and overtime is on in the rules, <strong>Next period</strong> goes to OT. Otherwise it goes to FINAL. A tie after each overtime goes to the next one, up to a limit.</li>
+      <li>Each overtime series starts at the opponent's yard line set under <strong>Overtime start</strong>, with goal to go. Press the Series key set to the overtime series, or <strong>Start OT series</strong>, to start the other team's series.</li>
+      <li>Overtime has no clock and no kickoffs. Each team gets the overtime timeouts in the rules.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Hiding the down bar <span class="g-when g-every">Football</span></h3>
+    <ol>
+      <li>If you cannot keep up with the down and distance, press the Down Bar key or <strong>Down bar</strong> on the Ball and downs card. The down and distance cell leaves the bug in both designs, and the bar says HIDDEN.</li>
+      <li>Press it again to show it. The setting is kept if the plugin restarts. A hidden cell still opens for a message such as 1ST DOWN, and it never shows during halftime or after the game.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>What is different in flag football <span class="g-when g-every">Flag football</span></h3>
+    <ol>
+      <li>The field is 80 yards, and the spot reads MIDFIELD at the center. The line to gain is the next zone line, at 20, 40, 60 and 80 yards, not 10 yards ahead.</li>
+      <li>There is no kicking. The Field Goal keys show NO FG and the Kickoff key shows NO KICKOFF. After a score, the other team starts a series at its own 14-yard line.</li>
+      <li>Tries are 1 point from the 3-yard line or 2 points from the 10-yard line. Overtime starts at the 20-yard line.</li>
+      <li>After a score, a trailing team may keep the ball. Press the Series key set to comeback, or <strong>Comeback</strong>, and the team gets 4th down at its own 20.</li>
+      <li>Press <strong>Two-Minute</strong>, or the Two-Minute key, to stop the clock for the two-minute timeout in the 2nd and 4th quarters.</li>
+    </ol>
+  </section>
+
+  </section>
 
   <section class="g-card">
     <h2>Where the plugin keeps its data</h2>
