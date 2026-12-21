@@ -81,6 +81,10 @@ button.sub:hover { background: #2f3139; color: #fff; }
 /* baseball dock */
 
 /* football dock */
+.football-team .steps { margin-left: 0; }
+.football-team .big { min-width: 36px; }
+.rc-line { min-height: 2.6em; }
+button.flagged { background: var(--bonus); color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition-property: color, background-color, border-color, outline-color, opacity; scroll-behavior: auto; }
