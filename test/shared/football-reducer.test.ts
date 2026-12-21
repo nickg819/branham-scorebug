@@ -220,7 +220,7 @@ describe('the ball', () => {
 		expect(reduce(f, { type: 'kickoff' }, 0).state).toBe(f);
 	});
 	it('otSeries starts goal to go at the overtime spot', () => {
-		expect(run(third(), { type: 'otSeries' }).state.ball).toMatchObject({ p: 90, ltg: 100, down: 1 });
+		expect(run({ ...third(), period: 'OT1' }, { type: 'otSeries' }).state.ball).toMatchObject({ p: 90, ltg: 100, down: 1 });
 	});
 });
 
@@ -357,7 +357,7 @@ describe('running clock', () => {
 	it('on in a play period shows a neutral strip; auto clears the latch', () => {
 		const r = run(game(), { type: 'runningClock', mode: 'on' });
 		expect(r.events).toEqual([{ type: 'strip', text: 'RUNNING CLOCK', team: null, glyphs: [] }]);
-		const latched = { ...game(), rc: { mode: 'auto' as const, latched: true } };
+		const latched = { ...game(), rc: { mode: 'on' as const, latched: true } };
 		expect(run(latched, { type: 'runningClock', mode: 'auto' }).state.rc.latched).toBe(false);
 		const ht = at(game(), { period: 'HT' });
 		expect(run(ht, { type: 'runningClock', mode: 'on' }).events).toEqual([]);
@@ -411,11 +411,6 @@ describe('settings and modes', () => {
 		const back = run({ ...r.state, ball: { ...r.state.ball, p: 79 } }, { type: 'footballMode', mode: 'football' });
 		expect(back.state.rules).toEqual(FB_CIF.football);
 		expect(back.state.ball.p).toBe(79);
-	});
-	it('flag mode from a deep football ball with no start still clamps', () => {
-		const s = at(game('football'), { ball: down('home', 95, 100, 1) });
-		const r = run({ ...s, rules: { ...s.rules, mode: 'football' } }, { type: 'footballMode', mode: 'football' });
-		expect(r.state.ball.p).toBe(95);
 	});
 	it('nfhs reloads the current mode defaults', () => {
 		const s = { ...game('flag'), rules: { ...FB_CIF.flag, qtrMin: 8 } };

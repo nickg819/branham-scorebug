@@ -52,6 +52,11 @@ export function newSeries(f: Field, off: Team, p: number, down: Down = 1): Ball 
 	return { off, p: spot, ltg: lineToGain(f, spot), down, phase: 'downs' };
 }
 
+// an overtime series: goal to go from the opponent's otSpot, whatever the spot
+export function otSeries(f: Field, off: Team, otSpot: number): Ball {
+	return { ...newSeries(f, off, f.len - otSpot), ltg: f.len };
+}
+
 // 'WG 35', 'BRH 22', '50' or 'MIDFIELD'
 export function spotText(f: Field, b: Ball, shorts: Record<Team, string>): string {
 	const half = f.len / 2;

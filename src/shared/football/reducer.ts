@@ -5,50 +5,46 @@ import { clockRemaining } from '../rules';
 import type { Action } from '../types';
 import * as ball from './ball';
 import * as clock from './clock';
-import { FB_CIF, FB_RANGES } from './constants';
+import { FB_CIF } from './constants';
 import { newSeries } from './field';
 import { done, fieldOf } from './helpers';
 import type { FbHandler, FbResult } from './helpers';
 import { freshFootball, periodMs, timeoutsFor } from './periods';
 import * as scoring from './scoring';
-import type { FootballMode, FootballRules, FootballState } from './types';
+import { validRule } from './rulecheck';
+import type { FootballRules, FootballState } from './types';
 
-const MERCY_FROM: readonly string[] = ['q4', 'h2', 'last2'];
-type RangeKey = keyof typeof FB_RANGES;
-
-// null when the key is not a rule the operator changes or the value is out of range
-function withRule(r: FootballRules, key: keyof FootballRules, value: unknown): FootballRules | null {
-	if (key === 'overtime') return typeof value === 'boolean' ? { ...r, overtime: value } : null;
-	if (key === 'mercyFrom') return typeof value === 'string' && MERCY_FROM.includes(value) ? { ...r, mercyFrom: value as FootballRules['mercyFrom'] } : null;
-	if (!Object.hasOwn(FB_RANGES, key)) return null;
-	const { min, max } = FB_RANGES[key as RangeKey];
-	return typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max ? { ...r, [key]: value } : null;
-}
+const sameRules = (a: FootballRules, b: FootballRules): boolean => (Object.keys(a) as Array<keyof FootballRules>).every((k) => a[k] === b[k]);
 
 // timeouts never pass the new total and the clock never passes the new period length
 function applyRules(s: FootballState, rules: FootballRules, now: number): FbResult {
 	const total = timeoutsFor(rules, s.period);
 	const cap = (t: FootballState['scores']['home']) => ({ ...t, to: Math.min(t.to, total) });
-	const next = { ...s, rules, scores: { home: cap(s.scores.home), away: cap(s.scores.away) } };
+	const scores = { home: cap(s.scores.home), away: cap(s.scores.away) };
 	const len = periodMs(rules, s.period);
-	return done(len > 0 ? withRemaining(next, clockRemaining(s.clock, now), now, len) : next);
+	const over = len > 0 && clockRemaining(s.clock, now) > len;
+	const capped = scores.home.to === s.scores.home.to && scores.away.to === s.scores.away.to;
+	if (sameRules(s.rules, rules) && capped && !over) return done(s);
+	const next = { ...s, rules, scores: capped ? s.scores : scores };
+	return done(over ? withRemaining(next, len, now, len) : next);
 }
 
+// mode is changed by footballMode, never here
 const footballSetting: FbHandler<'footballSetting'> = (s, a, now) => {
-	const rules = withRule(s.rules, a.key, a.value);
-	return rules && rules[a.key] !== s.rules[a.key] ? applyRules(s, rules, now) : done(s);
+	if (a.key === 'mode' || !validRule(a.key, a.value)) return done(s);
+	return applyRules(s, { ...s.rules, [a.key]: a.value }, now);
 };
 
 // loads that mode's CIF defaults and puts the ball on a legal spot
-function loadMode(s: FootballState, mode: FootballMode, now: number): FbResult {
-	const rules = { ...FB_CIF[mode] };
+const footballMode: FbHandler<'footballMode'> = (s, a, now) => {
+	if (a.mode === s.rules.mode) return done(s);
+	const rules = { ...FB_CIF[a.mode] };
 	const f = fieldOf({ ...s, rules });
 	return applyRules({ ...s, ball: newSeries(f, s.ball.off, f.start ?? s.ball.p) }, rules, now);
-}
+};
 
-const footballMode: FbHandler<'footballMode'> = (s, a, now) => loadMode(s, a.mode, now);
-
-const nfhs: FbHandler<'nfhs'> = (s, _a, now) => loadMode(s, s.rules.mode, now);
+// the current mode's CIF defaults; the ball stays
+const nfhs: FbHandler<'nfhs'> = (s, _a, now) => applyRules(s, { ...FB_CIF[s.rules.mode] }, now);
 
 const downBar: FbHandler<'downBar'> = (s, a) => {
 	const on = a.on ?? !s.downBar;

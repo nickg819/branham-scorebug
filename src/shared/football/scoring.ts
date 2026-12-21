@@ -1,7 +1,7 @@
 import { takeName, setPending } from '../pending';
 import { other } from '../rules';
 import type { GameEvent, Team } from '../types';
-import { newSeries } from './field';
+import { newSeries, otSeries } from './field';
 import { done, fieldOf, strip, tryNumber } from './helpers';
 import type { FbHandler, FbResult } from './helpers';
 import { otNum, tryPoints } from './periods';
@@ -36,7 +36,7 @@ function tryBall(s: FootballState, team: Team, n: 1 | 2): Ball {
 // overtime has no kickoffs: the other team starts its series; otherwise a kickoff, or a snap at the start in flag
 function afterScore(s: FootballState, scorer: Team): Ball {
 	const f = fieldOf(s);
-	if (otNum(s.period)) return newSeries(f, other(scorer), f.len - s.rules.otSpot);
+	if (otNum(s.period)) return otSeries(f, other(scorer), s.rules.otSpot);
 	if (f.start !== null) return newSeries(f, other(scorer), f.start);
 	return { ...s.ball, off: scorer, phase: 'kickoff' };
 }
@@ -53,12 +53,15 @@ export const fieldGoal: FbHandler<'fieldGoal'> = (s, a) =>
 	fieldOf(s).kicking ? headline(s, a, 3, 'FIELD GOAL', { ball: afterScore(s, a.team) }) : done(s);
 
 // the team scored upon kicks from its own 20
-export const safety: FbHandler<'safety'> = (s, a) =>
-	headline(s, a, 2, 'SAFETY', { ball: { off: other(a.team), p: 20, ltg: 30, down: 1, phase: 'freekick' } });
+// overtime has no kicks: the scoring team starts its series
+export const safety: FbHandler<'safety'> = (s, a) => {
+	const kick: Ball = { off: other(a.team), p: 20, ltg: 30, down: 1, phase: 'freekick' };
+	return headline(s, a, 2, 'SAFETY', { ball: otNum(s.period) ? otSeries(fieldOf(s), a.team, s.rules.otSpot) : kick });
+};
 
 export const tryKind: FbHandler<'tryKind'> = (s, a) => {
 	const phase = a.points === 1 ? 'try1' : 'try2';
-	if (!tryNumber(s) || s.ball.phase === phase) return done(s);
+	if (!tryNumber(s) || s.ball.phase === phase || (a.points === 1 && tryPoints(s) === 2)) return done(s);
 	return done({ ...s, ball: tryBall(s, s.ball.off, a.points) });
 };
 

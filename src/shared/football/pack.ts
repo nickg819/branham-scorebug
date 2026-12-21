@@ -2,11 +2,12 @@ import { checkChoice, checkHeader, checkNumbers, checkRulesObject, checkTeams, c
 import type { Obj } from '../parse';
 import type { Team } from '../types';
 import { FB_CIF, FB_RANGES } from './constants';
+import { MERCY_FROM, MODES, PERIOD_ID, validRule } from './rulecheck';
 import type { FootballMode, FootballPack, FootballRules, FootballState } from './types';
 
 const TEAMS: readonly Team[] = ['home', 'away'];
-const MODES = ['football', 'flag'] as const;
-const MERCY_FROM = ['q4', 'h2', 'last2'] as const;
+const DOWNS: readonly unknown[] = [1, 2, 3, 4];
+const RC_MODES: readonly unknown[] = ['auto', 'on', 'off'];
 const BALL_PHASES: readonly string[] = ['kickoff', 'downs', 'freekick', 'try1', 'try2'];
 const RANGES = Object.fromEntries(Object.entries(FB_RANGES).map(([k, r]) => [k, [r.min, r.max]])) as Record<keyof typeof FB_RANGES, [number, number]>;
 
@@ -45,7 +46,7 @@ function checkScores(s: FootballState): void {
 
 function checkBall(s: FootballState): void {
 	const b: unknown = s.ball;
-	const ok = isObj(b) && isTeam(b.off) && isNum(b.p) && isNum(b.ltg) && isNum(b.down) && BALL_PHASES.includes(b.phase as string);
+	const ok = isObj(b) && isTeam(b.off) && isNum(b.p) && isNum(b.ltg) && DOWNS.includes(b.down) && BALL_PHASES.includes(b.phase as string);
 	if (!ok) missing('ball');
 }
 
@@ -56,13 +57,14 @@ function checkPending(s: FootballState): void {
 
 // throws 'state.json has no ...' for a part a damaged or hand-edited file lacks
 export function checkFootballShape(s: FootballState): void {
-	if (!isObj(s.rules) || !MODES.includes(s.rules.mode)) missing('rules');
-	if (typeof s.period !== 'string') missing('period');
+	const rules: unknown = s.rules;
+	if (!isObj(rules) || !Object.keys(FB_CIF.football).every((k) => validRule(k, rules[k]))) missing('rules');
+	if (typeof s.period !== 'string' || !PERIOD_ID.test(s.period)) missing('period');
 	checkScores(s);
 	checkBall(s);
 	if (typeof s.flag !== 'boolean') missing('flag');
 	if (typeof s.downBar !== 'boolean') missing('downBar');
-	if (!isObj(s.rc) || typeof s.rc.latched !== 'boolean') missing('rc');
+	if (!isObj(s.rc) || typeof s.rc.latched !== 'boolean' || !RC_MODES.includes(s.rc.mode)) missing('rc');
 	if (s.lastScorer !== null && !isTeam(s.lastScorer)) missing('lastScorer');
 	checkPending(s);
 }

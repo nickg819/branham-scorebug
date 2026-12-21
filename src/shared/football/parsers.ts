@@ -1,15 +1,12 @@
 import type { Action, Team } from '../types';
 import { int, name, oneOf, simple, withTeam } from '../parse';
 import type { Obj, Parser } from '../parse';
-import { FB_RANGES } from './constants';
+import { MODES, PERIOD_ID, validRule } from './rulecheck';
 import type { FbPeriod, FootballRules, PenaltyResult, RcMode } from './types';
 
-const SETQUARTER_ID = /^(Q[1-4]|HT|FT|OT([1-9]|1\d|20))$/;
 const PENALTY_RESULTS: readonly string[] = ['enforce', 'declined', 'offsetting', 'pickedUp'];
 const EFFECTS: readonly string[] = ['none', 'af', 'lod'];
 const RC_MODES: readonly string[] = ['auto', 'on', 'off'];
-const MODES: readonly string[] = ['football', 'flag'];
-const MERCY_FROM: readonly string[] = ['q4', 'h2', 'last2'];
 const PENALTY_NAME_MAX = 30;
 
 // the player box is optional; a missing name reads as blank
@@ -39,13 +36,11 @@ function penalty(o: Obj): Action | null {
 	return withTeam(o, (team) => ({ type: 'penalty', result: result as PenaltyResult, name: label, yards, team, effect: effect as 'none' | 'af' | 'lod' }));
 }
 
+// mode is changed by footballMode, never here
 function footballSetting(o: Obj): Action | null {
 	const { key, value } = o;
-	if (key === 'overtime') return typeof value === 'boolean' ? { type: 'footballSetting', key, value } : null;
-	if (key === 'mercyFrom') return oneOf(value, MERCY_FROM) ? { type: 'footballSetting', key, value } : null;
-	if (typeof key !== 'string' || !Object.hasOwn(FB_RANGES, key)) return null;
-	const { min, max } = FB_RANGES[key as keyof typeof FB_RANGES];
-	return int(value, min, max) ? { type: 'footballSetting', key: key as keyof FootballRules, value } : null;
+	if (typeof key !== 'string' || key === 'mode' || !validRule(key, value)) return null;
+	return { type: 'footballSetting', key: key as keyof FootballRules, value: value as number | string | boolean };
 }
 
 function flagAction(o: Obj): Action | null {
@@ -79,7 +74,7 @@ export const footballParsers: Record<string, Parser> = {
 	penalty,
 	twoMinute: simple('twoMinute'),
 	runningClock: (o) => (oneOf(o.mode, RC_MODES) ? { type: 'runningClock', mode: o.mode as RcMode } : null),
-	setQuarter: (o) => (typeof o.id === 'string' && SETQUARTER_ID.test(o.id) ? { type: 'setQuarter', id: o.id as FbPeriod } : null),
+	setQuarter: (o) => (typeof o.id === 'string' && PERIOD_ID.test(o.id) ? { type: 'setQuarter', id: o.id as FbPeriod } : null),
 	footballSetting,
 	footballMode: (o) => (oneOf(o.mode, MODES) ? { type: 'footballMode', mode: o.mode as 'football' | 'flag' } : null),
 	downBar,

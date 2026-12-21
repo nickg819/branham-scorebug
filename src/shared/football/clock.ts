@@ -21,10 +21,16 @@ const setRemaining = (s: FootballState, ms: number, now: number): FootballState 
 
 export const clockToggle: FbHandler<'clockToggle'> = (s, _a, now) => (timed(s) ? done(toggleClock(s, now)) : done(s));
 
-export const clockSet: FbHandler<'clockSet'> = (s, a, now) => (timed(s) ? done(setRemaining(s, a.ms, now)) : done(s));
+// a stopped clock that keeps its time is no change
+function setTime(s: FootballState, ms: number, now: number): FbResult {
+	if (!timed(s)) return done(s);
+	const next = setRemaining(s, ms, now);
+	return s.clock.runningSince === null && next.clock.remainingMs === s.clock.remainingMs ? done(s) : done(next);
+}
 
-export const clockNudge: FbHandler<'clockNudge'> = (s, a, now) =>
-	timed(s) ? done(setRemaining(s, clockRemaining(s.clock, now) + a.ms, now)) : done(s);
+export const clockSet: FbHandler<'clockSet'> = (s, a, now) => setTime(s, a.ms, now);
+
+export const clockNudge: FbHandler<'clockNudge'> = (s, a, now) => setTime(s, clockRemaining(s.clock, now) + a.ms, now);
 
 // a running clock that reaches 0 holds at 0 with no event
 export const tick: FbHandler<'tick'> = (s, _a, now) => {
@@ -77,7 +83,7 @@ export const twoMinute: FbHandler<'twoMinute'> = (s, _a, now) => {
 
 // auto clears the latch so it is checked again at once
 export const runningClock: FbHandler<'runningClock'> = (s, a) => {
-	if (a.mode === s.rc.mode && (a.mode !== 'auto' || !s.rc.latched)) return done(s);
+	if (a.mode === s.rc.mode) return done(s);
 	const next = { ...s, rc: { mode: a.mode, latched: a.mode === 'auto' ? false : s.rc.latched } };
 	return done(next, a.mode === 'on' && runningClockOn(next) ? [strip('RUNNING CLOCK', null)] : []);
 };

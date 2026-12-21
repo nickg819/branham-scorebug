@@ -16,7 +16,7 @@ export function penaltyText(result: 'enforce' | 'declined' | 'offsetting' | 'pic
 	if (result === 'offsetting') return `OFFSETTING PENALTIES${DOT}REPLAY THE DOWN`;
 	if (result === 'pickedUp') return 'FLAG PICKED UP';
 	if (result === 'declined') return `PENALTY DECLINED${DOT}${foul.name}${DOT}${teamName}`;
-	const yards = foul.yards ? `${DOT}${foul.yards} YARDS` : '';
+	const yards = foul.yards ? `${DOT}${foul.yards} YARD${foul.yards === 1 ? '' : 'S'}` : '';
 	return `PENALTY${DOT}${foul.name}${DOT}${teamName}${yards}`;
 }
 

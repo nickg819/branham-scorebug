@@ -1,7 +1,7 @@
 import { freshCore } from '../core';
 import { clockRemaining, other } from '../rules';
 import type { Design, Team, TeamInfo } from '../types';
-import { FIELDS, newSeries } from './field';
+import { FIELDS, newSeries, otSeries } from './field';
 import type { FbPeriod, FootballRules, FootballState } from './types';
 
 export const MAX_OT = 20;
@@ -53,7 +53,7 @@ export const timeoutsFor = (r: FootballRules, p: FbPeriod): number => (otNum(p) 
 
 function ballFor(s: FootballState, p: FbPeriod): FootballState['ball'] {
 	const f = FIELDS[s.rules.mode];
-	if (otNum(p)) return newSeries(f, s.ball.off, f.len - s.rules.otSpot);
+	if (otNum(p)) return otSeries(f, s.ball.off, s.rules.otSpot);
 	if (p !== 'Q1' && p !== 'Q3') return s.ball;
 	return f.start === null ? { ...s.ball, phase: 'kickoff' } : newSeries(f, s.ball.off, f.start);
 }
