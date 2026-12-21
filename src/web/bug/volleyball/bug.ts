@@ -14,7 +14,7 @@ import { VOLLEYBALL_SKELETON, cellsHTML, histRowHTML, histStripHTML, pipsHTML } 
 import { fitWonLine } from './won-line';
 
 const POP: Keyframe[] = [{ transform: 'scale(0)' }, { transform: 'scale(1.3)', offset: 0.6 }, { transform: 'none' }];
-const NAME_MIN = 19; // fits EVERGREEN VALLEY on a C plate
+const NAME_MIN = 19; // every listed school fits a C plate in full size; only longer typed-in names shrink
 const HIST_COL = 34; // px per finished set in B
 const NOTE_MIN = 14; // fitText floor for C's note bar
 

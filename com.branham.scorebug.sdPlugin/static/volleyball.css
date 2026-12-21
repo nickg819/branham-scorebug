@@ -76,17 +76,15 @@
 .bug.volleyball.b .callout .words { flex-direction: column; align-items: flex-start; gap: 4px; }
 .bug.volleyball.b .callout .who { font-size: 28px; }
 
-/* ---------- C: angled bottom-center plates (away left, home right) ---------- */
-.bug.volleyball .c-plate { --plate-logo: 78px; width: 500px; height: 62px; border-bottom-width: 5px; }
-.bug.volleyball .c-plate > .in { padding: 0 24px; gap: 10px; }
+/* ---------- C: angled bottom-center plates (away left, home right) ----------
+   Wide enough for EVERGREEN VALLEY, the longest listed school, at the full 34px beside the serve ball and sets won. */
+.bug.volleyball .c-plate { --plate-logo: 78px; width: 628px; height: 62px; border-bottom-width: 5px; }
+.bug.volleyball .c-plate > .in { padding: 0 24px; } /* the gap is bug.css's 22px */
 .bug.volleyball .c-plate.left > .in { padding-right: 50px; }
 .bug.volleyball .c-plate.right > .in { padding-left: 50px; }
 .bug.volleyball .c-plate .logo { margin-top: -22px; } /* both logos break out above the plate */
 .bug.volleyball .c-plate .logo.mono b { font-size: 30px; }
-/* 22px between logo and name, 10px between everything else */
 .bug.volleyball .c-plate .name { font-size: 34px; }
-.bug.volleyball .c-plate.left .name { margin-left: 12px; }
-.bug.volleyball .c-plate.right .name { margin-right: 12px; }
 .bug.volleyball .c-plate .ball { width: 26px; height: 26px; }
 .bug.volleyball .c-plate .sw { width: 34px; height: 34px; border-radius: 2px; background: #fff; font-size: 26px; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
 .bug.volleyball .c-plate .score { font-size: 52px; min-width: 64px; }
@@ -96,8 +94,8 @@
 .bug.volleyball .c-meta .lab { font-size: 16px; font-weight: 700; letter-spacing: 1.5px; color: #b8bac4; }
 /* SET POINT and MATCH POINT: the tab above the plate; it lifts clear when the note bar rises (bug.css) */
 .bug.volleyball .c-tab { white-space: nowrap; }
-.bug.volleyball .c-slot.left .c-tab { left: 130px; } /* clear of the logo and of four set scores */
-.bug.volleyball .c-slot.right .c-tab { right: 130px; }
+.bug.volleyball .c-slot.left .c-tab { left: 170px; }
+.bug.volleyball .c-slot.right .c-tab { right: 170px; }
 .bug.volleyball .c-center { width: 200px; height: 84px; background: var(--clock); gap: 5px; padding: 0 26px; }
 .bug.volleyball .c-center .per { font-size: 18px; line-height: 1; white-space: nowrap; }
 .bug.volleyball .c-center .per:empty { display: none; }
