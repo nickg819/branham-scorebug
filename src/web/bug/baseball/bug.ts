@@ -1,7 +1,7 @@
 import { K_MS } from '../../../shared/baseball/constants';
-import { batting, runs } from '../../../shared/baseball/rules';
+import { runs } from '../../../shared/baseball/rules';
 import type { BaseballState } from '../../../shared/baseball/types';
-import { stateBlock } from '../../../shared/baseball/view';
+import { batMarker, stateBlock } from '../../../shared/baseball/view';
 import { NOTE_UP_MS } from '../../../shared/constants';
 import type { Design, GameEvent, GameState, StripText, Team } from '../../../shared/types';
 import { BACK, all, anim, must } from '../anim';
@@ -82,7 +82,7 @@ export class BaseballBug extends BugBase<BaseballState> {
 			this.writeScore(team, n);
 		}
 		this.shown[team] = n;
-		this.flip(this.teamEl(team, '.bat'), s.phase === 'play' && batting(s) === team, POP);
+		this.flip(this.teamEl(team, '.bat'), batMarker(s, team), POP);
 	}
 
 	// up at once, or once the K stamp is over; a wait is dropped when the line score goes off or the bug leaves

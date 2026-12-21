@@ -1,16 +1,18 @@
 import { baseball } from '../../shared/baseball/module';
-import { freshBaseball } from '../../shared/baseball/rules';
+import { endReason, freshBaseball } from '../../shared/baseball/rules';
 import type { BaseballState } from '../../shared/baseball/types';
 import type { Action } from '../../shared/types';
 import { baseballBlock } from './baseball-block';
 import { freshRules, setLevel, setMode } from './baseball-rules';
 import { needs, type KeyDef, type PreviewStep, type SportSetup } from './sport-setup';
 
+const MAX_STEPS = 8;
+
 // plays real actions until done(); each step is one the reducer takes from any phase
-function until(s: BaseballState, done: (c: BaseballState) => boolean, step: (c: BaseballState) => Action): Action[] {
+function until(s: BaseballState, done: (c: BaseballState) => boolean, next: (c: BaseballState) => Action): Action[] {
 	const actions: Action[] = [];
-	for (let c = s; !done(c) && actions.length < 8;) {
-		const a = step(c);
+	for (let c = s; !done(c) && actions.length < MAX_STEPS;) {
+		const a = next(c);
 		actions.push(a);
 		c = baseball.reduce(c, a, 0).state;
 	}
@@ -31,14 +33,24 @@ function thirdOut(s: BaseballState): Action[] {
 	return [...start, ...Array.from({ length: 3 - from.outs }, () => out)];
 }
 
-const step = (make: (s: BaseballState) => Action[]): PreviewStep<'baseball'> => (s) => make(s);
+const spent = (s: BaseballState): boolean => s.phase === 'final' || (s.phase === 'break' && endReason(s) !== null);
+
+// a finished sample, or a break the next half would end it from, starts a new game first, so each button does what its label says
+function live(make: (s: BaseballState) => Action[]): PreviewStep<'baseball'> {
+	return (s) => {
+		if (!spent(s)) return make(s);
+		const reset: Action = { type: 'resetGame' };
+		return [reset, ...make(baseball.reduce(s, reset, 0).state)];
+	};
+}
+
 const BUTTONS: Array<[string, PreviewStep<'baseball'>]> = [
 	['Play entrance', 'entrance'],
-	['Strike', step(() => [{ type: 'pitch', kind: 'strike' }])],
-	['Single', step(() => [{ type: 'play', kind: 'single', player: '' }])],
-	['Home run Branham', step((s) => [...toBranham(s), { type: 'play', kind: 'hr', player: '' }])],
-	['Third out', step(thirdOut)],
-	['Show line score', step(() => [{ type: 'lineScore', on: true }])],
+	['Strike', live(() => [{ type: 'pitch', kind: 'strike' }])],
+	['Single', live(() => [{ type: 'play', kind: 'single', player: '' }])],
+	['Home run Branham', live((s) => [...toBranham(s), { type: 'play', kind: 'hr', player: '' }])],
+	['Third out', live(thirdOut)],
+	['Show line score', live(() => [{ type: 'lineScore', on: true }])],
 	['Show note', 'note'],
 	['Reset', 'reset'],
 ];

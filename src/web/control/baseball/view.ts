@@ -3,10 +3,6 @@ import type { BaseballState } from '../../../shared/baseball/types';
 import type { Team } from '../../../shared/types';
 
 export type Names = Record<Team, string>;
-export type PitchLevel = 'ok' | 'near' | 'at';
-
-const NEAR = 10;
-
 const TIEBREAKER_NOTE = 'Tiebreaker innings: each half starts with a runner on 2nd.';
 
 function leader(s: BaseballState, names: Names): string {
@@ -26,15 +22,6 @@ export function endNote(s: BaseballState, names: Names): string {
 	const r = endReason(s);
 	if (r) return reasonNote(r, s, names);
 	return s.rules.tbInn > 0 && s.inning >= s.rules.tbInn ? TIEBREAKER_NOTE : '';
-}
-
-// '14 A. LEE: 58 pitches, limit 110'; near within 10 of the limit, at it or over
-export function pitchLine(s: BaseballState, team: Team): { text: string; level: PitchLevel } {
-	const { name, pitches } = s.scores[team].pitcher;
-	const limit = s.rules.pitchLimit;
-	const text = `${name ? `${name}: ` : ''}${pitches} pitches${limit ? `, limit ${limit}` : ''}`;
-	if (!limit) return { text, level: 'ok' };
-	return { text, level: pitches >= limit ? 'at' : pitches >= limit - NEAR ? 'near' : 'ok' };
 }
 
 // the team at bat, or in a break the team coming up

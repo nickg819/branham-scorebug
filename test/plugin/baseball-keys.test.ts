@@ -29,7 +29,7 @@ const face = (kind: KeyKind, set: KeySettings = {}, s = sample()) => keySpecFor(
 
 describe('baseball key faces', () => {
 	it('score shows the team, its runs and the amount', () => {
-		expect(face('score', { team: 'home', delta: 1 })).toMatchObject({ top: 'BRH', main: '3', bottom: '+1' });
+		expect(face('score', { team: 'home', delta: 1 })).toMatchObject({ top: 'BHS', main: '3', bottom: '+1' });
 		expect(face('score', { team: 'away', delta: -1 })).toMatchObject({ top: 'WG', main: '2', bottom: '-1' });
 	});
 	it('score with another amount reads USE +1/-1', () => {
@@ -40,14 +40,14 @@ describe('baseball key faces', () => {
 		expect(face('pitch', { pitch: 'looking' }).top).toBe('CALLED K');
 	});
 	it('play shows the team at bat and the play', () => {
-		expect(face('play', { play: 'double' })).toMatchObject({ top: 'BRH', main: 'DOUBLE' });
+		expect(face('play', { play: 'double' })).toMatchObject({ top: 'BHS', main: 'DOUBLE' });
 		expect(face('play', { play: 'ibb' }).main).toBe('INT WALK');
 		expect(face('play', { play: 'hbp' }).main).toBe('HIT BY P');
 		expect(face('play', { play: 'error' }).main).toBe('ON ERROR');
 	});
 	it('play names the team coming up in a break', () => {
 		const s = sample({ half: 'top', phase: 'break', outs: 3 });
-		expect(face('play', { play: 'single' }, s).top).toBe('BRH');
+		expect(face('play', { play: 'single' }, s).top).toBe('BHS');
 		expect(face('play', { play: 'single' }, { ...s, half: 'bottom' }).top).toBe('WG');
 	});
 	it('base lights when a runner is on', () => {

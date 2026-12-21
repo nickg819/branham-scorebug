@@ -1,7 +1,6 @@
 import { atBat, runs } from '../shared/baseball/rules';
-import { innText } from '../shared/baseball/text';
+import { innText, pitchLine } from '../shared/baseball/text';
 import type { BaseballAction, BaseballState, PlayKind } from '../shared/baseball/types';
-import { pitchLine } from '../web/control/baseball/view';
 import {
 	forTeam, NEUTRAL, signed, spec, WHITE, type Builder, type KeyKind, type KeySettings, type SportKeys,
 } from './keyspec';

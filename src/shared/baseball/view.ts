@@ -1,5 +1,5 @@
 import type { Team } from '../types';
-import { lineCell, runs } from './rules';
+import { batting, lineCell, runs } from './rules';
 import { innText } from './text';
 import type { BaseballState, Bases } from './types';
 
@@ -30,6 +30,9 @@ export function stateBlock(s: BaseballState): StateBlock {
 		final: s.phase === 'final',
 	};
 }
+
+// the bat marker sits at the batting team during play and is off in a break and at FINAL
+export const batMarker = (s: BaseballState, team: Team): boolean => s.phase === 'play' && batting(s) === team;
 
 // one row per team, with a cell for every scheduled or extra inning
 export function lineRows(s: BaseballState): Record<Team, LineRow> {

@@ -162,9 +162,30 @@ describe('the preview buttons', () => {
 		expect(press(sampleOf(), 'Show line score').s.line.on).toBe(true);
 	});
 
-	it('never ends the game from a played-out sample', () => {
+	it('at FINAL, and in a break that ends the game, each button does what its label says', () => {
+		let over = sampleOf();
+		over = { ...over, inning: 7, half: 'bottom', phase: 'final', outs: 3 };
+		const strike = press(over, 'Strike');
+		expect(strike.s).toMatchObject({ phase: 'play', strikes: 1 });
+		expect(press(over, 'Single').s.bases).toEqual([true, false, false]);
+		const hr = press(over, 'Home run Branham');
+		expect(hr.events.find((e) => e.type === 'homer')).toMatchObject({ team: 'home' });
+		expect(runs(hr.s, 'home')).toBe(1);
+		const out = press(over, 'Third out');
+		expect(out.events.some((e) => e.type === 'halfOver')).toBe(true);
+		expect(out.s.outs).toBe(3);
+		expect(press(over, 'Show line score').s.line.on).toBe(true);
+		const decided = sampleOf({ innings: 4 });
+		const end = press({ ...decided, phase: 'break', outs: 3 }, 'Third out');
+		expect(end.events.some((e) => e.type === 'halfOver')).toBe(true);
+	});
+
+	it('Third out pressed over and over only ever ends a half', () => {
 		let s = sampleOf();
-		for (let i = 0; i < 12; i++) s = press(s, 'Third out').s;
-		expect(endReason(s) === null || s.phase === 'final').toBe(true);
+		for (let i = 0; i < 20; i++) {
+			const r = press(s, 'Third out');
+			expect(r.events.some((e) => e.type === 'halfOver'), `press ${i}`).toBe(true);
+			s = r.s;
+		}
 	});
 });

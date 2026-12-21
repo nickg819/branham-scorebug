@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { BB_DEFAULTS } from '../../src/shared/baseball/constants';
 import { freshBaseball } from '../../src/shared/baseball/rules';
+import { pitchLine } from '../../src/shared/baseball/text';
 import type { BaseballRules, BaseballState } from '../../src/shared/baseball/types';
-import { atBatLine, blurDraft, buttonName, endNote, keepDraft, pitchLine, runLine } from '../../src/web/control/baseball/view';
+import { atBatLine, blurDraft, buttonName, endNote, keepDraft, runLine } from '../../src/web/control/baseball/view';
 import { BRANHAM } from '../../src/shared/constants';
 import type { TeamInfo } from '../../src/shared/types';
 

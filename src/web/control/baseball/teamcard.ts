@@ -4,7 +4,8 @@ import { runs } from '../../../shared/baseball/rules';
 import type { Team } from '../../../shared/types';
 import { button, card, h, row, type Panel, type Post } from '../dom';
 import { teamLabel } from '../teamcard';
-import { blurDraft, buttonName, keepDraft, pitchLine, runLine } from './view';
+import { pitchLine } from '../../../shared/baseball/text';
+import { blurDraft, buttonName, keepDraft, runLine } from './view';
 
 const spacer = (): HTMLElement => h('span', 'lbl');
 
@@ -37,21 +38,45 @@ interface PitcherRows {
 	clear(): void;
 }
 
-// what is typed stays until Pitching change sends it; otherwise the box shows the current pitcher
-function pitcherRows(team: Team, name: HTMLElement, list: Labeled, post: Post): PitcherRows {
+interface DraftInput {
+	input: HTMLInputElement;
+	cleared(): void;
+	sync(hubName: string): void;
+	sent(): void;
+}
+
+// what is typed stays until Pitching change sends it; otherwise the box shows the hub's pitcher, also after an emptied box loses focus
+function draftInput(): DraftInput {
 	const input = Object.assign(h('input', 'player-in'), { type: 'text', maxLength: PLAYER_MAX, placeholder: '14 A. LEE' });
 	let draft = false;
 	let shown = '';
 	input.addEventListener('input', () => { draft = true; });
-	input.addEventListener('blur', () => { draft = blurDraft(input.value, shown); });
-	const change = (): void => {
-		draft = false;
-		post({ type: 'pitchingChange', team, name: input.value });
+	input.addEventListener('blur', () => {
+		draft = blurDraft(input.value, shown);
+		if (!draft) input.value = shown;
+	});
+	return {
+		input,
+		cleared: () => { draft = false; shown = ''; },
+		sent: () => { draft = false; },
+		sync(hubName) {
+			draft = keepDraft(draft, shown, hubName);
+			shown = hubName;
+			if (!draft) input.value = hubName;
+		},
 	};
-	input.addEventListener('keydown', (e) => { if (e.key === 'Enter') change(); });
+}
+
+function pitcherRows(team: Team, name: HTMLElement, list: Labeled, post: Post): PitcherRows {
+	const box = draftInput();
+	const change = (): void => {
+		box.sent();
+		post({ type: 'pitchingChange', team, name: box.input.value });
+	};
+	box.input.addEventListener('keydown', (e) => { if (e.key === 'Enter') change(); });
 	const count = h('span', 'state');
 	const rows = [
-		row(teamLabel('Pitcher', name, input), input),
+		row(teamLabel('Pitcher', name, box.input), box.input),
 		row(spacer(), labeled(list, 'Pitching change', 'pitching change', change),
 			labeled(list, 'Show pitcher', 'show pitcher', () => post({ type: 'showPitcher', team }))),
 		row(h('span', 'lbl', 'Pitches'), labeled(list, '-1', 'pitches minus 1', () => post({ type: 'pitches', team, delta: -1 }), 'sub'),
@@ -59,12 +84,9 @@ function pitcherRows(team: Team, name: HTMLElement, list: Labeled, post: Post): 
 	];
 	return {
 		rows,
-		clear: () => { draft = false; shown = ''; },
+		clear: box.cleared,
 		show(s) {
-			const hubName = s.scores[team].pitcher.name;
-			draft = keepDraft(draft, shown, hubName);
-			shown = hubName;
-			if (!draft) input.value = hubName;
+			box.sync(s.scores[team].pitcher.name);
 			const p = pitchLine(s, team);
 			count.textContent = p.text;
 			count.className = `state pc ${p.level}`;
