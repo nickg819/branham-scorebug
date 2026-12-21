@@ -124,7 +124,7 @@
   .c-plate { position: relative; width: 490px; height: 78px; box-shadow: 0 8px 22px rgba(0,0,0,.45); }
   .c-plate.home { transform: skewX(-14deg); background: linear-gradient(100deg, var(--home-dark), var(--home) 70%); border-bottom: 7px solid transparent; background-origin: border-box; }
   .c-plate.away { transform: skewX(14deg); background: linear-gradient(260deg, var(--away-dark), var(--away) 70%); border-bottom: 7px solid transparent; background-origin: border-box; }
-  .c-plate > .in { position: relative; z-index: 1; display: flex; align-items: center; height: 100%; padding: 0 28px; gap: 14px; }
+  .c-plate > .in { position: relative; z-index: 1; display: flex; align-items: center; height: 100%; padding: 0 28px; gap: 22px; }
   .c-plate.home > .in { transform: skewX(14deg); padding-right: 52px; }
   .c-plate.away > .in { transform: skewX(-14deg); flex-direction: row-reverse; padding-left: 52px; }
   .c-plate .logo { width: 96px; height: 96px; margin-top: -26px; } /* both logos break out above the plate */
@@ -163,8 +163,8 @@
      and the tabs above lift clear of the bar. */
   .c-plate .logo, .c-plate .name { transition: translate .36s ease-in-out .45s; }
   .c.note-up .c-plate .logo, .c.note-up .c-plate .name { transition-delay: 0s; }
-  .c.note-up .c-plate.home .logo { translate: -78px 0; } .c.note-up .c-plate.away .logo { translate: 78px 0; }
-  .c.note-up .c-plate.home .name { translate: -64px 0; } .c.note-up .c-plate.away .name { translate: 64px 0; }
+  .c.note-up .c-plate.home .logo { translate: -62px 0; } .c.note-up .c-plate.away .logo { translate: 62px 0; }
+  .c.note-up .c-plate.home .name { translate: -48px 0; } .c.note-up .c-plate.away .name { translate: 48px 0; }
   .c-tab { transition: clip-path .32s cubic-bezier(.2,.8,.2,1), translate .36s ease-in-out .2s; }
   .c.note-up .c-tab { translate: 0 -50px; transition-delay: 0s, 0s; }
   .c.note-up .c-event { bottom: 128px; }
