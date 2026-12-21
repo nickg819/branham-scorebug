@@ -29,7 +29,7 @@
 .float { position: absolute; z-index: 6; line-height: 40px; font-size: 34px; font-weight: 800; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.6); pointer-events: none; }
 .tab { clip-path: inset(100% 0 0 0); transition: clip-path .32s cubic-bezier(.2,.8,.2,1); }
 .tab.on { clip-path: inset(0 0 0 0); }
-.callout { position: absolute; z-index: 10; visibility: hidden; }
+.callout { --ring: 1.7em; position: absolute; z-index: 10; visibility: hidden; }
 /* While a +3 callout is up, the scoreboard under it fades away so no edge, logo or tab peeks out. */
 .b-box > :not(.callout), .c-row > :not(.callout), .b-info, .c-banner { transition: opacity .18s ease; }
 .bug.callout-up .b-box > :not(.callout), .bug.callout-up .c-row > :not(.callout),
@@ -38,11 +38,11 @@
 .callout .shape { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 18px;
   color: #fff; font-weight: 800; white-space: nowrap; }
 .callout .big { font-size: 1.45em; line-height: 1; }
-.callout .ring { width: 1.7em; height: 1.7em; border-radius: 50%; border: 4px solid #fff; display: grid; place-items: center;
+.callout .ring { width: var(--ring); height: var(--ring); border-radius: 50%; border: 4px solid #fff; display: grid; place-items: center;
   background: rgba(0,0,0,.25); box-shadow: 0 2px 8px rgba(0,0,0,.35); }
 .callout .logo { height: 1.3em; width: 1.3em; }
 /* a logo has its own circle: it fills the ring and tucks under its inner edge, so only one ring shows. The radius trims square logos from older packs */
-.callout img.logo { height: calc(1.7em - 6px); width: calc(1.7em - 6px); margin: -1px; border-radius: 50%; filter: none; }
+.callout img.logo { height: calc(var(--ring) - 6px); width: calc(var(--ring) - 6px); margin: -1px; border-radius: 50%; filter: none; }
 .callout .logo.mono b { font-size: .4em; }
 
 /* ---------- B: compact corner box (away row on top, home row below) ---------- */
@@ -147,5 +147,5 @@
 .c-event.on .fill { transform: none; }
 .c-banner { position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); white-space: nowrap; background: #fff; color: var(--ink);
   font-size: 30px; font-weight: 800; letter-spacing: 3px; padding: 8px 34px; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
-.c .callout { left: -14px; right: -14px; bottom: 0; height: 100px; font-size: 60px; }
+.c .callout { --ring: 86px; left: -14px; right: -14px; bottom: 0; height: 100px; font-size: 60px; }
 .c .callout .shape { clip-path: polygon(25px 0, calc(100% - 25px) 0, 100% 100%, 0 100%); }
