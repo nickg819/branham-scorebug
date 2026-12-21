@@ -31,8 +31,15 @@
     <ol>
       <li>Download the plugin file: <a class="g-btn" data-release href="#">Download the plugin</a></li>
       <li>Double-click <code>com.branham.scorebug.streamDeckPlugin</code> in your Downloads folder. The Stream Deck app opens and asks to install it. Click <strong>Install</strong>.</li>
-      <li>If the app offers to add the Branham profile, click <strong>Install</strong> again. The profile fills a 15-key Stream Deck MK.2 with the Branham keys.</li>
-      <li>If you use a different Stream Deck model, or you skipped the profile, drag keys onto your own layout. In the actions list on the right, open the <strong>Branham Scorebug</strong> category and drag Score, Foul, Timeout, Game Clock, Next Period, Show/Hide Bug, Note and Double Foul onto the keys you want.</li>
+      <li>If the app offers to add the Branham profiles, click <strong>Install</strong> again. There are two, <strong>Branham Basketball MK2</strong> and <strong>Branham Soccer MK2</strong>. Each fills a 15-key Stream Deck MK.2 with the keys for its sport.</li>
+      <li>With an MK.2, the plugin switches to the other sport's profile by itself when you load a game pack for that sport (step 8). It does not switch when Stream Deck starts, so if the wrong profile is showing, pick the right one in the Stream Deck app.</li>
+      <li>If you use a different Stream Deck model, or you skipped the profiles, drag keys onto your own layout. In the actions list on the right, open the <strong>Branham Scorebug</strong> category and drag the keys you want:
+        <ul>
+          <li>Both sports: Score, Game Clock, Clock Adjust, Next Period, Show/Hide Bug and Note.</li>
+          <li>Basketball only: Foul, Timeout and Double Foul.</li>
+          <li>Soccer only: Card, Penalty Kick and Final Whistle.</li>
+        </ul>
+        A key for the other sport shows a dimmed face with that sport's name, and pressing it only flashes the alert.</li>
     </ol>
   </section>
 
@@ -77,6 +84,7 @@
     <h3>6. Make the game pack <span class="g-when g-every">Every game</span></h3>
     <ol>
       <li>Open the <a href="index.html">game setup page</a> in Safari, Chrome or Firefox. Everything you enter stays on your computer and nothing is uploaded.</li>
+      <li>Choose the sport, Basketball or Soccer. For soccer, set Game type to <strong>Playoff</strong> if the game can go to penalty kicks.</li>
       <li>Enter the opponent's name, short name and colors, and add their logo. Check the preview of the bug.</li>
       <li>Click <strong>Download game pack</strong>. The file is named like <code>Branham vs Willow Glen 2027-01-09.zip</code> and goes to your Downloads folder.</li>
     </ol>
@@ -97,11 +105,61 @@
     <h3>8. Load the game <span class="g-when g-every">Every game</span></h3>
     <ol>
       <li>Look at the control panel in OBS. It shows "New game pack found" with the two team names.</li>
-      <li>Click <strong>Load</strong>. This starts a new game: scores, fouls, timeouts and the clock reset. Click <strong>Not now</strong> to keep the current game.</li>
+      <li>Click <strong>Load</strong>. This starts a new game: scores, fouls, timeouts, cards and the clock reset. Click <strong>Not now</strong> to keep the current game.</li>
+      <li>If the pack is for a different sport than the last game, the bug, the control panel and the Stream Deck keys change to that sport. On an MK.2, the profile changes too.</li>
       <li>Check that the teams, colors and logos on the bug match the setup page preview.</li>
       <li>Use the <a href="checklist.html">game-day checklist</a> before you go live.</li>
     </ol>
     <p class="g-note">If the message does not appear within a few seconds, check that the folder is named exactly <code>Branham Scorebug Game</code> and sits directly in Documents. If the panel lists errors, fix them on the setup page and download the pack again.</p>
+  </section>
+
+  </section>
+
+  <section class="g-group" aria-labelledby="g-soccer">
+  <header class="g-group-h"><h2 id="g-soccer">Running a soccer game</h2><p>Use these during a soccer broadcast. Basketball works as before.</p></header>
+
+  <section class="g-card">
+    <h3>Goals and player names <span class="g-when g-every">Soccer</span></h3>
+    <ol>
+      <li>Press the team's Score key set to +1, or <strong>Goal +1</strong> on the team's card in the control panel. The bug shows the goal and updates the score. A goal pressed while the bug is hidden updates the score only.</li>
+      <li>To show a scorer, type the player's number and name in the <strong>Player</strong> box on that team's card before you press the goal, for example <code>8 J. Smith</code>. The box holds 22 characters.</li>
+      <li>The next goal or card for that team uses the name and then clears the box. It does not matter whether you press the button in the control panel or a key on the Stream Deck. With nothing typed, the bug shows the team's name instead.</li>
+      <li>To take a goal away, press the Score key set to -1, or <strong>-1</strong> on the team's card.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Cards and Coach <span class="g-when g-every">Soccer</span></h3>
+    <ol>
+      <li>Press the team's Card key, or <strong>Yellow</strong>, <strong>2nd yellow</strong> or <strong>Red</strong> on the team's card in the control panel. The bug shows the card with the player's name if one is typed in the Player box.</li>
+      <li>A red card, or a 2nd yellow, sends a player off. A red marker appears on the bug, and the bug announces how many players the team has left on the field.</li>
+      <li>For a card shown to a coach, check <strong>Coach</strong> on the team's card before you press the card button. The box clears after that one card. Coach cards are only available from the control panel, not from the Stream Deck.</li>
+      <li>To fix a mistake, use <strong>Remove yellow</strong> or <strong>Remove red</strong> on the team's card.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>The clock and the periods <span class="g-when g-every">Soccer</span></h3>
+    <ol>
+      <li>Press <strong>Start</strong> on the control panel, or the Game Clock key, to start the first half. The clock counts down. Press it again to stop.</li>
+      <li>At 0:00 the clock holds. It does not move to the next period on its own.</li>
+      <li>Press <strong>Next period</strong>, on the control panel or the Stream Deck, to move on. After the first half the period becomes HALFTIME. Press Start to run the halftime countdown, then Next period for the second half.</li>
+      <li>After a half or an overtime period, if one team is ahead, Next period goes straight to FINAL. If the score is tied, it goes to END OF REG and then overtime. In a regular-season game, a tie after the last overtime period ends as a tie. In a playoff game it goes to penalty kicks.</li>
+      <li>To end a game from any period, including a tie you do not want to play overtime for, press <strong>Final Whistle</strong> on the Stream Deck or <strong>Final</strong> on the control panel. No overtime is played.</li>
+      <li>To fix the clock, use the Clock Adjust keys or the -1m, -1s, +1s and +1m buttons. To set it directly, type a time such as <code>23:41</code>, or just <code>23</code> for 23 minutes, in the <strong>Set clock</strong> box. You can also choose a period from the <strong>Period</strong> dropdown if the game gets out of step.</li>
+    </ol>
+  </section>
+
+  <section class="g-card">
+    <h3>Penalty kicks <span class="g-when g-every">Soccer</span></h3>
+    <p>Penalty kicks are used in playoff games only. Set Game type to Playoff on the setup page. In a regular-season game the Penalty Kick keys show NO PKs.</p>
+    <ol>
+      <li>When the period changes to PKs, the bug opens a row of kick slots for each team.</li>
+      <li>After each kick, press the team's Penalty Kick key set to make or miss, or <strong>Make</strong> or <strong>Miss</strong> in the PKs row of the team's card. A made kick shows a green check, and a miss shows a red cross.</li>
+      <li>The bug highlights the team that is up next, and the control panel marks it too. If you press a kick for the other team, it is still recorded. Check the count if the highlight looks wrong.</li>
+      <li>To fix a mistake, press <strong>Undo</strong>, or the Penalty Kick key set to undo. It removes that team's last kick.</li>
+      <li>The control panel shows who is up, and who has won once the shootout is decided. After that no more kicks are accepted. Press <strong>Next period</strong> to go to FINAL, where the bug shows the winner and the shootout score.</li>
+    </ol>
   </section>
 
   </section>
