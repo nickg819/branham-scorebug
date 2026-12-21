@@ -27,11 +27,19 @@ const WHOLE = {
 	milpitas: 'milpitas/header_logo_img_uhg3jdjivqsjfalipek.png',
 	'menlo-atherton': 'menlo-atherton/27d4c9e5-a3aa-4595-b9d4-c1c1a6706314.png',
 	'piedmont-hills': 'piedmont-hills/piedmont-hills.png',
+	'andrew-hill': 'andrew-hill/logo.png',
+	watsonville: 'watsonville/nfhs-watsonville.png',
+	presentation: 'presentation/maxpreps-presentation.gif',
+	'los-altos': 'los-altos/nfhs-los-altos.png',
+	'mountain-view': 'mountain-view/header_logo_img_fer16dvi67m09lapopp.png',
+	fremont: 'fremont/maxpreps-fremont.gif',
+	'los-gatos': 'los-gatos/maxpreps-los-gatos.gif',
 };
 
 // cut out by cut-opponent-marks.py
 const CUT = ['palo-alto', 'leigh', 'king-city', 'silver-creek', 'pioneer', 'leland', 'willow-glen', 'san-jose', 'gilroy',
-	'santa-teresa', 'lincoln', 'christopher', 'hollister'];
+	'santa-teresa', 'lincoln', 'christopher', 'hollister', 'archbishop-mitty', 'cupertino', 'hillsdale', 'san-mateo', 'homestead',
+	'james-lick', 'monterey', 'oak-grove', 'prospect', 'santa-clara', 'evergreen-valley', 'gunn'];
 
 const DECODE = `import sys
 from PIL import Image
