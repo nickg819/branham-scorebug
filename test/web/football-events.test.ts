@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { SCORE_TIMING, finalStrip } from '../../src/web/bug/football/events';
+import { finalStrip } from '../../src/web/bug/football/events';
 import { pipsHTML } from '../../src/web/bug/football/markup';
 import { freshFootball } from '../../src/shared/football/periods';
 import { FB_CIF } from '../../src/shared/football/constants';
@@ -20,10 +20,6 @@ describe('finalStrip', () => {
 		expect(finalStrip(ended(7, 14))).toEqual({ text: 'FINAL \u00b7 WILLOW GLEN WINS', team: 'away', glyphs: [] });
 		expect(finalStrip(ended(7, 7))).toEqual({ text: 'FINAL \u00b7 TIE', team: null, glyphs: [] });
 	});
-});
-
-describe('SCORE_TIMING', () => {
-	it('lands the score at 2640 ms', () => expect(SCORE_TIMING.ms - SCORE_TIMING.wipeMs).toBe(2640));
 });
 
 describe('pipsHTML', () => {

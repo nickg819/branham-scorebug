@@ -44,7 +44,7 @@ export class FootballBug extends BugBase<FootballState> {
 		this.hero.render(s, this.onScreen);
 	}
 
-	// a correction: what the strip and the event layer say may no longer be true
+	// a correction or a new entrance: what the strip and the event layer say may no longer be true
 	private dropMessages(): void {
 		this.notes.reset();
 		this.hero.reset();
@@ -105,11 +105,14 @@ export class FootballBug extends BugBase<FootballState> {
 	// The exit holds its last frame while the bug is hidden. Chrome can garbage collect a finished animation nobody
 	// refers to: it stays on the page but getAnimations no longer lists it, and the bug would come back blank.
 	override exit(): void {
+		this.hero.reset();
 		super.exit();
 		this.leaving = this.root.getAnimations({ subtree: true });
 	}
 
+	// a new game plays the entrance again, so nothing from before it stays up
 	override enter(): void {
+		this.dropMessages();
 		this.dropExit();
 		super.enter();
 	}
