@@ -24,6 +24,9 @@ The soccer bug follows the approved prototype: NFHS rules, a 40:00 countdown clo
 - NFHS rules: two 40:00 halves counting down and holding at 0:00, no stoppage time, a halftime countdown, game type Regular season or Playoff.
 - **Game type (December 20, 2026):** the only difference in the regular season is that there are no penalty kicks. Overtime is available in both game types. In the regular season the PK period, PK controls, PK keys and PK slots are unavailable, and a game still tied after overtime ends as "FINAL · TIE". In playoffs a tie after overtime goes to PKs.
 - **Moving between periods (December 20, 2026):** on the Stream Deck, soccer periods, including overtime and PKs, advance only with the Next period key; there are no "go to OT" or "go to PKs" keys. The control panel keeps both Next period and the period dropdown, for corrections. Next period follows the game type and skips straight to FINAL once a team leads at the end of a period.
+- **Player names on keys (December 20, 2026):** the Stream Deck Goal and Card keys use the player name typed in the OBS dock's Player box for that team, the same pending name the dock's own buttons use, and then clear it. The pending name lives in the hub so the keys can read it.
+- **Profile switching (December 20, 2026):** when a pack of the other sport is loaded, the plugin switches the Stream Deck to that sport's profile on its own. It never switches at startup.
+- **Out-of-turn penalty kicks (December 20, 2026):** during PKs, a kick for the team that is not up next is accepted and recorded, never blocked. The bug keeps highlighting the team that is up next, and Undo fixes a mistake.
 - **Clock corrections on keys (December 20, 2026):** the soccer profile has a clock start/stop key on page 1 and +1s, -1s, +1m and -1m keys on page 2. NFHS has no added time, and the referee may have the timer correct the clock (NFHS soccer rule 5-3-2i).
 
 ## Approaches considered
@@ -53,14 +56,16 @@ Approach 1 is the only one that keeps one install and lets the type checker guar
   - `period`: the id of the current period (next section).
   - `scores[team]` = `{ score, yellows, reds, pk }`, where `reds` counts players sent off (a straight red or a second yellow) and `pk` is the team's kicks in order, each `'make'` or `'miss'`.
   - `pkFirst`: the team that took the first kick, or `null`.
+  - `pending[team]`: the player name typed in the dock's Player box for that team and not yet used (empty when none). The next goal or card for that team, from the dock or a Stream Deck key, uses it and clears it.
 - **Saved state:** `state.json` keeps `version: 1` and gains the soccer shape. Restore works as today for both sports: the clock comes back paused at what it showed, a showing note comes back hidden. The shape check that guards a damaged file checks each sport's own parts (for soccer, that `pk` is an array).
 
 ### Actions and the reducer
 
 - `reduce(state, action, now)` stays the single entry point. It hands the state to the basketball reducer or the soccer reducer by `state.sport`.
 - **Shared actions** work in both sports, with each sport's own rules where they differ: `clockToggle`, `clockSet`, `clockNudge`, `period` (step +1 or -1), `visible`, `replay`, `design`, `note`, `hideNote`, `nfhs`, `resetGame`, `tick`, `loadPack`, `dismissPack`, and `score` (in soccer, +1 is a goal with no player name and -1 takes a goal away; other amounts do nothing).
-- **Soccer actions:** `goal { team, player }`, `card { team, kind: 'yellow' | 'second' | 'red', player, coach }`, `uncard { team, kind: 'yellow' | 'red' }`, `pk { team, result: 'make' | 'miss' }`, `pkUndo { team }`, `setPeriod { id }`, `final`, `soccerSetting { key, value }`.
-- An action from the other sport returns the state unchanged with no events, so the hub does not broadcast or save. `parseAction` validates every action as today; player names are trimmed and capped at 22 characters (the prototype's limit).
+- **Soccer actions:** `goal { team, player }`, `card { team, kind: 'yellow' | 'second' | 'red', player, coach }`, `uncard { team, kind: 'yellow' | 'red' }`, `pk { team, result: 'make' | 'miss' }`, `pkUndo { team }`, `setPeriod { id }`, `final`, `soccerSetting { key, value }`, `player { team, player }` (sets the team's pending name as typed, capped at 22 characters).
+- **Player names:** a `goal` or `card` uses its own `player` when not empty, otherwise the team's pending name; either way it clears that team's pending name. The dock's buttons send the Player box's text; the keys send an empty name, so they pick up whatever is pending. `resetGame` clears both pending names.
+- An action from the other sport returns the state unchanged with no events, so the hub does not broadcast or save. `parseAction` validates every action as today; player names are trimmed and capped at 22 characters (the prototype's limit). A pending name is stored as typed, so the dock can type spaces, and trimmed when a goal or card uses it.
 - The basketball reducer and its tests do not change. The handlers both sports share (visibility, design, note, note expiry) move into a shared module typed over the core, with the same behavior.
 
 ### Game pack
@@ -129,7 +134,7 @@ So a regular-season game tied after the 2nd half goes `2H` → `END OF REG` → 
 ### Penalty-kick shootout
 
 - **Kick list:** each team's kicks in order. `pkFirst` is the team that kicked first, set by the first kick and cleared when both lists are empty again.
-- **Order:** the team with fewer kicks is up; on equal kicks, `pkFirst` is up. A kick by the team that is not up is refused, and the key shows its alert (my call: it stops a mis-press from scrambling the order, and Undo fixes a real mistake).
+- **Order:** the team with fewer kicks is up; on equal kicks, `pkFirst` is up. A kick by the team that is not up is accepted and recorded (the user's decision); the up-next highlight then follows the counts again, and Undo fixes a real mistake.
 - **Kicks only count in the PK period.** A kick outside PKs is refused, so a stray press can never decide a tie on the FINAL note.
 - **Slots:** five per team, then one more for both teams each time either team kicks past five (sudden victory). The next kicker's empty slot has a brighter outline.
 - **Totals:** the kicks each team made, shown beside its score on the bug while the shootout is on.
@@ -172,13 +177,13 @@ All timings are the prototype's.
 | Show/Hide Bug | both | none | LIVE or HIDDEN | as today |
 | Note | both | text, color | the note text | as today |
 | Card (new) | soccer | team; yellow, 2nd yellow or red | team short name and its count (yellows, or players sent off), framed in the card color | shows the card; never a coach card |
-| Penalty Kick (new) | soccer, playoffs | team; make, miss or undo | team short name, "made/taken" (for example "3/4"), the result; the frame lights when that team is up | records or undoes a kick |
+| Penalty Kick (new) | soccer, playoffs | team; make, miss or undo | team short name, "made/taken" (for example "3/4"), the result; the frame lights when that team is up | records or undoes a kick; an out-of-turn kick is recorded |
 | Final Whistle (new) | soccer | none | "FINAL" | goes to FINAL |
 | Foul, Timeout, Double Foul | basketball | as today | as today | as today |
 
 - **Off-sport keys:** a key for the other sport draws a dimmed face with its sport's name ("BASKETBALL" or "SOCCER") and a dash, and pressing it only shows the alert. In a regular-season soccer game, Penalty Kick keys show "NO PKs". A soccer Score key set to +2 or +3 shows "USE +1/-1".
-- **Player names are not on keys (my call).** Goal and Card keys post without a player name; names come only from the panel's Goal and card buttons. This keeps key presses instant and avoids a name typed for one event landing on the next.
-- **Profiles (my call):** the package ships two MK.2 profiles, "Branham Basketball MK2" and "Branham Soccer MK2". When the loaded game's sport changes while the plugin is running (a pack load), the plugin switches each connected MK.2 to that sport's profile. It never switches at startup, so it does not override the operator's choice on every launch. Other Stream Deck models are set up by hand, as the guide already explains for basketball.
+- **Player names on keys (the user's decision).** Goal and Card keys use the team's pending name, the one typed in the dock's Player box, and the goal or card clears it. With nothing typed, the strip names the team. Coach is never applied from a key.
+- **Profiles (switching is the user's decision):** the package ships two MK.2 profiles, "Branham Basketball MK2" and "Branham Soccer MK2". When the loaded game's sport changes while the plugin is running (a pack load), the plugin switches each connected MK.2 to that sport's profile. It never switches at startup, so it does not override the operator's choice on every launch. Other Stream Deck models are set up by hand, as the guide already explains for basketball.
 
 **Soccer MK.2 profile.** Away keys on the left, Branham on the right, matching the bug.
 
@@ -207,7 +212,7 @@ The dock rebuilds its cards when the loaded sport changes. For soccer, top to bo
 1. **Top:** Show/Hide bug, Replay entrance, Design B/C (as basketball).
 2. **Pack banner:** as basketball, plus the sport-switch line.
 3. **Clock and period:** clock face; Start/Stop (disabled outside timed periods); -1m, -1s, +1s, +1m; Set clock (accepts "23:41" or "23"); Period dropdown, Next period, Final.
-4. **Team cards, away then Branham:** score with Goal +1 and -1; Player box (optional, 22 characters, used by the next goal or card from this card, then cleared) and a Coach checkbox (applies to the next card, then clears); Yellow, 2nd yellow and Red buttons with card glyphs; a line such as "1 yellow, 1 sent off, playing with 10"; Remove yellow, Remove red. In playoff games, a PKs row: Make, Miss, Undo and "3 of 4", with Make and Miss enabled only during PKs and only for the team that is up.
+4. **Team cards, away then Branham:** score with Goal +1 and -1; Player box (optional, 22 characters; what is typed is sent to the hub as the team's pending name and used by the next goal or card for that team, from this card or a Stream Deck key, then cleared) and a Coach checkbox (applies to the next card, then clears); Yellow, 2nd yellow and Red buttons with card glyphs; a line such as "1 yellow, 1 sent off, playing with 10"; Remove yellow, Remove red. In playoff games, a PKs row: Make, Miss, Undo and "3 of 4", with Make and Miss enabled for both teams during PKs until the shootout is decided, and the team that is up marked.
 5. **Shootout status** (during PKs): who is up, or who has won.
 6. **Note bar:** as basketball.
 7. **Game rules:** Game type, Minutes per half, Halftime minutes, Minutes per overtime period, Overtime periods, Use NFHS rules.
