@@ -1,4 +1,5 @@
 import type { SportModule } from '../sport-module';
+import { checkFootballShape, parseFootballPack } from './pack';
 import { freshFootball } from './periods';
 import { footballParsers } from './parsers';
 import { reduceFootball } from './reducer';
@@ -6,8 +7,8 @@ import { reduceFootball } from './reducer';
 export const football: SportModule<'football'> = {
 	parsers: footballParsers,
 	reduce: reduceFootball,
-	parsePack: null,
+	parsePack: parseFootballPack,
 	fresh: freshFootball,
-	checkShape: () => undefined,
+	checkShape: checkFootballShape,
 	restore: (s) => s,
 };
