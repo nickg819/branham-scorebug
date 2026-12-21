@@ -19,34 +19,35 @@
 </nav>
 <main class="g-page">
   <h1>Game-day checklist</h1>
-  <p class="g-lead">Print this page or keep it open on a second screen.</p>
+  <p class="g-lead">Check off each step here, or print the page. Your checks are saved on this computer for the day.</p>
+  <button type="button" class="g-clear" id="clear" hidden>Clear all checks</button>
 
   <section class="g-card">
     <h2>Before the game</h2>
     <ul class="g-check">
-      <li>The sport on the setup page matches the game.</li>
-      <li>For a playoff game, Game type is Playoff.</li>
+      <li><label><input type="checkbox" autocomplete="off"> The sport on the setup page matches the game.</label></li>
+      <li><label><input type="checkbox" autocomplete="off"> For a playoff game, Game type is Playoff.</label></li>
       <!-- volleyball -->
-      <li>For volleyball, Level matches the match (Varsity best of 5, JV best of 3).</li>
-      <li>For volleyball, the first server is set before the first rally.</li>
+      <li><label><input type="checkbox" autocomplete="off"> For volleyball, Level matches the match (Varsity best of 5, JV best of 3).</label></li>
+      <li><label><input type="checkbox" autocomplete="off"> For volleyball, the first server is set before the first rally.</label></li>
 
       <!-- baseball and softball -->
-      <li>Sport is Baseball and Mode matches the game (Baseball or Softball).</li>
-      <li>Game type matches (softball playoffs add the tiebreaker).</li>
-      <li>Run rule and tiebreaker match the league's rules.</li>
+      <li><label><input type="checkbox" autocomplete="off"> Sport is Baseball and Mode matches the game (Baseball or Softball).</label></li>
+      <li><label><input type="checkbox" autocomplete="off"> Game type matches (softball playoffs add the tiebreaker).</label></li>
+      <li><label><input type="checkbox" autocomplete="off"> Run rule and tiebreaker match the league's rules.</label></li>
 
       <!-- football and flag football -->
-      <li>Sport is Football and Mode matches the game (Football or Flag football).</li>
-      <li>Running clock and overtime rules match the league's.</li>
-      <li>Ball and offense are set before the opening kickoff or snap.</li>
-      <li>Make the game pack on the game setup page and download it.</li>
-      <li>Unzip the pack. Drag the <code>Branham Scorebug Game</code> folder into Documents and choose Replace.</li>
-      <li>Open the Stream Deck app, then open OBS.</li>
-      <li>In the control panel dock, click <strong>Load</strong> on the "New game pack found" message.</li>
-      <li>Check the bug in the OBS preview. Both team names, colors and logos match the setup page.</li>
-      <li>Check the keys on the Stream Deck show the right teams.</li>
-      <li>Open the folder for this sport on the Stream Deck.</li>
-      <li>Basketball, soccer and football: set the game clock to the start of the first period.</li>
+      <li><label><input type="checkbox" autocomplete="off"> Sport is Football and Mode matches the game (Football or Flag football).</label></li>
+      <li><label><input type="checkbox" autocomplete="off"> Running clock and overtime rules match the league's.</label></li>
+      <li><label><input type="checkbox" autocomplete="off"> Ball and offense are set before the opening kickoff or snap.</label></li>
+      <li><label><input type="checkbox" autocomplete="off"> Make the game pack on the game setup page and download it.</label></li>
+      <li><label><input type="checkbox" autocomplete="off"> Unzip the pack. Drag the <code>Branham Scorebug Game</code> folder into Documents and choose Replace.</label></li>
+      <li><label><input type="checkbox" autocomplete="off"> Open the Stream Deck app, then open OBS.</label></li>
+      <li><label><input type="checkbox" autocomplete="off"> In the control panel dock, click <strong>Load</strong> on the "New game pack found" message.</label></li>
+      <li><label><input type="checkbox" autocomplete="off"> Check the bug in the OBS preview. Both team names, colors and logos match the setup page.</label></li>
+      <li><label><input type="checkbox" autocomplete="off"> Check the keys on the Stream Deck show the right teams.</label></li>
+      <li><label><input type="checkbox" autocomplete="off"> Open the folder for this sport on the Stream Deck.</label></li>
+      <li><label><input type="checkbox" autocomplete="off"> Basketball, soccer and football: set the game clock to the start of the first period.</label></li>
     </ul>
     <p class="g-note">If the bug is blank in OBS, right-click the Browser Source and choose <strong>Refresh</strong>.</p>
   </section>
@@ -54,11 +55,12 @@
   <section class="g-card">
     <h2>Before going live</h2>
     <ul class="g-check">
-      <li>Press <strong>Show/Hide Bug</strong> and confirm the bug appears and leaves.</li>
-      <li>Basketball, soccer and football: confirm the clock starts and stops from the key.</li>
+      <li><label><input type="checkbox" autocomplete="off"> Press <strong>Show/Hide Bug</strong> and confirm the bug appears and leaves.</label></li>
+      <li><label><input type="checkbox" autocomplete="off"> Basketball, soccer and football: confirm the clock starts and stops from the key.</label></li>
     </ul>
   </section>
 </main>
 <script src="release.js"></script>
+<script src="checklist.js"></script>
 </body>
 </html>
