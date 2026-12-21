@@ -147,7 +147,7 @@ describe('the kept preview state', () => {
 });
 
 describe('copySiteAssets', () => {
-	it('runs when the game stills are missing, and copies one that exists', () => {
+	it('skips a missing optional still, copies one that exists, and fails on a missing tracked still', () => {
 		const root = mkdtempSync(path.join(tmpdir(), 'assets-'));
 		try {
 			const stills = path.join(root, 'backgrounds');
@@ -159,6 +159,8 @@ describe('copySiteAssets', () => {
 			writeFileSync(path.join(stills, 'volleyball.webp'), 'x');
 			copySiteAssets(stills, out);
 			expect(existsSync(path.join(out, 'volleyball.webp'))).toBe(true);
+			rmSync(path.join(stills, 'soccer-field.webp'));
+			expect(() => copySiteAssets(stills, out)).toThrow();
 			for (const css of ['bug', 'soccer', 'volleyball', 'baseball', 'football']) expect(existsSync(path.join(out, `${css}.css`))).toBe(true);
 		} finally {
 			rmSync(root, { recursive: true, force: true });
