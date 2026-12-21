@@ -1,4 +1,4 @@
-import { SOCCER_NFHS } from '../constants';
+import { PLAYERS_ON_FIELD, SOCCER_NFHS } from '../constants';
 import { expireNote, hideNote as coreHideNote, replay as coreReplay, setDesign, showNote, toggleVisible } from '../core';
 import type { CoreResult } from '../core';
 import { clockRemaining } from '../rules';
@@ -52,7 +52,7 @@ const score: Handler<'score'> = (s, a, now) => {
 };
 
 function cardCounts(t: SoccerTeamState, kind: CardKind): Partial<SoccerTeamState> {
-	return kind === 'yellow' ? { yellows: t.yellows + 1 } : { reds: Math.min(11, t.reds + 1) };
+	return kind === 'yellow' ? { yellows: t.yellows + 1 } : { reds: Math.min(PLAYERS_ON_FIELD, t.reds + 1) };
 }
 
 const card: Handler<'card'> = (s, a, now) => {
