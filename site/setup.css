@@ -26,12 +26,13 @@ p { margin: 0; }
 .s-row > .s-field { align-self: flex-start; align-content: start; }
 .s-label { font-size: 14px; font-weight: 600; color: #c9cbd4; }
 .s-hint { font-size: 13px; color: var(--dim); }
-.s-inline { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; }
+/* 32 px hit area; the negative margin keeps the 22 px line in the layout */
+.s-inline { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; min-height: 32px; margin-block: -5px; }
 .s-hidden { display: none; }
 
 .s-text, .s-select, .s-num { font: inherit; color: #fff; background: #16171b; border: 1px solid #4a4d5a; border-radius: 6px; padding: 6px 10px; min-width: 0; height: 38px; }
 .s-text[type="text"] { text-transform: uppercase; }
-.s-text::placeholder { text-transform: none; color: #6b6e7b; }
+.s-text::placeholder { text-transform: none; color: #8b8e9b; }
 .s-num { width: 72px; }
 .s-text:invalid:not(:placeholder-shown), .s-num:invalid { border-color: var(--err); }
 .s-select:disabled { opacity: .7; }
@@ -48,9 +49,13 @@ p { margin: 0; }
 
 .s-msgs { display: grid; gap: 8px; }
 .s-msgs:empty { display: none; }
-.s-note { display: grid; gap: 8px; font-size: 14px; padding: 8px 10px; border-radius: 6px; background: #1d1e24; border-left: 3px solid #5a5d6b; }
-.s-note.warn { border-left-color: var(--warn); }
-.s-note.error { border-left-color: var(--err); color: #ffd2ca; }
+.s-note { display: grid; gap: 8px; font-size: 14px; padding: 8px 10px; border-radius: 6px; background: #1d1e24; border: 1px solid var(--line); }
+.s-note.warn { border-color: rgba(245,197,24,.5); background: rgba(245,197,24,.07); }
+.s-note.error { border-color: rgba(255,154,138,.55); background: rgba(255,154,138,.08); color: #ffd2ca; }
+.s-note:is(.warn, .error) > span:first-child::before { margin-right: 6px; font: 700 15px "Barlow Condensed", "Arial Narrow", sans-serif;
+  letter-spacing: 1px; text-transform: uppercase; }
+.s-note.warn > span:first-child::before { content: "Warning"; color: var(--warn); }
+.s-note.error > span:first-child::before { content: "Error"; color: var(--err); }
 
 .s-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .s-fig { margin: 0; display: grid; gap: 4px; }
@@ -90,3 +95,10 @@ p { margin: 0; }
 .g-nav { display: flex; flex-wrap: wrap; gap: 16px; font-size: 15px; }
 .g-nav a { color: var(--gold); }
 .g-nav a[aria-disabled="true"] { color: var(--dim); }
+
+/* the preview keeps its on-air motion; elsewhere reduced motion keeps changes to color and opacity */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  :not(.s-stage, .s-stage *), :not(.s-stage *)::before, :not(.s-stage *)::after {
+    transition-property: color, background-color, border-color, outline-color, opacity; }
+}

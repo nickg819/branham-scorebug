@@ -4,7 +4,7 @@
 html, body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
 h1, h2, h3, .g-btn { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; }
 h1 { margin: 0; font-size: 36px; font-weight: 700; }
-h2 { margin: 0 0 8px; font-size: 26px; font-weight: 700; }
+h2, .g-card h3 { margin: 0 0 8px; font-size: 26px; font-weight: 700; }
 p, ol, ul { margin: 0 0 10px; }
 a { color: var(--gold); }
 code { background: #16171b; padding: 1px 6px; border-radius: 4px; font-size: .92em; overflow-wrap: anywhere; }
@@ -14,6 +14,14 @@ code { background: #16171b; padding: 1px 6px; border-radius: 4px; font-size: .92
 .g-card { background: var(--card); border-radius: 10px; padding: 18px 20px; }
 .g-card ol, .g-card ul { padding-left: 24px; }
 .g-card li { margin-bottom: 8px; }
+.g-group { display: grid; gap: 16px; }
+.g-group + .g-group { border-top: 1px solid var(--line); padding-top: 24px; margin-top: 8px; }
+.g-group-h { display: grid; gap: 2px; margin-top: 8px; }
+.g-group-h h2 { margin: 0; font-size: 30px; }
+.g-group-h p { margin: 0; color: var(--dim); }
+.g-when { display: inline-block; vertical-align: 4px; margin-left: 8px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px;
+  font-size: 14px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--dim); }
+.g-when.g-every { border-color: rgba(245,197,24,.5); color: var(--gold); }
 .g-note { border: 1px solid var(--line); background: #1d1e24; padding: 8px 12px; border-radius: 6px; font-size: 15px; margin-top: 10px; }
 .g-btn { display: inline-block; font-size: 20px; font-weight: 600; padding: 8px 16px; border-radius: 6px; background: var(--go); color: #fff; text-decoration: none; }
 .g-btn[aria-disabled="true"] { background: var(--line); color: var(--ink); cursor: default; }
@@ -29,5 +37,8 @@ code { background: #16171b; padding: 1px 6px; border-radius: 4px; font-size: .92
 	.g-nav, .g-lead { display: none; }
 	code { background: none; }
 	.g-check li::before { border-color: #000; }
+	.g-group + .g-group { border-color: #000; }
+	.g-group-h { break-after: avoid; }
+	.g-group-h p, .g-when, .g-when.g-every { color: #000; border-color: #000; }
 	a { color: #000; }
 }
