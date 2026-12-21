@@ -29,7 +29,10 @@ Basketball and soccer, designs C and B. Each had one scoring action (basketball 
 | Third out by a called strike | Break after the stamp | Line score appears at 1716 ms, as the stamp ends; the same in design B | Pass |
 | Next half | Bottom 1, line score down | Bat marker moves, arrow down, line score gone at 129 ms | Pass |
 | Top of the 5th, Branham +10, three outs, Next half | FINAL, run rule | Break "MID 5"; at the press FINAL appears with strip "FINAL · BRANHAM WINS 10-0 · RUN RULE", cell "F/5", line score up for 5.9 s; state `endedBy` is `run` | Pass |
-| Final, Undo final | Back to the break, line score down | "MID 5", line score gone, state `break` | Pass |
+| Final, Undo final from the break (three outs) | Back to the break, outs kept, line score down | "MID 5", line score gone, state `break`, outs 3 | Pass |
+| Top of the 7th, Branham ahead 1-0, one out, runner on 3rd, Next half | FINAL without the third out (R17) | State `final`, `endedBy` `reg`, inning 7 top, outs 1; the bug shows FINAL | Pass |
+| Final again from that FINAL | Back to the same half in play, outs and runner kept (R18) | State `play`, top 7, outs 1, runner on 3rd, count clear; the bug's FINAL text gone | Pass |
+| Away run +1, then an away home run | The home run counts for away | Away 3, Branham 1 (the run, then the runner and batter) | Pass |
 | Evergreen Valley home run callout and final strip | Long name not cut off | "HOME RUN EVERGREEN VALLEY" in full; FINAL strip and plate in full | Pass |
 
 ## Baseball, design B
@@ -84,7 +87,7 @@ Chrome at 1440 x 1000, Basketball, Soccer and Baseball, each with design C and B
 | Baseball, playoff | Same rules as regular | Pass |
 | Softball, regular and playoff | Second run rule 15 from the 3rd; pitch limit field hidden; tiebreaker 0 (regular) or 10 (playoff); JV changes nothing | Pass |
 | Preview follows | Baseball shows a night field with a white ball marker; softball shows the photo and a yellow marker; design B and C both follow | Pass |
-| Key previews | Three baseball keys (BALL, STRIKE, BRH +1) for both modes and both designs | Pass |
+| Key previews | Three baseball keys (BALL, STRIKE, BHS +1) for both modes and both designs | Pass |
 | Two-color lines in the baseball preview | None. The plate's bottom border is transparent; no underline or outline; basketball and soccer previews keep the shapes they had before | Pass |
 
 ## Dock at 320 px beside the bug (Willow Glen, both designs)

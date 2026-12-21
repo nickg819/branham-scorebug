@@ -176,7 +176,7 @@
   <section class="g-card">
     <h3>Baseball keys and profile <span class="g-when g-every">Baseball and softball</span></h3>
     <p>On the setup page, choose <strong>Baseball</strong> in the Sport dropdown, then pick <strong>Baseball</strong> or <strong>Softball</strong> in the Mode dropdown that appears beside it. The Mode loads that sport's CCS rules. You can change any number before you download the pack.</p>
-    <p>On a Stream Deck MK.2, both sports use the profile <strong>Branham Baseball MK2</strong>. These keys run the game:</p>
+    <p>On a Stream Deck MK.2, the <strong>Branham Scorebug</strong> layout has a <strong>Baseball</strong> folder, and softball uses the same folder. The first page has the pitches and hits that change most, with each team's run key at the side. The rarer keys are on the second page, behind the arrow in the top right corner. These keys run the game:</p>
     <ul>
       <li><strong>Pitch</strong>: a ball, strike, foul or called strike 3, set in the key's settings.</li>
       <li><strong>Baseball Play</strong>: what the batter did, such as an out, single, double, triple, home run, walk or error.</li>
@@ -184,9 +184,9 @@
       <li><strong>Count Fix</strong>: takes one ball or strike off, or adds or takes off one out.</li>
       <li><strong>Line Score</strong>: shows or hides the line score.</li>
       <li><strong>Pitcher</strong>: shows the team's pitcher and pitch count on the bug.</li>
-      <li><strong>Score</strong>: Run +1 or -1 for a team. <strong>Next Period</strong> is Next half. <strong>Final Whistle</strong> ends the game.</li>
+      <li><strong>Score</strong>: Run +1 or -1 for a team. <strong>Next Period</strong> is Next half, and it also ends a game that is already decided.</li>
     </ul>
-    <p class="g-note">The control panel has the same controls in its Pitch, Play, Inning, Line score and team cards.</p>
+    <p class="g-note">The Baseball folder has no Final Whistle key and no intentional walk key. Use <strong>Final</strong> and <strong>Intentional walk</strong> on the control panel, or add the key yourself from the Branham Scorebug list in the Stream Deck app. The control panel has the same controls in its Pitch, Play, Inning, Line score and team cards.</p>
   </section>
 
   <section class="g-card">
@@ -194,13 +194,13 @@
     <ol>
       <li>Press <strong>Ball</strong>, <strong>Strike</strong> or <strong>Foul</strong> for each pitch. A fourth ball is a walk. A foul adds a strike but never makes the third. A third strike, or <strong>Called strike 3</strong>, is a strikeout: the bug stamps it, adds an out and clears the count.</li>
       <li>Press a play when the batter's turn ends. A single, walk, intentional walk, hit by pitch or error puts the batter on 1st and moves up only the runners who are forced. If that pushes a runner home, the bug counts the run. A single, double, triple or home run adds a hit for the batting team. An error adds an error for the fielding team.</li>
-      <li>A <strong>home run</strong> scores the batter and every runner, clears the bases and shows HOME RUN, or GRAND SLAM with the bases loaded.</li>
-      <li>A <strong>double</strong> puts the batter on 2nd and a runner who was on 1st goes to 3rd. A <strong>triple</strong> puts the batter on 3rd. After a double or triple, the bug does not score the runners. A runner who was on 2nd or 3rd is taken off the bases with no run. Add those runs with <strong>Run +1</strong> on the team's card or the Score key, and fix the runners with the base buttons or Base keys.</li>
-      <li>An <strong>out</strong> adds one out and clears the count. The third out ends the half: the bases clear and the line score comes up.</li>
+      <li>A <strong>home run</strong> scores the batter and every runner, clears the bases and shows HOME RUN, or GRAND SLAM with the bases loaded. The strip under it reads SOLO HOME RUN, 2-RUN HOME RUN, 3-RUN HOME RUN or GRAND SLAM, followed by the batter's name when one is typed.</li>
+      <li>A <strong>double</strong> puts the batter on 2nd. A runner who was on 1st goes to 3rd, and runners who were on 2nd or 3rd come off the bases with no run. A <strong>triple</strong> puts the batter on 3rd, and every runner comes off the bases with no run. The bug never scores runners on a double or triple. Add those runs with <strong>Run +1</strong> on the team's card or the Score key, and fix the runners with the base buttons or Base keys.</li>
+      <li>An <strong>out</strong> adds one out and clears the count. The third out ends the half: the bases clear and the line score comes up. For a double play, press <strong>Out</strong> twice, then <strong>Pitches -1</strong> on the fielding team's card, because each press counts a pitch. For a runner caught stealing, press <strong>Out +</strong> in the Fix row, which adds an out without counting a pitch, and take the runner off with the base buttons. Out + does nothing at two outs, so when the steal is the third out, press <strong>Out</strong> and then <strong>Pitches -1</strong>.</li>
       <li>The pitch and play buttons are disabled when the game is FINAL. If you press a pitch or a play after the third out, the next half starts first.</li>
-      <li>To fix the count or the outs, use <strong>Count Fix</strong>, or <strong>Ball -</strong>, <strong>Strike -</strong>, <strong>Out -</strong> and <strong>Out +</strong> in the Fix row. They work during a half, not in a break, and keep balls at 0 to 3, strikes at 0 to 2 and outs at 0 to 2.</li>
+      <li>To fix the count or the outs on the panel, use the Fix row: <strong>Ball -</strong>, <strong>Ball +</strong>, <strong>Strike -</strong>, <strong>Strike +</strong>, <strong>Out -</strong> and <strong>Out +</strong>. The <strong>Count Fix</strong> key does one of these four: take off a ball, take off a strike, take off an out or add an out, whichever the key is set to. It has no Ball + or Strike +. The Fix row and the key work during a half, not in a break, and keep balls at 0 to 3, strikes at 0 to 2 and outs at 0 to 2.</li>
     </ol>
-    <p>To show a batter's name, type it in the <strong>Player</strong> box on the card before the play, for example <code>8 J. Smith</code>. The box shows the team at bat, and between halves the team coming up. The next play, strikeout, walk or run for that team uses the name and then clears it. With nothing typed, the strip shows no name.</p>
+    <p>To show a batter's name, type it in the <strong>Player</strong> box on the card before the play, for example <code>8 J. Smith</code>. The box shows the team at bat, and between halves the team coming up. The next play, strikeout, walk or run for that team uses the name and then clears it. An <strong>out</strong> clears the name without showing it, so the next batter never gets it. A single, walk, hit by pitch or error with no name still shows its word, but a double or triple with no name shows no strip. With nothing typed, the strip shows no name.</p>
   </section>
 
   <section class="g-card">
@@ -209,9 +209,10 @@
       <li>Press <strong>Next half</strong>, on the control panel or with the Next Period key, to start the next half. After the top of an inning it starts the bottom. After the bottom it starts the top of the next inning. Each new half clears the count, outs and runners.</li>
       <li>When the setup page sets a tiebreaker inning (softball playoffs use 10), every half from that inning on starts with a runner on 2nd, and the bug shows TIEBREAKER.</li>
       <li>Press <strong>Run +1</strong> on a team's card, or its Score key set to +1, when a run scores. A run can be added at any time, to either team. <strong>-1</strong> takes a run off. A run with a name typed in the Player box shows RUN SCORES and the name.</li>
-      <li>If a run rule or the last inning has decided the game, Next half ends the game instead of starting another half. The bug shows FINAL with the winner and the score. A tie after the last inning does not end the game: Next half starts an extra inning.</li>
-      <li>To end a game early, press <strong>Final</strong> on the control panel or the Final Whistle key. Press it again to undo it. This returns to the break at the end of the last half.</li>
-      <li>To go back, press <strong>Back a half</strong>. From FINAL it returns to the break, from a break it returns to the half that just ended, and from a half in play it goes to the half before. It clears the count, outs and runners, and takes the line score down. Runs stay as they are.</li>
+      <li>If a run rule or the last inning has decided the game, Next half ends the game instead of starting another half, even when you did not enter every out. The bug shows FINAL with the winner and the score. A tie after the last inning does not end the game: Next half starts an extra inning.</li>
+      <li>The Inning card tells you what to do. <strong>Walk-off: BRANHAM leads. Press Final.</strong> means the home team took the lead in the last inning or later, so the game is over at once, and you press Final. <strong>Run rule: BRANHAM leads by 10+ after 5. Next half calls Final.</strong> means a team is ahead by at least that many runs after that inning, and the Next half button ends the game. <strong>Game over: BRANHAM leads. Next half calls Final.</strong> means the last inning is done with one team ahead. The names and numbers change with the game, and the Final button turns gold. The bug's final text says RUN RULE only when a run rule ended the game.</li>
+      <li>To end a game early, press <strong>Final</strong> on the control panel. The button then reads <strong>Undo final</strong>. Pressing Final again, or Undo final, returns to where the game was, with the outs and runners still in place. It does not go back to the break unless that is where you were.</li>
+      <li>To go back, press <strong>Back a half</strong>. From FINAL it returns to where the game was, like Undo final. From a break it returns to the half that just ended, and from a half in play it goes to the half before. It takes the line score down every time. Going back from a break or a half in play clears the count, outs and runners; going back from FINAL keeps the outs and runners and clears only the count. Runs stay as they are.</li>
     </ol>
   </section>
 
