@@ -63,6 +63,18 @@ describe('game pack', () => {
 		expect(r.ok && r.pack.teams.away.name).toBe('EAGLES');
 	});
 
+	it('keeps a mascot, leaves a blank one out and rejects a long one', () => {
+		const p = clone();
+		p.teams.away.mascot = ' BEARS ';
+		p.teams.home.mascot = ' ';
+		const r = parseGamePack(p);
+		expect(r.ok && r.pack.teams.away.mascot).toBe('BEARS');
+		expect(r.ok && 'mascot' in r.pack.teams.home).toBe(false);
+		expect(r.ok && packToGame(r.pack).teams.away.mascot).toBe('BEARS');
+		p.teams.away.mascot = 'A'.repeat(15);
+		expect(parseGamePack(p)).toEqual({ ok: false, errors: ['teams.away.mascot is 14 characters at most'] });
+	});
+
 	it('rejects bad fields with specific messages', () => {
 		expect(errorsFor('teams.away.color', 'red')).toContain('teams.away.color must be #rrggbb');
 		expect(errorsFor('teams.home.name', '')).toContain('teams.home.name is required');

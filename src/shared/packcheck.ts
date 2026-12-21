@@ -1,4 +1,4 @@
-import { NAME_MAX, SHORT_MAX } from './limits';
+import { MASCOT_MAX, NAME_MAX, SHORT_MAX } from './limits';
 import type { Obj } from './parse';
 import type { Design, PackTeamInfo, Team } from './types';
 
@@ -12,6 +12,12 @@ function checkText(v: unknown, path: string, max: number, errors: string[]): str
 	if (!text) errors.push(`${path} is required`);
 	else if (text.length > max) errors.push(`${path} is ${max} characters at most`);
 	return text;
+}
+
+// optional; a blank mascot is left out
+function checkMascot(v: unknown, path: string, errors: string[]): { mascot?: string } {
+	const blank = v === undefined || v === null || (typeof v === 'string' && v.trim() === '');
+	return blank ? {} : { mascot: checkText(v, path, MASCOT_MAX, errors) };
 }
 
 function checkColor(v: unknown, path: string, errors: string[]): string {
@@ -35,6 +41,7 @@ function checkTeam(raw: unknown, side: Team, errors: string[]): PackTeamInfo {
 	return {
 		name: checkText(t.name, `${path}.name`, NAME_MAX, errors),
 		short: checkText(t.short, `${path}.short`, SHORT_MAX, errors),
+		...checkMascot(t.mascot, `${path}.mascot`, errors),
 		color: checkColor(t.color, `${path}.color`, errors),
 		dark: checkColor(t.dark, `${path}.dark`, errors),
 		accent: checkColor(t.accent, `${path}.accent`, errors),

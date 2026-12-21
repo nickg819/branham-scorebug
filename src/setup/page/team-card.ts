@@ -1,5 +1,5 @@
 import { h } from '../../web/control/dom';
-import { NAME_MAX, SHORT_MAX } from '../../shared/limits';
+import { MASCOT_MAX, NAME_MAX, SHORT_MAX } from '../../shared/limits';
 import type { Team, TeamInfo } from '../../shared/types';
 import type { RGBAImage } from '../logo';
 import { opponentChoices, presetLogoPath, presetTeam, PRESETS, type Choice, type Preset } from '../opponents';
@@ -63,6 +63,7 @@ class Card implements TeamCard {
 	private shortByHand: boolean;
 	private readonly name = textInput(NAME_MAX, 'e.g. WILLOW GLEN', (v) => this.setName(v));
 	private readonly short = textInput(SHORT_MAX, 'e.g. WG', (v) => this.setShort(v));
+	private readonly mascot = textInput(MASCOT_MAX, 'e.g. RAMS', (v) => this.setMascot(v));
 	private readonly logo: LogoPanel;
 	private readonly colors: ColorsPanel;
 	private readonly picker = select([], (v) => this.pick(v));
@@ -77,10 +78,11 @@ class Card implements TeamCard {
 		this.colors.setHandSet(team === 'home'); // Branham's colors are set; a new Branham logo does not change them
 		const [title, where] = HEAD[team];
 		this.root = section(title, h('p', 's-hint', where));
-		if (team === 'away') this.root.append(field('Opponent', this.picker, "This season's home opponents and teams you have set up before. You can change anything after."));
-		this.root.append(h('div', 's-row s-names', field('Full name', this.name, 'Shown on the scorebug.'),
-			field('Short name', this.short, 'Up to 6 letters, for the Stream Deck keys.')),
-			h('h3', '', 'Logo'), this.logo.root, h('h3', '', 'Colors'), this.colors.root);
+		if (team === 'away') this.root.append(field('Opponent', this.picker, "Home opponents and teams you have set up before. You can change anything after."));
+		const names = h('div', 's-row s-names', field('Full name', this.name, 'Shown on the scorebug.'),
+			field('Short name', this.short, 'Up to 6 letters, for the Stream Deck keys.'));
+		if (team === 'away') names.append(field('Mascot (optional)', this.mascot, 'Shown in the +3 or GOAL message when the full name is too long.'));
+		this.root.append(names, h('h3', '', 'Logo'), this.logo.root, h('h3', '', 'Colors'), this.colors.root);
 		if (team === 'away') this.reloadRemembered();
 	}
 
@@ -96,6 +98,11 @@ class Card implements TeamCard {
 	private setShort(v: string): void {
 		this.shortByHand = v.trim() !== '';
 		this.d.info.short = v;
+		this.onChange();
+	}
+
+	private setMascot(v: string): void {
+		this.d.info.mascot = v;
 		this.onChange();
 	}
 
@@ -140,9 +147,10 @@ class Card implements TeamCard {
 	}
 
 	private fill(t: TeamInfo, loadLogo: () => void): void {
-		Object.assign(this.d.info, t, { logo: null });
+		Object.assign(this.d.info, t, { mascot: t.mascot ?? '', logo: null });
 		this.name.value = t.name;
 		this.short.value = t.short;
+		this.mascot.value = t.mascot ?? '';
 		this.shortByHand = true;
 		this.colors.setHandSet(true);
 		this.colors.sync();

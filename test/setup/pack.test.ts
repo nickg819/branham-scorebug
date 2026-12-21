@@ -81,6 +81,13 @@ const team = (name: string): TeamInfo => ({ name, short: 'X', color: '#112233', 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
 
 describe('remembered teams', () => {
+	it('keeps the mascot, and reads teams saved without one', () => {
+		const s = new MemStore();
+		rememberTeam({ ...team('MENLO-ATHERTON'), mascot: 'BEARS' }, null, s);
+		rememberTeam(team('LYNBROOK'), null, s);
+		expect(rememberedTeams(s).map((r) => r.team.mascot)).toEqual([undefined, 'BEARS']);
+	});
+
 	it('stores the most recent first, deduped by name ignoring case', () => {
 		const s = new MemStore();
 		rememberTeam(team('WILLOW GLEN'), PNG, s);

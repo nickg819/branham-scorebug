@@ -22,6 +22,7 @@ export interface Rules {
 export interface TeamInfo {
 	name: string;
 	short: string;
+	mascot?: string; // stands in for a name too long for a callout
 	color: string;
 	dark: string;
 	accent: string;

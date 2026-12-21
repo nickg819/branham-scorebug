@@ -3,6 +3,7 @@ import { inBonus, other, periodLabel, shownClock } from '../../shared/rules';
 import type { Design, GameEvent, GameState, BasketballState, Sport, Team, TeamInfo, TimeoutKind } from '../../shared/types';
 import { BACK, Timers, all, anim, must, quiet } from './anim';
 import { DESIGNS, type DesignSpec } from './designs';
+import { fitCalloutName } from './callout-name';
 import { buildCallout, floatPoints, playCallout } from './events';
 import { countUp, fitText, stopCount } from './fit';
 import { SKELETON, logoEl, pipsHTML } from './markup';
@@ -212,6 +213,7 @@ export class Bug implements ScoreBug {
 		const t = this.state.teams[team];
 		const c = buildCallout(t, logoEl(t, this.logoVersion));
 		must(this.d.calloutHost, this.root).appendChild(c);
+		fitCalloutName(c, t);
 		playCallout(c);
 	}
 

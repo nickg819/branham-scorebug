@@ -17,6 +17,14 @@ describe('toPack', () => {
 		expect(toPack(m)).toEqual(JSON.parse(MAIN_PACK));
 	});
 
+	it('carries a typed mascot in capitals and leaves a cleared one out', () => {
+		const m = initialModel();
+		m.teams.away.info.mascot = ' bears ';
+		expect(toPack(m).teams.away.mascot).toBe('BEARS');
+		m.teams.away.info.mascot = ' ';
+		expect('mascot' in toPack(m).teams.away).toBe(false);
+	});
+
 	it('makes a version 2 soccer pack that parses and carries the soccer rules', () => {
 		const m = initialModel();
 		m.game.sport = 'soccer';

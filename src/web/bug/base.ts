@@ -5,6 +5,7 @@ import { countUp, stopCount } from './fit';
 import { logoEl } from './markup';
 import { TEAM_ORDER } from './sides';
 import { StripNotes } from './strip-notes';
+import { fitCalloutName } from './callout-name';
 import { type CalloutTiming, buildWordCallout, playWordCallout } from './word-callout';
 
 // what a design hands the shell: where the callout and notes go, and how the bug comes and goes
@@ -121,6 +122,7 @@ export abstract class BugBase<S extends CoreState> implements ScoreBug {
 		const t = this.state.teams[team];
 		const c = buildWordCallout(t, logoEl(t, this.logoVersion), word, who);
 		must(this.parts.spec.calloutHost, this.root).appendChild(c);
+		fitCalloutName(c, t);
 		playWordCallout(c, timing);
 	}
 

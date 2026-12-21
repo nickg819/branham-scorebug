@@ -83,9 +83,11 @@ const upper = (s: string): string => s.trim().toUpperCase();
 
 // names and short names as the bug and keys show them; blanks fall back so the preview never goes empty
 function shownInfo(team: Team, d: TeamDraft): TeamInfo {
+	const { mascot: typed, ...info } = d.info;
+	const mascot = upper(typed ?? '');
 	const name = upper(d.info.name) || PLACEHOLDER[team].name;
 	const short = upper(d.info.short) || PLACEHOLDER[team].short;
-	return { ...d.info, name, short, logo: d.logo?.url ?? null };
+	return { ...info, name, short, ...(mascot && { mascot }), logo: d.logo?.url ?? null };
 }
 
 // both teams as the bug shows them

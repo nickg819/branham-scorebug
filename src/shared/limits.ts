@@ -11,6 +11,7 @@ export const CLOCK_MAX_MS = 3_600_000;
 export const NOTE_MAX = 40;
 export const NAME_MAX = 30;
 export const SHORT_MAX = 6;
+export const MASCOT_MAX = 14;
 
 export const SOCCER_RANGES: Record<'halfMin' | 'htMin' | 'otMin' | 'otPeriods', [number, number]> = {
 	halfMin: [1, 45], htMin: [1, 20], otMin: [1, 15], otPeriods: [0, 4],

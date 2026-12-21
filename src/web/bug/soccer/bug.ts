@@ -16,7 +16,7 @@ type Carded = Extract<GameEvent, { type: 'carded' }>;
 
 const POP: Keyframe[] = [{ transform: 'scale(0)' }, { transform: 'scale(1.3)', offset: 0.6 }, { transform: 'none' }];
 const CARD_IN: Keyframe[] = [{ transform: 'translateY(-16px) rotate(-20deg) scale(1.7)', opacity: 0 }, { transform: 'none', opacity: 1 }];
-const NAME_MIN = 21; // fits MENLO-ATHERTON beside the shootout total
+const NAME_MIN = 19; // fits EVERGREEN VALLEY beside the shootout total
 const BREAK_MIN = 16; // fitText floor for break labels in the clock cell
 
 // one soccer bug on screen, drawn from SoccerState; no network here

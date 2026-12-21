@@ -39,7 +39,7 @@ const B_SPEC: DesignSpec = {
 };
 
 const C_SPEC: DesignSpec = {
-	id: 'c', perLong: true, nameMin: 24, calloutHost: '.c-row', strip: '.c-banner', floatBeside: false, eventCell: '.c-event', noteBar: '.c-note',
+	id: 'c', perLong: true, nameMin: 21, calloutHost: '.c-row', strip: '.c-banner', floatBeside: false, eventCell: '.c-event', noteBar: '.c-note',
 	bonusSel: (side) => `.c-slot.${side} .c-tab`,
 	enter(root) {
 		anim(must('.c-center', root), [{ transform: 'translateY(130%)' }, { transform: 'none' }], { duration: 460, easing: BACK });
