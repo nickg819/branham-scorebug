@@ -128,6 +128,7 @@ describe('actionFor', () => {
 
 	it('accepts numeric strings from the inspector', () => {
 		expect(actionFor('score', { team: 'home', delta: '2' })).toEqual({ type: 'score', team: 'home', delta: 2 });
+		expect(actionFor('score', { team: 'away', delta: '-2' })).toEqual({ type: 'score', team: 'away', delta: -2 });
 	});
 });
 

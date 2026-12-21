@@ -34,7 +34,7 @@
 .b-box > :not(.callout), .c-row > :not(.callout), .b-info, .c-banner { transition: opacity .18s ease; }
 .bug.callout-up .b-box > :not(.callout), .bug.callout-up .c-row > :not(.callout),
 .bug.callout-up .b-info, .bug.callout-up .c-banner { opacity: 0; }
-.bug.callout-up .b-box { box-shadow: none; }
+.bug.callout-up .b-box.b-box { box-shadow: none; } /* doubled so it beats a sport's own .b-box shadow */
 .callout .shape { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .4em;
   color: #fff; font-weight: 800; white-space: nowrap; }
 .callout .words { display: flex; align-items: baseline; gap: .4em; line-height: 1; }
@@ -127,13 +127,13 @@
    The clock block (z-index 3) stands in front of its lower edge, so the text sits in the band above the clock. */
 .c-note { position: absolute; z-index: 0; left: 10px; right: 10px; bottom: 62px; height: 50px; pointer-events: none;
   clip-path: polygon(12.5px 0, calc(100% - 12.5px) 0, 100% 100%, 0 100%); }
-.c-note .in { position: absolute; inset: 0; background: #111318; padding-top: 3px; transform: translateY(101%);
+.c-note .in { position: absolute; inset: 0; background: #111318; transform: translateY(101%);
   transition: transform .36s ease-in-out .2s; }
 .c-note .sweep { position: absolute; inset: 0; transform-origin: left;
   background: linear-gradient(90deg, var(--ncd) 0%, var(--nc) 36%, rgba(17,19,24,0) 64%); }
 .c-note[data-side="right"] .sweep { transform-origin: right; background: linear-gradient(270deg, var(--ncd) 0%, var(--nc) 36%, rgba(17,19,24,0) 64%); }
 .c-note[data-side="none"] .sweep { transform-origin: center; background: radial-gradient(ellipse at center, var(--nc), rgba(17,19,24,0) 70%); }
-.c-note .txt { position: relative; display: block; text-align: center; padding-top: 2px; font-size: 25px; line-height: 24px;
+.c-note .txt { position: relative; display: block; text-align: center; padding-top: 1px; font-size: 25px; line-height: 24px;
   font-weight: 800; letter-spacing: 3px; color: #fff; white-space: nowrap; opacity: 0; transition: opacity .36s ease-in-out; }
 .c.note-up .c-note .in { transform: none; }
 .c.note-up .c-note .txt { opacity: 1; transition-delay: .45s; }
