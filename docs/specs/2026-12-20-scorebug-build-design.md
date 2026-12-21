@@ -106,7 +106,7 @@ All setup for a game happens in one web page, before the game (user's decision).
 - **Colors:** the page suggests the opponent's colors from the logo, then the operator can change them.
   - **Primary:** the most common strong color in the logo, ignoring the removed background, white, black and grays. If the logo is black and white only, it falls back to a near-black.
   - **Dark:** the primary darkened, for the plate's shaded end and the note bar's gradient.
-  - **Accent:** the logo's second most common distinct color (it underlines the plate and marks the timeout pips), or white if there isn't one.
+  - **Accent:** the logo's second most common distinct color (kept in the pack; since the user's December 20, 2026 decision it is never drawn as a line beside the team color, and timeout pips are white for every team), or white if there isn't one.
   - **Readability check:** scores and names are white on the team color, so if the primary is too light for white text (yellow, light blue), the page darkens it until white text reads clearly rather than switching to dark text.
   - **Clash check:** if the opponent's color is too close to Branham navy, the page warns and offers the logo's other colors, so viewers can tell the plates apart.
   - **Manual:** color pickers plus a row of swatches taken from the logo. The preview shows the plates, the note bar and the keys in the chosen colors.
