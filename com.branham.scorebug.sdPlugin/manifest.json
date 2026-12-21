@@ -213,6 +213,131 @@
 				}
 			],
 			"PropertyInspectorPath": "ui/clock-adjust.html"
+		},
+		{
+			"Name": "Football Score",
+			"UUID": "com.branham.scorebug.fbscore",
+			"Icon": "imgs/actions/fbscore",
+			"Tooltip": "Football and flag football: a touchdown, field goal or safety for a team.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/fbscore",
+					"ShowTitle": false
+				}
+			],
+			"PropertyInspectorPath": "ui/fb-score.html"
+		},
+		{
+			"Name": "Try",
+			"UUID": "com.branham.scorebug.try",
+			"Icon": "imgs/actions/try",
+			"Tooltip": "Football and flag football: the try after a touchdown, good or no good.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/try",
+					"ShowTitle": false
+				}
+			],
+			"PropertyInspectorPath": "ui/try.html"
+		},
+		{
+			"Name": "Downs",
+			"UUID": "com.branham.scorebug.downs",
+			"Icon": "imgs/actions/downs",
+			"Tooltip": "Football and flag football: move to the next down, or call a first down.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/downs",
+					"ShowTitle": false
+				}
+			],
+			"PropertyInspectorPath": "ui/downs.html"
+		},
+		{
+			"Name": "Flag",
+			"UUID": "com.branham.scorebug.flag",
+			"Icon": "imgs/actions/flag",
+			"Tooltip": "Football and flag football: throw or clear the penalty flag.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/flag",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Turnover",
+			"UUID": "com.branham.scorebug.turnover",
+			"Icon": "imgs/actions/turnover",
+			"Tooltip": "Football and flag football: an interception, a fumble recovered, or a change of possession.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/turnover",
+					"ShowTitle": false
+				}
+			],
+			"PropertyInspectorPath": "ui/turnover.html"
+		},
+		{
+			"Name": "Series",
+			"UUID": "com.branham.scorebug.series",
+			"Icon": "imgs/actions/series",
+			"Tooltip": "Football and flag football: kickoff, start an overtime series, or the flag football comeback.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/series",
+					"ShowTitle": false
+				}
+			],
+			"PropertyInspectorPath": "ui/series.html"
+		},
+		{
+			"Name": "Two-Minute",
+			"UUID": "com.branham.scorebug.twominute",
+			"Icon": "imgs/actions/twominute",
+			"Tooltip": "Flag football: the two-minute timeout in the 2nd or 4th quarter.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/twominute",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Down Bar",
+			"UUID": "com.branham.scorebug.downbar",
+			"Icon": "imgs/actions/downbar",
+			"Tooltip": "Football and flag football: hide or show the down and distance on the scorebug.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/downbar",
+					"ShowTitle": false
+				}
+			]
 		}
 	]
 }

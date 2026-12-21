@@ -1,0 +1,226 @@
+import { mkdirSync, mkdtempSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { createHub, type Hub } from '../../src/hub/server';
+import { saveState } from '../../src/hub/store';
+import { BRANHAM } from '../../src/shared/constants';
+import { FB_CIF } from '../../src/shared/football/constants';
+import { freshFootball } from '../../src/shared/football/periods';
+import type { Ball, FbPeriod, FootballState } from '../../src/shared/football/types';
+import type { TeamInfo } from '../../src/shared/types';
+import { freshGame } from '../../src/shared/rules';
+import { NFHS } from '../../src/shared/constants';
+import { actionFor, keySpecFor, pressKey, type KeyKind, type KeySettings } from '../../src/plugin/keys';
+
+const WG: TeamInfo = { name: 'WILLOW GLEN', short: 'WG', color: '#a9152b', dark: '#55000f', accent: '#fec64f', logo: null };
+const teams = { home: BRANHAM, away: WG };
+const YELLOW = '#f5c518';
+const DIM_BG = '#2a2b30';
+
+// the spec's sample: Q2 6:42 stopped, BHS 14, WG 10, home ball 3rd and 4 at WG 35, home two timeouts left
+function sample(mode: 'football' | 'flag' = 'football', over: Partial<FootballState> = {}): FootballState {
+	const s = freshFootball(FB_CIF[mode], teams, 'b');
+	const ball: Ball = { off: 'home', p: 65, ltg: 69, down: 3, phase: 'downs' };
+	return {
+		...s, period: 'Q2' as FbPeriod, ball, clock: { remainingMs: 402000, runningSince: null },
+		scores: { home: { score: 14, to: 2 }, away: { score: 10, to: 3 } }, ...over,
+	};
+}
+const face = (kind: KeyKind, set: KeySettings, s: FootballState = sample()) => keySpecFor(kind, set, s, 0);
+const inTry = (s: FootballState, phase: 'try1' | 'try2' = 'try1'): FootballState => ({ ...s, ball: { ...s.ball, phase, p: 97 } });
+
+describe('football key faces', () => {
+	it('Football Score shows the team, its score and the kind', () => {
+		expect(face('fbScore', { team: 'home', fbScore: 'touchdown' })).toMatchObject({ top: 'BHS', main: '14', bottom: 'TD' });
+		expect(face('fbScore', { team: 'away', fbScore: 'safety' })).toMatchObject({ top: 'WG', main: '10', bottom: 'SAFETY' });
+		expect(face('fbScore', { team: 'home', fbScore: 'fieldGoal' }).bottom).toBe('FG');
+	});
+	it('Football Score field goal reads NO FG in flag football', () => {
+		const k = face('fbScore', { team: 'home', fbScore: 'fieldGoal' }, sample('flag'));
+		expect(k.main).toBe('NO FG');
+		expect(k.bg).toBe(DIM_BG);
+	});
+	it('Timeout reads the short name and TO with the timeouts left', () => {
+		expect(face('timeout', { team: 'home' })).toMatchObject({ top: 'BHS TO', main: '2' });
+		expect(face('timeout', { team: 'away' })).toMatchObject({ top: 'WG TO', main: '3' });
+	});
+	it('Score shows +1 and -1 and refuses other amounts', () => {
+		expect(face('score', { team: 'home', delta: -1 })).toMatchObject({ top: 'BHS', main: '14', bottom: '-1' });
+		expect(face('score', { team: 'home', delta: 2 }).bottom).toBe('USE +1/-1');
+	});
+	it('Game Clock is red while stopped, green while running, and a label in overtime', () => {
+		const stopped = face('clock', {});
+		expect(stopped).toMatchObject({ main: '6:42', bg: '#7a1f1f', bottom: 'STOPPED' });
+		const running = sample('football', { clock: { remainingMs: 402000, runningSince: 0 } });
+		expect(face('clock', {}, running)).toMatchObject({ bg: '#1f7a3a', bottom: 'RUNNING' });
+		expect(face('clock', {}, sample('football', { period: 'OT1' })).main).toBe('OT');
+		expect(face('clock', {}, sample('football', { period: 'FT' })).main).toBe('FINAL');
+	});
+	it('Clock Adjust shows the clock and the amount', () => {
+		expect(face('clockAdjust', { seconds: -60 })).toMatchObject({ main: '6:42', bottom: '-1m' });
+	});
+	it('Next Period shows the period and NEXT', () => {
+		expect(face('period', {})).toMatchObject({ main: '2ND QTR', bottom: 'NEXT' });
+	});
+	it('Downs show the down, distance and spot', () => {
+		expect(face('downs', { downs: 'next' })).toMatchObject({ main: '3RD & 4', bottom: 'WG 35' });
+		expect(face('downs', { downs: 'first' })).toMatchObject({ top: 'FIRST DOWN', bottom: 'WG 35' });
+	});
+	it('Downs look inert during a try and at halftime', () => {
+		expect(face('downs', { downs: 'next' }, inTry(sample())).bg).toBe(DIM_BG);
+		expect(face('downs', { downs: 'first' }, sample('football', { period: 'HT' })).bg).toBe(DIM_BG);
+	});
+	it('Try is dim outside a try and shows the try and result during one', () => {
+		const out = face('try', { tryResult: 'good' });
+		expect(out).toMatchObject({ main: '-', bg: DIM_BG });
+		expect(face('try', { tryResult: 'good' }, inTry(sample()))).toMatchObject({ top: 'PAT', main: 'GOOD' });
+		expect(face('try', { tryResult: 'noGood' }, inTry(sample(), 'try2'))).toMatchObject({ top: '2-PT TRY', main: 'NO GOOD' });
+	});
+	it('Flag shows FLAG DOWN on the flag yellow', () => {
+		expect(face('flag', {}).main).toBe('FLAG');
+		const down = face('flag', {}, sample('football', { flag: true }));
+		expect(down).toMatchObject({ main: 'FLAG DOWN', bg: YELLOW });
+	});
+	it('Turnover shows the new offense', () => {
+		expect(face('turnover', { turnover: 'interception' })).toMatchObject({ top: 'INTERCEPTION', main: 'WG' });
+		expect(face('turnover', { turnover: 'fumble' }).top).toBe('FUMBLE');
+		expect(face('turnover', { turnover: 'possession' }).main).toBe('WG');
+		expect(face('turnover', { turnover: 'interception' }, inTry(sample())).bg).toBe(DIM_BG);
+	});
+	it('Series names its choice and is inert where it does nothing', () => {
+		expect(face('series', { series: 'kickoff' }, sample('football')).main).toBe('KICKOFF');
+		expect(face('series', { series: 'kickoff' }, sample('flag'))).toMatchObject({ main: 'NO KICKOFF', bg: DIM_BG });
+		expect(face('series', { series: 'otSeries' }).bg).toBe(DIM_BG);
+		expect(face('series', { series: 'otSeries' }, sample('football', { period: 'OT1' })).bg).not.toBe(DIM_BG);
+	});
+	it('Two-Minute is inert in football and live in flag football in the 2nd quarter', () => {
+		expect(face('twoMinute', {})).toMatchObject({ main: '-', bg: DIM_BG });
+		expect(face('twoMinute', {}, sample('flag')).main).toBe('2:00 TO');
+		expect(face('twoMinute', {}, sample('flag')).bg).not.toBe(DIM_BG);
+	});
+	it('Down Bar shows SHOWN or HIDDEN', () => {
+		expect(face('downBar', {})).toMatchObject({ top: 'DOWN BAR', main: 'SHOWN' });
+		expect(face('downBar', {}, sample('football', { downBar: false })).main).toBe('HIDDEN');
+	});
+	it('a team key waits for a team', () => {
+		expect(face('fbScore', {}).main).toBe('?');
+	});
+});
+
+describe('football keys on other sports', () => {
+	const eight: KeyKind[] = ['fbScore', 'try', 'downs', 'flag', 'turnover', 'series', 'twoMinute', 'downBar'];
+	it.each(eight)('%s on basketball is inert and says FOOTBALL', (kind) => {
+		const k = keySpecFor(kind, { team: 'home' }, freshGame(NFHS, teams, 'b'), 0);
+		expect(k).toMatchObject({ bg: DIM_BG, top: 'FOOTBALL', main: '-' });
+	});
+});
+
+describe('football actionFor', () => {
+	it('maps each key to its action', () => {
+		expect(actionFor('fbScore', { team: 'away', fbScore: 'safety' }, 'football')).toEqual({ type: 'safety', team: 'away', player: '' });
+		expect(actionFor('fbScore', { team: 'home', fbScore: 'touchdown' }, 'football')).toEqual({ type: 'touchdown', team: 'home', player: '' });
+		expect(actionFor('fbScore', { team: 'home', fbScore: 'fieldGoal' }, 'football')).toEqual({ type: 'fieldGoal', team: 'home', player: '' });
+		expect(actionFor('score', { team: 'home', delta: -1 }, 'football')).toEqual({ type: 'score', team: 'home', delta: -1 });
+		expect(actionFor('score', { team: 'home', delta: 1 }, 'football')).toEqual({ type: 'score', team: 'home', delta: 1 });
+		expect(actionFor('score', { team: 'home', delta: 2 }, 'football')).toBeNull();
+		expect(actionFor('downs', { downs: 'first' }, 'football')).toEqual({ type: 'firstDown' });
+		expect(actionFor('downs', { downs: 'next' }, 'football')).toEqual({ type: 'nextDown' });
+		expect(actionFor('timeout', { team: 'away' }, 'football')).toEqual({ type: 'teamTimeout', team: 'away' });
+		expect(actionFor('try', { tryResult: 'good' }, 'football')).toEqual({ type: 'tryResult', good: true, player: '' });
+		expect(actionFor('try', { tryResult: 'noGood' }, 'football')).toEqual({ type: 'tryResult', good: false, player: '' });
+		expect(actionFor('flag', {}, 'football')).toEqual({ type: 'flag', on: null });
+		expect(actionFor('turnover', { turnover: 'fumble' }, 'football')).toEqual({ type: 'turnover', kind: 'fumble' });
+		expect(actionFor('series', { series: 'kickoff' }, 'football')).toEqual({ type: 'kickoff' });
+		expect(actionFor('series', { series: 'otSeries' }, 'football')).toEqual({ type: 'otSeries' });
+		expect(actionFor('series', { series: 'comeback' }, 'football')).toEqual({ type: 'comeback' });
+		expect(actionFor('twoMinute', {}, 'football')).toEqual({ type: 'twoMinute' });
+		expect(actionFor('downBar', {}, 'football')).toEqual({ type: 'downBar', on: null });
+		expect(actionFor('period', {}, 'football')).toEqual({ type: 'period', step: 1 });
+	});
+	it('a possession key hands the ball to the team without it', () => {
+		const s = sample();
+		expect(actionFor('turnover', { turnover: 'possession' }, 'football', s)).toEqual({ type: 'possession', team: 'away' });
+		expect(actionFor('turnover', { turnover: 'possession' }, 'football', { ...s, ball: { ...s.ball, off: 'away' } })).toEqual({ type: 'possession', team: 'home' });
+		expect(actionFor('turnover', { turnover: 'possession' }, 'football')).toBeNull();
+	});
+	it('refuses incomplete settings', () => {
+		expect(actionFor('fbScore', { team: 'home' }, 'football')).toBeNull();
+		expect(actionFor('try', {}, 'football')).toBeNull();
+		expect(actionFor('series', {}, 'football')).toBeNull();
+	});
+	it('the eight kinds press nothing in another sport', () => {
+		expect(actionFor('fbScore', { team: 'home', fbScore: 'touchdown' }, 'soccer')).toBeNull();
+		expect(actionFor('downBar', {}, 'basketball')).toBeNull();
+	});
+});
+
+let hub: Hub | null = null;
+afterEach(async () => { await hub?.stop(); hub = null; });
+
+async function startHub(seed: FootballState): Promise<Hub> {
+	const root = mkdtempSync(path.join(os.tmpdir(), 'fbkeys-'));
+	await saveState(path.join(root, 'data'), seed, Date.now());
+	const staticDir = path.join(root, 'static');
+	mkdirSync(staticDir);
+	hub = createHub({ dataDir: path.join(root, 'data'), packDir: path.join(root, 'pack'), staticDir, port: 0, log: () => undefined });
+	await hub.start();
+	return hub;
+}
+const fb = (h: Hub): FootballState => {
+	const s = h.getState();
+	if (s.sport !== 'football') throw new Error('not football');
+	return s;
+};
+
+describe('pressKey in football', () => {
+	it('Try Good outside a try returns false and leaves the state alone', async () => {
+		const h = await startHub(sample());
+		const before = h.getState();
+		expect(pressKey(h, 'try', { tryResult: 'good' })).toBe(false);
+		expect(h.getState()).toBe(before);
+	});
+	it('a Field Goal key in flag football returns false', async () => {
+		const h = await startHub(sample('flag'));
+		const before = h.getState();
+		expect(pressKey(h, 'fbScore', { team: 'home', fbScore: 'fieldGoal' })).toBe(false);
+		expect(h.getState()).toBe(before);
+	});
+	it('ten fast home touchdown presses add exactly 60', async () => {
+		const h = await startHub(sample());
+		const from = fb(h).scores.home.score;
+		for (let i = 0; i < 10; i++) expect(pressKey(h, 'fbScore', { team: 'home', fbScore: 'touchdown' })).toBe(true);
+		expect(fb(h).scores.home.score).toBe(from + 60);
+	});
+	it('a touchdown key uses the pending name and clears it', async () => {
+		const h = await startHub({ ...sample(), pending: { home: '8 J. SMITH', away: '' } });
+		expect(pressKey(h, 'fbScore', { team: 'home', fbScore: 'touchdown' })).toBe(true);
+		expect(fb(h).pending.home).toBe('');
+	});
+	it('Try Good during a try scores the point', async () => {
+		const h = await startHub(inTry(sample()));
+		expect(pressKey(h, 'try', { tryResult: 'good' })).toBe(true);
+		expect(fb(h).scores.home.score).toBe(15);
+	});
+	it('Down Bar flips the setting and two presses restore it', async () => {
+		const h = await startHub(sample());
+		expect(pressKey(h, 'downBar', {})).toBe(true);
+		expect(fb(h).downBar).toBe(false);
+		expect(pressKey(h, 'downBar', {})).toBe(true);
+		expect(fb(h).downBar).toBe(true);
+	});
+	it('a turnover during a try, a kickoff in flag and a series outside overtime alert', async () => {
+		const h = await startHub(inTry(sample()));
+		expect(pressKey(h, 'turnover', { turnover: 'interception' })).toBe(false);
+		expect(pressKey(h, 'downs', { downs: 'first' })).toBe(false);
+		await h.stop();
+		const f = await startHub(sample('flag'));
+		expect(pressKey(f, 'series', { series: 'kickoff' })).toBe(false);
+		expect(pressKey(f, 'series', { series: 'otSeries' })).toBe(false);
+	});
+	it('a possession key changes the offense', async () => {
+		const h = await startHub(sample());
+		expect(pressKey(h, 'turnover', { turnover: 'possession' })).toBe(true);
+		expect(fb(h).ball.off).toBe('away');
+	});
+});
