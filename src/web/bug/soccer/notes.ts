@@ -86,7 +86,6 @@ export class SoccerNotes {
 		const t = this.colors(n.team);
 		strip.style.setProperty('--sc', t.color);
 		strip.style.setProperty('--sd', t.dark);
-		strip.style.setProperty('--sa', t.accent);
 		strip.classList.add('on');
 	}
 }

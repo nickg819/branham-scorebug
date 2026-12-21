@@ -111,7 +111,6 @@ export class SoccerBug implements ScoreBug {
 			const t = teams[team];
 			this.root.style.setProperty(`--${team}`, t.color);
 			this.root.style.setProperty(`--${team}-dark`, t.dark);
-			this.root.style.setProperty(`--${team}-accent`, t.accent);
 			this.teamEl(team, '.name').textContent = this.design === 'b' ? t.short : t.name;
 			this.teamEl(team, '.logo').replaceWith(logoEl(t, this.logoVersion));
 		});

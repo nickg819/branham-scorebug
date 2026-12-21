@@ -103,7 +103,6 @@ export class Bug implements ScoreBug {
 			const t = teams[team];
 			this.root.style.setProperty(`--${team}`, t.color);
 			this.root.style.setProperty(`--${team}-dark`, t.dark);
-			this.root.style.setProperty(`--${team}-accent`, t.accent);
 			this.teamEl(team, '.name').textContent = t.name;
 			this.teamEl(team, '.logo').replaceWith(logoEl(t, this.logoVersion));
 		});
@@ -221,7 +220,7 @@ export class Bug implements ScoreBug {
 
 	private timeoutUsed(team: Team, kind: TimeoutKind): void {
 		const pip = all(`[data-team="${team}"] .pips i.used.p${kind}`, this.root)[0];
-		pip?.animate([{ opacity: 1, transform: 'scaleY(2.4)' }, { opacity: 0.22, transform: 'none' }], { duration: 700 });
+		pip?.animate([{ backgroundColor: '#fff', transform: 'scaleY(2.4)' }, { backgroundColor: 'rgba(255,255,255,.25)', transform: 'none' }], { duration: 700 });
 		const t = this.state.scores[team];
 		const left = t.to60 + t.to30;
 		const name = this.state.teams[team].name;

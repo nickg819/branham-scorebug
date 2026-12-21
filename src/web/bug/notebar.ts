@@ -4,7 +4,6 @@ import type { Side } from './sides';
 export interface BarColors {
 	color: string;
 	dark: string;
-	accent: string;
 }
 
 // key decides whether the bar shows something new; fill writes the text cell
@@ -32,7 +31,6 @@ export class NoteBar {
 		bar.dataset.side = n.side;
 		bar.style.setProperty('--nc', n.colors.color);
 		bar.style.setProperty('--ncd', n.colors.dark);
-		bar.style.setProperty('--nca', n.colors.accent);
 		n.fill(must('.txt', bar));
 		this.root.classList.add('note-up');
 		anim(must('.sweep', bar), [{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 360, delay: wasUp ? 0 : 450, easing: 'ease-in-out' });

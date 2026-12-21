@@ -65,7 +65,6 @@ export function teamCard(team: Team, post: Post): Panel {
 			const info = s.teams[team];
 			const t = s.scores[team];
 			swatch.style.background = info.color;
-			swatch.style.boxShadow = `inset 0 -3px 0 ${info.accent}`;
 			name.textContent = info.name;
 			score.set(t.score);
 			fouls.set(t.fouls);

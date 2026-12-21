@@ -2,7 +2,7 @@ import { NEUTRAL_COLORS } from '../../shared/constants';
 import type { BasketballState, Team } from '../../shared/types';
 import { Timers, must } from './anim';
 import type { DesignSpec } from './designs';
-import { NoteBar } from './notebar';
+import { type BarColors, NoteBar } from './notebar';
 import { noteSide } from './sides';
 
 export interface NoteContent {
@@ -54,7 +54,7 @@ export class Notes {
 		return { text: n.text.trim().toUpperCase(), team: n.team === 'none' ? null : n.team };
 	}
 
-	private colors(team: Team | null): { color: string; dark: string; accent: string } {
+	private colors(team: Team | null): BarColors {
 		return team && this.state ? this.state.teams[team] : NEUTRAL_COLORS;
 	}
 
@@ -90,7 +90,6 @@ export class Notes {
 		must('.txt', cell).textContent = text;
 		const t = this.colors(team);
 		cell.style.setProperty('--ev', t.color);
-		cell.style.setProperty('--ev-accent', t.accent);
 		cell.classList.add('on');
 		this.timers.set('event', () => cell.classList.remove('on'), ms);
 	}

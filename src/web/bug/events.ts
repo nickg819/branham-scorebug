@@ -27,7 +27,6 @@ export function buildCallout(t: TeamInfo, logo: HTMLElement): HTMLElement {
 	c.innerHTML = '<div class="shape"><span class="ring"></span><span class="big">+3</span><span class="who"></span></div>';
 	const shape = must('.shape', c);
 	shape.style.background = `linear-gradient(100deg, ${t.dark}, ${t.color} 60%)`;
-	shape.style.boxShadow = `inset 0 -8px 0 ${t.accent}`;
 	must('.ring', c).append(logo);
 	must('.who', c).textContent = t.name;
 	return c;

@@ -30,7 +30,7 @@
 .bug.soccer .callout .shine { position: absolute; top: 0; bottom: 0; width: 38%; left: 0; transform: translateX(-120%);
   background: linear-gradient(100deg, transparent, rgba(255,255,255,.38), transparent); }
 .bug.soccer .callout .shape { overflow: hidden; gap: .4em; background: linear-gradient(100deg, var(--td), var(--tc) 60%);
-  box-shadow: inset 0 -6px 0 var(--ta), 0 8px 22px rgba(0,0,0,.45); }
+  box-shadow: 0 8px 22px rgba(0,0,0,.45); }
 .bug.soccer .callout .ring { flex: none; }
 .bug.soccer .callout .words { display: flex; align-items: baseline; gap: .4em; line-height: 1; }
 .bug.soccer .callout .big { display: flex; font-size: 1.5em; letter-spacing: .04em; }
@@ -48,11 +48,9 @@
 .bug.soccer .b-row .logo.mono b { font-size: 18px; }
 .bug.soccer .b-row .mid { flex: 1 0 auto; min-width: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; padding: 0 14px 0 4px; }
 .bug.soccer .b-row .l1 { display: flex; align-items: center; gap: 10px; }
-/* Team color as a thin two-tone mark under the code: team color over its accent, so a dark color like navy still reads on the dark row */
+/* No underline under the short name (no two-color lines); the bottom padding keeps the row's height */
 .bug.soccer .b-row .name { position: relative; flex: none; min-width: auto; overflow: visible; font-size: 32px; font-weight: 700; letter-spacing: 1.5px;
   line-height: 1; padding-bottom: 7px; margin-top: 7px; }
-.bug.soccer .b-row .name::after { content: ""; position: absolute; left: 0; right: 1.5px; bottom: 0; height: 5px;
-  background: linear-gradient(var(--tc) 0 3px, var(--ta) 3px); }
 .bug.soccer .b-row .cards { display: flex; gap: 4px; }
 .bug.soccer .b-row .rc { width: 13px; height: 18px; }
 .bug.soccer .b-row .score { width: 66px; font-size: 42px; background: var(--paper); color: var(--ink); }
@@ -69,7 +67,7 @@
 .bug.soccer .b-row.bottom .pkt { box-shadow: inset 0 1px 0 rgba(14,15,19,.16); }
 .bug.soccer .b-info { width: auto; gap: 0; white-space: nowrap; }
 .bug.soccer .b-info.team { background: linear-gradient(100deg, var(--sd), var(--sc) 70%); color: #fff; padding-bottom: 3px;
-  box-shadow: inset 0 -4px 0 var(--sa), 0 6px 16px rgba(0,0,0,.35); }
+  box-shadow: 0 6px 16px rgba(0,0,0,.35); }
 .bug.soccer.b .callout { font-size: 40px; }
 .bug.soccer.b .callout .shape { justify-content: flex-start; padding-left: 24px; gap: 20px; }
 .bug.soccer.b .callout .words { flex-direction: column; align-items: flex-start; gap: 4px; }
