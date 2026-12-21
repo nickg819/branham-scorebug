@@ -2,7 +2,7 @@ import { ADDED } from './added-sports';
 import { CLOCK_MAX_MS, NOTE_MAX, PLAYER_MAX, RULE_RANGES, SCORE_RANGE, SOCCER_RANGES } from './limits';
 import { int, name, oneOf, simple, withTeam } from './parse';
 import type { Obj, Parser } from './parse';
-import { LOWERS, SLATES, type LowerKind, type SlateKind } from './show';
+import { LOWERS, MESSAGE_MAX, MESSAGES_MAX, SLATES, type LowerKind, type SlateKind } from './show';
 import type { Action, BonusMode, CardKind, Design, Kick, Rules, SoccerRules, Sport, Team, TimeoutKind } from './types';
 
 const KINDS: readonly string[] = ['60', '30'];
@@ -75,6 +75,10 @@ export const PARSERS: Record<string, Parser> = {
 	slate: (o) => (oneOf(o.kind, SLATES) ? { type: 'slate', kind: o.kind as SlateKind } : null),
 	lower: (o) => (oneOf(o.kind, LOWERS) ? { type: 'lower', kind: o.kind as LowerKind } : null),
 	skipMessage: simple('skipMessage'), clearShow: simple('clearShow'),
+	addMessage: (o) => (typeof o.text === 'string' && o.text.trim() && o.text.trim().length <= MESSAGE_MAX && typeof o.show === 'boolean'
+		? { type: 'addMessage', text: o.text.trim(), show: o.show } : null),
+	removeMessage: (o) => (Number.isInteger(o.index) && (o.index as number) >= 0 && (o.index as number) < MESSAGES_MAX
+		? { type: 'removeMessage', index: o.index as number } : null),
 	doubleFoul: simple('doubleFoul'), resetFouls: simple('resetFouls'), clockToggle: simple('clockToggle'), replay: simple('replay'),
 	hideNote: simple('hideNote'), horn: simple('horn'), nfhs: simple('nfhs'), resetGame: simple('resetGame'), loadPack: simple('loadPack'), dismissPack: simple('dismissPack'),
 	startSport: (o) => (oneOf(o.sport, SPORTS) ? { type: 'startSport', sport: o.sport as Sport } : null),

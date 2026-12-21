@@ -1,5 +1,5 @@
 import { NOTE_UP_MS } from './constants';
-import { clearShow, expireShow, freshShow, quietShow, showLower, skipMessage, toggleSlate } from './show';
+import { addMessage, clearShow, expireShow, freshShow, quietShow, removeMessage, showLower, skipMessage, toggleSlate } from './show';
 import type { Action, CoreState, Design, GameEvent, Sport, Team, TeamInfo } from './types';
 
 export interface CoreResult<S extends CoreState> {
@@ -59,6 +59,8 @@ export function coreHandlers<S extends CoreState>(): HandlerMap<S> {
 		lower: (s, a, now) => withShow(s, showLower(s.show, a.kind, now)),
 		skipMessage: (s) => withShow(s, skipMessage(s.show)),
 		clearShow: (s) => withShow(s, clearShow(s.show)),
+		addMessage: (s, a, now) => withShow(s, addMessage(s.show, a.text, a.show, now)),
+		removeMessage: (s, a) => withShow(s, removeMessage(s.show, a.index)),
 	};
 }
 

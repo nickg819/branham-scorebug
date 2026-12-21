@@ -89,6 +89,30 @@ export function skipMessage(s: ShowState): ShowState {
 	return n < 2 ? s : { ...s, next: { ...s.next, message: wrap(s.next.message + 1, n) } };
 }
 
+const withMessages = (s: ShowState, messages: string[]): ShowState => ({ ...s, content: { ...s.content, messages } });
+
+// a message typed during the game joins the list (the same text reuses its place); `now` shows it right away.
+// A full list takes no new text.
+export function addMessage(s: ShowState, text: string, show: boolean, now: number): ShowState {
+	const t = text.trim();
+	const known = s.content.messages.indexOf(t);
+	if (!t || t.length > MESSAGE_MAX || (known < 0 && s.content.messages.length >= MESSAGES_MAX)) return s;
+	const next = known < 0 ? withMessages(s, [...s.content.messages, t]) : s;
+	if (!show) return next;
+	const index = known < 0 ? s.content.messages.length : known;
+	return { ...next, lower: { kind: 'message', index, until: now + LOWER_HOLD_MS } };
+}
+
+// later messages move up one; a lower third showing the removed message comes down
+export function removeMessage(s: ShowState, index: number): ShowState {
+	const all = s.content.messages;
+	if (index < 0 || index >= all.length) return s;
+	const messages = all.filter((_, i) => i !== index);
+	const shift = (i: number): number => (i > index ? i - 1 : i);
+	const lower = s.lower?.kind !== 'message' ? s.lower : s.lower.index === index ? null : { ...s.lower, index: shift(s.lower.index) };
+	return { ...withMessages(s, messages), lower, next: { ...s.next, message: wrap(shift(s.next.message), messages.length) } };
+}
+
 export const clearShow = (s: ShowState): ShowState => (s.slate === null && s.lower === null ? s : { ...s, slate: null, lower: null });
 
 // returns the same object when nothing expires

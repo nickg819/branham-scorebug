@@ -1,6 +1,7 @@
 import { itemCount, slateTitle, type LowerKind, type SlateKind } from '../../shared/show';
 import type { GameState } from '../../shared/types';
 import { button, card, h, label, row, type Panel, type Post } from './dom';
+import { messagesPart } from './messages';
 
 // the Broadcast keys in the dock: full-screen cards, lower thirds and Clear, in every sport
 const CARDS: [SlateKind, string][] = [['starting', 'Starting soon'], ['halftime', 'Halftime'], ['final', 'Final'], ['technical', 'Technical'], ['weather', 'Weather']];
@@ -22,7 +23,8 @@ export function showPanel(post: Post): Panel<GameState> {
 	const skip = button('Skip message', () => post({ type: 'skipMessage' }));
 	const clear = button('Clear graphics', () => post({ type: 'clearShow' }), 'go stop');
 	const status = h('span', 'hint');
-	const root = card('Broadcast', row(label('Cards'), ...cards.map((c) => c.b)), row(label('Lower thirds'), ...lowers.map((l) => l.b), skip), row(clear, status));
+	const msgs = messagesPart(post);
+	const root = card('Broadcast', row(label('Cards'), ...cards.map((c) => c.b)), row(label('Lower thirds'), ...lowers.map((l) => l.b), skip), msgs.root, row(clear, status));
 	root.classList.add('broadcast');
 	return {
 		root,
@@ -37,6 +39,7 @@ export function showPanel(post: Post): Panel<GameState> {
 			});
 			skip.disabled = s.show.content.messages.length < 2;
 			status.textContent = onAir(s);
+			msgs.update(s.show);
 		},
 	};
 }

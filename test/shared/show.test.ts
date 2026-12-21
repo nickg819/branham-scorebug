@@ -137,3 +137,44 @@ describe('the Starting soon countdown', () => {
 		expect(countdownText(5, 10)).toBe('COVERAGE BEGINS SHORTLY');
 	});
 });
+
+describe('messages typed during the game', () => {
+	const base = (msgs: string[]) => ({ ...freshShow({ announcer: '', startAt: null, messages: msgs, sponsors: [] }) });
+	it('adds to the list, or shows at once', async () => {
+		const { addMessage } = await import('../../src/shared/show');
+		expect(addMessage(base(['A']), ' B ', false, 0).content.messages).toEqual(['A', 'B']);
+		const shown = addMessage(base(['A']), 'B', true, 100);
+		expect(shown.lower).toEqual({ kind: 'message', index: 1, until: 100 + LOWER_HOLD_MS });
+		expect(shown.next.message).toBe(0);
+	});
+	it('reuses the same text and keeps a full list as it is', async () => {
+		const { addMessage } = await import('../../src/shared/show');
+		const again = addMessage(base(['A', 'B']), 'A', true, 0);
+		expect(again.content.messages).toEqual(['A', 'B']);
+		expect(again.lower?.index).toBe(0);
+		const full = base(Array.from({ length: 12 }, (_, i) => `M${i}`));
+		expect(addMessage(full, 'NEW', true, 0)).toBe(full);
+		expect(addMessage(full, 'M3', true, 0).lower?.index).toBe(3);
+		expect(addMessage(base([]), '   ', true, 0).content.messages).toEqual([]);
+		expect(addMessage(base([]), 'x'.repeat(61), true, 0).content.messages).toEqual([]);
+	});
+	it('removes one and keeps the rest in step', async () => {
+		const { removeMessage } = await import('../../src/shared/show');
+		const s = { ...base(['A', 'B', 'C']), lower: { kind: 'message' as const, index: 2, until: 9 }, next: { message: 2, sponsor: 0 } };
+		const r = removeMessage(s, 0);
+		expect(r.content.messages).toEqual(['B', 'C']);
+		expect(r.lower?.index).toBe(1);
+		expect(r.next.message).toBe(1);
+		expect(removeMessage(s, 2).lower).toBeNull();
+		expect(removeMessage(s, 2).next.message).toBe(0);
+		expect(removeMessage(s, 5)).toBe(s);
+	});
+	it('takes the actions from the control panel', async () => {
+		const { parseAction } = await import('../../src/shared/actions');
+		expect(parseAction({ type: 'addMessage', text: ' GO BRUINS ', show: true })).toEqual({ type: 'addMessage', text: 'GO BRUINS', show: true });
+		expect(parseAction({ type: 'addMessage', text: '', show: true })).toBeNull();
+		expect(parseAction({ type: 'addMessage', text: 'x'.repeat(61), show: false })).toBeNull();
+		expect(parseAction({ type: 'removeMessage', index: 1 })).toEqual({ type: 'removeMessage', index: 1 });
+		expect(parseAction({ type: 'removeMessage', index: -1 })).toBeNull();
+	});
+});

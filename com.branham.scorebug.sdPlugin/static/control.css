@@ -108,3 +108,7 @@ button.flagged { background: var(--bonus); color: var(--ink); }
   *, ::before, ::after { transition-property: color, background-color, border-color, outline-color, opacity; scroll-behavior: auto; }
 }
 .broadcast button[aria-pressed="true"] { background: #b3261e; color: #fff; }
+.msgs { display: grid; gap: 8px; }
+.msg-list { margin: 0; padding: 0 0 0 1.6em; display: grid; gap: 6px; }
+.msg-row { display: flex; align-items: center; gap: 8px; }
+.msg-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }

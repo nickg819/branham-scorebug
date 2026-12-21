@@ -170,6 +170,7 @@ export type Action =
 	| { type: 'soccerSetting'; key: keyof SoccerRules; value: number | string }
 	| { type: 'teamTimeout'; team: Team } | { type: 'teamTimeoutBack'; team: Team }
 	| { type: 'slate'; kind: SlateKind } | { type: 'lower'; kind: LowerKind } | { type: 'skipMessage' } | { type: 'clearShow' }
+	| { type: 'addMessage'; text: string; show: boolean } | { type: 'removeMessage'; index: number }
 	| VolleyballAction | BaseballAction | FootballAction;
 
 export type GameEvent =
