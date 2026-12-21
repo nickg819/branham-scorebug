@@ -31,15 +31,19 @@
     <ol>
       <li>Download the plugin file: <a class="g-btn" data-release href="#">Download the plugin</a></li>
       <li>Double-click <code>com.branham.scorebug.streamDeckPlugin</code> in your Downloads folder. The Stream Deck app opens and asks to install it. Click <strong>Install</strong>.</li>
-      <li>If the app offers to add the Branham profiles, click <strong>Install</strong> again. There are two, <strong>Branham Basketball MK2</strong> and <strong>Branham Soccer MK2</strong>. Each fills a 15-key Stream Deck MK.2 with the keys for its sport.</li>
-      <li>With an MK.2, the plugin switches to the other sport's profile by itself when you load a game pack for that sport (step 8). It does not switch when Stream Deck starts, so if the wrong profile is showing, pick the right one in the Stream Deck app.</li>
-      <li>If you use a different Stream Deck model, or you skipped the profiles, drag keys onto your own layout. In the actions list on the right, open the <strong>Branham Scorebug</strong> category and drag the keys you want:
+      <li>If you have a 15-key Stream Deck MK.2, download the ready-made keys: <a class="g-btn" href="js/Branham-Scorebug.streamDeckProfile" download>Download the key layout</a> Double-click the file, and the Stream Deck app adds a profile named <strong>Branham Scorebug</strong>. Install the plugin first, or the keys will be blank.</li>
+      <li>The profile opens to one folder per sport. Softball uses the <strong>Baseball</strong> folder, and flag football uses the <strong>Football</strong> folder. Inside a folder, the top left key goes back, and the arrow in the top right corner opens page 2. For most team keys, the visiting team is in the middle row and Branham is right below it.</li>
+      <li>Open the folder for your sport before each game. Loading a game pack changes what the keys show, but it does not open the folder for you.</li>
+      <li>If you use a different Stream Deck model, or you want your own layout, drag keys onto it. In the actions list on the right, open the <strong>Branham Scorebug</strong> category and drag the keys you want:
         <ul>
-          <li>Both sports: Score, Game Clock, Clock Adjust, Next Period, Show/Hide Bug and Note.</li>
-          <li>Basketball only: Foul, Timeout and Double Foul.</li>
-          <li>Soccer only: Card, Penalty Kick and Final Whistle.</li>
+          <li>Every sport: Score, Next Period, Show/Hide Bug and Note.</li>
+          <li>Every sport with a game clock: Game Clock and Clock Adjust.</li>
+          <li>Basketball: Foul, Timeout and Double Foul.</li>
+          <li>Soccer: Card, Penalty Kick and Final Whistle.</li>
+          <li>Volleyball, baseball and softball, and football and flag football: see the key list in that sport's section below.</li>
         </ul>
-        A key for the other sport shows a dimmed face with that sport's name, and pressing it only flashes the alert.</li>
+        A key for another sport shows a dimmed face with that sport's name, and pressing it only flashes the alert.</li>
+      <li>The <strong>Note</strong> key shows the last note saved in the control panel, and pressing it again hides the note. To give a key its own note, type the note in the key's settings.</li>
       <li>When you install a newer version of the plugin later, restart OBS afterwards. If you cannot restart it, right-click the Scorebug source and choose <strong>Refresh</strong>, then refresh the control panel dock too. The bug and the control panel do not reload themselves, so until then they keep running the old version.</li>
     </ol>
   </section>
@@ -85,7 +89,7 @@
     <h3>6. Make the game pack <span class="g-when g-every">Every game</span></h3>
     <ol>
       <li>Open the <a href="index.html">game setup page</a> in Safari, Chrome or Firefox. Everything you enter stays on your computer and nothing is uploaded.</li>
-      <li>Choose the sport, Basketball or Soccer. For soccer, set Game type to <strong>Playoff</strong> if the game can go to penalty kicks.</li>
+      <li>Choose the sport in the <strong>Sport</strong> dropdown. Baseball and Football also show a <strong>Mode</strong> dropdown, for Baseball or Softball and for Football or Flag football. For soccer, set Game type to <strong>Playoff</strong> if the game can go to penalty kicks.</li>
       <li>Pick the opponent from the list, or enter their name, short name, mascot and colors and add their logo. Check the preview of the bug.</li>
       <li>Click <strong>Download game pack</strong>. The file is named like <code>Branham vs Willow Glen 2027-01-09.zip</code> and goes to your Downloads folder.</li>
     </ol>
@@ -106,8 +110,8 @@
     <h3>8. Load the game <span class="g-when g-every">Every game</span></h3>
     <ol>
       <li>Look at the control panel in OBS. It shows "New game pack found" with the two team names.</li>
-      <li>Click <strong>Load</strong>. This starts a new game: scores, fouls, timeouts, cards and the clock reset. Click <strong>Not now</strong> to keep the current game.</li>
-      <li>If the pack is for a different sport than the last game, the bug, the control panel and the Stream Deck keys change to that sport. On an MK.2, the profile changes too.</li>
+      <li>Click <strong>Load</strong>. This starts a new game: the score, the clock and everything else about the last game reset. Click <strong>Not now</strong> to keep the current game.</li>
+      <li>If the pack is for a different sport than the last game, the bug, the control panel and the Stream Deck keys change to that sport. Open that sport's folder on the Stream Deck.</li>
       <li>Check that the teams, colors and logos on the bug match the setup page preview.</li>
       <li>Use the <a href="checklist.html">game-day checklist</a> before you go live.</li>
     </ol>
@@ -117,7 +121,7 @@
   </section>
 
   <section class="g-group" aria-labelledby="g-soccer">
-  <header class="g-group-h"><h2 id="g-soccer">Running a soccer game</h2><p>Use these during a soccer broadcast. Basketball works as before.</p></header>
+  <header class="g-group-h"><h2 id="g-soccer">Running a soccer game</h2><p>Use these during a soccer broadcast.</p></header>
 
   <section class="g-card">
     <h3>Goals and player names <span class="g-when g-every">Soccer</span></h3>
@@ -168,7 +172,7 @@
 
   <!-- volleyball -->
   <section class="g-group" aria-labelledby="g-volleyball">
-  <header class="g-group-h"><h2 id="g-volleyball">Running a volleyball match</h2><p>Use these during a volleyball broadcast. Basketball and soccer work as before.</p></header>
+  <header class="g-group-h"><h2 id="g-volleyball">Running a volleyball match</h2><p>Use these during a volleyball broadcast.</p></header>
 
   <section class="g-card">
     <h3>Volleyball keys <span class="g-when g-every">Volleyball</span></h3>
@@ -257,7 +261,7 @@
   <header class="g-group-h"><h2 id="g-baseball">Running a baseball or softball game</h2><p>Use these during a baseball or softball broadcast. Both sports use the same bug, control panel and keys.</p></header>
 
   <section class="g-card">
-    <h3>Baseball keys and profile <span class="g-when g-every">Baseball and softball</span></h3>
+    <h3>Baseball keys <span class="g-when g-every">Baseball and softball</span></h3>
     <p>On the setup page, choose <strong>Baseball</strong> in the Sport dropdown, then pick <strong>Baseball</strong> or <strong>Softball</strong> in the Mode dropdown that appears beside it. The Mode loads that sport's CCS rules. You can change any number before you download the pack.</p>
     <p>On a Stream Deck MK.2, the <strong>Branham Scorebug</strong> layout has a <strong>Baseball</strong> folder, and softball uses the same folder. The first page has the pitches and hits that change most, with each team's run key at the side. The rarer keys are on the second page, behind the arrow in the top right corner. These keys run the game:</p>
     <ul>

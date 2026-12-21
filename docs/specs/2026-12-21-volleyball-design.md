@@ -142,7 +142,7 @@ Ported from the prototype with its timings:
 
 Volleyball cards get their own action (my call): their kinds differ from soccer's, and one property inspector listing both sports' cards would be harder to set up. A press that changes nothing (a point between sets, Next Set during play) shows the alert.
 
-**"Branham Volleyball MK2" profile.** Away keys on the left, Branham on the right.
+**Volleyball folder of the "Branham Scorebug" profile (the current key order is in `scripts/deck-profile.mjs`).** Away keys on the left, Branham on the right.
 
 Page 1:
 
@@ -183,7 +183,7 @@ It fits the same 320 to 400 px dock.
 
 ### Guide and checklist
 
-- Guide: the key list adds Call, Volleyball Card, Sub and Serve; the profile step names "Branham Volleyball MK2"; a "Running a volleyball match" section covers one press per rally, calls and the Player box, cards that give a point, timeouts and End timeout, the break countdown and Next set, the coin toss before the deciding set, taking back a point, and Varsity/JV format.
+- Guide: the key list adds Call, Volleyball Card, Sub and Serve; the profile step names the Volleyball folder; a "Running a volleyball match" section covers one press per rally, calls and the Player box, cards that give a point, timeouts and End timeout, the break countdown and Next set, the coin toss before the deciding set, taking back a point, and Varsity/JV format.
 - Checklist: "For volleyball, Level matches the match (Varsity best of 5, JV best of 3)" and "The first server is set before the first rally."
 
 ## Non-goals

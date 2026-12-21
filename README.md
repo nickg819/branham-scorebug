@@ -1,6 +1,6 @@
 # Branham Scorebug
 
-A basketball and soccer scorebug for OBS, run from a Stream Deck. A Stream Deck plugin hosts a local hub at `http://127.0.0.1:41530`. The hub serves the on-air bug at `/bug` (an OBS Browser Source) and the control panel at `/control` (an OBS Custom Browser Dock). A static setup page, published with GitHub Pages, makes a game pack zip for each game.
+A scorebug for OBS, run from a Stream Deck, for basketball, soccer, volleyball, baseball, softball, football and flag football. A Stream Deck plugin hosts a local hub at `http://127.0.0.1:41530`. The hub serves the on-air bug at `/bug` (an OBS Browser Source) and the control panel at `/control` (an OBS Custom Browser Dock). A static setup page, published with GitHub Pages, makes a game pack zip for each game.
 
 For each game, the operator:
 
@@ -12,14 +12,15 @@ The operator's guide is `site/guide.html` and the game-day list is `site/checkli
 
 ## Where the code lives
 
-Basketball and soccer share the hub, the plugin, the pack format and the setup page. Soccer-specific code sits beside the basketball code:
+Every sport shares the hub, the plugin, the pack format and the setup page. Basketball is the original code. Softball is a mode of baseball, and flag football is a mode of football. Each added sport has its own files beside the shared ones:
 
-- `src/shared/soccer/`: rules, reducer, on-air text and the view model
-- `src/plugin/soccer-keys.ts`: soccer Stream Deck key faces; `src/plugin/profiles.ts`: the profile switch when the sport changes
-- `src/web/control/soccer/`: the soccer control panel cards
-- `src/setup/page/`: the setup page, including the sport picker and soccer rules
+- `src/shared/<sport>/`: rules, reducer, on-air text and the view model
+- `src/plugin/<sport>-keys.ts`: Stream Deck key faces and presses
+- `src/web/bug/<sport>/` and `src/web/control/<sport>/`: the on-air bug and the control panel cards
+- `src/setup/page/`: the setup page, including the sport picker and each sport's rules
+- `scripts/deck-profile.mjs`: the Stream Deck layout, with one folder per sport
 
-The design is in `docs/specs/2026-12-21-soccer-design.md`.
+The designs are in `docs/specs/`.
 
 ## Requirements
 
@@ -63,7 +64,7 @@ npm run validate
 npm run pack
 ```
 
-This writes `dist/com.branham.scorebug.streamDeckPlugin`.
+This writes `dist/com.branham.scorebug.streamDeckPlugin`. The build also writes the MK.2 key layout, `dist/Branham-Scorebug.streamDeckProfile`, from `scripts/deck-profile.mjs`.
 
 ## Cut a release
 

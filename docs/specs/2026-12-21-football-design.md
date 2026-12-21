@@ -169,7 +169,7 @@ All timings are the prototype's:
 
 Penalty enforcement, gains, spots, the down number and the distance stay in the dock (my call): each needs a typed number or a choice from the foul list. A press that changes nothing (a try result outside a try, a field goal in flag football) shows the alert.
 
-**"Branham Football MK2" profile** (football and flag football). Away keys on the left, Branham on the right.
+**Football folder of the "Branham Scorebug" profile (the current key order is in `scripts/deck-profile.mjs`)** (football and flag football). Away keys on the left, Branham on the right.
 
 Page 1:
 
@@ -210,7 +210,7 @@ It fits the 320 to 400 px dock; rows wrap.
 
 ### Guide and checklist
 
-- Guide: the key list adds Football Score, Try, Downs, Flag, Turnover, Series, Two-Minute and Down Bar; the profile step names "Branham Football MK2"; a "Running a football game" section covers entering each play's gain in the dock, first downs and 4th down, setting the spot after a punt or kick, scores and tries, timeouts, the flag and penalties, overtime series, the running clock, hiding the down bar when down and distance cannot be kept up, and the flag-football differences (zone lines, tries, no kicking, comeback, two-minute timeout).
+- Guide: the key list adds Football Score, Try, Downs, Flag, Turnover, Series, Two-Minute and Down Bar; the profile step names the Football folder; a "Running a football game" section covers entering each play's gain in the dock, first downs and 4th down, setting the spot after a punt or kick, scores and tries, timeouts, the flag and penalties, overtime series, the running clock, hiding the down bar when down and distance cannot be kept up, and the flag-football differences (zone lines, tries, no kicking, comeback, two-minute timeout).
 - Checklist: "Sport is Football and Mode matches the game (Football or Flag football)", "Running clock and overtime rules match the league's", "Ball and offense are set before the opening kickoff or snap".
 
 ## Non-goals

@@ -4,7 +4,7 @@
 	"Name": "Branham Scorebug",
 	"Version": "1.2.0.0",
 	"Author": "Branham Broadcast",
-	"Description": "Scorebug controller for Branham High School basketball and soccer broadcasts.",
+	"Description": "Scorebug controller for Branham High School broadcasts: basketball, soccer, volleyball, baseball, softball, football and flag football.",
 	"Icon": "imgs/plugin",
 	"Category": "Branham Scorebug",
 	"CategoryIcon": "imgs/category",
@@ -63,7 +63,7 @@
 			"Name": "Timeout",
 			"UUID": "com.branham.scorebug.timeout",
 			"Icon": "imgs/actions/timeout",
-			"Tooltip": "Use a team timeout (60 or 30 seconds).",
+			"Tooltip": "Use a team timeout. Basketball has 60- and 30-second timeouts.",
 			"Controllers": [
 				"Keypad"
 			],
@@ -124,7 +124,7 @@
 			"Name": "Note",
 			"UUID": "com.branham.scorebug.note",
 			"Icon": "imgs/actions/note",
-			"Tooltip": "Show a note on the scorebug.",
+			"Tooltip": "Show a note on the scorebug, or show and hide the note saved in the control panel.",
 			"Controllers": [
 				"Keypad"
 			],

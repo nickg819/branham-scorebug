@@ -1,10 +1,10 @@
 {
   "name": "branham-scorebug",
   "version": "1.2.0",
-  "description": "Branham High School basketball and soccer scorebug for OBS, run from a Stream Deck plugin",
+  "description": "Branham High School scorebug for OBS (basketball, soccer, volleyball, baseball, softball, football and flag football), run from a Stream Deck plugin",
   "scripts": {
     "test": "vitest run",
-    "build": "rollup -c",
+    "build": "rollup -c && node scripts/deck-profile.mjs",
     "dev:hub": "rollup -c && node dist/dev-hub.js",
     "link": "streamdeck link com.branham.scorebug.sdPlugin",
     "validate": "streamdeck validate com.branham.scorebug.sdPlugin",

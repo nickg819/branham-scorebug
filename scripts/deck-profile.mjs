@@ -1,4 +1,4 @@
-// Builds dist/Branham Scorebug.streamDeckProfile: one folder per sport for the 15-key Stream Deck MK.2.
+// Builds Branham-Scorebug.streamDeckProfile, in dist/ and for download in site/js/: one folder per sport for the 15-key Stream Deck MK.2.
 // A folder's top left key is always Back, and page 1's top right opens page 2. Sports whose keys are not in the manifest are left out.
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -127,6 +127,9 @@ files['package.json'] = strToU8(JSON.stringify({
 	AppVersion: '8.0.0', DeviceModel: '20GBA9901', DeviceSettings: null, FormatVersion: 1, OSType: 'Windows', OSVersion: '10.0', RequiredPlugins: [ID],
 }));
 
-mkdirSync('dist', { recursive: true });
-writeFileSync('dist/Branham Scorebug.streamDeckProfile', zipSync(files));
+const zip = zipSync(files);
+for (const dir of ['dist', 'site/js']) {
+	mkdirSync(dir, { recursive: true });
+	writeFileSync(`${dir}/Branham-Scorebug.streamDeckProfile`, zip);
+}
 console.log(`deck profile: ${sports.join(', ')}`);

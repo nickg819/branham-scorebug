@@ -139,7 +139,7 @@ The pitch count is never on the bug except in the pitcher strip (rules reference
 
 Pitching change and Back a half stay in the dock (my call): a pitching change needs the typed name, and Back a half is a correction. A press that changes nothing (a run -1 at 0, a pitch after FINAL) shows the alert.
 
-**"Branham Baseball MK2" profile.** Opponent on the left, Branham on the right. Page 2's middle keys form a diamond.
+**Baseball folder of the "Branham Scorebug" profile (the current key order is in `scripts/deck-profile.mjs`).** Opponent on the left, Branham on the right. Page 2's middle keys form a diamond.
 
 Page 1:
 
@@ -180,7 +180,7 @@ From the prototype, top to bottom:
 
 ### Guide and checklist
 
-- Guide: the key list adds Pitch, Baseball Play, Base, Count Fix, Line Score and Pitcher, and Final for baseball; the profile step names "Branham Baseball MK2"; a "Running a baseball or softball game" section covers pitch presses, plays and forced runners, fixing runners after a double or triple, the third out and Next half, the run rule and walk-off prompts, the tiebreaker, pitching changes and the pitcher strip, the line score, and Final.
+- Guide: the key list adds Pitch, Baseball Play, Base, Count Fix, Line Score and Pitcher, and Final for baseball; the profile step names the Baseball folder; a "Running a baseball or softball game" section covers pitch presses, plays and forced runners, fixing runners after a double or triple, the third out and Next half, the run rule and walk-off prompts, the tiebreaker, pitching changes and the pitcher strip, the line score, and Final.
 - Checklist: "Sport is Baseball and Mode matches the game (Baseball or Softball)", "Game type matches (softball playoffs add the tiebreaker)", "Run rule and tiebreaker match the league's rules".
 
 ## Non-goals

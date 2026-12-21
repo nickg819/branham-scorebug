@@ -184,27 +184,7 @@ All timings are the prototype's.
 
 - **Off-sport keys:** a key for the other sport draws a dimmed face with its sport's name ("BASKETBALL" or "SOCCER") and a dash, and pressing it only shows the alert. In a regular-season soccer game, Penalty Kick keys show "NO PKs". A soccer Score key set to +2 or +3 shows "USE +1/-1".
 - **Player names on keys (the user's decision).** Goal and Card keys use the team's pending name, the one typed in the dock's Player box, and the goal or card clears it. With nothing typed, the strip names the team. Coach is never applied from a key.
-- **Profiles (switching is the user's decision):** the package ships two MK.2 profiles, "Branham Basketball MK2" and "Branham Soccer MK2". When the loaded game's sport changes while the plugin is running (a pack load), the plugin switches each connected MK.2 to that sport's profile. It never switches at startup, so it does not override the operator's choice on every launch. Other Stream Deck models are set up by hand, as the guide already explains for basketball.
-
-**Soccer MK.2 profile.** Away keys on the left, Branham on the right, matching the bug.
-
-Page 1:
-
-| | 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|
-| Row 1 | Away Goal (+1) | Away Yellow | Game Clock | Home Yellow | Home Goal (+1) |
-| Row 2 | Away Red | Away 2nd Yellow | Next Period | Home 2nd Yellow | Home Red |
-| Row 3 | Away PK Make | Away PK Miss | Show/Hide Bug | Home PK Miss | Home PK Make |
-
-Page 2:
-
-| | 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|
-| Row 1 | Away Goal -1 | Clock -1m | Final Whistle | Clock +1m | Home Goal -1 |
-| Row 2 | Away PK Undo | Clock -1s | Note | Clock +1s | Home PK Undo |
-| Row 3 | | | Page 1 | | |
-
-The PK keys sit on page 1 (my call) so the operator never changes pages during a shootout; corrections and the clock adjustments sit on page 2.
+- **Profile:** one "Branham Scorebug" MK.2 profile, built by `scripts/deck-profile.mjs`, has a folder for each sport. The operator opens the sport's folder; loading a pack does not switch it.
 
 ### Control panel
 
