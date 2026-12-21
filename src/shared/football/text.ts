@@ -28,3 +28,7 @@ export function finalText(s: FootballState, names: Record<Team, string>): string
 	if (diff === 0) return `FINAL${DOT}TIE`;
 	return `FINAL${DOT}${names[diff > 0 ? 'home' : 'away']} WINS`;
 }
+
+export const runningClockText = (points: number): string => `RUNNING CLOCK${DOT}${points}-POINT RULE`;
+
+export const comebackText = (name: string): string => `COMEBACK POSSESSION${DOT}${name} KEEPS THE BALL`;

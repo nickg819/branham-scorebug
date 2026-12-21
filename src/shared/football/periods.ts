@@ -49,7 +49,7 @@ export function nextPeriod(s: FootballState): FbPeriod {
 	return order[Math.min(order.indexOf(p) + 1, order.length - 1)];
 }
 
-const timeoutsFor = (r: FootballRules, p: FbPeriod): number => (otNum(p) ? r.otTimeouts : r.toPerHalf);
+export const timeoutsFor = (r: FootballRules, p: FbPeriod): number => (otNum(p) ? r.otTimeouts : r.toPerHalf);
 
 function ballFor(s: FootballState, p: FbPeriod): FootballState['ball'] {
 	const f = FIELDS[s.rules.mode];
