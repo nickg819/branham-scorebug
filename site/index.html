@@ -139,10 +139,10 @@
 
   <section class="g-card">
     <h3>Before you start: test this well before a game day</h3>
-    <p>These steps run OBS and Production Truck on the same Mac. They come from Hudl's and DistroAV's own instructions and have not been tested with this bug yet.</p>
+    <p>These steps run OBS and Production Truck on the same Mac. The OBS half was tested on a Windows PC: the bug left OBS with a clear background, and another app on the same computer received it that way. The steps have not been tested on a Mac or in Production Truck yet.</p>
     <ul>
       <li><strong>Use a strong enough Mac.</strong> For Production Truck, Hudl recommends a MacBook Pro with 16 GB of memory and does not support the MacBook Air. OBS adds to that load, so run both for at least 10 minutes in your test and watch for a choppy picture.</li>
-      <li><strong>Check around the bug.</strong> You should see the camera picture on all sides of it. DistroAV sends the bug with a transparent background, but Hudl does not say whether Production Truck keeps it. If you see a solid background, use <a href="#truck-plan-b">the other way to send it</a> below.</li>
+      <li><strong>Check around the bug.</strong> You should see the camera picture on all sides of it. OBS sends the bug with a clear background, but Hudl does not say whether Production Truck keeps it. If you see a solid background, use <a href="#truck-plan-b">the other way to send it</a> below.</li>
       <li><strong>Use two computers only as a last resort.</strong> Hudl's own steps use two, but both have to be on a network that lets them see each other. School networks often block that, so the school's IT team would have to allow it first. On one Mac, the bug does not cross the school's network.</li>
     </ul>
   </section>
@@ -153,6 +153,7 @@
       <li>Check that OBS is version 31.1.1 or newer. This is slightly newer than the bug itself needs. Then quit OBS.</li>
       <li>Install the <a href="https://ndi.link/NDIRedistV6Apple" target="_blank" rel="noopener">NDI Runtime for Mac</a>, version 6.3 or newer. On Windows, use the <a href="https://ndi.link/NDIRedistV6" target="_blank" rel="noopener">Windows version</a>.</li>
       <li>Open the <a href="https://github.com/DistroAV/DistroAV/releases/latest" target="_blank" rel="noopener">DistroAV download page</a> and install the file that ends in <code>macos-universal.pkg</code>. On Windows, use the one that ends in <code>windows-x64-Installer.exe</code>. DistroAV is a free OBS plugin.</li>
+      <li>Restart the computer. Until you do, OBS may say that the NDI Runtime was not found even though it is installed.</li>
       <li>Open OBS. If macOS asks whether OBS can find devices on your local network, click <strong>Allow</strong>. If you clicked Don't Allow, turn OBS on in <strong>System Settings &gt; Privacy &amp; Security &gt; Local Network</strong>.</li>
       <li>In the Sources box, right-click <strong>Scorebug</strong> and choose <strong>Filters</strong>. Click <strong>+</strong> and choose <strong>DistroAV NDI Output</strong>. Add it to the Scorebug source and not to the scene, so that only the bug is sent.</li>
       <li>In the NDI name box, enter <code>Scorebug</code>, then click <strong>Apply changes</strong>.</li>
