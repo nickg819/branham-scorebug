@@ -22,7 +22,6 @@ export class FootballBug extends BugBase<FootballState> {
 	readonly sport = 'football';
 	private readonly d: FootballDesignSpec;
 	private readonly hero: HeroCell;
-	private leaving: Animation[] = [];
 	private clockKey = '';
 	private shown: Partial<Record<Team, number>> = {};
 	private pips: Partial<Record<Team, string>> = {};
@@ -102,29 +101,15 @@ export class FootballBug extends BugBase<FootballState> {
 		this.shine(1100);
 	}
 
-	// The exit holds its last frame while the bug is hidden. Chrome can garbage collect a finished animation nobody
-	// refers to: it stays on the page but getAnimations no longer lists it, and the bug would come back blank.
 	override exit(): void {
 		this.hero.reset();
 		super.exit();
-		this.leaving = this.root.getAnimations({ subtree: true });
 	}
 
 	// a new game plays the entrance again, so nothing from before it stays up
 	override enter(): void {
 		this.dropMessages();
-		this.dropExit();
 		super.enter();
-	}
-
-	override show(): void {
-		this.dropExit();
-		super.show();
-	}
-
-	private dropExit(): void {
-		this.leaving.forEach((a) => a.cancel());
-		this.leaving = [];
 	}
 
 	// one-off animation for a hub event; s is the state that came with it (already rendered)
