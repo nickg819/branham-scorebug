@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { packToGame, parseGamePack } from '../shared/gamepack';
-import type { GamePack, GameState, HubMeta } from '../shared/types';
+import type { GamePack, GameState, HubMeta, Sport } from '../shared/types';
 import { copyPackIn, findPack, type FoundPack, type SwapFs } from './packwatch';
 
 export interface FlowDeps {
@@ -9,7 +9,7 @@ export interface FlowDeps {
 	packDir: string;
 	fs?: SwapFs;
 	log: (msg: string, err?: unknown) => void;
-	meta: Pick<HubMeta, 'pendingPack' | 'packErrors'>;
+	meta: Pick<HubMeta, 'pendingPack' | 'pendingSport' | 'packErrors'>;
 	isVisible: () => boolean;
 	// swap in the loaded game; the core broadcasts and saves
 	replaceState: (next: GameState) => void;
@@ -56,10 +56,12 @@ function logOnce(d: FlowDeps, st: FlowState): (err: unknown) => void {
 	};
 }
 
-function setMeta(d: FlowDeps, pending: HubMeta['pendingPack'], errors: string[]): void {
-	const same = d.meta.pendingPack?.title === pending?.title && d.meta.packErrors.join('\n') === errors.join('\n');
+function setMeta(d: FlowDeps, pending: HubMeta['pendingPack'], errors: string[], sport: Sport | null = null): void {
+	const same = d.meta.pendingPack?.title === pending?.title && d.meta.pendingSport === (pending ? sport : null)
+		&& d.meta.packErrors.join('\n') === errors.join('\n');
 	if (same) return;
 	d.meta.pendingPack = pending;
+	d.meta.pendingSport = pending ? sport : null;
 	d.meta.packErrors = errors;
 	d.publish();
 }
@@ -71,7 +73,7 @@ async function check(d: FlowDeps, st: FlowState): Promise<void> {
 	if (!f) return setMeta(d, null, []);
 	if (!f.parsed.ok) return setMeta(d, null, f.parsed.errors);
 	const failed = st.loadError?.hash === f.hash ? [st.loadError.msg] : [];
-	setMeta(d, pending ? { title: f.parsed.pack.title } : null, pending ? failed : []);
+	setMeta(d, pending ? { title: f.parsed.pack.title } : null, pending ? failed : [], f.parsed.pack.sport);
 }
 
 async function swapAndReplace(d: FlowDeps, st: FlowState, f: FoundPack, pack: GamePack): Promise<void> {
@@ -81,11 +83,12 @@ async function swapAndReplace(d: FlowDeps, st: FlowState, f: FoundPack, pack: Ga
 		const reason = err instanceof Error ? err.message : String(err);
 		st.loadError = { hash: f.hash, msg: `Could not load the game pack: ${reason}` };
 		d.log('scorebug: pack load failed', err);
-		return setMeta(d, d.meta.pendingPack, [st.loadError.msg]);
+		return setMeta(d, d.meta.pendingPack, [st.loadError.msg], d.meta.pendingSport);
 	}
 	st.pendingHash = null;
 	st.loadError = null;
 	d.meta.pendingPack = null;
+	d.meta.pendingSport = null;
 	d.meta.packErrors = [];
 	d.replaceState({ ...packGame(pack, f.hash), visible: d.isVisible() });
 }

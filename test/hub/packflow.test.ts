@@ -230,3 +230,59 @@ describe('pack flow', () => {
 		spy.mockRestore();
 	});
 });
+
+describe('soccer pack flow', () => {
+	const dropSoccer = async (title = 'Branham soccer'): Promise<void> => {
+		const away = { name: 'EAGLES', short: 'EAG', color: '#112233', dark: '#001122', accent: '#ffffff', logo: null };
+		await mkdir(path.join(packDir(), 'logos'), { recursive: true });
+		const pack = { ...DEFAULT_PACK, version: 2, sport: 'soccer', title, rules: { gameType: 'playoff', halfMin: 35 }, teams: { home: DEFAULT_PACK.teams.home, away } };
+		await writeFile(path.join(packDir(), 'game.json'), JSON.stringify(pack));
+		await writeFile(path.join(packDir(), 'logos', 'home.png'), PNG);
+	};
+
+	it('prompts with the sport, loads a soccer game and clears the sport', async () => {
+		const hub = make();
+		const w = metaWatcher(hub);
+		const port = await hub.start();
+		expect(hub.getState().sport).toBe('basketball');
+		await dropSoccer();
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toEqual({ title: 'Branham soccer' }));
+		expect(w.latest()?.pendingSport).toBe('soccer');
+		await act(port, 'loadPack');
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toBeNull());
+		expect(w.latest()?.pendingSport).toBeNull();
+		expect(hub.getState().sport).toBe('soccer');
+		expect(hub.getState().teams.away.name).toBe('EAGLES');
+	});
+
+	it('reports a basketball pack as pending basketball', async () => {
+		const hub = make();
+		const w = metaWatcher(hub);
+		await hub.start();
+		await dropPack();
+		await vi.waitFor(() => expect(w.latest()?.pendingSport).toBe('basketball'));
+	});
+
+	it('keeps shootout kicks across a hub restart', async () => {
+		const hub = make();
+		const w = metaWatcher(hub);
+		const port = await hub.start();
+		await dropSoccer();
+		await vi.waitFor(() => expect(w.latest()?.pendingPack).toBeTruthy());
+		await act(port, 'loadPack');
+		await vi.waitFor(() => expect(hub.getState().sport).toBe('soccer'));
+		hub.dispatch({ type: 'setPeriod', id: 'PK' });
+		hub.dispatch({ type: 'pk', team: 'away', result: 'make' });
+		hub.dispatch({ type: 'pk', team: 'home', result: 'miss' });
+		await hub.stop();
+		hubs = [];
+		const again = make();
+		await again.start();
+		const s = again.getState();
+		if (s.sport !== 'soccer') throw new Error('not soccer');
+		expect(s.period).toBe('PK');
+		expect(s.scores.away.pk).toEqual(['make']);
+		expect(s.scores.home.pk).toEqual(['miss']);
+		expect(s.pkFirst).toBe('away');
+	});
+});

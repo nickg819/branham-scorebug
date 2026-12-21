@@ -6,7 +6,9 @@ import { dataDir, packDir } from '../../src/hub/paths';
 import { saveState, loadState, restoreState } from '../../src/hub/store';
 import { freshGame } from '../../src/shared/rules';
 import { BRANHAM, NFHS } from '../../src/shared/constants';
-import type { GameState, TeamInfo } from '../../src/shared/types';
+import { freshSoccerGame } from '../../src/shared/soccer/rules';
+import { SOCCER_NFHS } from '../../src/shared/constants';
+import type { GameState, SoccerState, TeamInfo } from '../../src/shared/types';
 
 const AWAY: TeamInfo = { name: 'VISITORS', short: 'VIS', color: '#aa0000', dark: '#550000', accent: '#ffffff', logo: null };
 const game = (): GameState => freshGame(NFHS, { home: BRANHAM, away: AWAY }, 'b');
@@ -90,5 +92,55 @@ describe('restoreState', () => {
 		const out = restoreState({ savedAt: 1, state: g });
 		expect(out.note).toEqual({ text: 'Hi', team: 'home', until: null });
 		expect(g.note.until).toBe(12345);
+	});
+});
+
+const soccer = (): SoccerState => freshSoccerGame(SOCCER_NFHS, { home: BRANHAM, away: AWAY }, 'c');
+
+describe('soccer state saving', () => {
+	let dir: string;
+	beforeEach(async () => { dir = await mkdtemp(tmpdir() + sep); });
+	afterEach(async () => { await rm(dir, { recursive: true, force: true }); });
+
+	it('restores a shootout with kicks, first kicker, reds and period, and pauses the clock', async () => {
+		const g = soccer();
+		g.period = 'PK';
+		g.scores.away.pk = ['make', 'miss'];
+		g.scores.home.pk = ['make'];
+		g.scores.away.reds = 1;
+		g.pkFirst = 'away';
+		g.pending.home = '8 J. SMITH';
+		g.clock = { remainingMs: 300000, runningSince: 4000 };
+		await saveState(dir, g, 10000);
+		const saved = await loadState(dir);
+		if (!saved) throw new Error('not loaded');
+		const out = restoreState(saved) as SoccerState;
+		expect(out.period).toBe('PK');
+		expect(out.scores.away.pk).toEqual(['make', 'miss']);
+		expect(out.scores.home.pk).toEqual(['make']);
+		expect(out.scores.away.reds).toBe(1);
+		expect(out.pkFirst).toBe('away');
+		expect(out.pending.home).toBe('8 J. SMITH');
+		expect(out.clock).toEqual({ remainingMs: 294000, runningSince: null });
+	});
+	it('fails the shape check for damaged soccer parts', () => {
+		const pk = soccer();
+		(pk.scores.home as unknown as { pk: unknown }).pk = 'x';
+		expect(() => restoreState({ savedAt: 1, state: pk })).toThrow();
+		const period = soccer();
+		(period as unknown as { period: unknown }).period = 3;
+		expect(() => restoreState({ savedAt: 1, state: period })).toThrow();
+		const pending = soccer();
+		(pending as unknown as { pending: unknown }).pending = { home: 1, away: '' };
+		expect(() => restoreState({ savedAt: 1, state: pending })).toThrow();
+	});
+	it('restores a basketball state.json written by main, equal to what was saved with a paused clock', async () => {
+		const g = game();
+		g.clock = { remainingMs: 300000, runningSince: 4000 };
+		const fixture = JSON.stringify({ savedAt: 10000, state: g });
+		await writeFile(join(dir, 'state.json'), fixture);
+		const saved = await loadState(dir);
+		if (!saved) throw new Error('not loaded');
+		expect(restoreState(saved)).toEqual({ ...g, clock: { remainingMs: 294000, runningSince: null }, note: { ...g.note, until: null } });
 	});
 });

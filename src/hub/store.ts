@@ -1,6 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { GameState } from '../shared/types';
+import type { GameState, SoccerState } from '../shared/types';
 import { clockRemaining } from '../shared/rules';
 
 export interface SavedState {
@@ -40,6 +40,16 @@ const PARTS = ['rules', 'teams', 'scores', 'clock', 'note'] as const;
 function checkShape(s: GameState): void {
 	for (const k of PARTS) if (typeof s[k] !== 'object' || s[k] === null) throw new Error(`state.json has no ${k}`);
 	for (const t of ['home', 'away'] as const) if (!s.teams[t] || !s.scores[t]) throw new Error(`state.json has no ${t} team`);
+	if (s.sport === 'soccer') checkSoccerShape(s);
+}
+
+function checkSoccerShape(s: SoccerState): void {
+	if (typeof s.period !== 'string') throw new Error('state.json has no period');
+	if (typeof s.pending !== 'object' || s.pending === null) throw new Error('state.json has no pending');
+	for (const t of ['home', 'away'] as const) {
+		if (!Array.isArray(s.scores[t].pk)) throw new Error(`state.json has no ${t} kicks`);
+		if (typeof s.pending[t] !== 'string') throw new Error(`state.json has no ${t} pending name`);
+	}
 }
 
 // clock comes back paused at what it showed at save time; a showing note is hidden. Throws on a damaged state

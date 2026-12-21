@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { parseGamePack, packToGame, DEFAULT_PACK, PACK_FOLDER } from '../../src/shared/gamepack';
-import { NFHS } from '../../src/shared/constants';
+import { NFHS, SOCCER_NFHS } from '../../src/shared/constants';
+import { freshSoccerGame } from '../../src/shared/soccer/rules';
 import type { GamePack } from '../../src/shared/types';
 
 type Loose = Record<string, unknown>;
@@ -115,5 +116,48 @@ describe('game pack', () => {
 		const g = packToGame(r.pack);
 		expect(g.teams.away.logo).toBe('/logos/away.png');
 		expect(g.teams.home.logo).toBe('/logos/away.png');
+	});
+});
+
+const soccerPack = (): Loose => ({ ...structuredClone(DEFAULT_PACK), version: 2, sport: 'soccer', rules: { ...SOCCER_NFHS } });
+const soccerErrors = (path: string, value: unknown): string[] => {
+	const p = soccerPack();
+	setPath(p, path, value);
+	const r = parseGamePack(p);
+	if (r.ok) throw new Error('expected failure');
+	return r.errors;
+};
+
+describe('soccer game pack', () => {
+	it('parses a soccer pack and fills missing rules from the NFHS defaults', () => {
+		const p = soccerPack();
+		delete p.rules;
+		const r = parseGamePack(p);
+		expect(r.ok && r.pack.sport).toBe('soccer');
+		expect(r.ok && r.pack.rules).toEqual(SOCCER_NFHS);
+		const r2 = parseGamePack({ ...soccerPack(), rules: { halfMin: 35, gameType: 'playoff' } });
+		expect(r2.ok && r2.pack.rules).toEqual({ ...SOCCER_NFHS, halfMin: 35, gameType: 'playoff' });
+	});
+	it('reports soccer errors with exact messages', () => {
+		expect(soccerErrors('version', 1)).toEqual(['version must be 2']);
+		expect(soccerErrors('rules.halfMin', 46)).toEqual(['rules.halfMin must be 1-45']);
+		expect(soccerErrors('rules.otPeriods', 5)).toEqual(['rules.otPeriods must be 0-4']);
+		expect(soccerErrors('rules.gameType', 'cup')).toEqual(['rules.gameType must be regular or playoff']);
+		expect(soccerErrors('teams.away.color', 'red')).toEqual(['teams.away.color must be #rrggbb']);
+	});
+	it('reads a pack with no sport as basketball and any other sport as a basketball error', () => {
+		const p = clone();
+		delete (p as Partial<GamePack>).sport;
+		const r = parseGamePack(p);
+		expect(r.ok && r.pack.sport).toBe('basketball');
+		const bad = parseGamePack({ ...clone(), sport: 'hockey' });
+		expect(!bad.ok && bad.errors).toEqual(['sport must be basketball']);
+	});
+	it('packToGame makes a fresh soccer game with hub logo paths', () => {
+		const r = parseGamePack(soccerPack());
+		if (!r.ok) throw new Error('bad');
+		const g = packToGame(r.pack);
+		const teams = { home: { ...r.pack.teams.home, logo: '/logos/home.png' }, away: { ...r.pack.teams.away, logo: null } };
+		expect(g).toEqual(freshSoccerGame(SOCCER_NFHS, teams, 'c'));
 	});
 });

@@ -79,7 +79,7 @@ class Core {
 	readonly broker = createBroker();
 	readonly saves: SaveQueue;
 	readonly flow: PackFlow;
-	private readonly meta: Omit<HubMeta, 'serverNow'> = { pendingPack: null, packErrors: [] };
+	private readonly meta: Omit<HubMeta, 'serverNow'> = { pendingPack: null, pendingSport: null, packErrors: [] };
 	private readonly listeners: Listener[] = [];
 	private state: GameState = packToGame(DEFAULT_PACK);
 	private ready = false; // no save until load() has restored the saved game

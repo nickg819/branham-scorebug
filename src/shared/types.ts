@@ -29,7 +29,7 @@ export interface PackTeamInfo extends Omit<TeamInfo, 'logo'> {
 	logo: 'logos/home.png' | 'logos/away.png' | null;
 }
 
-export interface GamePack {
+export interface BasketballPack {
 	version: 1;
 	sport: 'basketball';
 	design: Design;
@@ -37,6 +37,17 @@ export interface GamePack {
 	rules: Rules;
 	teams: Record<Team, PackTeamInfo>;
 }
+
+export interface SoccerPack {
+	version: 2;
+	sport: 'soccer';
+	design: Design;
+	title: string;
+	rules: SoccerRules;
+	teams: Record<Team, PackTeamInfo>;
+}
+
+export type GamePack = BasketballPack | SoccerPack;
 
 export interface TeamState {
 	score: number;
@@ -147,6 +158,7 @@ export type GameEvent =
 export interface HubMeta {
 	serverNow: number;
 	pendingPack: { title: string } | null;
+	pendingSport: Sport | null;
 	packErrors: string[];
 }
 
