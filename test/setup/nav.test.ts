@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { DESIGN_NAMES } from '../../src/shared/constants';
 
 const PAGES = ['index.html', 'guide.html', 'checklist.html'];
 const page = (f: string): string => readFileSync(`site/${f}`, 'utf8');
@@ -21,5 +22,14 @@ describe('site navigation', () => {
 		expect(once).toContain('data-release');
 		expect(PAGES.map((f) => page(f).split('data-release').length - 1)).toEqual([0, 1, 0]);
 		expect(page('guide.html')).toContain('src="release.js"');
+	});
+});
+
+describe('setup form order', () => {
+	it('leads with the game, then the teams, then the rules', () => {
+		expect(readFileSync('src/setup/setup-page.ts', 'utf8')).toContain('form.append(game, away.root, home.root, rules)');
+	});
+	it('names the designs by size and place', () => {
+		expect(DESIGN_NAMES).toEqual({ c: 'Large, Bottom 1/3', b: 'Small, Upper Left' });
 	});
 });

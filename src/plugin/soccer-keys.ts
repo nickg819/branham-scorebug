@@ -10,7 +10,7 @@ const RED = '#e0262f';
 const GREEN = '#1f7a3a';
 const STOPPED = '#7a1f1f';
 
-const CARD_TOP: Record<CardKind, string> = { yellow: 'YELLOW', second: '2ND YEL', red: 'RED' };
+const CARD_NAME: Record<CardKind, string> = { yellow: 'YELLOW', second: '2ND YEL', red: 'RED' };
 
 const cardCount = (s: SoccerState, t: Team, kind: CardKind): number =>
 	kind === 'yellow' ? s.scores[t].yellows : s.scores[t].reds;
@@ -18,13 +18,13 @@ const cardCount = (s: SoccerState, t: Team, kind: CardKind): number =>
 const score = forTeam<SoccerState>('SCORE', (t, set, s) => {
 	const d = unitStep(set.delta);
 	if (!d) return useOne('SCORE');
-	return spec(s.teams[t].color, s.teams[t].short, String(s.scores[t].score), signed(d));
+	return spec(s.teams[t].color, s.teams[t].short, signed(d), String(s.scores[t].score));
 });
 
 const card = forTeam<SoccerState>('CARD', (t, set, s) => {
 	const kind = set.cardKind ?? 'yellow';
 	const frame = kind === 'red' ? RED : YELLOW;
-	return spec(s.teams[t].color, `${s.teams[t].short} ${CARD_TOP[kind]}`, String(cardCount(s, t, kind)), undefined, frame);
+	return spec(s.teams[t].color, `${s.teams[t].short} CARD`, CARD_NAME[kind], String(cardCount(s, t, kind)), frame);
 });
 
 const pk = forTeam<SoccerState>('PK', (t, set, s) => {
@@ -32,7 +32,7 @@ const pk = forTeam<SoccerState>('PK', (t, set, s) => {
 	const taken = s.scores[t].pk.length;
 	const up = nextKicker(s) === t && s.period === 'PK';
 	const result = (set.pkResult ?? 'make').toUpperCase();
-	return spec(s.teams[t].color, `${s.teams[t].short} PK`, `${made(s, t)}/${taken}`, result, up ? WHITE : undefined);
+	return spec(s.teams[t].color, `${s.teams[t].short} PK`, result, `${made(s, t)}/${taken}`, up ? WHITE : undefined);
 });
 
 const clock: Builder<SoccerState> = (_set, s, now) => {
@@ -42,11 +42,11 @@ const clock: Builder<SoccerState> = (_set, s, now) => {
 	return spec(running ? GREEN : STOPPED, 'CLOCK', shownSoccerClock(s.clock, now), running ? 'RUNNING' : 'STOPPED');
 };
 
-const period: Builder<SoccerState> = (_set, s) => spec(NEUTRAL, 'PERIOD', periodOf(s).label, 'NEXT');
+const period: Builder<SoccerState> = (_set, s) => spec(NEUTRAL, 'PERIOD', 'NEXT', periodOf(s).label);
 
 const clockAdjust: Builder<SoccerState> = (set, s, now) => {
 	const p = periodOf(s);
-	return spec(NEUTRAL, 'CLOCK', isTimed(p) ? shownSoccerClock(s.clock, now) : p.label, adjustLabel(set.seconds));
+	return spec(NEUTRAL, 'CLOCK', adjustLabel(set.seconds), isTimed(p) ? shownSoccerClock(s.clock, now) : p.label);
 };
 
 function action(kind: KeyKind, set: KeySettings): unknown {

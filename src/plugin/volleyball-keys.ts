@@ -30,11 +30,11 @@ const current = (s: VolleyballState) => s.sets[s.cur];
 const score = forTeam<VolleyballState>('SCORE', (t, set, s) => {
 	const d = unitStep(set.delta);
 	if (!d) return useOne('SCORE');
-	return spec(s.teams[t].color, s.teams[t].short, String(points(current(s), t)), signed(d));
+	return spec(s.teams[t].color, s.teams[t].short, signed(d), String(points(current(s), t)));
 });
 
 const timeout = forTeam<VolleyballState>('TIMEOUT', (t, _set, s) =>
-	spec(s.teams[t].color, `${s.teams[t].short} TO`, String(Math.max(0, s.rules.toPerSet - current(s).to[t]))));
+	spec(s.teams[t].color, s.teams[t].short, 'TO', String(Math.max(0, s.rules.toPerSet - current(s).to[t]))));
 
 const clock: Builder<VolleyballState> = (_set, s, now) => {
 	const counting = s.timeout !== null || phaseOf(s) === 'break';
@@ -61,23 +61,23 @@ const vbCard = forTeam<VolleyballState>('CARD', (t, set, s) => {
 const sub = forTeam<VolleyballState>('SUB', (t, set, s) => {
 	const step = unitStep(set.step);
 	if (step === null) return spec(NEUTRAL, 'SUB', '?');
-	return spec(s.teams[t].color, `${s.teams[t].short} SUB`, `${current(s).subs[t]}/${s.rules.subsPerSet}`, signed(step));
+	return spec(s.teams[t].color, `${s.teams[t].short} SUB`, signed(step), `${current(s).subs[t]}/${s.rules.subsPerSet}`);
 });
 
 const setsWon = forTeam<VolleyballState>('SETS WON', (t, set, s) => {
 	const step = unitStep(set.step);
 	if (step === null) return spec(NEUTRAL, 'SETS WON', '?');
-	return spec(s.teams[t].color, `${s.teams[t].short} SETS`, String(wonBy(s, t)), signed(step));
+	return spec(s.teams[t].color, `${s.teams[t].short} SETS`, signed(step), String(wonBy(s, t)));
 });
 
 const setNumber: Builder<VolleyballState> = (set, s) => {
 	const step = unitStep(set.step);
-	return step === null ? spec(NEUTRAL, 'SET NO.', '?') : spec(NEUTRAL, 'SET NO.', String(s.cur + 1), signed(step));
+	return step === null ? spec(NEUTRAL, 'SET NO.', '?') : spec(NEUTRAL, 'SET NO.', signed(step), String(s.cur + 1));
 };
 
 // the break between sets is the only time that can be set
 const clockAdjust: Builder<VolleyballState> = (set, s, now) =>
-	spec(NEUTRAL, 'SET BREAK', adjustLabel(set.seconds) ?? '?', phaseOf(s) === 'break' ? shownCountdown(s.clock, now) : 'AFTER SET');
+	spec(NEUTRAL, 'SET BREAK', adjustLabel(set.seconds), phaseOf(s) === 'break' ? shownCountdown(s.clock, now) : 'AFTER SET');
 
 const serve = forTeam<VolleyballState>('SERVE', (t, _set, s) => {
 	const lit = server(current(s)) === t;

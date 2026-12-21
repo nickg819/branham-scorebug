@@ -32,22 +32,22 @@ function basketball(kind: KeyKind, set: KeySettings): unknown {
 const BASKETBALL_KEYS: SportKeys<BasketballState> = {
 	label: 'BASKETBALL',
 	faces: {
-		score: forTeam('SCORE', (t, set, s) => spec(s.teams[t].color, s.teams[t].short, String(s.scores[t].score), signed(set.delta))),
+		score: forTeam('SCORE', (t, set, s) => spec(s.teams[t].color, s.teams[t].short, signed(set.delta), String(s.scores[t].score))),
 		foul: forTeam('FOUL', (t, set, s) => {
 			const hot = s.scores[t].fouls >= s.rules.bonusAt;
-			return spec(s.teams[t].color, `${s.teams[t].short} FOUL`, String(s.scores[t].fouls), signed(set.delta), hot ? GOLD : undefined);
+			return spec(s.teams[t].color, `${s.teams[t].short} FOUL`, signed(set.delta), String(s.scores[t].fouls), hot ? GOLD : undefined);
 		}),
 		timeout: forTeam('TIMEOUT', (t, set, s) => {
 			const kind = set.kind ?? '60';
-			return spec(s.teams[t].color, `${s.teams[t].short} TO`, String(kind === '60' ? s.scores[t].to60 : s.scores[t].to30), `${kind} SEC`);
+			return spec(s.teams[t].color, s.teams[t].short, `${kind}s TO`, String(kind === '60' ? s.scores[t].to60 : s.scores[t].to30));
 		}),
 		clock: (_set, s, now) => {
 			const running = s.clock.runningSince !== null;
 			return spec(running ? '#1f7a3a' : '#7a1f1f', 'CLOCK', fmtClock(clockRemaining(s.clock, now)), running ? 'RUNNING' : 'STOPPED');
 		},
-		period: (_set, s) => spec(NEUTRAL, 'PERIOD', periodLabel(s.period, s.rules.periods), 'NEXT'),
+		period: (_set, s) => spec(NEUTRAL, 'PERIOD', 'NEXT', periodLabel(s.period, s.rules.periods)),
 		doubleFoul: () => spec(NEUTRAL, 'DOUBLE', 'FOUL'),
-		clockAdjust: (set, s, now) => spec(NEUTRAL, 'CLOCK', fmtClock(clockRemaining(s.clock, now)), adjustLabel(set.seconds)),
+		clockAdjust: (set, s, now) => spec(NEUTRAL, 'CLOCK', adjustLabel(set.seconds), fmtClock(clockRemaining(s.clock, now))),
 	},
 	action: basketball,
 	dryRun: false,
@@ -121,7 +121,7 @@ export function keySpecFor(kind: KeyKind, settings: KeySettings, s: GameState, n
 	const build = keysOf(s.sport).faces[kind];
 	if (!build) return inertFace(keysOf(homeSport(kind)).label);
 	const face = build(settings, s, now);
-	return goesBack(kind, settings) ? { ...face, bottom: 'BACK' } : face;
+	return goesBack(kind, settings) ? { ...face, main: 'PREV' } : face;
 }
 
 const esc = (t: string): string =>
@@ -147,7 +147,7 @@ export function renderKeySvg(k: KeySpec): string {
 	const body = [
 		label(k.fg, 34, labelSize(k.top), k.top),
 		label(k.fg, 94, mainSize(k.main), k.main),
-		k.bottom ? label(k.highlight ?? k.fg, 130, labelSize(k.bottom), k.bottom) : '',
+		k.bottom ? label(k.fg, 130, labelSize(k.bottom), k.bottom) : '',
 	].join('');
 	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144"><rect width="144" height="144" fill="${esc(k.bg)}"/>${frame}${body}</svg>`;
 	return `data:image/svg+xml,${encodeURIComponent(svg)}`;

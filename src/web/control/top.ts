@@ -1,7 +1,8 @@
+import { DESIGN_NAMES } from '../../shared/constants';
 import type { CoreState, Design } from '../../shared/types';
 import { button, h, row, segmented, type Panel, type Post } from './dom';
 
-const DESIGNS: [Design, string][] = [['b', 'Design B'], ['c', 'Design C']];
+const DESIGNS: [Design, string][] = [['c', DESIGN_NAMES.c], ['b', DESIGN_NAMES.b]];
 
 export function topPanel(post: Post): Panel<CoreState> {
 	const show = button('Hide bug', () => post({ type: 'visible' }));

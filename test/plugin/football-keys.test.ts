@@ -32,9 +32,9 @@ const inTry = (s: FootballState, phase: 'try1' | 'try2' = 'try1'): FootballState
 
 describe('football key faces', () => {
 	it('Football Score shows the team, its score and the kind', () => {
-		expect(face('fbScore', { team: 'home', fbScore: 'touchdown' })).toMatchObject({ top: 'BHS', main: '14', bottom: 'TD' });
-		expect(face('fbScore', { team: 'away', fbScore: 'safety' })).toMatchObject({ top: 'WG', main: '10', bottom: 'SAFETY' });
-		expect(face('fbScore', { team: 'home', fbScore: 'fieldGoal' }).bottom).toBe('FG');
+		expect(face('fbScore', { team: 'home', fbScore: 'touchdown' })).toMatchObject({ top: 'BHS', main: 'TD', bottom: '14' });
+		expect(face('fbScore', { team: 'away', fbScore: 'safety' })).toMatchObject({ top: 'WG', main: 'SAFETY', bottom: '10' });
+		expect(face('fbScore', { team: 'home', fbScore: 'fieldGoal' }).main).toBe('FG');
 	});
 	it('Football Score field goal reads NO FG in flag football', () => {
 		const k = face('fbScore', { team: 'home', fbScore: 'fieldGoal' }, sample('flag'));
@@ -42,11 +42,11 @@ describe('football key faces', () => {
 		expect(k.bg).toBe(DIM_BG);
 	});
 	it('Timeout reads the short name and TO with the timeouts left', () => {
-		expect(face('timeout', { team: 'home' })).toMatchObject({ top: 'BHS TO', main: '2' });
-		expect(face('timeout', { team: 'away' })).toMatchObject({ top: 'WG TO', main: '3' });
+		expect(face('timeout', { team: 'home' })).toMatchObject({ top: 'BHS', main: 'TO', bottom: '2' });
+		expect(face('timeout', { team: 'away' })).toMatchObject({ top: 'WG', main: 'TO', bottom: '3' });
 	});
 	it('Score shows +1 and -1 and refuses other amounts', () => {
-		expect(face('score', { team: 'home', delta: -1 })).toMatchObject({ top: 'BHS', main: '14', bottom: '-1' });
+		expect(face('score', { team: 'home', delta: -1 })).toMatchObject({ top: 'BHS', main: '-1', bottom: '14' });
 		expect(face('score', { team: 'home', delta: 2 }).bottom).toBe('USE +1/-1');
 	});
 	it('Game Clock is red while stopped, green while running, and a label in overtime', () => {
@@ -58,14 +58,14 @@ describe('football key faces', () => {
 		expect(face('clock', {}, sample('football', { period: 'FT' })).main).toBe('FINAL');
 	});
 	it('Clock Adjust shows the clock and the amount', () => {
-		expect(face('clockAdjust', { seconds: -60 })).toMatchObject({ main: '6:42', bottom: '-1m' });
+		expect(face('clockAdjust', { seconds: -60 })).toMatchObject({ main: '-1m', bottom: '6:42' });
 	});
 	it('Next Period shows the period and NEXT', () => {
-		expect(face('period', {})).toMatchObject({ main: '2ND QTR', bottom: 'NEXT' });
+		expect(face('period', {})).toMatchObject({ main: 'NEXT', bottom: '2ND QTR' });
 	});
 	it('Downs show the down, distance and spot', () => {
-		expect(face('downs', { downs: 'next' })).toMatchObject({ main: '3RD & 4', bottom: 'WG 35' });
-		expect(face('downs', { downs: 'first' })).toMatchObject({ top: 'FIRST DOWN', bottom: 'WG 35' });
+		expect(face('downs', { downs: 'next' })).toMatchObject({ top: 'DOWN', main: 'NEXT', bottom: '3RD & 4' });
+		expect(face('downs', { downs: 'first' })).toMatchObject({ top: 'DOWN', main: '1ST', bottom: '3RD & 4' });
 	});
 	it('Downs look inert during a try and at halftime', () => {
 		expect(face('downs', { downs: 'next' }, inTry(sample())).bg).toBe(DIM_BG);
@@ -83,9 +83,9 @@ describe('football key faces', () => {
 		expect(down).toMatchObject({ main: 'FLAG DOWN', bg: YELLOW });
 	});
 	it('Turnover shows the new offense', () => {
-		expect(face('turnover', { turnover: 'interception' })).toMatchObject({ top: 'INTERCEPTION', main: 'WG' });
-		expect(face('turnover', { turnover: 'fumble' }).top).toBe('FUMBLE');
-		expect(face('turnover', { turnover: 'possession' }).main).toBe('WG');
+		expect(face('turnover', { turnover: 'interception' })).toMatchObject({ top: 'TURNOVER', main: 'INT', bottom: 'WG BALL' });
+		expect(face('turnover', { turnover: 'fumble' }).main).toBe('FUMBLE');
+		expect(face('turnover', { turnover: 'possession' }).bottom).toBe('WG BALL');
 		expect(face('turnover', { turnover: 'interception' }, inTry(sample())).bg).toBe(DIM_BG);
 	});
 	it('Series names its choice and is inert where it does nothing', () => {
@@ -240,16 +240,16 @@ describe('the ball after a kick', () => {
 
 	it('every key that moves the ball or calls a down starts the receiving team, and says where', () => {
 		expect(face('downs', { downs: 'next' }, kick())).toMatchObject({ top: 'AFTER KICK', main: 'START', bottom: 'WG 20' });
-		expect(face('downs', { downs: '10' }, kick())).toMatchObject({ top: 'BALL +10', main: 'START', bottom: 'WG 30' });
+		expect(face('downs', { downs: '10' }, kick())).toMatchObject({ top: 'AFTER KICK', main: '+10', bottom: 'WG 30' });
 		expect(face('downs', { downs: '-5' }, kick({ off: 'away', phase: 'freekick', p: 20 }))).toMatchObject({ bottom: 'BHS 15' });
-		expect(face('downs', { downs: 'togo+1' }, kick())).toMatchObject({ main: '-', bg: DIM_BG });
+		expect(face('downs', { downs: 'togo+1' }, kick())).toMatchObject({ top: 'TO GO', main: '+1', bg: DIM_BG });
 	});
 	it('has no interception or fumble before the kick is returned', () => {
 		expect(face('turnover', { turnover: 'interception' }, kick()).bg).toBe(DIM_BG);
 		expect(actionFor('turnover', { turnover: 'fumble' }, 'football', kick())).toBeNull();
 	});
 	it('says the extra point comes first during a try', () => {
-		expect(face('downs', { downs: '5' }, inTry(sample()))).toMatchObject({ main: 'EXTRA PT', bottom: 'FIRST', bg: DIM_BG });
+		expect(face('downs', { downs: '5' }, inTry(sample()))).toMatchObject({ main: '+5', bottom: 'EXTRA PT 1ST', bg: DIM_BG });
 	});
 	it('a ball key names its team, is framed while that team has it, and rests during a try', () => {
 		expect(face('turnover', ballTo('away'), kick())).toMatchObject({ top: 'WG', main: 'BALL', bottom: 'AT 20' });
@@ -309,10 +309,10 @@ describe('Downs key steps', () => {
 		expect(press('down-1', first)).toBeNull();
 		expect(press('togo-1', first)).toBeNull();
 		expect(press('5', inTry(sample()))).toBeNull();
-		expect(face('downs', { downs: 'down-1' }, first)).toMatchObject({ top: 'DOWN -1', bg: DIM_BG });
+		expect(face('downs', { downs: 'down-1' }, first)).toMatchObject({ top: 'DOWN', main: '-1', bg: DIM_BG });
 	});
 	it('names its step on the key', () => {
-		expect(face('downs', { downs: '5' })).toMatchObject({ top: 'BALL +5', main: '3RD & 4' });
-		expect(face('downs', { downs: 'togo-1' }).top).toBe('TO GO -1');
+		expect(face('downs', { downs: '5' })).toMatchObject({ top: 'BALL', main: '+5', bottom: 'WG 35' });
+		expect(face('downs', { downs: 'togo-1' })).toMatchObject({ top: 'TO GO', main: '-1', bottom: '3RD & 4' });
 	});
 });

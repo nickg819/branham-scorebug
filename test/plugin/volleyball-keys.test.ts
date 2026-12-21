@@ -32,13 +32,13 @@ const face = (kind: KeyKind, set: KeySettings, s: GameState = demo(), now = 0) =
 
 describe('volleyball faces', () => {
 	it('score shows the set score and the step', () => {
-		expect(face('score', { team: 'home', delta: 1 })).toMatchObject({ top: 'BHS', main: '19', bottom: '+1' });
-		expect(face('score', { team: 'away', delta: '-1' })).toMatchObject({ top: 'WG', main: '17', bottom: '-1' });
+		expect(face('score', { team: 'home', delta: 1 })).toMatchObject({ top: 'BHS', main: '+1', bottom: '19' });
+		expect(face('score', { team: 'away', delta: '-1' })).toMatchObject({ top: 'WG', main: '-1', bottom: '17' });
 		expect(face('score', { team: 'home', delta: 2 })).toMatchObject({ top: 'SCORE', main: '?', bottom: 'USE +1/-1' });
 	});
 	it('timeout shows the timeouts left this set', () => {
-		expect(face('timeout', { team: 'away' })).toMatchObject({ top: 'WG TO', main: '1' });
-		expect(face('timeout', { team: 'home' })).toMatchObject({ top: 'BHS TO', main: '2' });
+		expect(face('timeout', { team: 'away' })).toMatchObject({ top: 'WG', main: 'TO', bottom: '1' });
+		expect(face('timeout', { team: 'home' })).toMatchObject({ top: 'BHS', main: 'TO', bottom: '2' });
 	});
 	it('clock shows the set, the timeout countdown or the break countdown', () => {
 		expect(face('clock', {}).main).toBe('SET 3');
@@ -71,8 +71,8 @@ describe('volleyball faces', () => {
 		expect(face('vbCard', { team: 'home', vbCard: 'delayP' })).toMatchObject({ main: 'PENALTY', bottom: 'DELAY' });
 	});
 	it('sub shows the substitutions used', () => {
-		expect(face('sub', { team: 'away', step: 1 })).toMatchObject({ top: 'WG SUB', main: '15/18', bottom: '+1' });
-		expect(face('sub', { team: 'home', step: '-1' })).toMatchObject({ main: '0/18', bottom: '-1' });
+		expect(face('sub', { team: 'away', step: 1 })).toMatchObject({ top: 'WG SUB', main: '+1', bottom: '15/18' });
+		expect(face('sub', { team: 'home', step: '-1' })).toMatchObject({ main: '-1', bottom: '0/18' });
 	});
 	it('serve lights for the serving team only', () => {
 		expect(face('serve', { team: 'home' }).highlight).toBe('#ffffff');
@@ -215,11 +215,11 @@ describe('pressKey in volleyball', () => {
 
 describe('scoreboard keys', () => {
 	it('Sets Won shows the count and steps it', () => {
-		expect(keySpecFor('setsWon', { team: 'home', step: '1' }, demo(), 0)).toMatchObject({ top: 'BHS SETS', main: '1', bottom: '+1' });
+		expect(keySpecFor('setsWon', { team: 'home', step: '1' }, demo(), 0)).toMatchObject({ top: 'BHS SETS', main: '+1', bottom: '1' });
 		expect(actionFor('setsWon', { team: 'away', step: '-1' }, 'volleyball', demo())).toEqual({ type: 'setsWon', team: 'away', step: -1 });
 	});
 	it('Set Number goes to the next set or back one', () => {
-		expect(keySpecFor('setNumber', { step: '-1' }, demo(), 0)).toMatchObject({ top: 'SET NO.', main: '3', bottom: '-1' });
+		expect(keySpecFor('setNumber', { step: '-1' }, demo(), 0)).toMatchObject({ top: 'SET NO.', main: '-1', bottom: '3' });
 		expect(actionFor('setNumber', { step: '1' }, 'volleyball', demo())).toEqual({ type: 'setSet', index: 3 });
 		expect(actionFor('setNumber', { step: '-1' }, 'volleyball', at([setOf(2, 1)]))).toBeNull();
 	});

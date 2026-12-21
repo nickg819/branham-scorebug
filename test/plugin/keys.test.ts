@@ -3,7 +3,8 @@ import { BRANHAM, NFHS, SOCCER_NFHS } from '../../src/shared/constants';
 import { freshGame } from '../../src/shared/rules';
 import { freshSoccerGame } from '../../src/shared/soccer/rules';
 import type { BasketballState, SoccerState, TeamInfo } from '../../src/shared/types';
-import { actionFor, keySpecFor, renderKeySvg } from '../../src/plugin/keys';
+import { IDLE_GAME } from '../../src/shared/idle';
+import { actionFor, keySpecFor, renderKeySvg, type KeyKind, type KeySettings } from '../../src/plugin/keys';
 
 const AWAY: TeamInfo = { name: 'VISITORS', short: 'VIS', color: '#802020', dark: '#400', accent: '#fff', logo: null };
 const game = (): BasketballState => freshGame(NFHS, { home: BRANHAM, away: AWAY }, 'b');
@@ -13,11 +14,11 @@ describe('keySpecFor', () => {
 		const s = game();
 		s.scores.home.score = 52;
 		const k = keySpecFor('score', { team: 'home', delta: 2 }, s, 0);
-		expect(k).toMatchObject({ bg: '#151d41', top: 'BHS', main: '52', bottom: '+2' });
+		expect(k).toMatchObject({ bg: '#151d41', top: 'BHS', main: '+2', bottom: '52' });
 	});
 
 	it('score key with a negative delta shows the minus', () => {
-		expect(keySpecFor('score', { team: 'away', delta: -1 }, game(), 0).bottom).toBe('-1');
+		expect(keySpecFor('score', { team: 'away', delta: -1 }, game(), 0).main).toBe('-1');
 	});
 
 	it('foul key highlights at bonusAt', () => {
@@ -31,8 +32,8 @@ describe('keySpecFor', () => {
 	it('timeout key shows kind and count left', () => {
 		const s = game();
 		s.scores.home.to60 = 2;
-		expect(keySpecFor('timeout', { team: 'home', kind: '60' }, s, 0)).toMatchObject({ top: 'BHS TO', main: '2', bottom: '60 SEC' });
-		expect(keySpecFor('timeout', { team: 'away', kind: '30' }, s, 0)).toMatchObject({ top: 'VIS TO', main: '2', bottom: '30 SEC' });
+		expect(keySpecFor('timeout', { team: 'home', kind: '60' }, s, 0)).toMatchObject({ top: 'BHS', main: '60s TO', bottom: '2' });
+		expect(keySpecFor('timeout', { team: 'away', kind: '30' }, s, 0)).toMatchObject({ top: 'VIS', main: '30s TO', bottom: '2' });
 	});
 
 	it('clock key shows time and run color', () => {
@@ -47,7 +48,7 @@ describe('keySpecFor', () => {
 	it('period key shows the label', () => {
 		const s = game();
 		s.period = 5;
-		expect(keySpecFor('period', {}, s, 0).main).toBe('OT');
+		expect(keySpecFor('period', {}, s, 0)).toMatchObject({ main: 'NEXT', bottom: 'OT' });
 	});
 
 	it('visibility key shows LIVE or HIDDEN', () => {
@@ -164,7 +165,7 @@ describe('soccer key faces', () => {
 	it('score shows team, score and the amount', () => {
 		const s = soccer();
 		s.scores.home.score = 2;
-		expect(keySpecFor('score', { team: 'home', delta: 1 }, s, 0)).toMatchObject({ bg: '#151d41', top: 'BHS', main: '2', bottom: '+1' });
+		expect(keySpecFor('score', { team: 'home', delta: 1 }, s, 0)).toMatchObject({ bg: '#151d41', top: 'BHS', main: '+1', bottom: '2' });
 		expect(keySpecFor('score', { team: 'home', delta: 2 }, s, 0)).toMatchObject({ top: 'SCORE', main: '?', bottom: 'USE +1/-1' });
 	});
 
@@ -172,8 +173,8 @@ describe('soccer key faces', () => {
 		const s = soccer();
 		s.scores.away.yellows = 1;
 		s.scores.away.reds = 1;
-		expect(keySpecFor('card', { team: 'away', cardKind: 'yellow' }, s, 0)).toMatchObject({ top: 'WG YELLOW', main: '1', highlight: '#f7d117' });
-		expect(keySpecFor('card', { team: 'away', cardKind: 'red' }, s, 0)).toMatchObject({ main: '1', highlight: '#e0262f' });
+		expect(keySpecFor('card', { team: 'away', cardKind: 'yellow' }, s, 0)).toMatchObject({ top: 'WG CARD', main: 'YELLOW', bottom: '1', highlight: '#f7d117' });
+		expect(keySpecFor('card', { team: 'away', cardKind: 'red' }, s, 0)).toMatchObject({ main: 'RED', bottom: '1', highlight: '#e0262f' });
 	});
 
 	it('pk shows made/taken, the result and lights when up', () => {
@@ -182,9 +183,9 @@ describe('soccer key faces', () => {
 		s.pkFirst = 'home';
 		s.scores.home.pk = ['make', 'make', 'miss', 'make'];
 		s.scores.away.pk = ['make', 'miss', 'miss', 'make'];
-		expect(keySpecFor('pk', { team: 'home', pkResult: 'make' }, s, 0)).toMatchObject({ top: 'BHS PK', main: '3/4', bottom: 'MAKE', highlight: '#ffffff' });
+		expect(keySpecFor('pk', { team: 'home', pkResult: 'make' }, s, 0)).toMatchObject({ top: 'BHS PK', main: 'MAKE', bottom: '3/4', highlight: '#ffffff' });
 		expect(keySpecFor('pk', { team: 'away', pkResult: 'miss' }, s, 0).highlight).toBeUndefined();
-		expect(keySpecFor('pk', { team: 'away', pkResult: 'undo' }, s, 0).bottom).toBe('UNDO');
+		expect(keySpecFor('pk', { team: 'away', pkResult: 'undo' }, s, 0).main).toBe('UNDO');
 	});
 
 	it('pk in a regular-season game says NO PKs', () => {
@@ -203,20 +204,20 @@ describe('soccer key faces', () => {
 	it('period, final and clock adjust', () => {
 		const s = soccer();
 		s.period = 'OT1';
-		expect(keySpecFor('period', {}, s, 0)).toMatchObject({ main: 'OT 1', bottom: 'NEXT' });
+		expect(keySpecFor('period', {}, s, 0)).toMatchObject({ main: 'NEXT', bottom: 'OT 1' });
 		expect(keySpecFor('final', {}, s, 0)).toMatchObject({ top: 'END GAME', main: 'FINAL' });
-		expect(keySpecFor('clockAdjust', { seconds: 60 }, s, 0).bottom).toBe('+1m');
-		expect(keySpecFor('clockAdjust', { seconds: '-1' }, s, 0).bottom).toBe('-1s');
-		expect(keySpecFor('clockAdjust', { seconds: '-60' }, game(), 0).bottom).toBe('-1m');
+		expect(keySpecFor('clockAdjust', { seconds: 60 }, s, 0).main).toBe('+1m');
+		expect(keySpecFor('clockAdjust', { seconds: '-1' }, s, 0).main).toBe('-1s');
+		expect(keySpecFor('clockAdjust', { seconds: '-60' }, game(), 0).main).toBe('-1m');
 	});
 
 	it('clock adjust shows the period label outside timed periods', () => {
 		const s = playoff();
-		for (const [period, main] of [['ER', 'END OF REG'], ['OTB2', 'OT BREAK'], ['PK', 'PKs'], ['FT', 'FINAL']]) {
+		for (const [period, bottom] of [['ER', 'END OF REG'], ['OTB2', 'OT BREAK'], ['PK', 'PKs'], ['FT', 'FINAL']]) {
 			s.period = period;
-			expect(keySpecFor('clockAdjust', { seconds: 60 }, s, 0)).toMatchObject({ top: 'CLOCK', main, bottom: '+1m' });
+			expect(keySpecFor('clockAdjust', { seconds: 60 }, s, 0)).toMatchObject({ top: 'CLOCK', main: '+1m', bottom });
 		}
-		expect(keySpecFor('clockAdjust', { seconds: 60 }, soccer(), 0).main).toBe('40:00');
+		expect(keySpecFor('clockAdjust', { seconds: 60 }, soccer(), 0).bottom).toBe('40:00');
 	});
 
 	it('off-sport keys draw the dimmed face with the other sport name', () => {
@@ -244,5 +245,22 @@ describe('soccer actionFor', () => {
 		expect(actionFor('clockAdjust', { seconds: '-60' })).toEqual({ type: 'clockNudge', ms: -60000 });
 		expect(actionFor('clockAdjust', { seconds: '-60' }, 'soccer')).toEqual({ type: 'clockNudge', ms: -60000 });
 		expect(actionFor('clockAdjust', {})).toBeNull();
+	});
+});
+
+describe('the action is the largest text', () => {
+	const steps: Array<[KeyKind, KeySettings, string]> = [
+		['score', { team: 'home', delta: 1 }, '+1'], ['score', { team: 'away', delta: -1 }, '-1'], ['clockAdjust', { seconds: 60 }, '+1m'],
+		['clockAdjust', { seconds: -1 }, '-1s'], ['period', {}, 'NEXT'], ['foul', { team: 'home', delta: 1 }, '+1'],
+		['setsWon', { team: 'home', step: 1 }, '+1'], ['setNumber', { step: -1 }, '-1'], ['countFix', { fix: 'out+1' }, '+1'],
+		['pitcher', { team: 'home', pitches: '-1' }, '-1'], ['downs', { downs: '10' }, '+10'], ['downs', { downs: 'togo-1' }, '-1'],
+	];
+	it('in every sport that has the key', () => {
+		for (const sport of ['basketball', 'soccer', 'volleyball', 'baseball', 'football'] as const) {
+			for (const [kind, set, main] of steps) {
+				const f = keySpecFor(kind, set, IDLE_GAME[sport]({ home: BRANHAM, away: WG }), 0);
+				if (f.main !== '-' && !(sport === 'volleyball' && kind === 'period')) expect([sport, kind, f.main]).toEqual([sport, kind, main]);
+			}
+		}
 	});
 });

@@ -15,6 +15,7 @@ export type KeySettings = {
 	cardKind?: CardKind; pkResult?: Kick | 'undo'; seconds?: number | string;
 } & VolleyballSettings & BaseballSettings & FootballSettings;
 
+// main is what a press does, in the largest text; bottom is the value it changes
 export interface KeySpec { bg: string; fg: string; top: string; main: string; bottom?: string; highlight?: string }
 
 export const NEUTRAL = '#1b1c20';
@@ -23,8 +24,9 @@ export const WHITE = '#ffffff';
 export const spec = (bg: string, top: string, main: string, bottom?: string, highlight?: string): KeySpec =>
 	({ bg, fg: WHITE, top, main, bottom, highlight });
 
-export const signed = (d: number | string | undefined): string | undefined =>
-	d === undefined || Number.isNaN(Number(d)) ? undefined : Number(d) > 0 ? `+${Number(d)}` : String(Number(d));
+// an amount not chosen yet reads '?'
+export const signed = (d: number | string | undefined): string =>
+	d === undefined || Number.isNaN(Number(d)) ? '?' : Number(d) > 0 ? `+${Number(d)}` : String(Number(d));
 
 export type Builder<S extends GameState> = (set: KeySettings, s: S, now: number) => KeySpec;
 
@@ -56,9 +58,9 @@ export const unitStep = (v: number | string | undefined): 1 | -1 | null => (Numb
 export const useOne = (top: string): KeySpec => spec(NEUTRAL, top, '?', 'USE +1/-1');
 
 // clockAdjust amount: whole minutes read +1m, others +1s
-export function adjustLabel(seconds: number | string | undefined): string | undefined {
+export function adjustLabel(seconds: number | string | undefined): string {
 	const n = Number(seconds);
-	if (seconds === undefined || seconds === '' || !Number.isFinite(n)) return undefined;
+	if (seconds === undefined || seconds === '' || !Number.isFinite(n)) return '?';
 	const sign = n > 0 ? '+' : n < 0 ? '-' : '';
 	const a = Math.abs(n);
 	return a >= 60 && a % 60 === 0 ? `${sign}${a / 60}m` : `${sign}${a}s`;

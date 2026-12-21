@@ -29,15 +29,15 @@ const face = (kind: KeyKind, set: KeySettings = {}, s = sample()) => keySpecFor(
 
 describe('baseball key faces', () => {
 	it('score shows the team, its runs and the amount', () => {
-		expect(face('score', { team: 'home', delta: 1 })).toMatchObject({ top: 'BHS', main: '3', bottom: '+1' });
-		expect(face('score', { team: 'away', delta: -1 })).toMatchObject({ top: 'WG', main: '2', bottom: '-1' });
+		expect(face('score', { team: 'home', delta: 1 })).toMatchObject({ top: 'BHS', main: '+1', bottom: '3' });
+		expect(face('score', { team: 'away', delta: -1 })).toMatchObject({ top: 'WG', main: '-1', bottom: '2' });
 	});
 	it('score with another amount reads USE +1/-1', () => {
 		expect(face('score', { team: 'home', delta: 2 })).toMatchObject({ main: '?', bottom: 'USE +1/-1' });
 	});
 	it('pitch shows the pitch and the count', () => {
-		expect(face('pitch', { pitch: 'ball' })).toMatchObject({ top: 'BALL', main: '2-1' });
-		expect(face('pitch', { pitch: 'looking' }).top).toBe('CALLED K');
+		expect(face('pitch', { pitch: 'ball' })).toMatchObject({ top: '1 OUT', main: 'BALL', bottom: '2-1' });
+		expect(face('pitch', { pitch: 'looking' }).main).toBe('CALLED K');
 	});
 	it('play shows the team at bat and the play', () => {
 		expect(face('play', { play: 'double' })).toMatchObject({ top: 'BHS', main: 'DOUBLE' });
@@ -57,19 +57,19 @@ describe('baseball key faces', () => {
 		expect(face('base', { base: 'clear' }).main).toBe('CLEAR');
 	});
 	it('countFix shows what the fix changes', () => {
-		expect(face('countFix', { fix: 'out+1' }).main).toBe('1 OUT');
-		expect(face('countFix', { fix: 'ball-1' }).main).toBe('2 BALLS');
-		expect(face('countFix', { fix: 'strike-1' }).main).toBe('1 STRIKE');
+		expect(face('countFix', { fix: 'out+1' })).toMatchObject({ top: 'OUTS', main: '+1', bottom: '1' });
+		expect(face('countFix', { fix: 'ball-1' })).toMatchObject({ top: 'BALLS', main: '-1', bottom: '2' });
+		expect(face('countFix', { fix: 'strike-1' })).toMatchObject({ top: 'STRIKES', main: '-1', bottom: '1' });
 	});
 	it('period shows the half and NEXT; at FINAL the final', () => {
-		expect(face('period')).toMatchObject({ main: 'BOT 4', bottom: 'NEXT' });
+		expect(face('period')).toMatchObject({ main: 'NEXT', bottom: 'BOT 4' });
 		expect(face('period', {}, sample({ phase: 'final', inning: 7 })).main).toBe('FINAL');
 	});
 	it('final, line score and pitcher', () => {
 		expect(face('final').main).toBe('FINAL');
 		expect(face('lineScore').main).toBe('HIDDEN');
 		expect(face('lineScore', {}, sample({ line: { on: true, until: null } })).main).toBe('SHOWN');
-		expect(face('pitcher', { team: 'away' })).toMatchObject({ main: '101', highlight: '#f5c518' });
+		expect(face('pitcher', { team: 'away' })).toMatchObject({ top: 'WG', main: 'PITCHER', highlight: '#f5c518' });
 		expect(face('pitcher', { team: 'home' }).highlight).toBeUndefined();
 	});
 	it('pitcher turns red at the limit', () => {
@@ -188,15 +188,15 @@ describe('scoreboard keys', () => {
 	it('Pitcher shows the pitcher, or fixes the pitch count', () => {
 		expect(actionFor('pitcher', { team: 'away' }, 'baseball')).toEqual({ type: 'showPitcher', team: 'away' });
 		expect(actionFor('pitcher', { team: 'away', pitches: '-1' }, 'baseball')).toEqual({ type: 'pitches', team: 'away', delta: -1 });
-		expect(face('pitcher', { team: 'away', pitches: '1' })).toMatchObject({ top: 'WG P', main: '101', bottom: 'PITCH +1' });
+		expect(face('pitcher', { team: 'away', pitches: '1' })).toMatchObject({ top: 'WG PITCH', main: '+1', bottom: '101' });
 	});
 	it('Hits and Errors shows the count and steps it', () => {
-		expect(face('teamStat', { team: 'home', stat: 'errors', delta: '1' as unknown as number })).toMatchObject({ top: 'BHS ERRORS', main: '0', bottom: '+1' });
+		expect(face('teamStat', { team: 'home', stat: 'errors', delta: '1' as unknown as number })).toMatchObject({ top: 'BHS ERRORS', main: '+1', bottom: '0' });
 		expect(actionFor('teamStat', { team: 'home', stat: 'hits', delta: -1 }, 'baseball')).toEqual({ type: 'stat', team: 'home', key: 'hits', delta: -1 });
 	});
 	it('Next Period can go back in every sport', () => {
-		expect(face('period', { step: '-1' }).bottom).toBe('BACK');
-		expect(face('period', {}).bottom).toBe('NEXT');
+		expect(face('period', { step: '-1' }).main).toBe('PREV');
+		expect(face('period', {}).main).toBe('NEXT');
 		for (const sport of ['basketball', 'soccer', 'volleyball', 'baseball', 'football'] as const) {
 			expect(actionFor('period', { step: '-1' }, sport)).toEqual({ type: 'period', step: -1 });
 		}

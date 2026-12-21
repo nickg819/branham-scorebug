@@ -1,4 +1,4 @@
-import { NFHS, SOCCER_NFHS } from '../../shared/constants';
+import { DESIGN_NAMES, NFHS, SOCCER_NFHS } from '../../shared/constants';
 import { RULE_RANGES, SOCCER_RANGES, type RuleNumKey } from '../../shared/limits';
 import { isAdded } from '../../shared/added-sports';
 import type { Design } from '../../shared/types';
@@ -18,7 +18,7 @@ const LABELS: Record<RuleNumKey, string> = {
 	bonusAt: 'Bonus starts on team foul',
 };
 
-const DESIGNS: [Design, string][] = [['c', 'C: plates along the bottom'], ['b', 'B: box in the corner']];
+const DESIGNS: [Design, string][] = [['c', DESIGN_NAMES.c], ['b', DESIGN_NAMES.b]];
 const LEVELS: [string, string][] = [['', 'None'], ['Varsity', 'Varsity'], ['JV', 'JV'], ['Frosh-Soph', 'Frosh-Soph'], ['Freshman', 'Freshman']];
 
 function basketballRules(g: GameDraft, onChange: () => void): HTMLElement {
@@ -140,7 +140,8 @@ function designPicker(g: GameDraft, onChange: () => void): HTMLElement {
 	return design.root;
 }
 
-export function gameCard(g: GameDraft, onChange: () => void): HTMLElement {
+// what the game is leads the form; the picked sport's rules come after the teams
+export function gameCards(g: GameDraft, onChange: () => void): { game: HTMLElement; rules: HTMLElement } {
 	const part = sportPart(g, onChange);
 	const date = Object.assign(h('input', 's-text'), { type: 'date', value: g.date });
 	date.addEventListener('input', () => { g.date = date.value; onChange(); });
@@ -149,9 +150,9 @@ export function gameCard(g: GameDraft, onChange: () => void): HTMLElement {
 		if (isAdded(g.sport)) part.showRules(); // a level can set the picked sport's rules
 		onChange();
 	});
-	return section('Game',
+	const game = section('Game',
 		part.row,
-		h('div', 's-row', field('Design', designPicker(g, onChange))),
 		h('div', 's-row', field('Date', date, 'Optional, for the file name.'), field('Level', level, 'Optional.')),
-		h('h3', '', 'Rules'), part.rulesNote, part.rules);
+		h('div', 's-row', field('Design', designPicker(g, onChange))));
+	return { game, rules: section('Rules', part.rulesNote, part.rules) };
 }

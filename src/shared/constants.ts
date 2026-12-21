@@ -1,6 +1,9 @@
-import type { Rules, SoccerRules, TeamInfo } from './types';
+import type { Design, Rules, SoccerRules, TeamInfo } from './types';
 
 export const HUB_PORT = 41530;
+
+// what the operator sees; the packs keep the letters
+export const DESIGN_NAMES: Record<Design, string> = { c: 'Large, Bottom 1/3', b: 'Small, Upper Left' };
 
 // Note bar: showing takes NOTE_IN_MS, then holds NOTE_HOLD_MS, then plays in reverse
 export const NOTE_IN_MS = 810;

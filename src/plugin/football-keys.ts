@@ -29,7 +29,7 @@ const OFF = '#3a3b42';
 const RETURN_YARD = 20;
 
 const SCORE_TEXT = { touchdown: 'TD', fieldGoal: 'FG', safety: 'SAFETY' } as const;
-const TURNOVER_TOP = { interception: 'INTERCEPTION', fumble: 'FUMBLE', possession: 'POSSESSION' } as const;
+const TURNOVER_TEXT = { interception: 'INT', fumble: 'FUMBLE', possession: 'SWITCH' } as const;
 
 // a key that would do nothing right now: the inert colors, with its own words
 const dim = (top: string, main: string, bottom?: string): KeySpec => ({ ...inertFace(top), main, bottom });
@@ -45,18 +45,18 @@ const shorts = (s: FootballState): Record<Team, string> => ({ home: s.teams.home
 const score = forTeam<FootballState>('SCORE', (t, set, s) => {
 	const d = unitStep(set.delta);
 	if (!d) return useOne('SCORE');
-	return spec(s.teams[t].color, s.teams[t].short, String(s.scores[t].score), signed(d));
+	return spec(s.teams[t].color, s.teams[t].short, signed(d), String(s.scores[t].score));
 });
 
 const fbScore = forTeam<FootballState>('SCORE', (t, set, s) => {
 	const kind = set.fbScore ?? 'touchdown';
 	const { short } = s.teams[t];
-	if (kind === 'fieldGoal' && !FIELDS[s.rules.mode].kicking) return dim(short, 'NO FG', 'FG');
-	return spec(s.teams[t].color, short, String(s.scores[t].score), SCORE_TEXT[kind]);
+	if (kind === 'fieldGoal' && !FIELDS[s.rules.mode].kicking) return dim(short, 'NO FG');
+	return spec(s.teams[t].color, short, SCORE_TEXT[kind], String(s.scores[t].score));
 });
 
 const timeout = forTeam<FootballState>('TIMEOUT', (t, _set, s) =>
-	spec(s.teams[t].color, `${s.teams[t].short} TO`, String(s.scores[t].to)));
+	spec(s.teams[t].color, s.teams[t].short, 'TO', String(s.scores[t].to)));
 
 const clock: Builder<FootballState> = (_set, s, now) => {
 	const v = clockView(s, now);
@@ -67,14 +67,15 @@ const clock: Builder<FootballState> = (_set, s, now) => {
 
 const clockAdjust: Builder<FootballState> = (set, s, now) => {
 	const v = clockView(s, now);
-	return spec(NEUTRAL, 'CLOCK', v.time, adjustLabel(set.seconds));
+	return spec(NEUTRAL, 'CLOCK', adjustLabel(set.seconds), v.time);
 };
 
-const period: Builder<FootballState> = (_set, s) => spec(NEUTRAL, 'PERIOD', periodLabel(s.period), 'NEXT');
+const period: Builder<FootballState> = (_set, s) => spec(NEUTRAL, 'PERIOD', 'NEXT', periodLabel(s.period));
 
 type DownsKey = NonNullable<FootballSettings['downs']>;
-const DOWNS_TOP: Partial<Record<DownsKey, string>> = {
-	next: 'NEXT DOWN', first: 'FIRST DOWN', 'down-1': 'DOWN -1', 'togo+1': 'TO GO +1', 'togo-1': 'TO GO -1',
+// what each key changes and what it does to it; the rest move the ball
+const DOWNS_TEXT: Partial<Record<DownsKey, [top: string, main: string]>> = {
+	next: ['DOWN', 'NEXT'], first: ['DOWN', '1ST'], 'down-1': ['DOWN', '-1'], 'togo+1': ['TO GO', '+1'], 'togo-1': ['TO GO', '-1'],
 };
 
 // the ball that many yards on; first starts a series there
@@ -112,12 +113,14 @@ function downsAction(set: KeySettings, s?: FootballState): Action | null {
 }
 
 const downs: Builder<FootballState> = (set, s, now) => {
-	const top = DOWNS_TOP[set.downs ?? 'next'] ?? `BALL ${signed(set.downs)}`;
+	const what = set.downs ?? 'next';
+	const text = DOWNS_TEXT[what];
+	const [top, main] = text ?? ['BALL', signed(what)];
 	const a = downsAction(set, s);
-	if (!a || !works(s, a, now)) return tryNumber(s) ? dim(top, 'EXTRA PT', 'FIRST') : dim(top, '-');
+	if (!a || !works(s, a, now)) return dim(top, main, tryNumber(s) ? 'EXTRA PT 1ST' : undefined);
+	if (a.type === 'receive') return spec(NEUTRAL, 'AFTER KICK', text ? 'START' : main, `${s.teams[a.team].short} ${a.yard}`);
 	const field = FIELDS[s.rules.mode];
-	if (a.type !== 'receive') return spec(NEUTRAL, top, downText(field, s.ball), spotText(field, s.ball, shorts(s)));
-	return spec(NEUTRAL, DOWNS_TOP[set.downs ?? 'next'] ? 'AFTER KICK' : top, 'START', `${s.teams[a.team].short} ${a.yard}`);
+	return spec(NEUTRAL, top, main, text ? downText(field, s.ball) : spotText(field, s.ball, shorts(s)));
 };
 
 // 'good' and 'noGood' are for the try on the field; 'one' and 'two' name their own
@@ -151,9 +154,9 @@ function hasBall(team: Team, s: FootballState, now: number): KeySpec {
 const turnover: Builder<FootballState> = (set, s, now) => {
 	const kind = set.turnover ?? 'interception';
 	if (kind === 'possession' && set.team) return hasBall(set.team, s, now);
-	const main = s.teams[other(s.ball.off)].short;
+	const bottom = `${s.teams[other(s.ball.off)].short} BALL`;
 	const a = turnoverAction(kind, s);
-	return a && works(s, a, now) ? spec(NEUTRAL, TURNOVER_TOP[kind], main) : dim(TURNOVER_TOP[kind], main);
+	return a && works(s, a, now) ? spec(NEUTRAL, 'TURNOVER', TURNOVER_TEXT[kind], bottom) : dim('TURNOVER', TURNOVER_TEXT[kind], bottom);
 };
 
 const SERIES_TEXT = { kickoff: 'KICKOFF', otSeries: 'OT SERIES', comeback: 'COMEBACK' } as const;

@@ -1,7 +1,7 @@
 import { must } from '../web/bug/anim';
 import { loadFonts } from '../web/fonts';
 import { downloadCard } from './page/download';
-import { gameCard } from './page/game-card';
+import { gameCards } from './page/game-card';
 import { pngResult } from './page/image';
 import { initialModel } from './page/model';
 import { fetchImage, logoJobs } from './page/pending';
@@ -56,7 +56,8 @@ for (const type of ['dragover', 'drop'] as const) {
 		if (e.dataTransfer) e.dataTransfer.dropEffect = 'none';
 	});
 }
-form.append(away.root, home.root, gameCard(model.game, changed));
+const { game, rules } = gameCards(model.game, changed);
+form.append(game, away.root, home.root, rules);
 side.append(preview.root, download.root, preview.keysRoot);
 
 // fonts first, so names in the preview are fitted with the real font

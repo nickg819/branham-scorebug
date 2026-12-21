@@ -163,13 +163,13 @@ describe('pressKey', () => {
 describe('a layout key waits for its own sport', () => {
 	const key = (kind: KeyKind, set: object, s = basketball()) => keySpecFor(kind, { sport: 'baseball', ...set }, s, 0);
 	it('reads as itself, dimmed, while another sport is loaded', () => {
-		expect(key('pitch', { pitch: 'ball' })).toMatchObject({ top: 'BALL', main: '0-0', bg: INERT.bg, fg: INERT.fg });
+		expect(key('pitch', { pitch: 'ball' })).toMatchObject({ top: '0 OUTS', main: 'BALL', bottom: '0-0', bg: INERT.bg, fg: INERT.fg });
 		expect(key('play', { play: 'single' })).toMatchObject({ main: 'SINGLE', bg: INERT.bg });
-		expect(key('score', { team: 'home', delta: '1' })).toMatchObject({ main: '0', bottom: '+1', bg: INERT.bg });
+		expect(key('score', { team: 'home', delta: '1' })).toMatchObject({ main: '+1', bottom: '0', bg: INERT.bg });
 	});
 	it('says which game to load on its Next Period key', () => {
 		expect(key('period', {})).toMatchObject({ top: 'LOAD A', main: 'BASEBALL', bottom: 'GAME' });
-		expect(key('period', { step: '-1' })).toMatchObject({ top: 'INNING', bottom: 'BACK' });
+		expect(key('period', { step: '-1' })).toMatchObject({ top: 'INNING', main: 'PREV' });
 	});
 	it('never changes the loaded game', () => {
 		const sent: Action[] = [];
