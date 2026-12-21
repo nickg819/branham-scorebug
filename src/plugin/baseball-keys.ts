@@ -2,7 +2,7 @@ import { atBat, runs } from '../shared/baseball/rules';
 import { innText, pitchLine } from '../shared/baseball/text';
 import type { BaseballAction, BaseballState, PlayKind } from '../shared/baseball/types';
 import {
-	amount, forTeam, NEUTRAL, signed, spec, WHITE, type Builder, type KeyKind, type KeySettings, type SportKeys,
+	amount, forTeam, NEUTRAL, signed, spec, unitStep, useOne, WHITE, type Builder, type KeyKind, type KeySettings, type SportKeys,
 } from './keyspec';
 
 // the key kinds and settings of baseball and softball
@@ -41,8 +41,8 @@ const has = <K extends string>(table: Record<K, unknown>, key: unknown): key is 
 const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 'S'}`;
 
 const score = forTeam<BaseballState>('SCORE', (t, set, s) => {
-	const d = Number(set.delta);
-	if (d !== 1 && d !== -1) return spec(NEUTRAL, 'SCORE', '?', 'USE +1/-1');
+	const d = unitStep(set.delta);
+	if (!d) return useOne('SCORE');
 	return spec(s.teams[t].color, s.teams[t].short, String(runs(s, t)), signed(d));
 });
 
@@ -71,8 +71,8 @@ const period: Builder<BaseballState> = (_set, s) => spec(NEUTRAL, 'PERIOD', innT
 
 const lineScore: Builder<BaseballState> = (_set, s) => spec(NEUTRAL, 'LINE', s.line.on ? 'SHOWN' : 'HIDDEN');
 
-// 0 is the key that shows the pitcher
-const pitchStep = (set: KeySettings): number => (set.pitches === '1' || set.pitches === '-1' ? Number(set.pitches) : 0);
+// null is the key that shows the pitcher
+const pitchStep = (set: KeySettings): 1 | -1 | null => unitStep(set.pitches);
 
 // gold near the pitch limit, red at it
 const pitcher = forTeam<BaseballState>('PITCHER', (t, set, s) => {
@@ -86,17 +86,19 @@ const pitcher = forTeam<BaseballState>('PITCHER', (t, set, s) => {
 
 const teamStat = forTeam<BaseballState>('STAT', (t, set, s) => {
 	const key = set.stat ?? 'hits';
-	const d = amount(set);
-	if (d !== 1 && d !== -1) return spec(NEUTRAL, 'STAT', '?', 'USE +1/-1');
+	const d = unitStep(set.delta);
+	if (!d) return useOne('STAT');
 	return spec(s.teams[t].color, `${s.teams[t].short} ${key.toUpperCase()}`, String(s.scores[t][key]), signed(d));
 });
 
-const pitcherAction = (set: KeySettings): unknown =>
-	(pitchStep(set) ? { type: 'pitches', team: set.team, delta: pitchStep(set) } : { type: 'showPitcher', team: set.team });
+function pitcherAction(set: KeySettings): unknown {
+	const delta = pitchStep(set);
+	return delta ? { type: 'pitches', team: set.team, delta } : { type: 'showPitcher', team: set.team };
+}
 
 function scoreAction(set: KeySettings): unknown {
-	const d = Number(set.delta);
-	return set.delta !== undefined && (d === 1 || d === -1) ? { type: 'score', team: set.team, delta: d } : null;
+	const delta = unitStep(set.delta);
+	return delta && { type: 'score', team: set.team, delta };
 }
 
 function action(kind: KeyKind, set: KeySettings): unknown {

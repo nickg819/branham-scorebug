@@ -117,10 +117,12 @@ const label = (fg: string, y: number, size: number, text: string): string =>
 	`<text x="72" y="${y}" font-size="${size}" fill="${fg}" ${FONT}>${esc(text)}</text>`;
 
 const USABLE = 128;
-const CHAR_EM = 0.62; // Arial's average character width; the key may fall back to Arial
+// Arial Bold's widths, rounded up; the key may fall back to Arial
+const charEm = (c: string): number => (/[MW]/.test(c) ? 0.94 : /[GOQ]/.test(c) ? 0.78 : /[A-Z]/.test(c) ? 0.72 : /[ :.,'|-]/.test(c) ? 0.34 : 0.6);
+const textEm = (t: string): number => [...t].reduce((sum, c) => sum + charEm(c), 0);
 
 // long text shrinks so it stays inside the key
-const fitSize = (t: string, max: number): number => Math.max(12, Math.min(max, Math.floor(USABLE / (CHAR_EM * Math.max(1, t.length)))));
+const fitSize = (t: string, max: number): number => Math.max(12, Math.min(max, Math.floor(USABLE / Math.max(1, textEm(t)))));
 export const mainSize = (t: string): number => fitSize(t, 64);
 export const labelSize = (t: string): number => fitSize(t, 26);
 

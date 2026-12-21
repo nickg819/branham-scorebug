@@ -10,7 +10,7 @@ const SHELL = 'M49 172C73 130 125 96 180 96S287 130 311 172Q315 180 311 188C287 
 const BALL = `<span class="poss"><svg viewBox="44 92 272 176" aria-hidden="true">
     <path d="${SHELL}" fill="#5a1f11"/><path d="M49 186C90 222 140 239 180 239S270 222 311 186C287 230 235 264 180 264S73 230 49 186Z" fill="#47130a"/>
     <path d="M108 117Q82 180 108 243M252 117Q278 180 252 243" stroke="#f6f7f7" stroke-width="17" fill="none"/>
-    <path d="M135 174.5H225M143.5 162V186M162 162V186M180 162V186M198 162V186M216.5 162V186" stroke="#f6f7f7" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <path d="M143.5 162V186M162 162V186M180 162V186M198 162V186M216.5 162V186" stroke="#f6f7f7" stroke-width="7" stroke-linecap="round" fill="none"/>
     <path d="M135 174.5H225" stroke="#f6f7f7" stroke-width="13" stroke-linecap="round"/>
     <path d="${SHELL}" fill="none" stroke="#350a05" stroke-width="5"/></svg></span>`;
 

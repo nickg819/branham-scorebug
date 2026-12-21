@@ -1,7 +1,7 @@
 import { isTimed, made, nextKicker, periodOf, shownSoccerClock } from '../shared/soccer/rules';
 import type { CardKind, SoccerState, Team } from '../shared/types';
 import {
-	adjustLabel, amount, forTeam, inertFace, NEUTRAL, signed, spec, WHITE, type Builder, type KeyKind, type KeySettings,
+	adjustLabel, amount, forTeam, inertFace, NEUTRAL, signed, spec, unitStep, useOne, WHITE, type Builder, type KeyKind, type KeySettings,
 	type SportKeys,
 } from './keyspec';
 
@@ -16,8 +16,8 @@ const cardCount = (s: SoccerState, t: Team, kind: CardKind): number =>
 	kind === 'yellow' ? s.scores[t].yellows : s.scores[t].reds;
 
 const score = forTeam<SoccerState>('SCORE', (t, set, s) => {
-	const d = Number(set.delta);
-	if (d !== 1 && d !== -1) return spec(NEUTRAL, 'SCORE', '?', 'USE +1/-1');
+	const d = unitStep(set.delta);
+	if (!d) return useOne('SCORE');
 	return spec(s.teams[t].color, s.teams[t].short, String(s.scores[t].score), signed(d));
 });
 

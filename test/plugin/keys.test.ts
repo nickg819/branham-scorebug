@@ -135,7 +135,10 @@ describe('actionFor', () => {
 describe('font size', () => {
 	it('keeps main text inside the key', async () => {
 		const { mainSize } = await import('../../src/plugin/keys');
-		for (const t of ['HIDDEN', 'SENIOR NIGHT', '59.9', '52']) expect(mainSize(t) * 0.62 * t.length).toBeLessThanOrEqual(128);
+		// widths of Arial Bold, in ems
+		for (const [t, em] of [['HIDDEN', 3.89], ['HORN', 2.94], ['WALK', 3], ['59.9', 1.95], ['52', 1.11]] as const) {
+			expect(mainSize(t) * em).toBeLessThanOrEqual(128);
+		}
 	});
 
 	it('fits top and bottom labels, 26 at most', async () => {

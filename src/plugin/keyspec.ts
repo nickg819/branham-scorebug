@@ -48,6 +48,10 @@ export interface SportKeys<S extends GameState> {
 
 export const amount = (set: KeySettings): number | undefined => (set.delta === undefined ? undefined : Number(set.delta));
 
+// a setting that means exactly one up or one down
+export const unitStep = (v: number | string | undefined): 1 | -1 | null => (Number(v) === 1 ? 1 : Number(v) === -1 ? -1 : null);
+export const useOne = (top: string): KeySpec => spec(NEUTRAL, top, '?', 'USE +1/-1');
+
 // clockAdjust amount: whole minutes read +1m, others +1s
 export function adjustLabel(seconds: number | string | undefined): string | undefined {
 	const n = Number(seconds);

@@ -3,7 +3,7 @@ import type { Team } from '../shared/types';
 import { phaseOf, points, server, setsWon as wonBy } from '../shared/volleyball/rules';
 import type { VbCall, VbCardKind, VolleyballState } from '../shared/volleyball/types';
 import { centerView } from '../shared/volleyball/view';
-import { adjustLabel, amount, forTeam, NEUTRAL, signed, spec, WHITE, type Builder, type KeyKind, type KeySettings, type SportKeys } from './keyspec';
+import { adjustLabel, amount, forTeam, NEUTRAL, signed, spec, unitStep, useOne, WHITE, type Builder, type KeyKind, type KeySettings, type SportKeys } from './keyspec';
 
 // the key kinds and settings of volleyball; step arrives as text from the inspector
 export type VolleyballKind = 'call' | 'vbCard' | 'sub' | 'serve' | 'setsWon' | 'setNumber';
@@ -25,16 +25,11 @@ const CARD_FACE: Record<VbCardKind, { main: string; bottom?: string; frame: stri
 
 const isCall = (c: unknown): c is VbCall => c === 'ace' || c === 'kill' || c === 'block';
 const isCard = (c: unknown): c is VbCardKind => typeof c === 'string' && Object.hasOwn(CARD_FACE, c);
-const stepOf = (set: KeySettings): 1 | -1 | null => {
-	const n = set.step === undefined ? NaN : Number(set.step);
-	return n === 1 || n === -1 ? n : null;
-};
-
 const current = (s: VolleyballState) => s.sets[s.cur];
 
 const score = forTeam<VolleyballState>('SCORE', (t, set, s) => {
-	const d = amount(set);
-	if (d !== 1 && d !== -1) return spec(NEUTRAL, 'SCORE', '?', 'USE +1/-1');
+	const d = unitStep(set.delta);
+	if (!d) return useOne('SCORE');
 	return spec(s.teams[t].color, s.teams[t].short, String(points(current(s), t)), signed(d));
 });
 
@@ -64,19 +59,19 @@ const vbCard = forTeam<VolleyballState>('CARD', (t, set, s) => {
 });
 
 const sub = forTeam<VolleyballState>('SUB', (t, set, s) => {
-	const step = stepOf(set);
+	const step = unitStep(set.step);
 	if (step === null) return spec(NEUTRAL, 'SUB', '?');
 	return spec(s.teams[t].color, `${s.teams[t].short} SUB`, `${current(s).subs[t]}/${s.rules.subsPerSet}`, signed(step));
 });
 
 const setsWon = forTeam<VolleyballState>('SETS WON', (t, set, s) => {
-	const step = stepOf(set);
+	const step = unitStep(set.step);
 	if (step === null) return spec(NEUTRAL, 'SETS WON', '?');
 	return spec(s.teams[t].color, `${s.teams[t].short} SETS`, String(wonBy(s, t)), signed(step));
 });
 
 const setNumber: Builder<VolleyballState> = (set, s) => {
-	const step = stepOf(set);
+	const step = unitStep(set.step);
 	return step === null ? spec(NEUTRAL, 'SET NO.', '?') : spec(NEUTRAL, 'SET NO.', String(s.cur + 1), signed(step));
 };
 
@@ -96,7 +91,7 @@ function withTeam(set: KeySettings, a: Record<string, unknown>): unknown {
 
 // a key that steps up or down; null until its amount is chosen
 function stepped(set: KeySettings, build: (step: 1 | -1) => unknown): unknown {
-	const step = stepOf(set);
+	const step = unitStep(set.step);
 	return step === null ? null : build(step);
 }
 

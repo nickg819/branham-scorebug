@@ -3,9 +3,13 @@ const TONES = [233, 294, 349]; // Hz; together they read as a gym horn
 const LEVEL = 0.12;
 
 let audio: AudioContext | null = null;
+let sounding = false;
 
 // a drawn sound, so no audio file ships; it plays from the bug's page, which is the OBS source
+// a press while it sounds does nothing
 export async function playHorn(): Promise<void> {
+	if (sounding) return;
+	sounding = true;
 	try {
 		audio ??= new AudioContext();
 		await audio.resume();
@@ -21,8 +25,10 @@ export async function playHorn(): Promise<void> {
 			tone.connect(gain);
 			tone.start(from);
 			tone.stop(to);
+			tone.onended = () => { gain.disconnect(); sounding = false; };
 		}
 	} catch (err) {
+		sounding = false;
 		console.error('scorebug: the horn did not play', err);
 	}
 }

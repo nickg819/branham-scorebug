@@ -7,7 +7,7 @@ import { reduce } from '../shared/reducer';
 import { other } from '../shared/rules';
 import type { Action, Team } from '../shared/types';
 import {
-	adjustLabel, amount, forTeam, inertFace, NEUTRAL, signed, spec, type Builder, type KeyKind, type KeySettings, type KeySpec, type SportKeys,
+	adjustLabel, forTeam, inertFace, NEUTRAL, signed, spec, unitStep, useOne, type Builder, type KeyKind, type KeySettings, type KeySpec, type SportKeys,
 } from './keyspec';
 
 export type FootballKind = 'fbScore' | 'try' | 'downs' | 'flag' | 'turnover' | 'series' | 'twoMinute' | 'downBar';
@@ -42,8 +42,8 @@ const works = (s: FootballState, a: Action, now: number): boolean => {
 const shorts = (s: FootballState): Record<Team, string> => ({ home: s.teams.home.short, away: s.teams.away.short });
 
 const score = forTeam<FootballState>('SCORE', (t, set, s) => {
-	const d = amount(set);
-	if (d !== 1 && d !== -1) return spec(NEUTRAL, 'SCORE', '?', 'USE +1/-1');
+	const d = unitStep(set.delta);
+	if (!d) return useOne('SCORE');
 	return spec(s.teams[t].color, s.teams[t].short, String(s.scores[t].score), signed(d));
 });
 
@@ -149,7 +149,7 @@ const scorer = (set: KeySettings): unknown => ({ type: set.fbScore ?? 'touchdown
 
 function action(kind: KeyKind, set: KeySettings, s?: FootballState): unknown {
 	switch (kind) {
-		case 'score': return amount(set) === 1 || amount(set) === -1 ? { type: 'score', team: set.team, delta: amount(set) } : null;
+		case 'score': return unitStep(set.delta) && { type: 'score', team: set.team, delta: unitStep(set.delta) };
 		case 'timeout': return { type: 'teamTimeout', team: set.team };
 		case 'period': return { type: 'period', step: 1 };
 		case 'fbScore': return scorer(set);
