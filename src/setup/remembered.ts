@@ -11,6 +11,7 @@ export type Store = Pick<Storage, 'getItem' | 'setItem'>;
 export interface Remembered {
 	team: TeamInfo;
 	logoDataUrl: string | null;
+	markDataUrl?: string; // the logo without its circle, when the circle follows the team colors
 }
 
 // localStorage can be missing or throw on access (Safari private mode, blocked storage)
@@ -23,17 +24,18 @@ function defaultStore(): Store | null {
 }
 
 const isText = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
+const isPng = (v: unknown): v is string => typeof v === 'string' && v.startsWith(PNG_DATA);
 const isColor = (v: unknown): v is string => typeof v === 'string' && HEX.test(v);
 
 function toEntry(raw: unknown): Remembered | null {
 	if (typeof raw !== 'object' || raw === null) return null;
-	const { team, logoDataUrl } = raw as { team?: Partial<TeamInfo>; logoDataUrl?: unknown };
+	const { team, logoDataUrl, markDataUrl } = raw as { team?: Partial<TeamInfo>; logoDataUrl?: unknown; markDataUrl?: unknown };
 	if (!team || !isText(team.name) || !isText(team.short)) return null;
 	if (!isColor(team.color) || !isColor(team.dark) || !isColor(team.accent)) return null;
-	const logo = typeof logoDataUrl === 'string' && logoDataUrl.startsWith(PNG_DATA) ? logoDataUrl : null;
 	const name = team.name.trim().slice(0, NAME_MAX);
 	const short = team.short.trim().slice(0, SHORT_MAX);
-	return { team: { name, short, color: team.color, dark: team.dark, accent: team.accent, logo: null }, logoDataUrl: logo };
+	const kept: TeamInfo = { name, short, color: team.color, dark: team.dark, accent: team.accent, logo: null };
+	return { team: kept, logoDataUrl: isPng(logoDataUrl) ? logoDataUrl : null, ...(isPng(markDataUrl) && { markDataUrl }) };
 }
 
 export function rememberedTeams(store: Store | null = defaultStore()): Remembered[] {
@@ -56,11 +58,11 @@ function trySave(store: Store, list: Remembered[]): boolean {
 
 // most recent first, one entry per name (case ignored); when storage is full the oldest go first.
 // false when the browser would not store even this team
-export function rememberTeam(t: TeamInfo, logoDataUrl: string | null, store: Store | null = defaultStore()): boolean {
+export function rememberTeam(t: TeamInfo, logoDataUrl: string | null, store: Store | null = defaultStore(), markDataUrl?: string): boolean {
 	if (!store) return false;
 	const key = t.name.trim().toLowerCase();
 	const rest = rememberedTeams(store).filter((r) => r.team.name.trim().toLowerCase() !== key);
-	const list = [{ team: { ...t, logo: null }, logoDataUrl }, ...rest].slice(0, MAX);
+	const list = [{ team: { ...t, logo: null }, logoDataUrl, markDataUrl }, ...rest].slice(0, MAX);
 	for (let n = list.length; n > 0; n--) {
 		if (trySave(store, list.slice(0, n))) return true;
 	}

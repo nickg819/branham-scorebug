@@ -3,7 +3,7 @@ import { darkShade, ensureWhiteText } from './colors';
 import type { Remembered } from './remembered';
 
 // Built-in presets: every school Branham hosts in basketball and soccer, 2026-27 (MaxPreps, Dec. 20, 2026).
-// Logos are prepared PNGs in site/opponents/logos (scripts/prepare-opponent-logos.mjs).
+// Logos are transparent marks sized for the circle, in site/opponents/logos (scripts/prepare-opponent-logos.mjs).
 
 export interface Preset {
 	id: string;
@@ -15,6 +15,7 @@ export interface Preset {
 	colors: string[]; // school colors as listed by the school
 	plate: string; // the color the plate is built from; colors[0] unless it is black or clashes (see report)
 	accent: string;
+	circle?: string; // a fixed circle color behind the logo, whatever the team colors are
 }
 
 const W = '#ffffff';
@@ -23,7 +24,7 @@ export const PRESETS: Preset[] = [
 	{ id: 'palo-alto', name: 'PALO ALTO', short: 'PALY', school: 'Palo Alto High', mascot: 'Vikings', city: 'Palo Alto',
 		colors: ['#206808', W], plate: '#206808', accent: W },
 	{ id: 'leigh', name: 'LEIGH', short: 'LEI', school: 'Leigh High', mascot: 'Longhorns', city: 'San Jose',
-		colors: ['#fcb713', '#00824b'], plate: '#00824b', accent: '#fcb713' },
+		colors: ['#fcb713', '#00824b'], plate: '#00824b', accent: '#fcb713', circle: '#002a18' },
 	{ id: 'san-jose', name: 'SAN JOSE', short: 'SJ', school: 'San Jose High', mascot: 'Bulldogs', city: 'San Jose',
 		colors: ['#42090c', '#9a999a'], plate: '#42090c', accent: '#9a999a' },
 	{ id: 'yerba-buena', name: 'YERBA BUENA', short: 'YB', school: 'Yerba Buena High', mascot: 'Warriors', city: 'San Jose',
@@ -43,7 +44,7 @@ export const PRESETS: Preset[] = [
 	{ id: 'king-city', name: 'KING CITY', short: 'KC', school: 'King City High', mascot: 'Mustangs', city: 'King City',
 		colors: ['#0750f1', W], plate: '#0750f1', accent: W },
 	{ id: 'overfelt', name: 'OVERFELT', short: 'OVF', school: 'William C. Overfelt High', mascot: 'Royals', city: 'San Jose',
-		colors: ['#003048', '#b01018'], plate: '#b01018', accent: W },
+		colors: ['#003048', '#b01018'], plate: '#b01018', accent: '#003048' },
 	{ id: 'pioneer', name: 'PIONEER', short: 'PIO', school: 'Pioneer High', mascot: 'Mustangs', city: 'San Jose',
 		colors: ['#024a8f', '#bbbfc4'], plate: '#024a8f', accent: '#bbbfc4' },
 	{ id: 'del-mar', name: 'DEL MAR', short: 'DM', school: 'Del Mar High', mascot: 'Dons', city: 'San Jose',

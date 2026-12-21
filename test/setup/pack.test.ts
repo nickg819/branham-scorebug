@@ -107,6 +107,15 @@ describe('remembered teams', () => {
 		expect(rememberedTeams(s)[0].logoDataUrl).toBe(PNG);
 	});
 
+	it('loads a team saved before circles as it was, and keeps the bare logo of a newer one', () => {
+		const s = new MemStore();
+		s.setItem(REMEMBER_KEY, JSON.stringify([{ team: team('OLD'), logoDataUrl: PNG }]));
+		expect(rememberedTeams(s)).toEqual([{ team: team('OLD'), logoDataUrl: PNG }]);
+		const mark = PNG + 'AAAA';
+		rememberTeam(team('NEW'), PNG, s, mark);
+		expect(rememberedTeams(s)).toEqual([{ team: team('NEW'), logoDataUrl: PNG, markDataUrl: mark }, { team: team('OLD'), logoDataUrl: PNG }]);
+	});
+
 	it('reports a full store instead of throwing', () => {
 		const s = new MemStore();
 		s.full = true;

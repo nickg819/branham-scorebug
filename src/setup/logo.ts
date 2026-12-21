@@ -1,11 +1,16 @@
 // Pure RGBA logo cleanup for the setup page. No DOM, no Node APIs.
 export interface RGBAImage { width: number; height: number; data: Uint8ClampedArray }
 export type BackgroundKind = 'transparent' | 'solid' | 'busy';
-type RGB = [number, number, number];
+export type RGB = [number, number, number];
 
 const ALPHA_CONTENT = 16;
-const PAD_FRAC = 0.06;
 const SMALL_SIDE = 200;
+const LOGO_SIDE = 512;
+const FILL = 0.93; // the mark's farthest point, as a share of the circle's radius
+const WIDE_FILL = 0.985; // horn tips and hat brims come right up to the edge
+const WIDE = 1.3; // long side over short side
+const LIGHT_LUMA = 215; // of 255; lighter than this is lost on white
+const LIGHT_SHARE = 0.5;
 
 const dist = (d: Uint8ClampedArray, i: number, c: RGB): number =>
   Math.hypot(d[i] - c[0], d[i + 1] - c[1], d[i + 2] - c[2]);
@@ -129,39 +134,140 @@ function bilinearSample(src: RGBAImage, b: Box, sx: number, sy: number, dx: numb
 function drawScaled(out: RGBAImage, src: RGBAImage, b: Box, dw: number, dh: number, ox: number, oy: number): void {
   const sx = dw / (b.x1 - b.x0 + 1), sy = dh / (b.y1 - b.y0 + 1);
   const sample = sx < 1 ? boxSample : bilinearSample;
-  for (let y = 0; y < dh; y++) {
-    for (let x = 0; x < dw; x++) {
+  for (let y = Math.max(0, -oy); y < Math.min(dh, out.height - oy); y++) {
+    for (let x = Math.max(0, -ox); x < Math.min(dw, out.width - ox); x++) {
       const s = sample(src, b, sx, sy, x, y);
       writeAvg(out.data, ((oy + y) * out.width + ox + x) * 4, s, s[4]);
     }
   }
 }
 
-export function trimAndSquare(img: RGBAImage, size = 512): RGBAImage {
+interface Circle { cx: number; cy: number; r: number }
+type Point = [number, number];
+
+// the outer corners of each row's first and last visible pixel
+function outline(img: RGBAImage, b: Box): Point[] {
+  const seen = (x: number, y: number): boolean => img.data[(y * img.width + x) * 4 + 3] >= ALPHA_CONTENT;
+  const pts: Point[] = [];
+  for (let y = b.y0; y <= b.y1; y++) {
+    let x0 = b.x0, x1 = b.x1;
+    while (x0 <= x1 && !seen(x0, y)) x0++;
+    while (x1 > x0 && !seen(x1, y)) x1--;
+    if (x0 <= x1) pts.push([x0, y], [x1 + 1, y], [x0, y + 1], [x1 + 1, y + 1]);
+  }
+  return pts;
+}
+
+function farthest(pts: Point[], cx: number, cy: number): { p: Point; r: number } {
+  let p = pts[0], r = 0;
+  for (const q of pts) {
+    const d = Math.hypot(q[0] - cx, q[1] - cy);
+    if (d > r) { p = q; r = d; }
+  }
+  return { p, r };
+}
+
+// Near the smallest circle around the mark. Its center is moved halfway to the box center, so a top-heavy mark does not sit low.
+function markCircle(img: RGBAImage, b: Box): Circle {
+  const pts = outline(img, b);
+  const bx = (b.x0 + b.x1 + 1) / 2, by = (b.y0 + b.y1 + 1) / 2;
+  let cx = bx, cy = by;
+  for (let i = 1; i <= 500; i++) {
+    const { p } = farthest(pts, cx, cy);
+    cx += (p[0] - cx) / (i + 1);
+    cy += (p[1] - cy) / (i + 1);
+  }
+  cx = (cx + bx) / 2;
+  cy = (cy + by) / 2;
+  return { cx, cy, r: farthest(pts, cx, cy).r };
+}
+
+// A round badge covers its box's inner circle and leaves the corners clear.
+function isRound(img: RGBAImage, b: Box): boolean {
+  const w = b.x1 - b.x0 + 1, h = b.y1 - b.y0 + 1;
+  if (Math.abs(w - h) > 0.04 * Math.max(w, h)) return false;
+  let inside = 0, filled = 0, outside = 0, stray = 0;
+  for (let y = b.y0; y <= b.y1; y++) {
+    for (let x = b.x0; x <= b.x1; x++) {
+      const d = Math.hypot((x - b.x0 + 0.5) / w - 0.5, (y - b.y0 + 0.5) / h - 0.5) * 2;
+      const on = img.data[(y * img.width + x) * 4 + 3] >= 128;
+      if (d < 0.97) { inside++; if (on) filled++; }
+      if (d > 1.03) { outside++; if (on) stray++; }
+    }
+  }
+  return filled >= 0.98 * inside && stray <= 0.02 * outside;
+}
+
+export function isRoundBadge(img: RGBAImage): boolean {
+  const b = contentBox(img);
+  return b !== null && isRound(img, b);
+}
+
+// How much of pixel p the circle that fills the square covers, 0 to 1.
+function circleCover(p: number, size: number): number {
+  const d = Math.hypot((p % size) + 0.5 - size / 2, Math.floor(p / size) + 0.5 - size / 2);
+  return Math.min(1, Math.max(0, size / 2 - d + 0.5));
+}
+
+// a pixel over on each side, so no circle shows at the rim
+function drawBadge(out: RGBAImage, img: RGBAImage, b: Box): void {
+  drawScaled(out, img, b, out.width + 2, out.height + 2, -1, -1);
+  for (let p = 0; p < out.width * out.height; p++) if (circleCover(p, out.width) === 0) out.data[p * 4 + 3] = 0;
+}
+
+function drawMark(out: RGBAImage, img: RGBAImage, b: Box): void {
+  const cw = b.x1 - b.x0 + 1, ch = b.y1 - b.y0 + 1;
+  const { cx, cy, r } = markCircle(img, b);
+  const fill = Math.max(cw, ch) > WIDE * Math.min(cw, ch) ? WIDE_FILL : FILL;
+  const k = (fill * out.width) / 2 / r;
+  const x = Math.round(out.width / 2 - (cx - b.x0) * k), y = Math.round(out.height / 2 - (cy - b.y0) * k);
+  const fits = img.width === out.width && img.height === out.height && Math.abs(k - 1) < 0.02 && Math.hypot(x - b.x0, y - b.y0) < 6;
+  if (fits) out.data.set(img.data); // a preset or a saved mark: scaling it again would only soften it
+  else drawScaled(out, img, b, Math.max(1, Math.round(cw * k)), Math.max(1, Math.round(ch * k)), x, y);
+}
+
+// The mark sized for a circle that fills the square, still transparent. A round badge fills the circle itself.
+export function fitToCircle(img: RGBAImage, size = LOGO_SIDE): RGBAImage {
   const out = blank(size, size);
   const b = contentBox(img);
-  if (!b) return out;
-  const cw = b.x1 - b.x0 + 1, ch = b.y1 - b.y0 + 1;
-  const scale = (size * (1 - 2 * PAD_FRAC)) / Math.max(cw, ch);
-  const dw = Math.max(1, Math.round(cw * scale)), dh = Math.max(1, Math.round(ch * scale));
-  drawScaled(out, img, b, dw, dh, Math.floor((size - dw) / 2), Math.floor((size - dh) / 2));
+  if (b) (isRound(img, b) ? drawBadge : drawMark)(out, img, b);
   return out;
 }
 
-// Signed distance (negative inside) to a rounded square of side `s`.
-function roundedDist(x: number, y: number, s: number, r: number): number {
-  const half = s / 2;
-  const qx = Math.abs(x - half) - (half - r), qy = Math.abs(y - half) - (half - r);
+// A fitted mark on its circle: the same diameter for every team.
+export function paintCircle(mark: RGBAImage, color: RGB): RGBAImage {
+  const out = blank(mark.width, mark.height);
+  for (let p = 0; p < mark.width * mark.height; p++) {
+    const a = mark.data[p * 4 + 3] / 255;
+    for (let c = 0; c < 3; c++) out.data[p * 4 + c] = mark.data[p * 4 + c] * a + color[c] * (1 - a);
+    out.data[p * 4 + 3] = 255 * circleCover(p, mark.width);
+  }
+  return out;
+}
+
+// Primarily white: little of the mark would show on a white circle. A round badge brings its own background.
+export function isMostlyLight(img: RGBAImage): boolean {
+  const d = img.data;
+  let all = 0, light = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    all += d[i + 3];
+    if (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2] > LIGHT_LUMA) light += d[i + 3];
+  }
+  return all > 0 && light >= all * LIGHT_SHARE && !isRoundBadge(img);
+}
+
+// Signed distance (negative inside) to a rounded w x h box.
+function roundedDist(x: number, y: number, w: number, h: number, r: number): number {
+  const qx = Math.abs(x - w / 2) - (w / 2 - r), qy = Math.abs(y - h / 2) - (h / 2 - r);
   return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
 }
 
 export function roundedBadge(img: RGBAImage, radiusFrac = 0.12): RGBAImage {
   const out = clone(img);
-  const side = Math.min(img.width, img.height);
-  const r = radiusFrac * side;
+  const r = radiusFrac * Math.min(img.width, img.height);
   for (let y = 0; y < img.height; y++) {
     for (let x = 0; x < img.width; x++) {
-      const cover = Math.min(1, Math.max(0, 0.5 - roundedDist(x + 0.5, y + 0.5, side, r)));
+      const cover = Math.min(1, Math.max(0, 0.5 - roundedDist(x + 0.5, y + 0.5, img.width, img.height, r)));
       out.data[(y * img.width + x) * 4 + 3] = Math.round(img.data[(y * img.width + x) * 4 + 3] * cover);
     }
   }
