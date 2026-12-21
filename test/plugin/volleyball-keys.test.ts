@@ -48,9 +48,13 @@ describe('volleyball faces', () => {
 		const brk = at([WON], { clock: { remainingMs: 180_000, runningSince: null } });
 		expect(face('clock', {}, brk)).toMatchObject({ main: '3:00', bottom: 'STOPPED' });
 	});
-	it('period names the next set between sets and the set during play', () => {
-		expect(face('period', {}, at([WON])).main).toBe('NEXT SET');
-		expect(face('period', {}).main).toBe('SET 3');
+	it('period starts the next set between sets, ends a timeout, and is gray during play', () => {
+		expect(face('period', {}, at([WON]))).toMatchObject({ top: 'NEXT', main: 'SET 2', bg: '#1f7a3a' });
+		expect(face('period', {})).toMatchObject({ top: 'NEXT', main: 'SET 4', bottom: 'AFTER SET 3', bg: '#2a2b30' });
+		const timeout = { ...demo(), timeout: 'away' as const, clock: { remainingMs: 60_000, runningSince: 18_000 } };
+		expect(face('period', {}, timeout, 36_000)).toMatchObject({ top: 'WG TO', main: 'END', bottom: '0:42', bg: '#1f7a3a' });
+		expect(actionFor('period', {}, 'volleyball', timeout)).toEqual({ type: 'clockToggle' });
+		expect(actionFor('period', {}, 'volleyball', demo())).toEqual({ type: 'period', step: 1 });
 	});
 	it('call shows the team and the call', () => {
 		expect(face('call', { team: 'home', call: 'ace' })).toMatchObject({ top: 'BHS', main: 'ACE' });

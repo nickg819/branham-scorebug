@@ -190,9 +190,9 @@
     <h3>Volleyball keys <span class="g-when g-every">Volleyball</span></h3>
     <p>On an MK.2, the volleyball folder of the <strong>Branham Scorebug</strong> layout has three pages. On each page the opponent's keys are in the middle row, with Branham's below them.</p>
     <ul>
-      <li><strong>Page 1:</strong> Game Clock, Next Period and Show/Hide Bug, then Score +1, Ace, Kill, Block and Score -1 for each team.</li>
-      <li><strong>Page 2:</strong> Set Break, which takes a minute off the countdown between sets or adds one, then Timeout, a yellow card, a red card, a delay warning and a delay penalty for each team.</li>
-      <li><strong>Page 3:</strong> corrections: the set number, back and forward, then Serve, Sets Won +1 and Sets Won -1 for each team.</li>
+      <li><strong>Page 1:</strong> Next Period and Show/Hide Bug, then Score +1, Ace, Kill, Block and Score -1 for each team.</li>
+      <li><strong>Page 2:</strong> Serve for each team, then Timeout, a yellow card, a red card, a delay warning and a delay penalty for each team.</li>
+      <li><strong>Page 3:</strong> corrections: the set number, back and forward, then Sets Won +1 and Sets Won -1 for each team.</li>
     </ul>
     <p>With another model, drag these keys from the <strong>Branham Scorebug</strong> category:</p>
     <ul>
@@ -200,12 +200,12 @@
       <li><strong>Volleyball Call</strong>: pick a team and Ace, Kill or Block. It gives the team a point and shows the call on the bug.</li>
       <li><strong>Volleyball Card</strong>: pick a team and Yellow, Red, Disqualify, Delay warning or Delay penalty. The key shows the team's short name and the card in its color.</li>
       <li><strong>Volleyball Sub</strong>: pick a team and +1 or -1. It counts a substitution, and the key shows how many the team has used this set, such as 15/18.</li>
-      <li><strong>Volleyball Sets Won</strong>: pick a team and +1 or -1. It corrects the sets a team has won without changing any points. Sets you score on the bug count by themselves.</li>
+      <li><strong>Volleyball Sets Won</strong>: pick a team and +1 or -1. It corrects the sets a team has won without changing any points. Sets you score on the bug count by themselves. The set that wins the match, such as the third in best of 5, ends the match and shows FINAL. -1 takes it back.</li>
       <li><strong>Volleyball Set Number</strong>: +1 or -1. It moves the bug to the next set or back one, to fix a mistake. Use Next Period to start the next set.</li>
       <li><strong>Volleyball Serve</strong>: pick a team. It sets the server, and the key has a white frame while that team serves.</li>
       <li><strong>Timeout</strong>: pick a team. It starts one of that team's timeouts, and the key shows how many are left this set.</li>
-      <li><strong>Game Clock</strong>: it starts and pauses the countdown between sets, and ends a timeout that is running. During play the key shows the set number. <strong>Clock Adjust</strong> changes the countdown between sets. Its key reads SET BREAK, and it only works between sets.</li>
-      <li><strong>Next Period</strong>: it starts the next set once a set is over. During play it does nothing and the key flashes the alert. The key reads NEXT SET between sets.</li>
+      <li><strong>Game Clock</strong>: it starts and pauses the countdown between sets, and ends a timeout that is running. During play the key shows the set number. <strong>Clock Adjust</strong> changes the countdown between sets. Its key reads SET BREAK, and it only works between sets. The ready-made layout has neither key, because they do nothing during play. Use the control panel, or add them to your own layout.</li>
+      <li><strong>Next Period</strong>: it is gray during play. When a set ends it turns green and reads NEXT SET with the set number and the time left in the break. Press it to start that set. During a timeout it reads END, and a press ends the timeout early.</li>
     </ul>
     <p class="g-note">Show/Hide Bug and Note work as in the other sports. A point pressed between sets, or any key that would change nothing, only flashes the alert. In a basketball or soccer game, the volleyball keys show a dimmed face that says VOLLEYBALL.</p>
   </section>
@@ -235,7 +235,7 @@
     <h3>Timeouts <span class="g-when g-every">Volleyball</span></h3>
     <ol>
       <li>Press the team's Timeout key, or <strong>Timeout</strong> on the team's card. The center of the bug shows the timeout countdown, and a message names the team and how many timeouts it has left.</li>
-      <li>The countdown ends by itself at 0:00. It also ends when a point is scored, when you press <strong>End timeout</strong> in the control panel, or when you press the Game Clock key.</li>
+      <li>The countdown ends by itself at 0:00. It also ends when a point is scored, when you press <strong>End timeout</strong> in the control panel, or when you press the END key on the Stream Deck.</li>
       <li>Each team has 2 timeouts of 60 seconds a set by default. The setup page changes both numbers. The Timeout button is off while a timeout is running, between sets, and when the team has none left.</li>
       <li>If you pressed a timeout by mistake, press <strong>Give back</strong> on the team's card to return it. If that team's timeout is the one running, Give back also ends it and stops the countdown.</li>
     </ol>
@@ -244,7 +244,7 @@
   <section class="g-card">
     <h3>Between sets <span class="g-when g-every">Volleyball</span></h3>
     <ol>
-      <li>When a set ends, the break countdown starts at the break length, 3 minutes by default. The control panel shows it next to <strong>Timer</strong>. The Game Clock key, or <strong>Pause break</strong> and <strong>Start break</strong> in the control panel, pauses and resumes it.</li>
+      <li>When a set ends, the break countdown starts at the break length, 3 minutes by default. The control panel shows it next to <strong>Timer</strong>. <strong>Pause break</strong> and <strong>Start break</strong> in the control panel pause and resume it.</li>
       <li>To change the time left, type a time such as <code>2:30</code> in the <strong>Set break</strong> box. The box works only between sets.</li>
       <li>At 0:00 the countdown holds. It does not start the next set on its own. Press the Next Period key, or <strong>Start set</strong> in the control panel, to start it. The bug names the set and the team that serves first. The first server alternates from set to set.</li>
       <li>The <strong>Set scores</strong> switch controls the finished sets' scores on the bug. Auto shows them between sets and after the match, On always shows them, and Off hides them.</li>

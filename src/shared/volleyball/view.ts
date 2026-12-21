@@ -29,16 +29,15 @@ export function setCells(s: VolleyballState): SetCell[] {
 	return Array.from({ length: s.rules.bestOf }, (_, i): SetCell => {
 		const winner = i <= s.cur ? setWinner(s.rules, s.sets[i], i) : null;
 		if (winner) return `won-${winner}`;
-		if (i === s.cur) return 'cur';
-		return over ? 'off' : '';
+		if (over) return 'off';
+		return i === s.cur ? 'cur' : '';
 	});
 }
 
 // the finished sets' points, from set 1; null when the history is hidden (auto shows it between sets and after the match)
 export function histCells(s: VolleyballState): Array<{ home: number; away: number }> | null {
-	const playing = phaseOf(s) === 'play';
-	if (s.hist === 'off' || (s.hist === 'auto' && playing)) return null;
-	return s.sets.slice(0, playing ? s.cur : s.cur + 1)
+	if (s.hist === 'off' || (s.hist === 'auto' && phaseOf(s) === 'play')) return null;
+	return s.sets.slice(0, setWinner(s.rules, s.sets[s.cur], s.cur) ? s.cur + 1 : s.cur)
 		.map((set) => ({ home: points(set, 'home'), away: points(set, 'away') }));
 }
 

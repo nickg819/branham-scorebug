@@ -3,7 +3,7 @@ import type { Team } from '../shared/types';
 import { phaseOf, points, server, setsWon as wonBy } from '../shared/volleyball/rules';
 import type { VbCall, VbCardKind, VolleyballState } from '../shared/volleyball/types';
 import { centerView } from '../shared/volleyball/view';
-import { adjustLabel, amount, forTeam, NEUTRAL, signed, spec, unitStep, useOne, WHITE, type Builder, type KeyKind, type KeySettings, type SportKeys } from './keyspec';
+import { adjustLabel, amount, dimmed, forTeam, NEUTRAL, signed, spec, unitStep, useOne, WHITE, type Builder, type KeyKind, type KeySettings, type SportKeys } from './keyspec';
 
 // the key kinds and settings of volleyball; step arrives as text from the inspector
 export type VolleyballKind = 'call' | 'vbCard' | 'sub' | 'serve' | 'setsWon' | 'setNumber';
@@ -44,9 +44,15 @@ const clock: Builder<VolleyballState> = (_set, s, now) => {
 	return spec(running ? GREEN : STOPPED, s.timeout ? `${s.teams[s.timeout].short} TO` : 'CLOCK', time, running ? 'RUNNING' : 'STOPPED');
 };
 
-const period: Builder<VolleyballState> = (_set, s) => {
+// starts the next set, or ends a timeout; gray while it can do neither
+const period: Builder<VolleyballState> = (_set, s, now) => {
 	const phase = phaseOf(s);
-	return spec(NEUTRAL, 'MATCH', phase === 'break' ? 'NEXT SET' : phase === 'final' ? 'FINAL' : `SET ${s.cur + 1}`);
+	if (phase === 'final') return spec(NEUTRAL, 'MATCH', 'FINAL');
+	const time = shownCountdown(s.clock, now);
+	if (s.timeout) return spec(GREEN, `${s.teams[s.timeout].short} TO`, 'END', time);
+	if (phase === 'break') return spec(GREEN, 'NEXT', `SET ${s.cur + 2}`, time);
+	const last = s.cur + 1 >= s.rules.bestOf;
+	return dimmed(last ? spec(NEUTRAL, 'MATCH', `SET ${s.cur + 1}`) : spec(NEUTRAL, 'NEXT', `SET ${s.cur + 2}`, `AFTER SET ${s.cur + 1}`));
 };
 
 const call = forTeam<VolleyballState>('CALL', (t, set, s) =>
@@ -99,7 +105,7 @@ function action(kind: KeyKind, set: KeySettings, s?: VolleyballState): unknown {
 	switch (kind) {
 		case 'score': return amount(set) === 1 ? withTeam(set, { type: 'point' }) : amount(set) === -1 ? withTeam(set, { type: 'unpoint' }) : null;
 		case 'timeout': return withTeam(set, { type: 'teamTimeout' });
-		case 'period': return { type: 'period', step: 1 };
+		case 'period': return s?.timeout ? { type: 'clockToggle' } : { type: 'period', step: 1 };
 		case 'call': return isCall(set.call) ? withTeam(set, { type: 'vbCall', call: set.call, player: '' }) : null;
 		case 'vbCard': return isCard(set.vbCard) ? withTeam(set, { type: 'vbCard', kind: set.vbCard, player: '', coach: false }) : null;
 		case 'sub':

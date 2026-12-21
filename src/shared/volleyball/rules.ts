@@ -35,7 +35,9 @@ export const hasMajority = (s: VolleyballState, team: Team): boolean => setsWon(
 export const matchWinner = (s: VolleyballState): Team | null =>
 	TEAMS.find((t) => hasMajority(s, t)) ?? (isDeciding(s.rules, s.cur) ? setWinner(s.rules, s.sets[s.cur], s.cur) : null);
 
+// a set given by hand can win the match with a set unfinished; one won on points still allows an extra set
 export function phaseOf(s: VolleyballState): VbPhase {
+	if (TEAMS.some((t) => s.adj[t] > 0 && hasMajority(s, t))) return 'final';
 	if (!setWinner(s.rules, s.sets[s.cur], s.cur)) return 'play';
 	return matchWinner(s) ? 'final' : 'break';
 }

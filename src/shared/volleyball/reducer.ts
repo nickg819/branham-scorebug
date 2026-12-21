@@ -132,14 +132,13 @@ function goToSet(s: VolleyballState, index: number): VolleyballResult {
 	return done({ ...s, sets: addSets(s.sets, index), cur: index, timeout: null, clock: STOPPED });
 }
 
-// the set count changed by hand, for sets not scored here; it can end the match or reopen it, but not during a set
+// the set count changed by hand, for sets not scored here; it can end the match or reopen it
 const setsWonBy: Handler<'setsWon'> = (s, a, now) => {
 	const n = setsWon(s, a.team) + a.step;
 	const phase = phaseOf(s);
-	const top = needed(s.rules) - (phase === 'break' ? 0 : 1);
-	if (n < 0 || (a.step > 0 && n > top)) return done(s);
+	if (n < 0 || (a.step > 0 && phase === 'final')) return done(s);
 	const next = { ...s, adj: { ...s.adj, [a.team]: s.adj[a.team] + a.step } };
-	return done(phaseOf(next) === phase ? next : startBreak({ ...next, clock: STOPPED }, now));
+	return done(phaseOf(next) === phase ? next : startBreak({ ...next, timeout: null, clock: STOPPED }, now));
 };
 
 const setSet: Handler<'setSet'> = (s, a) => goToSet(s, a.index);

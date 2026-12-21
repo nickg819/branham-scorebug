@@ -45,11 +45,11 @@ const SPORTS = {
 		)],
 		[clockRow, ...teamRows(both('pk', { pkResult: 'make' }), both('pk', { pkResult: 'miss' }), both('pk', { pkResult: 'undo' }), [key('final'), null])],
 	],
-	// page 1 the rally, page 2 the countdown between sets, timeouts and cards, page 3 corrections
+	// page 1 the rally, page 2 the serve, timeouts and cards, page 3 corrections
 	volleyball: [
-		[game, ...teamRows(both('score', pts(1)), both('call', { call: 'ace' }), both('call', { call: 'kill' }), both('call', { call: 'block' }), both('score', pts(-1)))],
+		[[BACK, null, next, show, NEXT], ...teamRows(both('score', pts(1)), both('call', { call: 'ace' }), both('call', { call: 'kill' }), both('call', { call: 'block' }), both('score', pts(-1)))],
 		[
-			[BACK, clockBy(-60), clockBy(60), null, NEXT],
+			[BACK, ...both('serve'), null, NEXT],
 			...teamRows(
 				both('timeout'), both('vbcard', { vbCard: 'yellow' }), both('vbcard', { vbCard: 'red' }),
 				both('vbcard', { vbCard: 'delayW' }), both('vbcard', { vbCard: 'delayP' }),
@@ -57,7 +57,7 @@ const SPORTS = {
 		],
 		[
 			[BACK, key('setnumber', { step: '-1' }), key('setnumber', { step: '1' })],
-			...teamRows(both('serve'), both('setswon', { step: '1' }), both('setswon', { step: '-1' })),
+			...teamRows(both('setswon', { step: '1' }), both('setswon', { step: '-1' })),
 		],
 	],
 	// pitches, then hits; runs sit in the last column

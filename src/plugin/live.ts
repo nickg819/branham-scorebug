@@ -6,6 +6,7 @@ import { keySpecFor, renderKeySvg, sportToLoad, type KeyKind, type KeySettings, 
 interface Tracked { action: KeyAction<KeySettings>; kind: KeyKind; settings: KeySettings; last: string; armed?: NodeJS.Timeout }
 
 const TICK_MS = 1000;
+const TIMED: ReadonlySet<KeyKind> = new Set(['clock', 'clockAdjust', 'period']);
 const CONFIRM_MS = 5000;
 const CONFIRM: KeySpec = { bg: '#7a1f1f', fg: '#ffffff', top: 'REPLACE', main: 'GAME?', bottom: 'PRESS AGAIN' };
 const BUSY: KeySpec = { bg: '#1b1c20', fg: '#ffffff', top: 'PORT', main: 'BUSY' };
@@ -74,10 +75,10 @@ export class LiveKeys {
 		for (const t of this.keys.values()) this.draw(t);
 	}
 
-	// once a second, only clock keys change on their own
+	// once a second, only keys with a time on them change on their own
 	private tick(): void {
 		if (!this.hub || this.hub.getState().clock.runningSince === null) return;
-		for (const t of this.keys.values()) if (t.kind === 'clock' || t.kind === 'clockAdjust') this.draw(t);
+		for (const t of this.keys.values()) if (TIMED.has(t.kind)) this.draw(t);
 	}
 
 	private spec(t: Tracked): KeySpec | null {

@@ -5,6 +5,7 @@ import { reduce } from '../../src/shared/reducer';
 import { VB_NFHS } from '../../src/shared/volleyball/constants';
 import { reduceVolleyball } from '../../src/shared/volleyball/reducer';
 import { freshVolleyball, newSet, phaseOf, pointFor, pointForTeam, server, setsWon } from '../../src/shared/volleyball/rules';
+import { centerView, histCells, setCells } from '../../src/shared/volleyball/view';
 import { volleyball } from '../../src/shared/volleyball/module';
 import type { Action, GameEvent, Team, TeamInfo } from '../../src/shared/types';
 import type { VbSet, VolleyballRules, VolleyballState } from '../../src/shared/volleyball/types';
@@ -526,10 +527,18 @@ describe('sets won by hand', () => {
 		expect(setsWon(run(one, by('home', -1)).state, 'home')).toBe(0);
 		expect(run(fresh(), by('home', -1)).state).toEqual(fresh());
 	});
-	it('counts toward match point but cannot win the match during a set', () => {
+	it('counts toward match point, and the third set wins the match during a set', () => {
 		const two = run(run(fresh(), by('home', 1)).state, by('home', 1)).state;
 		expect(pointForTeam({ ...two, sets: [set(24, 10)] }, 'home')).toBe('match');
-		expect(run(two, by('home', 1)).state).toBe(two);
+		const three = run({ ...two, timeout: 'away' }, by('home', 1)).state;
+		expect([setsWon(three, 'home'), phaseOf(three), three.timeout]).toEqual([3, 'final', null]);
+		expect(centerView(three, 0, 'b').time).toBe('FINAL');
+		expect(histCells(three)).toEqual([]);
+		expect(setCells(three)).toEqual(['off', 'off', 'off', 'off', 'off']);
+		expect(run(three, by('home', 1)).state).toBe(three);
+		expect(run(three, by('away', 1)).state).toBe(three);
+		const back = run(three, by('home', -1)).state;
+		expect([setsWon(back, 'home'), phaseOf(back)]).toEqual([2, 'play']);
 	});
 	it('ends the match between sets, and taking it back starts the break again', () => {
 		const over = run(run(at([set(25, 10)]), by('home', 1)).state, by('home', 1)).state;

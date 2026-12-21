@@ -58,7 +58,7 @@ describe.each(SPORTS)('%s keys', (sport) => {
 	it('draws an inert face for a kind it has no face for, and a live one for a kind it has', () => {
 		for (const kind of UNSHARED) {
 			const k = keySpecFor(kind, { team: 'home' }, added(sport), 0);
-			expect(k.bg === INERT.bg).toBe(!has(kind));
+			expect(k.bg === INERT.bg && k.main === INERT.main).toBe(!has(kind));
 			if (!has(kind)) expect(k.top).toBe(SPORT_KEYS[homeSport(kind)].label);
 		}
 	});
