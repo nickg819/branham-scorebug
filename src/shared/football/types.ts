@@ -25,9 +25,19 @@ export interface FootballRules {
 	mercyFrom: 'q4' | 'h2' | 'last2';
 }
 
+export type FbPeriod = 'Q1' | 'Q2' | 'HT' | 'Q3' | 'Q4' | `OT${number}` | 'FT';
+
 export interface FootballState extends CoreState {
 	sport: 'football';
 	rules: FootballRules;
+	period: FbPeriod;
+	scores: Record<Team, { score: number; to: number }>;
+	ball: Ball;
+	flag: boolean;
+	rc: { mode: 'auto' | 'on' | 'off'; latched: boolean };
+	lastScorer: Team | null;
+	downBar: boolean;
+	pending: Record<Team, string>;
 }
 
 export interface FootballPack {
