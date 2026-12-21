@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const page = readFileSync('site/checklist.html', 'utf8');
-const items = [...page.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
+const items = [...page.matchAll(/<li(?: [^>]*)?>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
 
 describe('game-day checklist', () => {
 	it('has a real checkbox in every item', () => {
@@ -14,5 +14,10 @@ describe('game-day checklist', () => {
 	});
 	it('loads the script that saves the checks', () => {
 		expect(page).toContain('src="checklist.js"');
+	});
+	it('tags steps only with sports the picker offers, and gives every sport at least one of its own', () => {
+		const offered = [...page.matchAll(/<option value="(\w+)"/g)].map((m) => m[1]);
+		const tagged = new Set([...page.matchAll(/data-sport="([^"]+)"/g)].flatMap((m) => m[1].split(' ')));
+		expect([...tagged].sort()).toEqual([...offered].sort());
 	});
 });

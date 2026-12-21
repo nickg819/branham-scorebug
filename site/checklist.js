@@ -1,33 +1,46 @@
-// Remembers today's checks on this computer. A new day starts with an empty list, so last game's checks never carry over.
+// Remembers the sport, and today's checks, on this computer. A new day starts with an empty list, so last game's checks never carry over.
 (function () {
-	var KEY = "branham-scorebug-checklist";
+	var CHECKS = "branham-scorebug-checklist";
+	var SPORT = "branham-scorebug-checklist-sport";
 	var boxes = Array.prototype.slice.call(document.querySelectorAll(".g-check input"));
-	var clear = document.getElementById("clear");
+	var sport = document.getElementById("sport");
 	var today = new Date().toDateString();
+
+	// storage can be blocked; the page still works without it
+	function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
+	function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* not saved */ } }
 
 	function label(box) { return box.parentNode.textContent.trim(); }
 
-	function saved() {
-		try {
-			var s = JSON.parse(localStorage.getItem(KEY));
-			return s && s.day === today && Array.isArray(s.done) ? s.done : [];
-		} catch (e) { return []; }
+	function saveChecks() {
+		write(CHECKS, { day: today, done: boxes.filter(function (b) { return b.checked; }).map(label) });
 	}
 
-	// storage can be blocked; the boxes still work without it
-	function save() {
-		var done = boxes.filter(function (b) { return b.checked; }).map(label);
-		try { localStorage.setItem(KEY, JSON.stringify({ day: today, done: done })); } catch (e) { /* not saved */ }
+	// steps with no data-sport are for every sport
+	function showSport() {
+		boxes.forEach(function (b) {
+			var item = b.closest("li");
+			var only = item.dataset.sport;
+			item.hidden = Boolean(sport.value && only && only.split(" ").indexOf(sport.value) === -1);
+		});
 	}
 
-	var done = saved();
+	var saved = read(CHECKS);
+	var done = saved && saved.day === today && Array.isArray(saved.done) ? saved.done : [];
 	boxes.forEach(function (b) {
 		b.checked = done.indexOf(label(b)) !== -1;
-		b.addEventListener("change", save);
+		b.addEventListener("change", saveChecks);
 	});
-	clear.addEventListener("click", function () {
+	sport.value = read(SPORT) || "";
+	if (sport.selectedIndex === -1) sport.value = "";
+	showSport();
+	sport.addEventListener("change", function () {
+		write(SPORT, sport.value);
+		showSport();
+	});
+	document.getElementById("clear").addEventListener("click", function () {
 		boxes.forEach(function (b) { b.checked = false; });
-		save();
+		saveChecks();
 	});
-	clear.hidden = false;
+	document.getElementById("tools").hidden = false;
 })();

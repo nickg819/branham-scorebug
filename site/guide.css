@@ -42,6 +42,10 @@ code { background: #16171b; padding: 1px 6px; border-radius: 4px; font-size: .92
 .g-check input:checked { border-color: var(--gold); background: var(--gold); }
 .g-check input:checked::after { content: ""; position: absolute; left: 5px; top: 1px; width: 7px; height: 12px; border: solid #16171b; border-width: 0 3px 3px 0; transform: rotate(45deg); }
 .g-check label:has(:checked) { color: var(--dim); }
+.g-check li[hidden], .g-tools[hidden] { display: none; }
+.g-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.g-tools label { font-weight: 600; }
+.g-tools select { max-width: 100%; margin-right: 6px; padding: 8px 10px; border: 1px solid #6b6e7d; border-radius: 6px; background: #16171b; color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
 .g-clear { justify-self: start; padding: 8px 16px; border: 0; border-radius: 6px; background: var(--line); color: var(--ink); font: 600 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; }
 .g-clear:hover { background: #4a4d5a; }
 .g-clear[hidden] { display: none; }
@@ -52,7 +56,7 @@ code { background: #16171b; padding: 1px 6px; border-radius: 4px; font-size: .92
 	html, body { background: #fff; color: #000; font-size: 13pt; }
 	.g-page { padding: 0; gap: 8px; }
 	.g-card { background: none; border: 1px solid #000; padding: 10px 14px; break-inside: avoid; }
-	.g-lead, .g-clear { display: none; }
+	.g-lead, .g-clear, .g-tools { display: none; }
 	code, .g-note { background: none; }
 	.g-check label, .g-check label:hover { padding-block: 3px; background: none; }
 	.g-check input, .g-check label:hover input, .g-check input:checked { top: 5px; border-color: #000; background: none; }
