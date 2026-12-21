@@ -1,7 +1,7 @@
 import { GOAL_MS, NOTE_UP_MS, WIPE_MS } from '../../../shared/constants';
 import { leader, made, periodOf } from '../../../shared/soccer/rules';
 import { cardText, finalText, goalText, playingWithText } from '../../../shared/soccer/text';
-import { clockView, pkSlotClasses } from '../../../shared/soccer/view';
+import { clockView, isCorrection, pkSlotClasses } from '../../../shared/soccer/view';
 import type { Design, GameEvent, GameState, SoccerState, Team, TeamInfo } from '../../../shared/types';
 import { BACK, Timers, all, anim, must, quiet } from '../anim';
 import type { ScoreBug } from '../bug';
@@ -56,8 +56,10 @@ export class SoccerBug implements ScoreBug {
 
 	render(s: GameState, now: number): void {
 		if (s.sport !== 'soccer') return;
+		const corrected = isCorrection(this.s, s);
 		this.s = s;
 		this.notes.state = s;
+		if (corrected) this.notes.reset();
 		this.applyTeams(s.teams);
 		this.tick(now);
 		const pk = periodOf(s).kind === 'pk';

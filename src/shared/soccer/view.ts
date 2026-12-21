@@ -15,6 +15,13 @@ export function clockView(s: SoccerState, design: Design, now: number): ClockVie
 	return { per: p.label, time: shownSoccerClock(s.clock, now), brk: false };
 }
 
+// a count taken back or a move back from FINAL: the message on air may no longer be true
+export function isCorrection(prev: SoccerState | null, next: SoccerState): boolean {
+	if (!prev) return false;
+	const lower = (t: Team): boolean => (['score', 'yellows', 'reds'] as const).some((k) => next.scores[t][k] < prev.scores[t][k]);
+	return lower('home') || lower('away') || (prev.period === 'FT' && next.period !== 'FT');
+}
+
 // one class per shootout slot: the kick, 'next' for the next kicker's empty slot, or '' for still to kick
 export function pkSlotClasses(s: SoccerState, t: Team): string[] {
 	const kicks = s.scores[t].pk;

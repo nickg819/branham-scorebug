@@ -51,7 +51,7 @@ export class SoccerNotes {
 		this.sync();
 	}
 
-	// drops messages, then hides the bar or strip (exit)
+	// drops the message and its follow-up; the operator's note comes back if one is up (exit, corrections)
 	reset(): void {
 		this.temp = null;
 		this.timers.clear('temp');
