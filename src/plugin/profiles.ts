@@ -1,0 +1,33 @@
+import type { GameState, Sport } from '../shared/types';
+
+export const PROFILES: Record<Sport, string> = { basketball: 'Branham Basketball MK2', soccer: 'Branham Soccer MK2' };
+
+export function profileFor(sport: Sport): string {
+	return PROFILES[sport];
+}
+
+// silent on the first state it sees (startup, restored game); fires once per sport change
+export function sportWatcher(onSwitch: (sport: Sport) => void): (s: GameState) => void {
+	let last: Sport | null = null;
+	return (s) => {
+		const prev = last;
+		last = s.sport;
+		if (prev !== null && prev !== s.sport) onSwitch(s.sport);
+	};
+}
+
+// the SDK rejects until the manifest lists the profile: log it, never throw
+export function switchDevices(
+	deviceIds: string[],
+	sport: Sport,
+	switchTo: (deviceId: string, profile: string) => Promise<void>,
+	log: (msg: string, err?: unknown) => void,
+): void {
+	for (const id of deviceIds) {
+		try {
+			switchTo(id, profileFor(sport)).catch((err: unknown) => log(`scorebug: profile switch failed for ${id}`, err));
+		} catch (err) {
+			log(`scorebug: profile switch failed for ${id}`, err);
+		}
+	}
+}
