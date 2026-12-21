@@ -1,12 +1,19 @@
 import { timeoutTotals, inBonus } from '../../shared/rules';
 import type { BonusMode, GameState, Team, TimeoutKind } from '../../shared/types';
-import { button, card, h, label, row, segmented, type Panel, type Post } from './dom';
+import { button, card, h, label, nameBy, row, segmented, type Panel, type Post } from './dom';
 import { field } from './field';
 import { SCORE_RANGE } from '../../shared/limits';
 import { checkInt } from './validate';
 
 const MODES: [BonusMode, string][] = [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']];
 const SCORE_STEPS = [1, 2, 3, -1];
+
+// a row label; the control it heads is named by the team name plus this label, e.g. "Branham Score"
+function teamLabel(text: string, team: HTMLElement, control: HTMLElement): HTMLElement {
+	const lbl = label(text);
+	nameBy(control, team, lbl);
+	return lbl;
+}
 
 function timeoutRow(team: Team, kind: TimeoutKind, post: Post): { root: HTMLElement; count: HTMLElement } {
 	const count = h('span', 'count');
@@ -19,16 +26,20 @@ function timeoutRow(team: Team, kind: TimeoutKind, post: Post): { root: HTMLElem
 	return { root, count };
 }
 
-function scoreRow(team: Team, post: Post): { root: HTMLElement; set(v: number): void } {
+type NumRow = { root: HTMLElement; set(v: number): void };
+
+function scoreRow(team: Team, name: HTMLElement, post: Post): NumRow {
 	const f = field('0', (t) => checkInt(t, ...SCORE_RANGE), (value) => post({ type: 'setScore', team, value }));
 	const steps = SCORE_STEPS.map((delta) => button(delta > 0 ? `+${delta}` : '-1', () => post({ type: 'score', team, delta })));
-	return { root: row(label('Score'), f.root, ...steps), set: (v) => f.setValue(String(v)) };
+	const root = row(teamLabel('Score', name, f.input), f.root, h('span', 'steps', ...steps));
+	root.classList.add('score-row');
+	return { root, set: (v) => f.setValue(String(v)) };
 }
 
-function foulRow(team: Team, post: Post): { root: HTMLElement; set(v: number): void } {
+function foulRow(team: Team, name: HTMLElement, post: Post): NumRow {
 	const f = field('0', (t) => checkInt(t, ...SCORE_RANGE), (value) => post({ type: 'setFouls', team, value }));
 	const root = row(
-		label('Fouls'),
+		teamLabel('Fouls', name, f.input),
 		f.root,
 		button('+ Foul', () => post({ type: 'foul', team, delta: 1 })),
 		button('-', () => post({ type: 'foul', team, delta: -1 })),
@@ -39,13 +50,15 @@ function foulRow(team: Team, post: Post): { root: HTMLElement; set(v: number): v
 export function teamCard(team: Team, post: Post): Panel {
 	const swatch = h('span', 'sw');
 	const name = h('span', 'tname');
-	const score = scoreRow(team, post);
-	const fouls = foulRow(team, post);
+	const score = scoreRow(team, name, post);
+	const fouls = foulRow(team, name, post);
 	const bonus = segmented(MODES, (mode) => post({ type: 'bonus', team, mode }));
 	const bonusState = h('span', 'hint');
 	const t60 = timeoutRow(team, '60', post);
 	const t30 = timeoutRow(team, '30', post);
-	const root = card(h('span', 'team-h', swatch, name), score.root, fouls.root, row(label('Bonus'), bonus.root, bonusState), t60.root, t30.root);
+	const bonusRow = row(teamLabel('Bonus', name, bonus.root), bonus.root, bonusState);
+	const root = card(h('span', 'team-h', swatch, name), score.root, fouls.root, bonusRow, t60.root, t30.root);
+	root.classList.add('team');
 	return {
 		root,
 		update(s: GameState) {

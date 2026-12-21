@@ -1,6 +1,6 @@
 import { periodLabel, shownClock } from '../../shared/rules';
 import type { GameState } from '../../shared/types';
-import { button, card, h, label, row, type Panel, type Post } from './dom';
+import { button, card, h, label, nameBy, row, type Panel, type Post } from './dom';
 import { field } from './field';
 import { checkClock } from './validate';
 
@@ -15,10 +15,12 @@ export function clockPanel(post: Post): ClockPanel {
 	const set = field('8:00', checkClock, (ms) => post({ type: 'clockSet', ms }), 'text');
 	const per = h('span', 'perface');
 	const nudge = (ms: number, text: string): HTMLButtonElement => button(text, () => post({ type: 'clockNudge', ms }));
+	const setLbl = label('Set clock');
+	nameBy(set.input, setLbl);
 	const root = card(
 		'Clock and period',
 		row(face, run, nudge(-1000, '-1s'), nudge(1000, '+1s')),
-		row(label('Set clock'), set.root),
+		row(setLbl, set.root),
 		row(label('Period'), button('<', () => post({ type: 'period', step: -1 })), per, button('Next >', () => post({ type: 'period', step: 1 }))),
 	);
 	const tick = (now: number): void => {

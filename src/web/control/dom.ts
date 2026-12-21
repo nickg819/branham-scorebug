@@ -36,6 +36,17 @@ export function label(text: string): HTMLSpanElement {
 	return h('span', 'lbl', text);
 }
 
+let nextId = 0;
+
+// names a control by visible text; aria-labelledby follows that text when it changes (team names)
+export function nameBy(target: HTMLElement, ...sources: HTMLElement[]): void {
+	const ids = sources.map((s) => {
+		if (!s.id) s.id = `lbl-${++nextId}`;
+		return s.id;
+	});
+	target.setAttribute('aria-labelledby', ids.join(' '));
+}
+
 export function card(title: string | Node, ...kids: Child[]): HTMLElement {
 	return h('section', 'card', h('h2', '', title), ...kids);
 }

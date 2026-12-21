@@ -1,5 +1,5 @@
 import type { GameState, Rules } from '../../shared/types';
-import { button, h, type Panel, type Post } from './dom';
+import { button, h, nameBy, type Panel, type Post } from './dom';
 import { field, type Field } from './field';
 import { RULE_RANGES, type RuleNumKey } from '../../shared/limits';
 import { checkInt } from './validate';
@@ -21,16 +21,23 @@ function foulResetSelect(post: Post): HTMLSelectElement {
 	return sel;
 }
 
+// the row's visible label, tied to its control
+function named(control: HTMLElement, text: string): HTMLElement {
+	const lbl = h('span', 'slabel', text);
+	nameBy(control, lbl);
+	return lbl;
+}
+
 export function settingsPanel(post: Post): Panel {
 	const fields = new Map<RuleNumKey, Field>();
 	const grid = h('div', 'settings');
 	(Object.keys(RULE_RANGES) as RuleNumKey[]).forEach((key) => {
 		const f = field('', (t) => checkInt(t, ...RULE_RANGES[key]), (value) => post({ type: 'setting', key, value }));
 		fields.set(key, f);
-		grid.append(h('span', 'slabel', LABELS[key]), f.root);
+		grid.append(named(f.input, LABELS[key]), f.root);
 	});
 	const reset = foulResetSelect(post);
-	grid.append(h('span', 'slabel', 'Team fouls reset each'), reset);
+	grid.append(named(reset, 'Team fouls reset each'), reset);
 	const root = h('details', 'card', h('summary', '', 'Game rules and limits'), grid, h('div', 'row', button('Use NFHS rules', () => post({ type: 'nfhs' }))));
 	return {
 		root,

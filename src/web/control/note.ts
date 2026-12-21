@@ -1,6 +1,6 @@
 import { NOTE_MAX } from '../../shared/limits';
 import type { GameState, Team } from '../../shared/types';
-import { button, card, h, label, row, segmented, type Panel, type Post } from './dom';
+import { button, card, h, label, nameBy, row, segmented, type Panel, type Post } from './dom';
 
 type NoteTeam = Team | 'none';
 const COLORS: [NoteTeam, string][] = [['home', 'Branham'], ['away', 'Opponent'], ['none', 'None']];
@@ -9,6 +9,7 @@ const COLORS: [NoteTeam, string][] = [['home', 'Branham'], ['away', 'Opponent'],
 function noteDraft(post: Post) {
 	let team: NoteTeam = 'none';
 	const text = Object.assign(h('input', 'note-in'), { type: 'text', maxLength: NOTE_MAX, placeholder: 'e.g. NEXT SCORE WINS' });
+	text.setAttribute('aria-label', 'Note text');
 	const colors = segmented(COLORS, (v) => { team = v; colors.set(v); });
 	const blank = (): boolean => text.value.trim() === '';
 	const save = button('Save note', () => { if (!blank()) post({ type: 'note', text: text.value, team }); }, 'go');
@@ -32,7 +33,9 @@ export function notePanel(post: Post): Panel {
 	const status = h('span', 'hint');
 	let seeded = false;
 	const hide = button('Hide note', () => post({ type: 'hideNote' }));
-	const root = card('Note bar', row(d.text), row(label('Color'), d.colors.root), row(d.save, hide, status));
+	const colorLbl = label('Color');
+	nameBy(d.colors.root, colorLbl);
+	const root = card('Note bar', row(d.text), row(colorLbl, d.colors.root), row(d.save, hide, status));
 	return {
 		root,
 		update(s: GameState) {

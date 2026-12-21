@@ -16,7 +16,7 @@ details[open] summary { margin-bottom: 8px; }
 .tname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
-.lbl { width: 70px; font-size: 16px; font-weight: 600; color: #b8bac4; }
+.lbl { width: 60px; flex: none; font-size: 16px; font-weight: 600; color: #b8bac4; }
 .count, .perface { font-size: 22px; font-weight: 800; min-width: 52px; font-variant-numeric: tabular-nums; }
 .clockface { font-size: 40px; font-weight: 800; min-width: 96px; font-variant-numeric: tabular-nums; }
 .hint { font-size: 15px; color: #9a9caa; }
@@ -31,6 +31,13 @@ input { font: 600 17px "Barlow Condensed", sans-serif; padding: 4px 8px; border-
 input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--bonus); outline-offset: 1px; }
 .field { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .num-in { width: 64px; }
+/* team rows fit one line in a 320 px dock; below that the score steps drop under the input as a group */
+.team { container-type: inline-size; }
+.team .row { gap: 4px; }
+.team .num-in { width: 46px; }
+.steps { display: inline-flex; gap: 4px; }
+.steps button { padding: 5px 7px; }
+@container (max-width: 272px) { .steps { margin-left: 64px; } }
 .note-in { flex: 1; width: 100%; }
 .err { flex-basis: 100%; font-size: 14px; color: #ff9a8a; }
 .err:empty { display: none; }
@@ -46,3 +53,7 @@ input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px s
 .banner { background: #1d3a5f; border: 1px solid #3f78b8; border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; font-size: 17px; font-weight: 600; }
 .banner.bad { background: #4a3a14; border-color: #b8923f; }
 .banner ul { padding-left: 18px; font-weight: 500; font-size: 15px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-property: color, background-color, border-color, outline-color, opacity; scroll-behavior: auto; }
+}
