@@ -84,6 +84,7 @@ p { margin: 0; }
 .s-frame[data-sport="baseball"] { background: linear-gradient(#0f1a2b 0 45%, #1f4627 45%); }
 
 .s-frame[data-sport="football"] { background: url("js/football.webp") center / cover, linear-gradient(#10151f 0 45%, #24512c 45%); }
+.s-frame[data-sport="football"][data-mode="flag"] { background: url("js/flag-football.webp") center / cover, linear-gradient(#10151f 0 45%, #2f6b3a 45%); }
 .s-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
 .s-keys { display: flex; gap: 14px; flex-wrap: wrap; }
 .s-keyfig { margin: 0; display: grid; gap: 4px; justify-items: center; }
