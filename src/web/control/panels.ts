@@ -5,7 +5,7 @@ import type { Panel, Post } from './dom';
 import { footballPanels } from './football/panels';
 import { foulsPanel, resetPanel } from './game';
 import { notePanel } from './note';
-import { clockForSport, forSport, type PanelSet } from './panelset';
+import { clockForSport, forSport, zone, type PanelSet } from './panelset';
 import { settingsPanel } from './settings';
 import { showPanel } from './show';
 import { soccerClockPanel } from './soccer/clock';
@@ -20,20 +20,20 @@ const isBasketball = (s: GameState): s is BasketballState => s.sport === 'basket
 const isSoccer = (s: GameState): s is SoccerState => s.sport === 'soccer';
 
 function basketball(post: Post): PanelSet {
-	const clock = clockForSport(isBasketball, clockPanel(post));
+	const clock = zone('center', clockForSport(isBasketball, clockPanel(post)));
 	const panels = [
-		topPanel(post), clock, forSport(isBasketball, teamCard('away', post)), forSport(isBasketball, teamCard('home', post)),
-		forSport(isBasketball, foulsPanel(post)), notePanel(post), forSport(isBasketball, settingsPanel(post)), resetPanel(post),
+		zone('center', topPanel(post)), clock, zone('away', forSport(isBasketball, teamCard('away', post))), zone('home', forSport(isBasketball, teamCard('home', post))),
+		forSport(isBasketball, foulsPanel(post)), notePanel(post), zone('rare', forSport(isBasketball, settingsPanel(post))), zone('rare', resetPanel(post)),
 	];
 	return { sport: 'basketball', panels, clock };
 }
 
 function soccer(post: Post): PanelSet {
-	const clock = clockForSport(isSoccer, soccerClockPanel(post));
+	const clock = zone('center', clockForSport(isSoccer, soccerClockPanel(post)));
 	const sp = (p: Panel<SoccerState>): Panel<GameState> => forSport(isSoccer, p);
 	const panels = [
-		topPanel(post), clock, sp(soccerTeamCard('away', post)), sp(soccerTeamCard('home', post)), sp(soccerHint()),
-		sp(shootoutPanel()), notePanel(post), sp(soccerRulesPanel(post)), resetPanel(post, 'soccer'),
+		zone('center', topPanel(post)), clock, zone('away', sp(soccerTeamCard('away', post))), zone('home', sp(soccerTeamCard('home', post))), sp(soccerHint()),
+		sp(shootoutPanel()), notePanel(post), zone('rare', sp(soccerRulesPanel(post))), zone('rare', resetPanel(post, 'soccer')),
 	];
 	return { sport: 'soccer', panels, clock };
 }

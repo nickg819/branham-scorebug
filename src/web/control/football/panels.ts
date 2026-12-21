@@ -3,7 +3,7 @@ import type { GameState } from '../../../shared/types';
 import { h, type Panel, type Post } from '../dom';
 import { resetPanel } from '../game';
 import { notePanel } from '../note';
-import { clockForSport, forSport, type PanelSet } from '../panelset';
+import { clockForSport, forSport, zone, type PanelSet } from '../panelset';
 import { topPanel } from '../top';
 import { ballPanel } from './ball';
 import { footballClockPanel } from './clock';
@@ -17,13 +17,13 @@ const fb = (p: Panel<FootballState>): Panel<GameState> => forSport(isFootball, p
 const HINT = 'Player is used by the next score or try, then cleared. Safety scores 2 for the team that made it.';
 
 export function footballPanels(post: Post): PanelSet {
-	const clock = clockForSport(isFootball, footballClockPanel(post));
+	const clock = zone('center', clockForSport(isFootball, footballClockPanel(post)));
 	const hint: Panel<GameState> = { root: h('p', 'hint team-hint', HINT), update: () => undefined };
 	const teams = { away: footballTeamCard('away', post), home: footballTeamCard('home', post) };
 	const ball = ballPanel({ players: { away: teams.away.player, home: teams.home.player } }, post);
 	const panels = [
-		topPanel(post), clock, fb(ball), fb(flagPanel(post)), fb(teams.away), fb(teams.home), hint,
-		notePanel(post), fb(footballRulesPanel(post)), resetPanel(post, 'football'),
+		zone('center', topPanel(post)), clock, fb(ball), fb(flagPanel(post)), zone('away', fb(teams.away)), zone('home', fb(teams.home)), hint,
+		notePanel(post), zone('rare', fb(footballRulesPanel(post))), zone('rare', resetPanel(post, 'football')),
 	];
 	return { sport: 'football', panels, clock };
 }

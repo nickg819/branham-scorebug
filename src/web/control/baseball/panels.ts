@@ -3,7 +3,7 @@ import type { BaseballState } from '../../../shared/baseball/types';
 import { resetPanel } from '../game';
 import { notePanel } from '../note';
 import type { Panel, Post } from '../dom';
-import { forSport, type PanelSet } from '../panelset';
+import { forSport, zone, type PanelSet } from '../panelset';
 import { topPanel } from '../top';
 import { inningPanel, linePanel } from './inning';
 import { pitchPanel } from './pitch';
@@ -20,9 +20,9 @@ export function baseballPanels(post: Post): PanelSet {
 		return forSport(isBaseball, p);
 	};
 	const panels = [
-		topPanel(post), bb(inningPanel(post)), bb(pitchPanel(post)), bb(playPanel(post)),
-		bb(baseballTeamCard('away', post)), bb(baseballTeamCard('home', post)), bb(linePanel(post)),
-		notePanel(post), bb(baseballRulesPanel(post)), resetPanel(post, 'baseball'),
+		zone('center', topPanel(post)), zone('center', bb(inningPanel(post))), zone('center', bb(pitchPanel(post))), bb(playPanel(post)),
+		zone('away', bb(baseballTeamCard('away', post))), zone('home', bb(baseballTeamCard('home', post))), bb(linePanel(post)),
+		notePanel(post), zone('rare', bb(baseballRulesPanel(post))), zone('rare', resetPanel(post, 'baseball')),
 	];
 	return { sport: 'baseball', panels, clock: null };
 }

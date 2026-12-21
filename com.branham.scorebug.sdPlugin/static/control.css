@@ -1,51 +1,108 @@
-:root { --ink: #0e0f13; --bonus: #f5c518; --card-yellow: #f7d117; --card-red: #e0262f; }
+:root {
+  --ink: #0e0f13; --bonus: #f5c518; --card-yellow: #f7d117; --card-red: #e0262f;
+  --desk: #111216; --plate: #1a1b20; --module: #23242b; --rule: #32343d; --text: #e9e9ee; --muted: #a3a5b3;
+  --key: #3d3f4b; --key-top: #4a4d5b; --key-edge: #16171b; --lcd: #0a0b0d; --lcd-ink: #ffcc33;
+  --key-h: 36px; --gap: 8px;
+}
 [hidden] { display: none !important; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { background: #1b1c20; color: #e9e9ee; font-family: "Barlow Condensed", "Arial Narrow", sans-serif; }
+html, body { background: var(--desk); color: var(--text); font-family: "Barlow Condensed", "Arial Narrow", sans-serif; }
+::selection { background: var(--bonus); color: var(--ink); }
 #app { display: grid; gap: 10px; padding: 10px; min-width: 0; }
-h1 { font-size: 24px; font-weight: 700; }
-.status { font-size: 14px; font-weight: 600; color: #6fcf97; }
-.status.down { color: #f5c518; }
 
-.card { background: #25262d; border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; min-width: 0; }
-.card h2, summary { font-size: 14px; font-weight: 700; letter-spacing: 1.5px; color: #9a9caa; text-transform: uppercase; }
-.card h2 { display: flex; align-items: center; gap: 8px; }
+/* header strip: name on the left, connection light on the right */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 2px 4px; }
+h1 { font-size: 22px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
+.status { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 700; letter-spacing: .5px; color: #6fcf97; }
+.status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px 1px color-mix(in srgb, currentColor 55%, transparent); }
+.status.down { color: var(--bonus); }
+
+/* the board: zones stack down a narrow dock; on a laptop the teams sit beside the clock */
+.board { display: grid; gap: 10px; min-width: 0; }
+.zone { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.zone:empty { display: none; }
+
+/* each card is a module on the board's faceplate */
+.card { background: var(--module); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px 12px; display: grid; gap: var(--gap); min-width: 0;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 2px 8px rgba(0,0,0,.3); }
+.card h2, summary { font-size: 14px; font-weight: 700; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; }
+.card h2 { display: flex; align-items: center; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
 summary { cursor: pointer; }
 details[open] summary { margin-bottom: 8px; }
 .team-h { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.sw { width: 14px; height: 14px; border-radius: 3px; flex: none; }
+.z-away .card h2, .z-home .card h2 { font-size: 18px; color: var(--text); letter-spacing: 1px; }
+.sw { width: 16px; height: 16px; border-radius: 4px; flex: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
 .tname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
-.lbl { width: 60px; flex: none; font-size: 16px; font-weight: 600; color: #b8bac4; }
-.count, .perface { font-size: 22px; font-weight: 800; min-width: 52px; font-variant-numeric: tabular-nums; }
-.clockface { font-size: 40px; font-weight: 800; min-width: 96px; font-variant-numeric: tabular-nums; }
-.hint { font-size: 15px; color: #9a9caa; }
+.lbl { width: 60px; flex: none; font-size: 16px; font-weight: 600; color: #c4c6d0; }
+.hint { font-size: 15px; color: var(--muted); }
 
-button, select { font: 600 16px "Barlow Condensed", sans-serif; padding: 5px 10px; border: 0; border-radius: 5px; background: #3a3c47; color: #fff; cursor: pointer; }
-button:hover { background: #4a4d5a; }
-button.go { background: #1f7a44; }
-button.go.stop { background: #a32a2a; }
-button.warn { background: #5a2a2a; }
-button:disabled, input:disabled { opacity: 0.45; cursor: not-allowed; }
-input { font: 600 17px "Barlow Condensed", sans-serif; padding: 4px 8px; border-radius: 5px; border: 1px solid #4a4d5a; background: #16171b; color: #fff; min-width: 0; }
-input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--bonus); outline-offset: 1px; }
+/* readouts: amber digits in a dark window, like a scoreboard controller's display */
+.count, .perface, .clockface, .big, .vb-timer { display: inline-flex; align-items: center; justify-content: center; min-height: var(--key-h);
+  background: var(--lcd); color: var(--lcd-ink); border-radius: 6px; padding: 0 10px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.8), inset 0 0 0 1px #24262d; }
+.count, .perface { font-size: 22px; min-width: 56px; padding: 0 8px; }
+.clockface { font-size: 40px; min-width: 112px; min-height: 52px; letter-spacing: 1px; }
+.big { font-size: 30px; min-width: 52px; }
+
+/* keys: a raised face with a bottom edge that presses down */
+button, select { font: 600 16px "Barlow Condensed", sans-serif; min-height: var(--key-h); padding: 0 10px; border: 0; border-radius: 7px; color: #fff; cursor: pointer;
+  background: linear-gradient(var(--key-top), var(--key)); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 2px 0 var(--key-edge), 0 3px 6px rgba(0,0,0,.35);
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out, filter 120ms ease-out; }
+select { background: var(--key); }
+button:hover { filter: brightness(1.15); }
+button:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 0 0 var(--key-edge), 0 1px 2px rgba(0,0,0,.35); }
+button.go { background: linear-gradient(#279153, #1d7341); }
+button.go.stop { background: linear-gradient(#b93131, #962626); }
+button.warn { background: linear-gradient(#6a3030, #552626); }
+button:disabled, input:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
+input { font: 600 18px "Barlow Condensed", sans-serif; min-height: var(--key-h); padding: 0 10px; border-radius: 6px; border: 1px solid #3b3e49; background: var(--lcd); color: #fff; min-width: 0; caret-color: var(--bonus);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.6); }
+input::placeholder { color: #8d8f9c; }
+input[type="checkbox"] { min-height: 0; padding: 0; border: 0; box-shadow: none; }
+.num-in { width: 68px; color: var(--lcd-ink); font-size: 22px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
+input:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--bonus); outline-offset: 2px; }
 .field { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.num-in { width: 64px; }
 /* team rows fit one line in a 320 px dock; below that the score steps drop under the input as a group */
 .team { container-type: inline-size; }
 .team .row { gap: 4px; }
 .team .num-in { width: 46px; }
 .steps { display: inline-flex; gap: 4px; }
-.steps button { padding: 5px 7px; }
-@container (max-width: 272px) { .steps { margin-left: 64px; } }
+.steps button { padding: 0 6px; min-width: 32px; }
+.team .lbl { width: 52px; }
+@container (max-width: 280px) { .steps { margin-left: 56px; } }
 .note-in { flex: 1; width: 100%; }
 .err { flex-basis: 100%; font-size: 14px; color: #ff9a8a; }
 .err:empty { display: none; }
 
-.seg { display: inline-flex; border-radius: 5px; overflow: hidden; }
-.seg button { border-radius: 0; background: #33353f; }
-.seg button[aria-pressed="true"] { background: var(--bonus); color: var(--ink); }
+.seg { display: inline-flex; border-radius: 7px; overflow: hidden; box-shadow: 0 2px 0 var(--key-edge), 0 3px 6px rgba(0,0,0,.35); }
+.seg button { border-radius: 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.1), inset -1px 0 0 rgba(0,0,0,.35); }
+.seg button:active:not(:disabled) { transform: none; }
+.seg button[aria-pressed="true"] { background: linear-gradient(#ffd84a, var(--bonus)); color: var(--ink); }
+
+/* a laptop screen: the board spreads out, with bigger keys */
+@media (min-width: 1000px) {
+  :root { --key-h: 48px; --gap: 10px; }
+  #app { padding: 14px 18px 24px; gap: 14px; max-width: 1680px; margin: 0 auto; }
+  .board { grid-template-columns: minmax(0, 1fr) minmax(380px, 1.05fr) minmax(0, 1fr); grid-template-areas: "away center home" "deck deck deck" "rare rare rare"; gap: 14px; }
+  .z-center { grid-area: center; } .z-away { grid-area: away; } .z-home { grid-area: home; }
+  /* the lower modules sit three across, like a console's lower deck; tips go under them */
+  .z-deck { grid-area: deck; } .z-rare { grid-area: rare; }
+  .z-deck, .z-rare { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  .z-deck > .hint { grid-column: 1 / -1; order: 1; }
+  .card { padding: 12px 14px 14px; }
+  button, select { font-size: 19px; padding: 0 15px; }
+  .steps button { min-width: 48px; }
+  button.sub { font-size: 17px; padding: 0 12px; }
+  .lbl { width: 72px; font-size: 17px; }
+  .team .lbl { width: 72px; }
+  .count, .perface { font-size: 26px; min-width: 72px; }
+  .clockface { font-size: 72px; min-height: 88px; min-width: 210px; }
+  .big { font-size: 36px; min-width: 60px; }
+  .num-in { width: 88px; font-size: 26px; }
+  .team .num-in { width: 64px; }
+}
 
 .settings { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; font-size: 16px; color: #c9cad3; margin-bottom: 8px; }
 .settings .field { justify-content: flex-end; }
@@ -56,7 +113,6 @@ input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px s
 .banner ul { padding-left: 18px; font-weight: 500; font-size: 15px; }
 
 /* soccer team cards, shootout and rules */
-.big { font-size: 34px; font-weight: 800; line-height: 1; min-width: 40px; font-variant-numeric: tabular-nums; }
 .player-in { flex: 1; width: auto; }
 .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 600; color: #c9cad3; cursor: pointer; }
 .chk input { width: 16px; height: 16px; accent-color: var(--bonus); }
@@ -68,8 +124,10 @@ input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px s
 .card-g.red { background: var(--card-red); }
 /* second yellow: a red card with the yellow peeking out behind it */
 .card-g.second { background: var(--card-red); margin-left: .3em; box-shadow: -.32em -.14em 0 -1px var(--card-yellow), 0 1px 3px rgba(0,0,0,.45); }
-button.sub { background: transparent; box-shadow: inset 0 0 0 1px #4a4d5a; color: #c9cad3; font-size: 15px; padding: 4px 9px; }
-button.sub:hover { background: #2f3139; color: #fff; }
+/* secondary keys: same height, a darker face, so the main keys stand out */
+button.sub { background: #2a2c34; color: #d2d4dc; font-size: 15px; padding: 0 9px;
+  box-shadow: inset 0 0 0 1px #474a56, 0 2px 0 var(--key-edge), 0 3px 6px rgba(0,0,0,.3); }
+button.sub:hover { color: #fff; }
 .state { font-size: 15px; font-weight: 700; letter-spacing: .5px; color: #b8bac4; min-width: 0; }
 .up-tag { font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; background: var(--bonus); color: var(--ink); border-radius: 3px; padding: 1px 6px; }
 .team-hint { padding: 0 4px; }
