@@ -1,4 +1,8 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect } from 'vitest';
+import { ADDED, addedModule } from '../../src/shared/added-sports';
+import { addedSetup } from '../../src/setup/page/sports';
+import type { SportModule } from '../../src/shared/sport-module';
+import type { AddedSport } from '../../src/shared/types';
 import { restoreState } from '../../src/hub/store';
 import type { SavedState } from '../../src/hub/store';
 
@@ -63,8 +67,46 @@ describe('restoreState keeps every field', () => {
 		const s = saved(BASKETBALL);
 		const v = { ...s, state: { ...s.state, sport: 'volleyball' } } as unknown as SavedState;
 		delete (v.state as unknown as Record<string, unknown>).scores;
+		withModule('volleyball', { checkShape: () => undefined, restore: (s) => s });
 		expect(restoreState(v).sport).toBe('volleyball');
 		delete (v.state as unknown as Record<string, unknown>).rules;
 		expect(() => restoreState(v)).toThrow('state.json has no rules');
+	});
+});
+
+const SPORTS: AddedSport[] = ['volleyball', 'baseball', 'football'];
+const realModules = { ...ADDED };
+
+afterEach(() => { Object.assign(ADDED, realModules); });
+
+// a sport entry the test installs; afterEach puts the real ones back
+function withModule(sport: AddedSport, over: Partial<SportModule<AddedSport>>): void {
+	(ADDED as Record<AddedSport, unknown>)[sport] = { ...realModules[sport], ...over };
+}
+
+const freshSaved = (sport: AddedSport): SavedState => {
+	const state = addedModule(sport).fresh(addedSetup(sport).fresh(), { home: teams.home, away: teams.away }, 'b');
+	return JSON.parse(JSON.stringify({ savedAt: 4000, state })) as SavedState;
+};
+
+describe('restoreState on added sports', () => {
+	it.each(SPORTS)('%s: its own fresh state restores, and a state without rules throws', (sport) => {
+		const s = freshSaved(sport);
+		expect(restoreState(s).sport).toBe(sport);
+		delete (s.state as unknown as Record<string, unknown>).rules;
+		expect(() => restoreState(s)).toThrow('state.json has no rules');
+	});
+
+	it('calls the sport\'s own checkShape and lets its message through', () => {
+		withModule('baseball', { checkShape: () => { throw new Error('state.json has no fake part'); } });
+		expect(() => restoreState(freshSaved('baseball'))).toThrow('state.json has no fake part');
+		expect(restoreState(freshSaved('football')).sport).toBe('football');
+	});
+
+	it('calls the sport\'s restore after the shared clock and note step', () => {
+		withModule('football', { restore: (s) => ({ ...s, visible: false }) });
+		const r = restoreState(freshSaved('football'));
+		expect(r.visible).toBe(false);
+		expect(r.clock.runningSince).toBeNull();
 	});
 });

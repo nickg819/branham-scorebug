@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect } from 'vitest';
 import { runHandlers } from '../../src/shared/core';
 import { takeName, setPending } from '../../src/shared/pending';
 import { fmtCountdown, parseCountdown, shownCountdown, toggleClock, withRemaining } from '../../src/shared/countdown';
@@ -14,6 +14,7 @@ import type { TeamInfo } from '../../src/shared/types';
 
 const AWAY: TeamInfo = { name: 'VISITORS', short: 'VIS', ...NEUTRAL_COLORS, logo: null };
 const teams = { home: BRANHAM, away: AWAY };
+const realModules = { ...ADDED };
 
 describe('runHandlers', () => {
 	it('returns the same state and no events when no handler matches', () => {
@@ -126,14 +127,23 @@ describe('isAdded', () => {
 	});
 });
 
-describe('parseGamePack for sports not built yet', () => {
+describe('parseGamePack for added sports', () => {
+	afterEach(() => { Object.assign(ADDED, realModules); });
 	const pack = (sport: string) => ({ version: 1, sport, design: 'b', title: 'T', rules: {}, teams: {} });
-	for (const sport of Object.keys(ADDED) as (keyof typeof ADDED)[]) {
-		if (ADDED[sport].parsePack !== null) continue;
-		it(`${sport} fails with sport must be basketball first`, () => {
-			const r = parseGamePack(pack(sport));
-			expect(r.ok).toBe(false);
-			if (!r.ok) expect(r.errors[0]).toBe('sport must be basketball');
-		});
-	}
+	const refusal = (sport: string): string[] => {
+		const r = parseGamePack(pack(sport));
+		return r.ok ? [] : r.errors;
+	};
+
+	it('a sport with no pack parser reads as basketball and fails with sport must be basketball first', () => {
+		(ADDED as Record<string, unknown>).volleyball = { ...realModules.volleyball, parsePack: null };
+		expect(refusal('volleyball')[0]).toBe('sport must be basketball');
+	});
+
+	it('a sport with a pack parser is not refused for being basketball, and a sport without one is', () => {
+		for (const sport of Object.keys(ADDED) as (keyof typeof ADDED)[]) {
+			const refused = refusal(sport)[0] === 'sport must be basketball';
+			expect(refused).toBe(ADDED[sport].parsePack === null);
+		}
+	});
 });

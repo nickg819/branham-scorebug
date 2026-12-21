@@ -4,9 +4,10 @@ import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { copySiteAssets } from '../../rollup.config.mjs';
 import { addedRules, initialModel, pickLevel, setAddedRules, toPack } from '../../src/setup/page/model';
+import type { RulesOf } from '../../src/setup/page/sport-setup';
 import { startKept, syncKept, tickKept, pressStep } from '../../src/setup/page/added-session';
 import { SETUPS, addedSetup, sportChoices } from '../../src/setup/page/sports';
-import { ADDED } from '../../src/shared/added-sports';
+import { ADDED, addedModule } from '../../src/shared/added-sports';
 import { parseGamePack } from '../../src/shared/gamepack';
 import { BRANHAM, NEUTRAL_COLORS } from '../../src/shared/constants';
 import type { AddedSport, TeamInfo } from '../../src/shared/types';
@@ -102,47 +103,64 @@ describe('Level', () => {
 });
 
 // a ready volleyball with a countdown, to prove the preview keeps its state
+const RULES: RulesOf<AddedSport> = addedSetup('volleyball').fresh();
 const setup = {
 	...addedSetup('volleyball'),
 	ready: true,
-	sample: (rules: object, teams: typeof TEAMS, design: 'b' | 'c') => ({ ...ADDED.volleyball.fresh({}, teams, design), clock: { remainingMs: 5000, runningSince: 1000 }, rules }),
+	sample: (rules: RulesOf<AddedSport>, teams: typeof TEAMS, design: 'b' | 'c') =>
+		({ ...addedModule('volleyball').fresh(rules, teams, design), clock: { remainingMs: 5000, runningSince: 1000 }, rules }),
 };
 const usable = setup as unknown as ReturnType<typeof addedSetup>;
+const CHANGED: RulesOf<AddedSport> = JSON.parse(JSON.stringify({ ...RULES, changed: 1 }));
+const realVolleyball = ADDED.volleyball;
 
 describe('the kept preview state', () => {
+	afterEach(() => { (ADDED as Record<string, unknown>).volleyball = realVolleyball; });
+
 	it('starts from sample()', () => {
-		const k = startKept(usable, {}, TEAMS, 'c');
+		const k = startKept(usable, RULES, TEAMS, 'c');
 		expect(k.state.clock.remainingMs).toBe(5000);
 	});
 
 	it('keeps the state through team and design edits, and restarts on a rule change', () => {
-		const first = startKept(usable, {}, TEAMS, 'c');
+		const first = startKept(usable, RULES, TEAMS, 'c');
 		const played = { ...first, state: { ...first.state, note: { text: 'x', team: 'none' as const, until: null } } };
 		const renamed = { ...TEAMS, away: { ...AWAY, name: 'WILLOW GLEN' } };
-		const edited = syncKept(played, usable, {}, renamed, 'b');
+		const edited = syncKept(played, usable, RULES, renamed, 'b');
 		expect(edited.state.note.text).toBe('x');
 		expect(edited.state.teams.away.name).toBe('WILLOW GLEN');
 		expect(edited.state.design).toBe('b');
-		const changed = syncKept(played, usable, { sets: 5 } as never, TEAMS, 'c');
+		const changed = syncKept(played, usable, CHANGED, TEAMS, 'c');
 		expect(changed.state.note.text).toBe('');
 	});
 
 	it('starts again when there is nothing kept', () => {
-		expect(syncKept(null, usable, {}, TEAMS, 'c').state.clock.remainingMs).toBe(5000);
+		expect(syncKept(null, usable, RULES, TEAMS, 'c').state.clock.remainingMs).toBe(5000);
 	});
 
 	it('runs a button through the reducer and returns the events', () => {
-		const k = startKept(usable, {}, TEAMS, 'c');
+		const k = startKept(usable, RULES, TEAMS, 'c');
 		const r = pressStep(k, () => [{ type: 'visible', value: false }], 0);
 		expect(r.kept.state.visible).toBe(false);
 		expect(r.events).toEqual([{ type: 'exit' }]);
 	});
 
-	it('sends tick, which leaves a state with no tick rule as it was', () => {
-		const k = startKept(usable, {}, TEAMS, 'c');
+	it('sends tick to the sport, and a sport with no tick rule leaves the state as it was', () => {
+		const seen: string[] = [];
+		(ADDED as Record<string, unknown>).volleyball = { ...realVolleyball, reduce: (s: unknown, a: { type: string }) => { seen.push(a.type); return { state: s, events: [] }; } };
+		const k = startKept(usable, RULES, TEAMS, 'c');
 		const r = tickKept(k, 0);
+		expect(seen).toEqual(['tick']);
 		expect(r.kept.state).toBe(k.state);
 		expect(r.events).toEqual([]);
+	});
+
+	it.each(ADDED_IDS)('%s: the preview keeps going through tick', (sport) => {
+		const m = addedSetup(sport);
+		const k = startKept(m, m.fresh(), TEAMS, 'c');
+		const r = tickKept(k, 0);
+		expect(r.kept.state.sport).toBe(sport);
+		expect(Array.isArray(r.events)).toBe(true);
 	});
 });
 
