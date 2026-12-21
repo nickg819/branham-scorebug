@@ -25,6 +25,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # a new address for each version's styles and scripts, so a browser never mixes old and new files
+      - run: sed -i -E "s/(href|src)=\"([^\":]+\.(css|js))\"/\1=\"\2?v=${GITHUB_SHA::8}\"/g" site/*.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

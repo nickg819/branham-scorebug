@@ -8,13 +8,18 @@ const nav = (f: string): string => /<body>\s*(<nav[\s\S]*?<\/nav>)/.exec(page(f)
 describe('site navigation', () => {
 	it('is the same first thing on every page, apart from the current page mark', () => {
 		const plain = PAGES.map((f) => nav(f).replace(' aria-current="page"', ''));
-		expect(plain[0]).toContain('data-release');
+		expect(plain[0].match(/<a /g)).toHaveLength(3);
 		expect(new Set(plain).size).toBe(1);
 	});
-	it.each(PAGES)('%s marks itself, and loads the shared styles and the download link', (f) => {
+	it.each(PAGES)('%s marks itself, and loads the shared styles', (f) => {
 		expect(nav(f).match(/aria-current/g)).toHaveLength(1);
 		expect(nav(f)).toContain(`href="${f}" aria-current="page"`);
 		expect(page(f)).toContain('href="nav.css"');
-		expect(page(f)).toContain('src="release.js"');
+	});
+	it('offers the plugin only in the one-time setup, which folds away', () => {
+		const once = /<details[^>]*id="once" open>([\s\S]*?)<\/details>/.exec(page('guide.html'))?.[1] ?? '';
+		expect(once).toContain('data-release');
+		expect(PAGES.map((f) => page(f).split('data-release').length - 1)).toEqual([0, 1, 0]);
+		expect(page('guide.html')).toContain('src="release.js"');
 	});
 });

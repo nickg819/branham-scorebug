@@ -72,7 +72,7 @@ This writes `dist/com.branham.scorebug.streamDeckPlugin`. The build also writes 
 2. Tag the commit, for example `git tag v1.0.0`, and push the tag.
 3. On GitHub, create a release from the tag and attach `dist/com.branham.scorebug.streamDeckPlugin`.
 
-The setup page and guide link to `releases/latest/download/com.branham.scorebug.streamDeckPlugin`. Set the repository owner and name once in `site/release.js`. Until both are set, the pages show "Download link coming soon".
+The setup guide links to `releases/latest/download/com.branham.scorebug.streamDeckPlugin`. Set the repository owner and name once in `site/release.js`. Until both are set, the pages show "Download link coming soon".
 
 ## GitHub Pages
 

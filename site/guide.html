@@ -15,14 +15,14 @@
   <a href="index.html">Game setup</a>
   <a href="guide.html" aria-current="page">Setup guide</a>
   <a href="checklist.html">Game-day checklist</a>
-  <a data-release href="#">Download the plugin</a>
 </nav>
 <main class="g-page">
   <h1>Setup guide</h1>
   <p class="g-lead">Written for a Mac. Windows notes are marked.</p>
 
-  <section class="g-group" aria-labelledby="g-once">
-  <header class="g-group-h"><h2 id="g-once">One-time setup</h2><p>Do these once on each computer.</p></header>
+  <details class="g-fold" id="once" open>
+  <summary><h2>One-time setup</h2> <span>Steps 1 to 5. Do these once on each computer.</span></summary>
+  <div class="g-group">
 
   <section class="g-card">
     <h3>1. Check your software <span class="g-when">Once</span></h3>
@@ -88,7 +88,9 @@
     </ol>
   </section>
 
-  </section>
+  <button type="button" class="g-clear" id="once-done" hidden>Setup is done, hide these steps</button>
+  </div>
+  </details>
 
   <section class="g-group" aria-labelledby="g-every">
   <header class="g-group-h"><h2 id="g-every">Every game</h2><p>Do these before each broadcast.</p></header>
@@ -462,5 +464,6 @@
   </section>
 </main>
 <script src="release.js"></script>
+<script src="guide.js"></script>
 </body>
 </html>

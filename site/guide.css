@@ -14,7 +14,15 @@ code { background: #16171b; padding: 1px 6px; border-radius: 4px; font-size: .92
 .g-card ol, .g-card ul { padding-left: 24px; }
 .g-card li { margin-bottom: 8px; }
 .g-group { display: grid; gap: 16px; }
-.g-group + .g-group { border-top: 1px solid var(--line); padding-top: 24px; margin-top: 8px; }
+.g-fold > summary { position: relative; margin-top: 8px; padding: 10px 14px 10px 44px; border-radius: 10px; background: var(--card); cursor: pointer; list-style: none; }
+.g-fold > summary::-webkit-details-marker { display: none; }
+.g-fold > summary:hover { background: #2e3038; }
+.g-fold > summary::before { content: ""; position: absolute; left: 18px; top: 25px; width: 9px; height: 9px; border: solid var(--gold); border-width: 0 3px 3px 0; transform: rotate(-45deg); }
+.g-fold[open] > summary::before { top: 22px; transform: rotate(45deg); }
+.g-fold > summary h2 { margin: 0; font-size: 30px; }
+.g-fold > summary span { color: var(--dim); }
+.g-fold > .g-group { margin-top: 16px; }
+.g-fold + .g-group, .g-group + .g-group { border-top: 1px solid var(--line); padding-top: 24px; margin-top: 8px; }
 .g-group-h { display: grid; gap: 2px; margin-top: 8px; }
 .g-group-h h2 { margin: 0; font-size: 30px; }
 .g-group-h p { margin: 0; color: var(--dim); }
@@ -29,7 +37,10 @@ code { background: #16171b; padding: 1px 6px; border-radius: 4px; font-size: .92
 .g-check li { margin: 0; }
 .g-check label { position: relative; display: block; padding: 7px 8px 7px 36px; border-radius: 6px; cursor: pointer; }
 .g-check label:hover { background: #2e3038; }
-.g-check input { position: absolute; left: 6px; top: 10px; width: 20px; height: 20px; margin: 0; accent-color: var(--gold); cursor: pointer; }
+.g-check input { appearance: none; position: absolute; left: 4px; top: 9px; width: 22px; height: 22px; margin: 0; border: 2px solid var(--dim); border-radius: 4px; cursor: pointer; }
+.g-check label:hover input { border-color: var(--ink); }
+.g-check input:checked { border-color: var(--gold); background: var(--gold); }
+.g-check input:checked::after { content: ""; position: absolute; left: 5px; top: 1px; width: 7px; height: 12px; border: solid #16171b; border-width: 0 3px 3px 0; transform: rotate(45deg); }
 .g-check label:has(:checked) { color: var(--dim); }
 .g-clear { justify-self: start; padding: 8px 16px; border: 0; border-radius: 6px; background: var(--line); color: var(--ink); font: 600 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; }
 .g-clear:hover { background: #4a4d5a; }
@@ -44,9 +55,13 @@ code { background: #16171b; padding: 1px 6px; border-radius: 4px; font-size: .92
 	.g-lead, .g-clear { display: none; }
 	code, .g-note { background: none; }
 	.g-check label, .g-check label:hover { padding-block: 3px; background: none; }
-	.g-check input { top: 6px; }
+	.g-check input, .g-check label:hover input, .g-check input:checked { top: 5px; border-color: #000; background: none; }
+	.g-check input:checked::after { border-color: #000; }
 	.g-check label:has(:checked) { color: #000; }
-	.g-group + .g-group { border-color: #000; }
+	.g-fold > summary { padding: 0; background: none; }
+	.g-fold > summary::before { display: none; }
+	.g-fold > summary span { color: #000; }
+	.g-fold + .g-group, .g-group + .g-group { border-color: #000; }
 	.g-group-h { break-after: avoid; }
 	.g-group-h p, .g-when, .g-when.g-every { color: #000; border-color: #000; }
 	a { color: #000; }
