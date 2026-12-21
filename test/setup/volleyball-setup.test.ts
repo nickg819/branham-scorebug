@@ -118,7 +118,7 @@ describe('the Volleyball entry', () => {
 		const pack = toPack(m);
 		expect([pack.version, pack.sport]).toEqual([2, 'volleyball']);
 		expect(parseGamePack(JSON.parse(JSON.stringify(pack))).ok).toBe(true);
-		expect(shownTeams(m).home.short).toBe('BRH');
+		expect(shownTeams(m).home.short).toBe('BHS');
 	});
 });
 

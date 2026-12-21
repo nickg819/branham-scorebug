@@ -32,13 +32,13 @@ const face = (kind: KeyKind, set: KeySettings, s: GameState = demo(), now = 0) =
 
 describe('volleyball faces', () => {
 	it('score shows the set score and the step', () => {
-		expect(face('score', { team: 'home', delta: 1 })).toMatchObject({ top: 'BRH', main: '19', bottom: '+1' });
+		expect(face('score', { team: 'home', delta: 1 })).toMatchObject({ top: 'BHS', main: '19', bottom: '+1' });
 		expect(face('score', { team: 'away', delta: '-1' })).toMatchObject({ top: 'WG', main: '17', bottom: '-1' });
 		expect(face('score', { team: 'home', delta: 2 })).toMatchObject({ top: 'SCORE', main: '?', bottom: 'USE +1/-1' });
 	});
 	it('timeout shows the timeouts left this set', () => {
 		expect(face('timeout', { team: 'away' })).toMatchObject({ top: 'WG TO', main: '1' });
-		expect(face('timeout', { team: 'home' })).toMatchObject({ top: 'BRH TO', main: '2' });
+		expect(face('timeout', { team: 'home' })).toMatchObject({ top: 'BHS TO', main: '2' });
 	});
 	it('clock shows the set, the timeout countdown or the break countdown', () => {
 		expect(face('clock', {}).main).toBe('SET 3');
@@ -53,11 +53,11 @@ describe('volleyball faces', () => {
 		expect(face('period', {}).main).toBe('SET 3');
 	});
 	it('call shows the team and the call', () => {
-		expect(face('call', { team: 'home', call: 'ace' })).toMatchObject({ top: 'BRH', main: 'ACE' });
+		expect(face('call', { team: 'home', call: 'ace' })).toMatchObject({ top: 'BHS', main: 'ACE' });
 		expect(face('call', { team: 'away', call: 'block' })).toMatchObject({ top: 'WG', main: 'BLOCK' });
 	});
 	it('card shows the card in its color', () => {
-		expect(face('vbCard', { team: 'home', vbCard: 'yellow' })).toMatchObject({ top: 'BRH', main: 'YELLOW', highlight: '#f7d117' });
+		expect(face('vbCard', { team: 'home', vbCard: 'yellow' })).toMatchObject({ top: 'BHS', main: 'YELLOW', highlight: '#f7d117' });
 		expect(face('vbCard', { team: 'away', vbCard: 'red' })).toMatchObject({ top: 'WG', main: 'RED', highlight: '#e0262f' });
 	});
 	it('every card has a label short enough to fit a key', () => {
