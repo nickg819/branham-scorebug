@@ -20,6 +20,19 @@
 .sl-score { font-size: 150px; font-weight: 800; line-height: .9; font-variant-numeric: tabular-nums; }
 .sl-mid { justify-self: center; font-size: 50px; font-weight: 700; letter-spacing: .1em; opacity: .7; }
 .sl-solo .sl-logo { width: 260px; height: 260px; }
+/* volleyball: a row for each team with every finished set */
+.st-table { width: 1620px; display: grid; row-gap: 26px; }
+.st-row { display: grid; grid-template-columns: 190px minmax(0, 1fr) 170px repeat(var(--sets), 150px); align-items: center; height: 216px; padding: 0 44px;
+  background: rgba(255,255,255,.08); border-left: 14px solid rgba(255,255,255,.25); text-align: center; }
+.st-row.ahead { background: #fff; color: #151d41; border-left-color: #f5c518; }
+.st-heads { height: 44px; background: none; border-color: transparent; font-size: 36px; font-weight: 700; letter-spacing: .08em; opacity: .75; }
+.st-logo { width: 150px; height: 150px; display: grid; place-items: center; }
+.st-logo .logo { width: 100%; height: 100%; }
+.st-logo .logo.mono { font-size: 60px; }
+.st-name { font-size: 76px; font-weight: 800; letter-spacing: .04em; text-align: left; white-space: nowrap; overflow: hidden; }
+.st-won { font-size: 170px; font-weight: 800; line-height: 1; }
+.st-pts { font-size: 96px; font-weight: 700; opacity: .5; }
+.st-pts.won { font-weight: 800; opacity: 1; }
 .show-slate.on .sl-card > * { animation: sl-rise .6s cubic-bezier(.2,.8,.2,1) both; }
 .show-slate.on .sl-card > :nth-child(2) { animation-delay: .12s; }
 .show-slate.on .sl-card > :nth-child(3) { animation-delay: .24s; }

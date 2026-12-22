@@ -1,5 +1,5 @@
 import type { GameState } from '../../shared/types';
-import { anim, EASE, must } from '../bug/anim';
+import { all, anim, EASE, must } from '../bug/anim';
 import { fmtCountdown } from '../../shared/countdown';
 import { h } from '../control/dom';
 import { fitText } from '../bug/fit';
@@ -57,6 +57,7 @@ export class ShowLayer {
 		if (key === this.slateShown) return;
 		this.slateShown = key;
 		if (kind) this.slate.replaceChildren(slateEl(kind, s, this.version));
+		all('.st-name', this.slate).forEach((el) => fitText(el, NAME_MIN));
 		this.countdown = kind === 'starting' ? this.slate.querySelector<HTMLElement>('.sl-sub') : null;
 		this.slate.classList.toggle('on', kind !== null);
 	}

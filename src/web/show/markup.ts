@@ -3,7 +3,7 @@ import { statView, type StatCard, type StatView } from '../../shared/stats';
 import type { GameState, Team, TeamInfo } from '../../shared/types';
 import { h } from '../control/dom';
 import { logoEl } from '../bug/markup';
-import { headline, headlineUnit } from './score';
+import { finishedSets, headline, headlineUnit, type SetScore } from './score';
 
 const SUBTITLE: Partial<Record<SlateKind, string>> = {
 	halftime: 'BACK AFTER THE BREAK',
@@ -27,14 +27,33 @@ function matchup(s: GameState, version: string, scored: boolean): HTMLElement {
 	return h('div', 'sl-match', left, h('div', 'sl-mid', scored ? unit : 'VS'), right);
 }
 
+function setRow(s: GameState, team: Team, sets: SetScore[], version: string): HTMLElement {
+	const t = s.teams[team];
+	const ahead = headline(s, team) > headline(s, team === 'home' ? 'away' : 'home');
+	return h('div', ahead ? 'st-row ahead' : 'st-row', h('div', 'st-logo', logoEl(t, version)), h('div', 'st-name', t.name),
+		h('div', 'st-won num', String(headline(s, team))),
+		...sets.map((x) => h('div', x.winner === team ? 'st-pts num won' : 'st-pts num', String(x.points[team]))));
+}
+
+// a row for each team: sets won, then its points in every finished set
+function setTable(s: GameState, sets: SetScore[], version: string): HTMLElement {
+	const heads = h('div', 'st-row st-heads', h('div', ''), h('div', ''), h('div', '', 'SETS'), ...sets.map((x) => h('div', '', `SET ${x.set}`)));
+	const table = h('div', 'st-table', heads, ...ORDER.map((t) => setRow(s, t, sets, version)));
+	table.style.setProperty('--sets', String(sets.length));
+	return table;
+}
+
+function middleOf(kind: SlateKind, s: GameState, version: string): HTMLElement {
+	if (kind === 'technical' || kind === 'weather') return h('div', 'sl-solo', h('div', 'sl-logo', logoEl(s.teams.home, version)));
+	const sets = kind === 'starting' ? [] : finishedSets(s);
+	return sets.length ? setTable(s, sets, version) : matchup(s, version, kind !== 'starting');
+}
+
 // the full-screen card; the countdown line is filled in by the layer's tick
 export function slateEl(kind: SlateKind, s: GameState, version: string): HTMLElement {
 	const title = h('div', 'sl-title', slateTitle(kind, s.sport));
-	const middle = kind === 'technical' || kind === 'weather'
-		? h('div', 'sl-solo', h('div', 'sl-logo', logoEl(s.teams.home, version)))
-		: matchup(s, version, kind !== 'starting');
 	const sub = h('div', 'sl-sub', SUBTITLE[kind] ?? '');
-	const card = h('div', 'sl-card', title, middle, sub);
+	const card = h('div', 'sl-card', title, middleOf(kind, s, version), sub);
 	card.dataset.kind = kind;
 	return card;
 }
@@ -100,7 +119,7 @@ export const statKey = (s: GameState): string => JSON.stringify([s.show.stat, st
 
 // what decides whether the drawing is out of date
 export const slateKey = (kind: SlateKind, s: GameState): string =>
-	JSON.stringify([kind, s.sport, s.teams.home, s.teams.away, headline(s, 'home'), headline(s, 'away')]);
+	JSON.stringify([kind, s.sport, s.teams.home, s.teams.away, headline(s, 'home'), headline(s, 'away'), finishedSets(s)]);
 
 export const lowerKey = (l: LowerThird, c: ShowContent, s: GameState): string =>
 	JSON.stringify([l.kind, l.index, l.until, lowerText(l, c, s)]);
