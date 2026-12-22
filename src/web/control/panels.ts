@@ -1,3 +1,4 @@
+import { topicsOf } from '../../shared/stats';
 import type { BasketballState, GameState, SoccerState, Sport } from '../../shared/types';
 import { baseballPanels } from './baseball/panels';
 import { clockPanel } from './clock';
@@ -12,6 +13,7 @@ import { soccerClockPanel } from './soccer/clock';
 import { soccerRulesPanel } from './soccer/rules';
 import { shootoutPanel, soccerHint } from './soccer/shootout';
 import { soccerTeamCard } from './soccer/teamcard';
+import { statsPanel } from './stats';
 import { teamCard } from './teamcard';
 import { topPanel } from './top';
 import { volleyballPanels } from './volleyball/panels';
@@ -42,11 +44,11 @@ const SETS: Record<Sport, (post: Post) => PanelSet> = {
 	basketball, soccer, volleyball: volleyballPanels, baseball: baseballPanels, football: footballPanels,
 };
 
-// the dock's cards for a sport, top to bottom; Broadcast goes under the note bar, or last
+// the dock's cards for a sport, top to bottom; Broadcast goes under the note bar, or last, with Player stats after it
 export function panelsFor(sport: Sport, post: Post): PanelSet {
 	const set = SETS[sport](post);
 	const panels = [...set.panels];
 	const note = panels.findIndex((p) => p.root.dataset.panel === 'note');
-	panels.splice(note < 0 ? panels.length : note + 1, 0, showPanel(post));
+	panels.splice(note < 0 ? panels.length : note + 1, 0, showPanel(post), ...(topicsOf(sport).length ? [statsPanel(post, sport)] : []));
 	return { ...set, panels };
 }

@@ -95,7 +95,9 @@ async function swapAndReplace(d: FlowDeps, st: FlowState, f: FoundPack, pack: Ga
 	d.meta.pendingPack = null;
 	d.meta.pendingSport = null;
 	d.meta.packErrors = [];
-	d.replaceState({ ...packGame(pack, f.hash), visible: d.current().visible });
+	const next = packGame(pack, f.hash);
+	const now = d.current();
+	d.replaceState({ ...next, visible: now.visible, show: { ...next.show, stats: now.show.stats } }); // season stats outlast a game
 }
 
 // loads only the pack the operator was shown; a changed pack re-prompts instead

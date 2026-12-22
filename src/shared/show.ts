@@ -1,5 +1,6 @@
 import { isObj } from './packcheck';
 import type { Obj } from './parse';
+import type { StatCard, StatRow } from './stats';
 import type { Sport } from './types';
 
 // broadcast graphics shown over the game in every sport: full-screen slates and lower thirds
@@ -39,18 +40,26 @@ export interface LowerThird {
 	until: number;
 }
 
-// next holds the message and sponsor the next press shows
+// a team's season stats as last pasted in the control panel; updated is in ms since 1970
+export interface StatBook {
+	updated: number;
+	rows: StatRow[];
+}
+
+// next holds the message and sponsor the next press shows; stat is the player graphic on screen
 export interface ShowState {
 	slate: SlateKind | null;
 	lower: LowerThird | null;
 	next: { message: number; sponsor: number };
 	content: ShowContent;
+	stat: StatCard | null;
+	stats: Partial<Record<Sport, StatBook>>;
 }
 
 export const EMPTY_CONTENT: ShowContent = { announcer: '', startAt: null, messages: [], sponsors: [] };
 
 export const freshShow = (content: ShowContent = EMPTY_CONTENT): ShowState =>
-	({ slate: null, lower: null, next: { message: 0, sponsor: 0 }, content });
+	({ slate: null, lower: null, next: { message: 0, sponsor: 0 }, content, stat: null, stats: {} });
 
 const BREAK_TITLE: Partial<Record<Sport, string>> = { volleyball: 'BETWEEN SETS', baseball: 'BREAK' };
 
@@ -121,15 +130,24 @@ export function setAnnouncer(s: ShowState, name: string): ShowState {
 	return { ...s, content: { ...s.content, announcer }, lower };
 }
 
-export const clearShow = (s: ShowState): ShowState => (s.slate === null && s.lower === null ? s : { ...s, slate: null, lower: null });
+export const clearShow = (s: ShowState): ShowState => (s.slate === null && s.lower === null && s.stat === null ? s : quietShow(s));
 
 // returns the same object when nothing expires
-export const expireShow = (s: ShowState, now: number): ShowState => (s.lower && s.lower.until <= now ? { ...s, lower: null } : s);
+export function expireShow(s: ShowState, now: number): ShowState {
+	const lower = s.lower && s.lower.until <= now ? null : s.lower;
+	const stat = s.stat && s.stat.until <= now ? null : s.stat;
+	return lower === s.lower && stat === s.stat ? s : { ...s, lower, stat };
+}
+
+// the stat line and a lower third share one place, so a new lower third takes the stat line down
+export const dropStatLine = (prev: ShowState, next: ShowState): ShowState =>
+	(next.lower && next.lower !== prev.lower && next.stat?.form === 'line' ? { ...next, stat: null } : next);
 
 // a reset or a restored game keeps the content and the place in each list, with nothing on screen
-export const quietShow = (s: ShowState): ShowState => ({ ...s, slate: null, lower: null });
+export const quietShow = (s: ShowState): ShowState => ({ ...s, slate: null, lower: null, stat: null });
 
-export const restoreShow = (s: ShowState | undefined): ShowState => (s ? { ...s, lower: null } : freshShow());
+// a state saved before 1.7 has no stats
+export const restoreShow = (s: ShowState | undefined): ShowState => ({ ...freshShow(), ...s, lower: null, stat: null });
 
 function checkLine(v: unknown, path: string, max: number, errors: string[]): string {
 	if (v === undefined || v === null) return '';

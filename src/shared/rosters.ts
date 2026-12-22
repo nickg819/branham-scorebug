@@ -2,6 +2,8 @@ import type { Sport } from './types';
 
 // value is what the bug shows ("24 K. TANGER", at most 22 characters); label is what the dropdown lists
 export interface RosterPlayer {
+	num: string;
+	name: string;
 	value: string;
 	label: string;
 }
@@ -13,7 +15,7 @@ function player([num, full]: Listed): RosterPlayer {
 	const parts = full.trim().split(/\s+/);
 	const last = parts.slice(1).join(' ') || parts[0];
 	const initial = parts.length > 1 ? `${parts[0][0]}. ` : '';
-	return { value: `${num} ${initial}${last}`.toUpperCase(), label: `#${num} ${full}` };
+	return { num: String(num), name: full, value: `${num} ${initial}${last}`.toUpperCase(), label: `#${num} ${full}` };
 }
 
 // Branham varsity boys basketball, 2026-27, from the school's MaxPreps roster (updated Dec 18, 2026)

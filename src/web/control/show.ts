@@ -13,7 +13,7 @@ const sentence = (t: string): string => t.charAt(0) + t.slice(1).toLowerCase();
 const pressed = (b: HTMLButtonElement, on: boolean): void => b.setAttribute('aria-pressed', String(on));
 
 function onAir(s: GameState): string {
-	const up = [s.show.slate && slateTitle(s.show.slate, s.sport), s.show.lower && `${s.show.lower.kind} lower third`].filter(Boolean);
+	const up = [s.show.slate && slateTitle(s.show.slate, s.sport), s.show.lower && `${s.show.lower.kind} lower third`, s.show.stat && 'player stats'].filter(Boolean);
 	return up.length ? `On air: ${up.join(', ').toLowerCase()}` : 'Nothing on air';
 }
 

@@ -43,7 +43,7 @@ function lowerFace(set: KeySettings, s: GameState): KeySpec {
 }
 
 function clearFace(_set: KeySettings, s: GameState): KeySpec {
-	const up = s.show.slate !== null || s.show.lower !== null;
+	const up = s.show.slate !== null || s.show.lower !== null || s.show.stat !== null;
 	return spec(up ? ON_AIR : NEUTRAL, 'GRAPHICS', 'CLEAR', up ? 'ON AIR' : 'NONE UP');
 }
 

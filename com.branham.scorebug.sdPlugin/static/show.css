@@ -41,3 +41,35 @@
 .lt-main { font-size: 46px; font-weight: 800; letter-spacing: .03em; line-height: 1; white-space: nowrap; }
 .show-lower.on .lt-text > * { animation: lt-in .5s cubic-bezier(.2,.8,.2,1) .18s both; }
 @keyframes lt-in { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+
+/* ---------- player stats: a panel over half the picture, on the side away from the small bug ---------- */
+.show-panel { position: absolute; z-index: 19; left: 64px; top: 72px; width: 896px; font-family: "Barlow Condensed", "Arial Narrow", sans-serif; color: #fff; pointer-events: none; }
+.show-panel[data-design="b"] { left: auto; right: 64px; }
+:where(.show-panel, .show-panel *) { box-sizing: border-box; margin: 0; padding: 0; }
+.ps-panel { display: flex; height: 656px; box-shadow: 0 12px 34px rgba(0,0,0,.5); clip-path: inset(0 100% 0 0); transition: clip-path .5s cubic-bezier(.2,.8,.2,1); }
+.show-panel.on .ps-panel { clip-path: inset(0 0 0 0); }
+.ps-art { flex: none; width: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; background: linear-gradient(165deg, #2b3a7c, #151d41 70%); }
+.ps-logo { width: 236px; height: 236px; display: grid; place-items: center; }
+.ps-logo .logo { width: 100%; height: 100%; }
+.ps-logo .logo.mono { font-size: 92px; }
+.ps-num { font-size: 230px; font-weight: 800; line-height: .8; }
+.ps-body { flex: 1; min-width: 0; display: flex; flex-direction: column; background: #0b1029; }
+.ps-bar { flex: none; height: 104px; display: flex; align-items: center; padding: 0 36px; background: #fff; color: #0b1029; }
+.ps-name { flex: 1; min-width: 0; font-size: 68px; line-height: 1; letter-spacing: .01em; white-space: nowrap; }
+.ps-first { font-weight: 500; margin-right: .22em; }
+.ps-name b { font-weight: 800; }
+.ps-title { flex: none; padding: 16px 36px 0; font-size: 32px; font-weight: 700; letter-spacing: .12em; color: #f5c518; }
+.ps-stats { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; padding: 4px 36px; }
+.ps-stat { display: flex; align-items: center; gap: 28px; }
+.ps-value { flex: none; width: 236px; text-align: right; font-size: 136px; font-weight: 800; line-height: .84; letter-spacing: -.01em; }
+.ps-label { font-size: 38px; font-weight: 600; letter-spacing: .05em; line-height: 1.05; }
+.ps-foot { flex: none; padding: 14px 36px; font-size: 32px; font-weight: 700; letter-spacing: .06em; white-space: nowrap; background: #1d2857; }
+/* the numbers line up in a column as wide as the widest; an older OBS keeps the fixed width above */
+@supports (grid-template-columns: subgrid) {
+  .ps-stats { display: grid; grid-template-columns: max-content 1fr; align-content: space-evenly; column-gap: 28px; }
+  .ps-stat { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+  .ps-value { width: auto; }
+}
+.show-panel.on .ps-stat { animation: lt-in .5s cubic-bezier(.2,.8,.2,1) .25s both; }
+.show-panel.on .ps-stat:nth-child(2) { animation-delay: .37s; }
+.show-panel.on .ps-stat:nth-child(3) { animation-delay: .49s; }

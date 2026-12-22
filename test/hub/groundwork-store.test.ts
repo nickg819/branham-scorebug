@@ -59,8 +59,8 @@ describe('restoreState keeps every field', () => {
 		const s = saved(BASKETBALL);
 		const content = { announcer: 'PAT LEE', startAt: null, messages: ['SENIOR NIGHT'], sponsors: [] };
 		const show = { slate: 'weather', lower: { kind: 'announcer', index: 0, until: 9999 }, next: { message: 0, sponsor: 0 }, content };
-		const r = restoreState({ ...s, state: { ...s.state, show } as SavedState['state'] });
-		expect(r.show).toEqual({ ...show, lower: null });
+		const r = restoreState({ ...s, state: { ...s.state, show } as unknown as SavedState['state'] });
+		expect(r.show).toEqual({ ...show, lower: null, stat: null, stats: {} }); // saved before 1.7, so with no stats
 	});
 	it('a basketball state without scores throws', () => {
 		const s = saved(BASKETBALL);

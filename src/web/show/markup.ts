@@ -1,4 +1,5 @@
 import { slateTitle, type LowerThird, type ShowContent, type SlateKind } from '../../shared/show';
+import { statView, type StatCard, type StatView } from '../../shared/stats';
 import type { GameState, Team, TeamInfo } from '../../shared/types';
 import { h } from '../control/dom';
 import { logoEl } from '../bug/markup';
@@ -65,6 +66,37 @@ export function lowerEl(l: LowerThird, c: ShowContent, s: GameState, version: st
 	el.dataset.kind = l.kind;
 	return el;
 }
+
+// ---------- a player's season stats ----------
+
+export const statOnAir = (s: GameState): StatView | null =>
+	(s.show.stat ? statView(s.show, s.sport, s.show.stat.player, s.show.stat.topic) : null);
+
+const who = (v: StatView): string => (v.num ? `#${v.num} ${v.name}` : v.name).toUpperCase();
+
+// the logo and jersey number stand where a photo would; beside them the name, up to three numbers stacked, and
+// the player's place on the team
+function statPanel(v: StatView, home: TeamInfo, version: string): HTMLElement {
+	const [first, ...rest] = v.name.toUpperCase().split(' ');
+	const name = h('div', 'ps-name', ...(rest.length ? [h('span', 'ps-first', first)] : []), h('b', '', rest.join(' ') || first));
+	const art = h('div', 'ps-art', h('div', 'ps-logo', logoEl(home, version)), ...(v.num ? [h('div', 'ps-num num', v.num)] : []));
+	const stats = v.stats.map((x) => h('div', 'ps-stat', h('div', 'ps-value num', x.value), h('div', 'ps-label', x.label)));
+	const body = h('div', 'ps-body', h('div', 'ps-bar', name), h('div', 'ps-title', v.title), h('div', 'ps-stats', ...stats),
+		...(v.foot ? [h('div', 'ps-foot', v.foot)] : []));
+	return h('div', 'ps-panel', art, body);
+}
+
+// the first two numbers, in the same bar as a lower third
+function statLine(v: StatView, home: TeamInfo, version: string): HTMLElement {
+	const main = v.stats.slice(0, 2).map((x) => `${x.value} ${x.label}`).join(' \u00b7 ');
+	const text = h('div', 'lt-text', h('div', 'lt-label', `${who(v)} \u00b7 ${v.title}`), h('div', 'lt-main', main));
+	return h('div', 'lt-box', h('div', 'lt-chip', logoEl(home, version)), text);
+}
+
+export const statEl = (form: StatCard['form'], v: StatView, home: TeamInfo, version: string): HTMLElement =>
+	(form === 'panel' ? statPanel(v, home, version) : statLine(v, home, version));
+
+export const statKey = (s: GameState): string => JSON.stringify([s.show.stat, statOnAir(s), s.teams.home]);
 
 // what decides whether the drawing is out of date
 export const slateKey = (kind: SlateKind, s: GameState): string =>

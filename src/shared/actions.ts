@@ -3,6 +3,7 @@ import { CLOCK_MAX_MS, NOTE_MAX, PLAYER_MAX, RULE_RANGES, SCORE_RANGE, SOCCER_RA
 import { int, name, oneOf, simple, withTeam } from './parse';
 import type { Obj, Parser } from './parse';
 import { ANNOUNCER_MAX, LOWERS, MESSAGE_MAX, MESSAGES_MAX, SLATES, type LowerKind, type SlateKind } from './show';
+import { parseRows, PLAYER_ID_MAX, STAT_FORMS, TOPIC_MAX, type StatForm } from './stats';
 import type { Action, BonusMode, CardKind, Design, Kick, Rules, SoccerRules, Sport, Team, TimeoutKind } from './types';
 
 const KINDS: readonly string[] = ['60', '30'];
@@ -80,10 +81,24 @@ export const PARSERS: Record<string, Parser> = {
 	removeMessage: (o) => (Number.isInteger(o.index) && (o.index as number) >= 0 && (o.index as number) < MESSAGES_MAX
 		? { type: 'removeMessage', index: o.index as number } : null),
 	setAnnouncer: (o) => (typeof o.name === 'string' && o.name.trim().length <= ANNOUNCER_MAX ? { type: 'setAnnouncer', name: o.name.trim() } : null),
+	showStat, saveStats, clearStats: simple('clearStats'),
 	doubleFoul: simple('doubleFoul'), resetFouls: simple('resetFouls'), clockToggle: simple('clockToggle'), replay: simple('replay'),
 	hideNote: simple('hideNote'), horn: simple('horn'), nfhs: simple('nfhs'), resetGame: simple('resetGame'), loadPack: simple('loadPack'), dismissPack: simple('dismissPack'),
 	startSport: (o) => (oneOf(o.sport, SPORTS) ? { type: 'startSport', sport: o.sport as Sport } : null),
 };
+
+function saveStats(o: Obj): Action | null {
+	if (!oneOf(o.sport, SPORTS)) return null;
+	const sport = o.sport as Sport;
+	const rows = parseRows(o.rows, sport);
+	return rows ? { type: 'saveStats', sport, rows } : null;
+}
+
+function showStat(o: Obj): Action | null {
+	if (!oneOf(o.form, STAT_FORMS) || typeof o.player !== 'string' || o.player.length > PLAYER_ID_MAX) return null;
+	if (typeof o.topic !== 'string' || o.topic.length > TOPIC_MAX) return null;
+	return { type: 'showStat', form: o.form as StatForm, player: o.player, topic: o.topic };
+}
 
 function parserFor(type: string): Parser | null {
 	if (Object.hasOwn(PARSERS, type)) return PARSERS[type];

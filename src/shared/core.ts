@@ -1,5 +1,6 @@
 import { NOTE_UP_MS } from './constants';
-import { addMessage, clearShow, expireShow, freshShow, quietShow, removeMessage, setAnnouncer, showLower, skipMessage, toggleSlate } from './show';
+import { addMessage, clearShow, dropStatLine, expireShow, freshShow, quietShow, removeMessage, setAnnouncer, showLower, skipMessage, toggleSlate } from './show';
+import { clearStats, saveStats, showStat } from './stats';
 import type { Action, CoreState, Design, GameEvent, Sport, Team, TeamInfo } from './types';
 
 export interface CoreResult<S extends CoreState> {
@@ -56,12 +57,15 @@ export function coreHandlers<S extends CoreState>(): HandlerMap<S> {
 		hideNote: (s) => done(hideNote(s)),
 		horn: (s) => ({ state: s, events: [{ type: 'horn' }] }),
 		slate: (s, a) => withShow(s, toggleSlate(s.show, a.kind)),
-		lower: (s, a, now) => withShow(s, showLower(s.show, a.kind, now)),
+		lower: (s, a, now) => withShow(s, dropStatLine(s.show, showLower(s.show, a.kind, now))),
 		skipMessage: (s) => withShow(s, skipMessage(s.show)),
 		clearShow: (s) => withShow(s, clearShow(s.show)),
-		addMessage: (s, a, now) => withShow(s, addMessage(s.show, a.text, a.show, now)),
+		addMessage: (s, a, now) => withShow(s, dropStatLine(s.show, addMessage(s.show, a.text, a.show, now))),
 		removeMessage: (s, a) => withShow(s, removeMessage(s.show, a.index)),
 		setAnnouncer: (s, a) => withShow(s, setAnnouncer(s.show, a.name)),
+		showStat: (s, a, now) => withShow(s, showStat(s.show, s.sport, a, now)),
+		saveStats: (s, a, now) => (a.sport === s.sport ? withShow(s, saveStats(s.show, a.sport, a.rows, now)) : done(s)),
+		clearStats: (s) => withShow(s, clearStats(s.show, s.sport)),
 	};
 }
 

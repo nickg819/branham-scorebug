@@ -170,3 +170,12 @@ button.flagged { background: var(--bonus); color: var(--ink); }
 .msg-list { margin: 0; padding: 0 0 0 1.6em; display: grid; gap: 6px; }
 .msg-row { display: flex; align-items: center; gap: 8px; }
 .msg-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+/* player stats */
+.topics { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.player-stats button.topic[aria-pressed="true"] { background: linear-gradient(#ffd84a, var(--bonus)); color: var(--ink); }
+.player-stats button.air[aria-pressed="true"] { background: #b3261e; color: #fff; }
+.player-stats .hint.alert { font-weight: 700; }
+.stat-source, .stat-update { display: grid; gap: 8px; min-width: 0; }
+.stat-in { width: 100%; resize: vertical; font: 500 15px "Barlow Condensed", sans-serif; padding: 8px 10px; border-radius: 6px; border: 1px solid #3b3e49; background: var(--lcd); color: #fff; white-space: pre; }
+.stat-in:focus-visible { outline: 2px solid var(--bonus); outline-offset: 2px; }

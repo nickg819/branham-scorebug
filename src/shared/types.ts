@@ -1,6 +1,7 @@
 import type { BaseballAction, BaseballEvent, BaseballPack, BaseballState } from './baseball/types';
 import type { FootballAction, FootballEvent, FootballPack, FootballState } from './football/types';
 import type { LowerKind, ShowContent, ShowState, SlateKind } from './show';
+import type { StatForm, StatRow } from './stats';
 import type { VolleyballAction, VolleyballEvent, VolleyballPack, VolleyballState } from './volleyball/types';
 
 export type Team = 'home' | 'away';
@@ -173,6 +174,8 @@ export type Action =
 	| { type: 'slate'; kind: SlateKind } | { type: 'lower'; kind: LowerKind } | { type: 'skipMessage' } | { type: 'clearShow' }
 	| { type: 'addMessage'; text: string; show: boolean } | { type: 'removeMessage'; index: number }
 	| { type: 'setAnnouncer'; name: string }
+	| { type: 'showStat'; form: StatForm; player: string; topic: string }
+	| { type: 'saveStats'; sport: Sport; rows: StatRow[] } | { type: 'clearStats' }
 	| VolleyballAction | BaseballAction | FootballAction;
 
 export type GameEvent =

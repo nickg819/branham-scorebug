@@ -2,9 +2,11 @@ import type { GameState } from '../../shared/types';
 import { anim, EASE, must } from '../bug/anim';
 import { fmtCountdown } from '../../shared/countdown';
 import { h } from '../control/dom';
-import { lowerEl, lowerKey, slateEl, slateKey } from './markup';
+import { fitText } from '../bug/fit';
+import { lowerEl, lowerKey, slateEl, slateKey, statEl, statKey, statOnAir } from './markup';
 
 const HOUR_MS = 3_600_000;
+const NAME_MIN = 36; // px
 
 // whole seconds, rounded up: 1:02:05, 12:34, 0:09
 export function countdownClock(ms: number): string {
@@ -20,6 +22,9 @@ export const countdownText = (startAt: number | null, now: number): string =>
 export class ShowLayer {
 	private readonly slate = h('div', 'show-slate');
 	private readonly lower = h('div', 'show-lower');
+	private readonly panel = h('div', 'show-panel');
+	private readonly line = h('div', 'show-lower');
+	private statShown = '';
 	private slateShown = '';
 	private lowerShown = '';
 	private startAt: number | null = null;
@@ -27,14 +32,15 @@ export class ShowLayer {
 	private version = String(Date.now());
 
 	constructor(stage: HTMLElement) {
-		stage.append(this.lower, this.slate);
+		stage.append(this.panel, this.lower, this.line, this.slate);
 	}
 
 	render(s: GameState, now: number): void {
 		this.startAt = s.show.content.startAt;
-		this.lower.dataset.design = s.design;
+		for (const el of [this.lower, this.line, this.panel]) el.dataset.design = s.design;
 		this.drawSlate(s);
 		this.drawLower(s);
+		this.drawStat(s);
 		this.tick(now);
 	}
 
@@ -65,6 +71,20 @@ export class ShowLayer {
 		this.lower.replaceChildren(lowerEl(l, s.show.content, s, this.version));
 		if (wasUp) this.replay();
 		this.lower.classList.add('on');
+	}
+
+	// one of the two is up at a time; the other goes down with its last drawing in place
+	private drawStat(s: GameState): void {
+		const view = statOnAir(s);
+		const key = view ? statKey(s) : '';
+		if (key === this.statShown) return;
+		this.statShown = key;
+		const form = view ? s.show.stat?.form : undefined;
+		this.panel.classList.toggle('on', form === 'panel');
+		this.line.classList.toggle('on', form === 'line');
+		if (!view || !form) return;
+		(form === 'panel' ? this.panel : this.line).replaceChildren(statEl(form, view, s.teams.home, this.version));
+		if (form === 'panel') fitText(must('.ps-name', this.panel), NAME_MIN);
 	}
 
 	// a new lower third over one already up wipes in again
