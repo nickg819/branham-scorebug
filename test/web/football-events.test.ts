@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { finalStrip } from '../../src/web/bug/football/events';
+import { calloutWord, finalStrip } from '../../src/web/bug/football/events';
 import { pipsHTML } from '../../src/web/bug/football/markup';
 import { freshFootball } from '../../src/shared/football/periods';
 import { FB_CIF } from '../../src/shared/football/constants';
@@ -26,5 +26,12 @@ describe('pipsHTML', () => {
 	it('draws one bar per timeout, used ones dim', () => {
 		expect(pipsHTML(1, 3)).toBe('<i class=""></i><i class="used"></i><i class="used"></i>');
 		expect(pipsHTML(0, 0)).toBe('');
+	});
+});
+
+describe('calloutWord', () => {
+	it('says the points and the kind of score', () => {
+		expect(calloutWord({ from: 7, to: 10 }, 'FIELD GOAL')).toBe('+3 FIELD GOAL');
+		expect(calloutWord({ from: 0, to: 6 }, 'TOUCHDOWN')).toBe('+6 TOUCHDOWN');
 	});
 });

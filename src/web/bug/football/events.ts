@@ -7,8 +7,11 @@ import type { CalloutTiming } from '../word-callout';
 
 export type FbScore = Extract<GameEvent, { type: 'fbScore' }>;
 
-// TOUCHDOWN, FIELD GOAL and SAFETY; the score lands at ms - wipeMs
+// +6 TOUCHDOWN, +3 FIELD GOAL and +2 SAFETY; the score lands at ms - wipeMs
 export const SCORE_TIMING: CalloutTiming = { ms: 3000, wipeMs: 360, letterMs: 55, whoDelay: 560, shineDelay: 820 };
+
+// the points, then what scored them: +3 FIELD GOAL
+export const calloutWord = (e: Pick<FbScore, 'from' | 'to'>, word: string): string => `+${e.to - e.from} ${word}`;
 
 // the winner's colors, neutral for a tie
 export const finalStrip = (s: FootballState): StripText =>
