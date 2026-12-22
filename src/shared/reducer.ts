@@ -48,8 +48,9 @@ const setScore: Handler<'setScore'> = (s, a) => done(patchTeam(s, a.team, { scor
 const foul: Handler<'foul'> = (s, a) => {
 	const from = s.scores[a.team].fouls;
 	const fouls = Math.max(0, from + a.delta);
-	const events: GameEvent[] = fouls > from ? [{ type: 'fouled', team: a.team }] : [];
-	return done(patchTeam(s, a.team, { fouls }), events);
+	if (fouls <= from) return done(patchTeam(s, a.team, { fouls }));
+	const named = takeName(s, a.team, ''); // like a basket, a foul uses the picked player once
+	return done(patchTeam(named.state, a.team, { fouls }), [{ type: 'fouled', team: a.team, ...(named.name ? { player: named.name } : {}) }]);
 };
 
 const setFouls: Handler<'setFouls'> = (s, a) => done(patchTeam(s, a.team, { fouls: whole(a.value) }));

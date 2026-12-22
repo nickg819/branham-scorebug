@@ -194,7 +194,7 @@ export class Bug implements ScoreBug {
 		this.notes.state = s;
 		switch (e.type) {
 			case 'scored': return this.scored(e.team, e.from, e.to, e.player);
-			case 'fouled': return this.fouled(e.team);
+			case 'fouled': return this.fouled(e.team, e.player);
 			case 'doubleFoul': return this.doubleFoul();
 			case 'timeout': return this.timeoutUsed(e.team, e.kind);
 			case 'periodChanged': return this.notes.showStrip(null);
@@ -246,13 +246,16 @@ export class Bug implements ScoreBug {
 	}
 
 	// the foul that reaches the bonus line says who is in the bonus instead of the foul count
-	private fouled(team: Team): void {
+	private fouled(team: Team, player = ''): void {
 		const s = this.state;
 		const opp = other(team);
 		const n = s.scores[team].fouls;
 		this.punchFouls(team, 'ease-out');
 		const bonusNow = n === s.rules.bonusAt && s.scores[opp].bonus === 'auto';
-		if (bonusNow) this.notes.event(`${s.teams[opp].name} IN THE BONUS`, opp, NOTE_UP_MS);
+		if (player) {
+			const then = bonusNow ? `${s.teams[opp].name} IN THE BONUS` : plural(n, 'TEAM FOUL');
+			this.notes.event(`${player} ${DOT} FOUL ${DOT} ${then}`, team, NOTE_UP_MS);
+		} else if (bonusNow) this.notes.event(`${s.teams[opp].name} IN THE BONUS`, opp, NOTE_UP_MS);
 		else this.notes.event(`FOUL ${DOT} ${s.teams[team].name} ${DOT} ${plural(n, 'TEAM FOUL')}`, team, NOTE_UP_MS);
 	}
 

@@ -21,6 +21,22 @@ describe('Branham basketball roster', () => {
 	});
 });
 
+describe('the player picked for a foul', () => {
+	it('names the foul once, then clears', () => {
+		const picked = run(game(), { type: 'player', team: 'home', player: '24 K. TANGER' }).state;
+		const r = run(picked, { type: 'foul', team: 'home', delta: 1 });
+		expect(r.events).toEqual([{ type: 'fouled', team: 'home', player: '24 K. TANGER' }]);
+		expect(r.state.scores.home.fouls).toBe(1);
+		expect(r.state.pending.home).toBe('');
+		expect(run(r.state, { type: 'foul', team: 'home', delta: 1 }).events).toEqual([{ type: 'fouled', team: 'home' }]);
+	});
+	it('keeps the pick when a foul is taken off or the other team fouls', () => {
+		const picked = run(run(game(), { type: 'foul', team: 'home', delta: 1 }).state, { type: 'player', team: 'home', player: '0 L. HAGOS' }).state;
+		expect(run(picked, { type: 'foul', team: 'home', delta: -1 }).state.pending.home).toBe('0 L. HAGOS');
+		expect(run(picked, { type: 'foul', team: 'away', delta: 1 }).state.pending.home).toBe('0 L. HAGOS');
+	});
+});
+
 describe('the player picked for the next basket', () => {
 	it('names the basket once, then clears', () => {
 		const picked = run(game(), { type: 'player', team: 'home', player: '24 K. TANGER' }).state;
