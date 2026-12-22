@@ -1,6 +1,6 @@
 {
   "name": "branham-scorebug",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "description": "Branham High School scorebug for OBS (basketball, soccer, volleyball, baseball, softball, football and flag football), run from a Stream Deck plugin",
   "scripts": {
     "test": "vitest run",

@@ -202,8 +202,7 @@ export class Bug implements ScoreBug {
 	}
 
 	private scored(team: Team, from: number, to: number): void {
-		const el = this.teamEl(team, '.score');
-		countUp(el, from, to, 750);
+		const el = this.teamEl(team, '.score'); // already shows the new score: it lands in one step, no count through
 		anim(el, [{ transform: 'scale(1.35)' }, { transform: 'none' }], { duration: 750, easing: BACK });
 		this.teamEl(team, '.flash').animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 1000, easing: 'ease-out' });
 		if (to - from === 3) this.threeCallout(team);
