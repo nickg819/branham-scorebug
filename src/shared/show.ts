@@ -113,6 +113,14 @@ export function removeMessage(s: ShowState, index: number): ShowState {
 	return { ...withMessages(s, messages), lower, next: { ...s.next, message: wrap(shift(s.next.message), messages.length) } };
 }
 
+// the announcer's name can change during the game; a blank name takes their lower third down
+export function setAnnouncer(s: ShowState, name: string): ShowState {
+	const announcer = name.trim();
+	if (announcer.length > ANNOUNCER_MAX || announcer === s.content.announcer) return s;
+	const lower = !announcer && s.lower?.kind === 'announcer' ? null : s.lower;
+	return { ...s, content: { ...s.content, announcer }, lower };
+}
+
 export const clearShow = (s: ShowState): ShowState => (s.slate === null && s.lower === null ? s : { ...s, slate: null, lower: null });
 
 // returns the same object when nothing expires

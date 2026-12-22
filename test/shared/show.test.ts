@@ -138,6 +138,23 @@ describe('the Starting soon countdown', () => {
 	});
 });
 
+describe('the announcer set during the game', () => {
+	it('changes the name, and a blank name takes their lower third down', async () => {
+		const { setAnnouncer } = await import('../../src/shared/show');
+		const s = run(game(), 0, { type: 'setAnnouncer', name: ' Brayden Gassmann ' });
+		expect(s.show.content.announcer).toBe('Brayden Gassmann');
+		const up = run(s, 0, { type: 'lower', kind: 'announcer' });
+		expect(up.show.lower?.kind).toBe('announcer');
+		expect(run(up, 0, { type: 'setAnnouncer', name: '' }).show.lower).toBeNull();
+		expect(setAnnouncer(s.show, 'x'.repeat(41))).toBe(s.show);
+	});
+	it('takes the action from the control panel', () => {
+		expect(parseAction({ type: 'setAnnouncer', name: ' Pat Lee ' })).toEqual({ type: 'setAnnouncer', name: 'Pat Lee' });
+		expect(parseAction({ type: 'setAnnouncer', name: 'x'.repeat(41) })).toBeNull();
+		expect(parseAction({ type: 'setAnnouncer' })).toBeNull();
+	});
+});
+
 describe('messages typed during the game', () => {
 	const base = (msgs: string[]) => ({ ...freshShow({ announcer: '', startAt: null, messages: msgs, sponsors: [] }) });
 	it('adds to the list, or shows at once', async () => {

@@ -1,4 +1,4 @@
-import { itemCount, slateTitle, type LowerKind, type SlateKind } from '../../shared/show';
+import { ANNOUNCER_MAX, itemCount, slateTitle, type LowerKind, type SlateKind } from '../../shared/show';
 import type { GameState } from '../../shared/types';
 import { button, card, h, label, row, type Panel, type Post } from './dom';
 import { messagesPart } from './messages';
@@ -17,6 +17,25 @@ function onAir(s: GameState): string {
 	return up.length ? `On air: ${up.join(', ').toLowerCase()}` : 'Nothing on air';
 }
 
+// the announcer's name, changeable during the game; the box keeps what is being typed
+function announcerPart(post: Post) {
+	const name = Object.assign(h('input', 'note-in'), { type: 'text', maxLength: ANNOUNCER_MAX, placeholder: 'e.g. Pat Lee' });
+	name.setAttribute('aria-label', 'Announcer name');
+	let saved = '';
+	const save = button('Save', () => post({ type: 'setAnnouncer', name: name.value }));
+	const sync = (): void => { save.disabled = name.value.trim() === saved; };
+	name.addEventListener('input', sync);
+	name.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !save.disabled) save.click(); });
+	return {
+		root: row(label('Announcer'), name, save),
+		update(announcer: string): void {
+			if (announcer !== saved && document.activeElement !== name) name.value = announcer;
+			saved = announcer;
+			sync();
+		},
+	};
+}
+
 export function showPanel(post: Post): Panel<GameState> {
 	const cards = CARDS.map(([kind, text]) => ({ kind, b: button(text, () => post({ type: 'slate', kind })) }));
 	const lowers = LOWER_BUTTONS.map(([kind, text]) => ({ kind, b: button(text, () => post({ type: 'lower', kind })) }));
@@ -24,7 +43,8 @@ export function showPanel(post: Post): Panel<GameState> {
 	const clear = button('Clear graphics', () => post({ type: 'clearShow' }), 'go stop');
 	const status = h('span', 'hint');
 	const msgs = messagesPart(post);
-	const root = card('Broadcast', row(label('Cards'), ...cards.map((c) => c.b)), row(label('Lower thirds'), ...lowers.map((l) => l.b), skip), msgs.root, row(clear, status));
+	const who = announcerPart(post);
+	const root = card('Broadcast', row(label('Cards'), ...cards.map((c) => c.b)), who.root, row(label('Lower thirds'), ...lowers.map((l) => l.b), skip), msgs.root, row(clear, status));
 	root.classList.add('broadcast');
 	return {
 		root,
@@ -40,6 +60,7 @@ export function showPanel(post: Post): Panel<GameState> {
 			skip.disabled = s.show.content.messages.length < 2;
 			status.textContent = onAir(s);
 			msgs.update(s.show);
+			who.update(s.show.content.announcer);
 		},
 	};
 }

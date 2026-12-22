@@ -171,6 +171,7 @@ export type Action =
 	| { type: 'teamTimeout'; team: Team } | { type: 'teamTimeoutBack'; team: Team }
 	| { type: 'slate'; kind: SlateKind } | { type: 'lower'; kind: LowerKind } | { type: 'skipMessage' } | { type: 'clearShow' }
 	| { type: 'addMessage'; text: string; show: boolean } | { type: 'removeMessage'; index: number }
+	| { type: 'setAnnouncer'; name: string }
 	| VolleyballAction | BaseballAction | FootballAction;
 
 export type GameEvent =
