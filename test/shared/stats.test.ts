@@ -35,6 +35,12 @@ describe('reading a pasted table', () => {
 		const t = readTable('#\tName\tK\n28\tG. Joshi\t238\n#\tName\tD\n28\tG. Joshi\t208', 'volleyball');
 		expect(t.rows).toEqual([{ num: '28', name: 'G. Joshi', values: { kills: 238, digs: 208 } }]);
 	});
+	it('reads a whole copied web page, with its headings one to a line', () => {
+		const page = 'Stats\nPlayer Stats\nTeam Stats\n#\nName\nGP\nMPG\nPPG\nSeason Totals\t8\t0\t60.9\n24\tK. Tanger(So)\t8\t0\t10.5\n30\tJ. Short(Jr)\t8\t0\t11.0\nPrint \nAbout us';
+		const t = readTable(page, 'basketball');
+		expect(t.error).toBe('');
+		expect(t.rows).toEqual([{ num: '24', name: 'K. Tanger', values: { gp: 8, ppg: 10.5 } }, { num: '30', name: 'J. Short', values: { gp: 8, ppg: 11 } }]);
+	});
 	it('says what is wrong', () => {
 		expect(readTable('hello', 'basketball').error).toContain('No heading row');
 		expect(readTable('#\tName\tPts', 'basketball').error).toContain('No players');

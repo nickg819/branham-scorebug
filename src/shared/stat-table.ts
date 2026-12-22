@@ -64,12 +64,27 @@ function playerRow(row: string[], c: Columns, sport: Sport): StatRow | null {
 	return { num, name, values };
 }
 
+// headings copied from a web page can come one to a line; this joins them back into a row, from the number or name on
+function stackedHeads(lines: string[]): string[] {
+	const heads = lines.map((c) => c.toLowerCase());
+	const name = heads.findLastIndex((c) => NAME_HEADS.includes(c));
+	if (name < 0) return [];
+	return lines.slice(NUM_HEADS.includes(heads[name - 1] ?? '') ? name - 1 : name);
+}
+
 // a new heading row starts another table, so several can be pasted at once
 export function readTable(text: string, sport: Sport): TableResult {
 	let columns: Columns | null = null;
+	let single: string[] = []; // the one-cell lines just above this one
 	const found: StatRow[] = [];
 	for (const line of text.split(/\r?\n/)) {
 		const row = cells(line);
+		if (row.filter(Boolean).length < 2) {
+			if (line.trim()) single.push(line.trim());
+			continue;
+		}
+		columns = columnsOf(stackedHeads(single), sport) ?? columns;
+		single = [];
 		const heads = columnsOf(row, sport);
 		if (heads) columns = heads;
 		else if (columns) {
