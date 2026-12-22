@@ -6,6 +6,7 @@ import { DEFAULT_PACK, packToGame } from '../shared/gamepack';
 import { reduce } from '../shared/reducer';
 import { SPONSOR_FILES } from '../shared/show';
 import type { Action, GameState, HubMeta } from '../shared/types';
+import { pageBuild } from './build';
 import { guardRequest, isJson } from './guard';
 import { createPackFlow, currentPackState, type PackFlow } from './packflow';
 import { restoreCurrent, type SwapFs } from './packwatch';
@@ -80,7 +81,7 @@ class Core {
 	readonly broker = createBroker();
 	readonly saves: SaveQueue;
 	readonly flow: PackFlow;
-	private readonly meta: Omit<HubMeta, 'serverNow'> = { pendingPack: null, pendingSport: null, packErrors: [] };
+	private readonly meta: Omit<HubMeta, 'serverNow'> = { pendingPack: null, pendingSport: null, packErrors: [], build: '' };
 	private readonly listeners: Listener[] = [];
 	private state: GameState = packToGame(DEFAULT_PACK);
 	private ready = false; // no save until load() has restored the saved game
@@ -106,6 +107,7 @@ class Core {
 	}
 
 	async load(): Promise<void> {
+		this.meta.build = await pageBuild(this.o.staticDir).catch((err) => { this.log('scorebug: could not read the pages', err); return ''; });
 		await restoreCurrent(this.o.dataDir).catch((err) => this.log('scorebug: could not restore current pack', err));
 		this.state = await initialState(this.o.dataDir, this.log);
 		this.ready = true;

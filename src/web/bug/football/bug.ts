@@ -10,7 +10,7 @@ import type { BugFactory } from '../bug';
 import { fitPlateNames, fitText } from '../fit';
 import { TEAM_ORDER } from '../sides';
 import { FOOTBALL_DESIGNS, type FootballDesignSpec } from './designs';
-import { type FbScore, SCORE_TIMING, finalStrip, flashPip, popBall } from './events';
+import { type FbScore, SCORE_TIMING, calloutWord, finalStrip, flashPip, popBall } from './events';
 import { HeroCell, type HeroEvent } from './hero';
 import { FOOTBALL_SKELETON, pipsHTML } from './markup';
 
@@ -142,7 +142,7 @@ export class FootballBug extends BugBase<FootballState> {
 	private scored(e: FbScore): void {
 		if (!this.state.visible) return; // render already shows the new score
 		if (!e.word) return this.scoreLands(e, true);
-		this.wordCallout(e.team, e.word, this.state.teams[e.team].name, SCORE_TIMING, (fresh) => this.scoreLands(e, fresh));
+		this.wordCallout(e.team, calloutWord(e, e.word), this.state.teams[e.team].name, SCORE_TIMING, (fresh) => this.scoreLands(e, fresh));
 		this.writeScore(e.team, e.from);
 	}
 
