@@ -48,7 +48,8 @@ describe('restoreState keeps every field', () => {
 	it('basketball: only the clock pauses and the note hides', () => {
 		const s = saved(BASKETBALL);
 		const r = restoreState(s);
-		expect(r).toEqual({ ...s.state, clock: { remainingMs: 7000, runningSince: null }, note: { ...note, until: null }, show: freshShow() });
+		// a game saved before 1.6 gets an empty player pick
+		expect(r).toEqual({ ...s.state, clock: { remainingMs: 7000, runningSince: null }, note: { ...note, until: null }, show: freshShow(), pending: { home: '', away: '' } });
 	});
 	it('soccer mid-shootout comes back as saved', () => {
 		const s = saved(SOCCER);

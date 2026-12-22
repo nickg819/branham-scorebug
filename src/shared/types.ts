@@ -110,6 +110,7 @@ export interface BasketballState extends CoreState {
 	rules: Rules;
 	scores: Record<Team, TeamState>;
 	period: number;
+	pending: Record<Team, string>; // the player picked in the dock for the next basket
 }
 
 export type GameType = 'regular' | 'playoff';
@@ -175,7 +176,7 @@ export type Action =
 	| VolleyballAction | BaseballAction | FootballAction;
 
 export type GameEvent =
-	| { type: 'scored'; team: Team; from: number; to: number } | { type: 'fouled'; team: Team } | { type: 'doubleFoul' }
+	| { type: 'scored'; team: Team; from: number; to: number; player?: string } | { type: 'fouled'; team: Team } | { type: 'doubleFoul' }
 	| { type: 'timeout'; team: Team; kind: TimeoutKind } | { type: 'periodChanged' } | { type: 'periodOver'; message: string }
 	| { type: 'enter' } | { type: 'exit' } | { type: 'horn' }
 	| { type: 'goal'; team: Team; from: number; to: number; player: string; minute: number | null }

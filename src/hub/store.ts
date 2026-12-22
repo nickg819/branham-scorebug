@@ -74,6 +74,7 @@ export function restoreState(saved: SavedState): GameState {
 		clock: { remainingMs: clockRemaining(state.clock, savedAt), runningSince: null },
 		note: { ...state.note, until: null },
 		show: restoreShow(state.show), // a state saved before 1.4 has none
+		...(state.sport === 'basketball' && !hasObject(state.pending) ? { pending: { home: '', away: '' } } : {}), // nor before 1.6
 	};
 	return isAddedState(restored) ? addedModule(restored.sport).restore(restored) : restored;
 }

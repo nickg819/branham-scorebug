@@ -6,6 +6,9 @@ import { createHub, type Hub } from '../../src/hub/server';
 import { DEFAULT_PACK } from '../../src/shared/gamepack';
 import type { HubMeta } from '../../src/shared/types';
 
+// loading a pack takes over a second when every test group runs at once
+const PACK_WAIT = { timeout: 5000 };
+
 let tmp: string;
 let hubs: Hub[] = [];
 const PNG = Buffer.from('89504e470d0a1a0a', 'hex');
@@ -44,11 +47,11 @@ describe('football pack flow', () => {
 		const meta = watch(hub);
 		await hub.start();
 		await dropFootball({ mode: 'flag' });
-		await vi.waitFor(() => expect(meta()?.pendingPack).toEqual({ title: 'Branham football' }));
+		await vi.waitFor(() => expect(meta()?.pendingPack).toEqual({ title: 'Branham football' }), PACK_WAIT);
 		expect(meta()?.pendingSport).toBe('football');
 		hub.dispatch({ type: 'loadPack' });
-		await vi.waitFor(() => expect(hub.getState().sport).toBe('football'));
-		await vi.waitFor(() => expect(meta()?.pendingSport).toBeNull());
+		await vi.waitFor(() => expect(hub.getState().sport).toBe('football'), PACK_WAIT);
+		await vi.waitFor(() => expect(meta()?.pendingSport).toBeNull(), PACK_WAIT);
 		const s = hub.getState();
 		expect(s.sport === 'football' && s.rules.mode).toBe('flag');
 	});
@@ -58,9 +61,9 @@ describe('football pack flow', () => {
 		const meta = watch(hub);
 		await hub.start();
 		await dropFootball({});
-		await vi.waitFor(() => expect(meta()?.pendingPack).toBeTruthy());
+		await vi.waitFor(() => expect(meta()?.pendingPack).toBeTruthy(), PACK_WAIT);
 		hub.dispatch({ type: 'loadPack' });
-		await vi.waitFor(() => expect(hub.getState().sport).toBe('football'));
+		await vi.waitFor(() => expect(hub.getState().sport).toBe('football'), PACK_WAIT);
 		hub.dispatch({ type: 'touchdown', team: 'home', player: '8 J. SMITH' });
 		hub.dispatch({ type: 'downBar', on: false });
 		await hub.stop();

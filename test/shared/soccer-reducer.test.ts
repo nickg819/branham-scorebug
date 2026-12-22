@@ -344,7 +344,7 @@ describe('sport mismatch', () => {
 	const soccerOnly: Action[] = [
 		goal('home', 'x'), { type: 'card', team: 'home', kind: 'yellow', player: '', coach: false },
 		{ type: 'uncard', team: 'home', kind: 'red' }, { type: 'pk', team: 'home', result: 'make' }, { type: 'pkUndo', team: 'home' },
-		{ type: 'setPeriod', id: '2H' }, { type: 'final' }, { type: 'player', team: 'home', player: 'x' },
+		{ type: 'setPeriod', id: '2H' }, { type: 'final' },
 		{ type: 'soccerSetting', key: 'halfMin', value: 30 },
 	];
 	it.each(basketballOnly)('soccer ignores basketball action $type', (a) => {

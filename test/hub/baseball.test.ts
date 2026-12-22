@@ -6,6 +6,9 @@ import { createHub, type Hub } from '../../src/hub/server';
 import { DEFAULT_PACK } from '../../src/shared/gamepack';
 import type { HubMeta } from '../../src/shared/types';
 
+// loading a pack takes over a second when every test group runs at once
+const PACK_WAIT = { timeout: 5000 };
+
 let tmp: string;
 let hubs: Hub[] = [];
 const PNG = Buffer.from('89504e470d0a1a0a', 'hex');
@@ -42,10 +45,10 @@ describe('baseball in the hub', () => {
 		hub.onChange((_s, m) => { meta = m; });
 		const port = await hub.start();
 		await dropBaseball();
-		await vi.waitFor(() => expect(meta?.pendingPack).toEqual({ title: 'Branham baseball' }));
+		await vi.waitFor(() => expect(meta?.pendingPack).toEqual({ title: 'Branham baseball' }), PACK_WAIT);
 		expect((meta as HubMeta | null)?.pendingSport).toBe('baseball');
 		await act(port, { type: 'loadPack' });
-		await vi.waitFor(() => expect(meta?.pendingPack).toBeNull());
+		await vi.waitFor(() => expect(meta?.pendingPack).toBeNull(), PACK_WAIT);
 		const s = hub.getState();
 		expect(s.sport).toBe('baseball');
 		expect(s.sport === 'baseball' && s.rules).toMatchObject({ mode: 'softball', gameType: 'playoff', tbInn: 10 });

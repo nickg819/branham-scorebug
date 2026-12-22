@@ -2,6 +2,7 @@ import { NFHS } from './constants';
 import { addedModule, isAddedState } from './added-sports';
 import { coreHandlers, expireTimed, restarted, runHandlers } from './core';
 import type { CoreResult, HandlerMap } from './core';
+import { setPending, takeName } from './pending';
 import { stopClock, toggleClock, withRemaining } from './countdown';
 import { clockRemaining, freshGame, periodLabel, timeoutTotals } from './rules';
 import { reduceSoccer } from './soccer/reducer';
@@ -34,8 +35,13 @@ const score: Handler<'score'> = (s, a) => {
 	const from = s.scores[a.team].score;
 	const to = Math.max(0, from + a.delta);
 	if (to === from) return done(s);
-	return done(patchTeam(s, a.team, { score: to }), [{ type: 'scored', team: a.team, from, to }]);
+	if (to < from) return done(patchTeam(s, a.team, { score: to }), [{ type: 'scored', team: a.team, from, to }]);
+	const named = takeName(s, a.team, ''); // a basket uses the picked player once
+	const scored: GameEvent = { type: 'scored', team: a.team, from, to, ...(named.name ? { player: named.name } : {}) };
+	return done(patchTeam(named.state, a.team, { score: to }), [scored]);
 };
+
+const player: Handler<'player'> = (s, a) => (s.pending[a.team] === a.player ? done(s) : done(setPending(s, a.team, a.player)));
 
 const setScore: Handler<'setScore'> = (s, a) => done(patchTeam(s, a.team, { score: whole(a.value) }));
 
@@ -117,7 +123,7 @@ const tick: Handler<'tick'> = (s, _a, now) => {
 
 const HANDLERS: HandlerMap<BasketballState> = {
 	...coreHandlers<BasketballState>(),
-	score, setScore, foul, setFouls, doubleFoul, resetFouls, bonus,
+	score, setScore, player, foul, setFouls, doubleFoul, resetFouls, bonus,
 	useTimeout, giveTimeout, clockToggle, clockSet, clockNudge,
 	period, setting, nfhs, resetGame, tick,
 };

@@ -40,6 +40,7 @@ export function freshGame(rules: Rules, teams: Record<Team, TeamInfo>, design: D
 		scores: { home: freshTeam(rules), away: freshTeam(rules) },
 		period: 1,
 		clock: { remainingMs: rules.periodMin * 60000, runningSince: null },
+		pending: { home: '', away: '' },
 	};
 }
 

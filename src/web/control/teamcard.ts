@@ -4,6 +4,8 @@ import { button, card, h, label, nameBy, row, segmented, type Panel, type Post }
 import { field } from './field';
 import { SCORE_RANGE } from '../../shared/limits';
 import { checkInt } from './validate';
+import { BRANHAM_ROSTERS } from '../../shared/rosters';
+import { rosterPick } from './playerbox';
 
 const MODES: [BonusMode, string][] = [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']];
 const SCORE_STEPS = [1, 2, 3, -1];
@@ -57,7 +59,9 @@ export function teamCard(team: Team, post: Post): Panel {
 	const t60 = timeoutRow(team, '60', post);
 	const t30 = timeoutRow(team, '30', post);
 	const bonusRow = row(teamLabel('Bonus', name, bonus.root), bonus.root, bonusState);
-	const root = card(h('span', 'team-h', swatch, name), score.root, fouls.root, bonusRow, t60.root, t30.root);
+	const roster = team === 'home' ? BRANHAM_ROSTERS.basketball : undefined; // Branham is always home
+	const who = roster ? rosterPick(team, name, post, roster) : null;
+	const root = card(h('span', 'team-h', swatch, name), score.root, ...(who ? [who.root] : []), fouls.root, bonusRow, t60.root, t30.root);
 	root.classList.add('team');
 	return {
 		root,
@@ -67,6 +71,7 @@ export function teamCard(team: Team, post: Post): Panel {
 			swatch.style.background = info.color;
 			name.textContent = info.name;
 			score.set(t.score);
+			who?.show(s.pending[team]);
 			fouls.set(t.fouls);
 			bonus.set(t.bonus);
 			bonusState.textContent = inBonus(s, team) ? 'showing' : 'hidden';

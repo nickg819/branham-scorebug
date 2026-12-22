@@ -15,6 +15,9 @@ import { SoccerBug } from './soccer/bug';
 import { volleyballBug } from './volleyball/bug';
 
 const DOT = '\u00b7';
+
+// what the strip calls a basket by the player who made it
+const basketWord = (pts: number): string => (pts === 1 ? 'FREE THROW' : pts === 3 ? '3-POINTER' : `${pts} POINTS`);
 const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 'S'}`;
 
 // what the bug page and setup preview drive, whichever sport is on screen
@@ -190,7 +193,7 @@ export class Bug implements ScoreBug {
 		this.s = s;
 		this.notes.state = s;
 		switch (e.type) {
-			case 'scored': return this.scored(e.team, e.from, e.to);
+			case 'scored': return this.scored(e.team, e.from, e.to, e.player);
 			case 'fouled': return this.fouled(e.team);
 			case 'doubleFoul': return this.doubleFoul();
 			case 'timeout': return this.timeoutUsed(e.team, e.kind);
@@ -201,12 +204,13 @@ export class Bug implements ScoreBug {
 		}
 	}
 
-	private scored(team: Team, from: number, to: number): void {
+	private scored(team: Team, from: number, to: number, player = ''): void {
 		const el = this.teamEl(team, '.score'); // already shows the new score: it lands in one step, no count through
 		anim(el, [{ transform: 'scale(1.35)' }, { transform: 'none' }], { duration: 750, easing: BACK });
 		this.teamEl(team, '.flash').animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 1000, easing: 'ease-out' });
 		if (to - from === 3) this.threeCallout(team);
 		else if (to > from) floatPoints(el, to - from, this.d.floatBeside);
+		if (player) this.notes.event(`${player} ${DOT} ${basketWord(to - from)}`, team, NOTE_UP_MS);
 	}
 
 	private threeCallout(team: Team): void {

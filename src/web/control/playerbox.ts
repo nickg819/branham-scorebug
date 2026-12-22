@@ -1,4 +1,5 @@
 import { PLAYER_MAX } from '../../shared/limits';
+import type { RosterPlayer } from '../../shared/rosters';
 import type { Team } from '../../shared/types';
 import { h, row, type Post } from './dom';
 import { teamLabel } from './teamcard';
@@ -40,6 +41,21 @@ export function playerBox(team: TeamSource, teamName: HTMLElement, post: Post, .
 			const text = boxText({ text: input.value, focused: document.activeElement === input, was, pending });
 			if (text !== input.value) input.value = text;
 			was = pending;
+		},
+	};
+}
+
+// a team with a roster picks its player from a list; the pick goes to the hub as the team's pending name
+export function rosterPick(team: Team, teamName: HTMLElement, post: Post, roster: readonly RosterPlayer[]) {
+	const pick = h('select', 'player-in');
+	pick.append(new Option('Player (optional)', ''), ...roster.map((p) => new Option(p.label, p.value)));
+	pick.addEventListener('change', () => post({ type: 'player', team, player: pick.value }));
+	return {
+		root: row(teamLabel('Player', teamName, pick), pick),
+		// a name not on the list (an old pick) shows as no pick
+		show(pending: string): void {
+			const v = roster.some((p) => p.value === pending) ? pending : '';
+			if (pick.value !== v) pick.value = v;
 		},
 	};
 }
