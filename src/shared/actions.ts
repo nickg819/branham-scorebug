@@ -82,6 +82,7 @@ export const PARSERS: Record<string, Parser> = {
 		? { type: 'removeMessage', index: o.index as number } : null),
 	setAnnouncer: (o) => (typeof o.name === 'string' && o.name.trim().length <= ANNOUNCER_MAX ? { type: 'setAnnouncer', name: o.name.trim() } : null),
 	showStat, saveStats, clearStats: simple('clearStats'),
+	autoCards: (o) => (typeof o.value === 'boolean' ? { type: 'autoCards', value: o.value } : null),
 	doubleFoul: simple('doubleFoul'), resetFouls: simple('resetFouls'), clockToggle: simple('clockToggle'), replay: simple('replay'),
 	hideNote: simple('hideNote'), horn: simple('horn'), nfhs: simple('nfhs'), resetGame: simple('resetGame'), loadPack: simple('loadPack'), dismissPack: simple('dismissPack'),
 	startSport: (o) => (oneOf(o.sport, SPORTS) ? { type: 'startSport', sport: o.sport as Sport } : null),

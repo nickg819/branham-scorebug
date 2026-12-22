@@ -7,6 +7,7 @@ import { checkCountdown } from '../validate';
 import { needsToss, serveHint, serving, setLine, timerText } from './view';
 
 const HISTS: ['auto' | 'on' | 'off', string][] = [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']];
+const AUTO: ['on' | 'off', string][] = [['on', 'Auto'], ['off', 'By hand']];
 const SIDES: [Team, string][] = [['away', 'Away'], ['home', 'Home']];
 
 // the dropdown is rebuilt only when the format changes, so an open list is left alone otherwise
@@ -54,22 +55,27 @@ function breakRow(post: Post): { root: HTMLElement; enable(on: boolean): void } 
 }
 
 // serve and score-mode switches; the serve buttons carry the team names
-function switches(post: Post): { serve: HTMLElement; hist: HTMLElement; update(s: VolleyballState): void } {
+function switches(post: Post): { serve: HTMLElement; hist: HTMLElement; cards: HTMLElement; update(s: VolleyballState): void } {
 	const pick = segmented(SIDES, (team) => post({ type: 'serve', team }));
 	const modes = segmented(HISTS, (mode) => post({ type: 'hist', mode }));
+	const cards = segmented(AUTO, (v) => post({ type: 'autoCards', value: v === 'on' }));
+	const cardsLbl = label('Set cards');
 	const serveLbl = label('Serving');
 	const histLbl = label('Set scores');
 	pick.root.classList.add('vb-serve');
 	nameBy(pick.root, serveLbl);
 	nameBy(modes.root, histLbl);
+	nameBy(cards.root, cardsLbl);
 	const sides = Array.from(pick.root.querySelectorAll('button'));
 	return {
 		serve: row(serveLbl, pick.root),
 		hist: row(histLbl, modes.root),
+		cards: row(cardsLbl, cards.root),
 		update(s) {
 			SIDES.forEach(([team], i) => { sides[i].textContent = s.teams[team].name; sides[i].disabled = phaseOf(s) !== 'play'; });
 			pick.set(serving(s));
 			modes.set(s.hist);
+			cards.set(s.show.autoCards ? 'on' : 'off');
 		},
 	};
 }
@@ -100,7 +106,7 @@ export function setPanel(post: Post): ClockPanel<VolleyballState> {
 	const brk = breakRow(post);
 	const sw = switches(post);
 	const hint = h('p', 'hint');
-	const root = card('Set and serve', row(face, line), next.root, sw.serve, ...timer.roots, brk.root, sw.hist, hint);
+	const root = card('Set and serve', row(face, line), next.root, sw.serve, ...timer.roots, brk.root, sw.hist, sw.cards, hint);
 	return {
 		root,
 		tick(now) {

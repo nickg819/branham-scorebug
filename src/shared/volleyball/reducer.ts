@@ -2,6 +2,7 @@ import { coreHandlers, expireTimed, restarted, runHandlers } from '../core';
 import type { CoreResult, HandlerMap } from '../core';
 import { toggleClock, withRemaining } from '../countdown';
 import { setPending, takeName } from '../pending';
+import { cueCard } from '../show';
 import { clockRemaining, other } from '../rules';
 import type { Action, Clock, GameEvent, StripText, Team } from '../types';
 import { VB_NFHS } from './constants';
@@ -195,4 +196,18 @@ const HANDLERS: HandlerMap<VolleyballState> = {
 	setSet, setsWon: setsWonBy, period, clockToggle, clockSet, clockNudge, tick, vbSetting, nfhs, hist, player, resetGame,
 };
 
-export const reduceVolleyball = (s: VolleyballState, a: Action, now: number): VolleyballResult => runHandlers(HANDLERS, s, a, now);
+// a point that ends a set brings its card up by itself; playing again, or a correction by hand, takes it down
+function cueShow(prev: VolleyballState, next: VolleyballState, now: number): VolleyballState {
+	const [was, phase] = [phaseOf(prev), phaseOf(next)];
+	const moved = next.cur !== prev.cur;
+	if (was === phase && !moved) return next;
+	const scored = !moved && next.sets[next.cur].log.length > prev.sets[prev.cur].log.length;
+	const card = !scored || phase === 'play' ? null : phase === 'break' ? 'halftime' : 'final';
+	const show = cueCard(next.show, card, now);
+	return show === next.show ? next : { ...next, show };
+}
+
+export function reduceVolleyball(s: VolleyballState, a: Action, now: number): VolleyballResult {
+	const r = runHandlers(HANDLERS, s, a, now);
+	return r.state === s ? r : { ...r, state: cueShow(s, r.state, now) };
+}

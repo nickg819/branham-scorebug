@@ -82,7 +82,7 @@ describe('clear and reset', () => {
 	it('a new game keeps the content and the place in each list', () => {
 		for (const sport of ['basketball', 'soccer', 'volleyball', 'baseball', 'football'] as Sport[]) {
 			const s = run(game(sport), 0, { type: 'lower', kind: 'message' }, { type: 'slate', kind: 'final' }, { type: 'resetGame' });
-			expect(s.show, sport).toEqual({ slate: null, lower: null, next: { message: 1, sponsor: 0 }, content: CONTENT, stat: null, stats: {} });
+			expect(s.show, sport).toEqual({ slate: null, lower: null, next: { message: 1, sponsor: 0 }, content: CONTENT, stat: null, stats: {}, autoCards: true, due: null });
 		}
 	});
 });

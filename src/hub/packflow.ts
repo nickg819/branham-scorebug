@@ -97,7 +97,7 @@ async function swapAndReplace(d: FlowDeps, st: FlowState, f: FoundPack, pack: Ga
 	d.meta.packErrors = [];
 	const next = packGame(pack, f.hash);
 	const now = d.current();
-	d.replaceState({ ...next, visible: now.visible, show: { ...next.show, stats: now.show.stats } }); // season stats outlast a game
+	d.replaceState({ ...next, visible: now.visible, show: { ...next.show, stats: now.show.stats, autoCards: now.show.autoCards } }); // season stats and the cards' switch outlast a game
 }
 
 // loads only the pack the operator was shown; a changed pack re-prompts instead

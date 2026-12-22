@@ -15,6 +15,7 @@ export const MESSAGES_MAX = 12;
 export const SPONSOR_MAX = 30;
 export const SPONSORS_MAX = 6;
 export const LOWER_HOLD_MS = 8000;
+export const AUTO_CARD_MS = 5000; // from the point that ends a set to its card, so the winner's message plays first
 
 export type SponsorFile = `sponsors/${number}.png`;
 export const sponsorFile = (i: number): SponsorFile => `sponsors/${i + 1}.png`;
@@ -46,7 +47,14 @@ export interface StatBook {
 	rows: StatRow[];
 }
 
-// next holds the message and sponsor the next press shows; stat is the player graphic on screen
+// a card on its way up by itself
+export interface DueCard {
+	kind: SlateKind;
+	at: number;
+}
+
+// next holds the message and sponsor the next press shows; stat is the player graphic on screen.
+// autoCards lets a sport bring its break and final cards up by itself (volleyball)
 export interface ShowState {
 	slate: SlateKind | null;
 	lower: LowerThird | null;
@@ -54,12 +62,14 @@ export interface ShowState {
 	content: ShowContent;
 	stat: StatCard | null;
 	stats: Partial<Record<Sport, StatBook>>;
+	autoCards: boolean;
+	due: DueCard | null;
 }
 
 export const EMPTY_CONTENT: ShowContent = { announcer: '', startAt: null, messages: [], sponsors: [] };
 
 export const freshShow = (content: ShowContent = EMPTY_CONTENT): ShowState =>
-	({ slate: null, lower: null, next: { message: 0, sponsor: 0 }, content, stat: null, stats: {} });
+	({ slate: null, lower: null, next: { message: 0, sponsor: 0 }, content, stat: null, stats: {}, autoCards: true, due: null });
 
 const BREAK_TITLE: Partial<Record<Sport, string>> = { volleyball: 'BETWEEN SETS', baseball: 'BREAK' };
 
@@ -81,8 +91,19 @@ export function itemCount(c: ShowContent, kind: LowerKind): number {
 
 const wrap = (i: number, n: number): number => (n === 0 ? 0 : ((i % n) + n) % n);
 
-// the same slate again takes it down
-export const toggleSlate = (s: ShowState, kind: SlateKind): ShowState => ({ ...s, slate: s.slate === kind ? null : kind });
+// the same slate again takes it down; a press also calls off a card on its way
+export const toggleSlate = (s: ShowState, kind: SlateKind): ShowState => ({ ...s, slate: s.slate === kind ? null : kind, due: null });
+
+// play stopped (a kind) or started again (null): the break or final card on screen goes down, and the new one comes up
+// after AUTO_CARD_MS. Other cards are left alone
+export function cueCard(s: ShowState, kind: 'halftime' | 'final' | null, now: number): ShowState {
+	if (!s.autoCards) return s;
+	const slate = s.slate === 'halftime' || s.slate === 'final' ? null : s.slate;
+	const due = kind && { kind, at: now + AUTO_CARD_MS };
+	return slate === s.slate && due === s.due ? s : { ...s, slate, due };
+}
+
+export const setAutoCards = (s: ShowState, on: boolean): ShowState => (s.autoCards === on ? s : { ...s, autoCards: on, due: null });
 
 // the announcer toggles; a message or sponsor shows the next one in the list, and the one after is next
 export function showLower(s: ShowState, kind: LowerKind, now: number): ShowState {
@@ -130,13 +151,15 @@ export function setAnnouncer(s: ShowState, name: string): ShowState {
 	return { ...s, content: { ...s.content, announcer }, lower };
 }
 
-export const clearShow = (s: ShowState): ShowState => (s.slate === null && s.lower === null && s.stat === null ? s : quietShow(s));
+export const clearShow = (s: ShowState): ShowState => (s.slate === null && s.lower === null && s.stat === null && s.due === null ? s : quietShow(s));
 
 // returns the same object when nothing expires
 export function expireShow(s: ShowState, now: number): ShowState {
 	const lower = s.lower && s.lower.until <= now ? null : s.lower;
 	const stat = s.stat && s.stat.until <= now ? null : s.stat;
-	return lower === s.lower && stat === s.stat ? s : { ...s, lower, stat };
+	const up = s.due && s.due.at <= now ? s.due.kind : null;
+	if (!up) return lower === s.lower && stat === s.stat ? s : { ...s, lower, stat };
+	return { ...s, lower, stat, due: null, slate: s.slate ?? up }; // a card already up, such as Technical, stays
 }
 
 // the stat line and a lower third share one place, so a new lower third takes the stat line down
@@ -144,10 +167,10 @@ export const dropStatLine = (prev: ShowState, next: ShowState): ShowState =>
 	(next.lower && next.lower !== prev.lower && next.stat?.form === 'line' ? { ...next, stat: null } : next);
 
 // a reset or a restored game keeps the content and the place in each list, with nothing on screen
-export const quietShow = (s: ShowState): ShowState => ({ ...s, slate: null, lower: null, stat: null });
+export const quietShow = (s: ShowState): ShowState => ({ ...s, slate: null, lower: null, stat: null, due: null });
 
-// a state saved before 1.7 has no stats
-export const restoreShow = (s: ShowState | undefined): ShowState => ({ ...freshShow(), ...s, lower: null, stat: null });
+// a state saved before 1.7 has no stats, and one before 1.8 no automatic cards
+export const restoreShow = (s: ShowState | undefined): ShowState => ({ ...freshShow(), ...s, lower: null, stat: null, due: null });
 
 function checkLine(v: unknown, path: string, max: number, errors: string[]): string {
 	if (v === undefined || v === null) return '';

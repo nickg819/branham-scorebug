@@ -1,5 +1,5 @@
 import { NOTE_UP_MS } from './constants';
-import { addMessage, clearShow, dropStatLine, expireShow, freshShow, quietShow, removeMessage, setAnnouncer, showLower, skipMessage, toggleSlate } from './show';
+import { addMessage, clearShow, dropStatLine, expireShow, freshShow, quietShow, removeMessage, setAnnouncer, setAutoCards, showLower, skipMessage, toggleSlate } from './show';
 import { clearStats, saveStats, showStat } from './stats';
 import type { Action, CoreState, Design, GameEvent, Sport, Team, TeamInfo } from './types';
 
@@ -65,6 +65,7 @@ export function coreHandlers<S extends CoreState>(): HandlerMap<S> {
 		setAnnouncer: (s, a) => withShow(s, setAnnouncer(s.show, a.name)),
 		showStat: (s, a, now) => withShow(s, showStat(s.show, s.sport, a, now)),
 		saveStats: (s, a, now) => (a.sport === s.sport ? withShow(s, saveStats(s.show, a.sport, a.rows, now)) : done(s)),
+		autoCards: (s, a) => withShow(s, setAutoCards(s.show, a.value)),
 		clearStats: (s) => withShow(s, clearStats(s.show, s.sport)),
 	};
 }
