@@ -191,6 +191,7 @@ export interface HubMeta {
 	pendingPack: { title: string } | null;
 	pendingSport: Sport | null;
 	packErrors: string[];
+	build: string; // the version of the bug and control pages; a page open since before an update reloads
 }
 
 export type HubMessage =

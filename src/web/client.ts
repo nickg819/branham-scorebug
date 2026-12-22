@@ -27,15 +27,21 @@ async function post(a: Action): Promise<void> {
 	}
 }
 
-// SSE to the hub, retried every second while it is down; onStatus(false) when the stream drops
+// SSE to the hub, retried every second while it is down; onStatus(false) when the stream drops.
+// A page still open after an update has the old code, so it reloads when the hub names another build
 export function connect(onMessage: (m: HubMessage) => void, onStatus?: (up: boolean) => void): Client {
 	let offset = 0;
+	let build = '';
 	const open = (): void => {
 		const es = new EventSource('/events');
 		es.onmessage = (e: MessageEvent<string>) => {
 			const m = parseMessage(e.data);
 			if (!m) return;
-			if (m.kind === 'state') offset = m.meta.serverNow - Date.now();
+			if (m.kind === 'state') {
+				if (build && m.meta.build && m.meta.build !== build) return window.location.reload();
+				build = m.meta.build || build;
+				offset = m.meta.serverNow - Date.now();
+			}
 			onMessage(m);
 		};
 		es.onopen = () => onStatus?.(true);
