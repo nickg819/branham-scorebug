@@ -9,7 +9,8 @@ const nav = (f: string): string => /<body>\s*(<nav[\s\S]*?<\/nav>)/.exec(page(f)
 describe('site navigation', () => {
 	it('is the same first thing on every page, apart from the current page mark', () => {
 		const plain = PAGES.map((f) => nav(f).replace(' aria-current="page"', ''));
-		expect(plain[0].match(/<a /g)).toHaveLength(4);
+		expect(plain[0].match(/<a /g)).toHaveLength(5);
+		expect(plain[0]).toContain('<a href="http://127.0.0.1:41530/control" target="_blank" rel="noopener">Control panel</a>');
 		expect(new Set(plain).size).toBe(1);
 	});
 	it.each(PAGES)('%s marks itself, and loads the shared styles', (f) => {
