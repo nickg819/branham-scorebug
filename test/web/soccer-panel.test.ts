@@ -16,7 +16,7 @@ function at(period: string, rules: SoccerRules = PLAYOFF, home = '', away = ''):
 }
 
 function meta(title: string | null, sport: Sport | null): HubMeta {
-	return { serverNow: 0, pendingPack: title ? { title } : null, pendingSport: sport, packErrors: [], build: '' };
+	return { serverNow: 0, pendingPack: title ? { title } : null, pendingSport: sport, packErrors: [], layouts: {}, build: '' };
 }
 
 describe('cardsLine', () => {

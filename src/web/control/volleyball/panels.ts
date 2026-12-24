@@ -3,7 +3,7 @@ import type { VolleyballState } from '../../../shared/volleyball/types';
 import { h, type Panel, type Post } from '../dom';
 import { resetPanel } from '../game';
 import { notePanel } from '../note';
-import { clockForSport, forSport, zone, type PanelSet } from '../panelset';
+import { clockForSport, forSport, place, type PanelSet } from '../panelset';
 import { topPanel } from '../top';
 import { volleyballRulesPanel } from './rules';
 import { setPanel } from './sets';
@@ -18,11 +18,13 @@ const isVolleyball = (s: GameState): s is VolleyballState => s.sport === 'volley
 const hintPanel = (): Panel<VolleyballState> => ({ root: h('p', 'hint team-hint', HINT), update: () => undefined });
 
 export function volleyballPanels(post: Post): PanelSet {
-	const clock = zone('center', clockForSport(isVolleyball, setPanel(post)));
+	const clock = place('middle', 'clock', clockForSport(isVolleyball, setPanel(post)));
 	const vp = (p: Panel<VolleyballState>): Panel<GameState> => forSport(isVolleyball, p);
 	const panels = [
-		zone('center', topPanel(post)), clock, zone('away', vp(volleyballTeamCard('away', post))), zone('home', vp(volleyballTeamCard('home', post))), vp(hintPanel()),
-		notePanel(post), zone('right', vp(volleyballRulesPanel(post))), zone('right', resetPanel(post, 'volleyball')),
+		place('middle', 'bug', topPanel(post)), clock,
+		place('left', 'away', vp(volleyballTeamCard('away', post))), place('right', 'home', vp(volleyballTeamCard('home', post))),
+		place('left', 'tip', vp(hintPanel())), place('left', 'note', notePanel(post)),
+		place('right', 'rules', vp(volleyballRulesPanel(post))), place('right', 'reset', resetPanel(post, 'volleyball')),
 	];
 	return { sport: 'volleyball', panels, clock };
 }

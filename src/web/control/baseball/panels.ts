@@ -3,7 +3,7 @@ import type { BaseballState } from '../../../shared/baseball/types';
 import { resetPanel } from '../game';
 import { notePanel } from '../note';
 import type { Panel, Post } from '../dom';
-import { forSport, zone, type PanelSet } from '../panelset';
+import { forSport, place, type PanelSet } from '../panelset';
 import { topPanel } from '../top';
 import { inningPanel, linePanel } from './inning';
 import { pitchPanel } from './pitch';
@@ -20,9 +20,10 @@ export function baseballPanels(post: Post): PanelSet {
 		return forSport(isBaseball, p);
 	};
 	const panels = [
-		zone('center', topPanel(post)), zone('center', bb(inningPanel(post))), zone('center', bb(pitchPanel(post))), bb(playPanel(post)),
-		zone('away', bb(baseballTeamCard('away', post))), zone('home', bb(baseballTeamCard('home', post))), bb(linePanel(post)),
-		notePanel(post), zone('right', bb(baseballRulesPanel(post))), zone('right', resetPanel(post, 'baseball')),
+		place('middle', 'bug', topPanel(post)), place('middle', 'inning', bb(inningPanel(post))), place('middle', 'pitch', bb(pitchPanel(post))),
+		place('left', 'away', bb(baseballTeamCard('away', post))), place('right', 'home', bb(baseballTeamCard('home', post))),
+		place('left', 'play', bb(playPanel(post))), place('left', 'line', bb(linePanel(post))), place('right', 'note', notePanel(post)),
+		place('right', 'rules', bb(baseballRulesPanel(post))), place('right', 'reset', resetPanel(post, 'baseball')),
 	];
-	return { sport: 'baseball', panels, clock: null };
+	return { sport: 'baseball', panels, clock: null, streamColumn: 'right' };
 }

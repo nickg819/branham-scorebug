@@ -8,6 +8,7 @@ import { SPONSOR_FILES } from '../shared/show';
 import type { Action, GameState, HubMeta } from '../shared/types';
 import { pageBuild } from './build';
 import { guardRequest, isJson } from './guard';
+import { loadLayouts, saveLayouts, withLayout } from './layouts';
 import { createPackFlow, currentPackState, type PackFlow } from './packflow';
 import { restoreCurrent, type SwapFs } from './packwatch';
 import { createSaveQueue, type SaveQueue } from './savequeue';
@@ -80,14 +81,16 @@ async function initialState(dir: string, log: Log): Promise<GameState> {
 class Core {
 	readonly broker = createBroker();
 	readonly saves: SaveQueue;
+	readonly layoutSaves: SaveQueue;
 	readonly flow: PackFlow;
-	private readonly meta: Omit<HubMeta, 'serverNow'> = { pendingPack: null, pendingSport: null, packErrors: [], build: '' };
+	private readonly meta: Omit<HubMeta, 'serverNow'> = { pendingPack: null, pendingSport: null, packErrors: [], layouts: {}, build: '' };
 	private readonly listeners: Listener[] = [];
 	private state: GameState = packToGame(DEFAULT_PACK);
 	private ready = false; // no save until load() has restored the saved game
 
 	constructor(private readonly o: HubOptions, private readonly now: () => number, private readonly log: Log) {
 		this.saves = createSaveQueue(() => (this.ready ? saveState(o.dataDir, this.state, now()) : Promise.resolve()), log);
+		this.layoutSaves = createSaveQueue(() => (this.ready ? saveLayouts(o.dataDir, this.meta.layouts) : Promise.resolve()), log);
 		this.flow = createPackFlow({
 			dataDir: o.dataDir, packDir: o.packDir, fs: o.packFs, log, meta: this.meta,
 			replaceState: (next) => this.replaceState(next), publish: () => this.publish(), current: () => this.state,
@@ -110,6 +113,7 @@ class Core {
 		this.meta.build = await pageBuild(this.o.staticDir).catch((err) => { this.log('scorebug: could not read the pages', err); return ''; });
 		await restoreCurrent(this.o.dataDir).catch((err) => this.log('scorebug: could not restore current pack', err));
 		this.state = await initialState(this.o.dataDir, this.log);
+		this.meta.layouts = await loadLayouts(this.o.dataDir);
 		this.ready = true;
 	}
 
@@ -117,11 +121,18 @@ class Core {
 		if (a.type === 'loadPack') return void this.flow.load();
 		if (a.type === 'dismissPack') return this.flow.dismiss();
 		if (a.type === 'startSport') return void this.flow.start(a.sport);
+		if (a.type === 'layout') return this.setLayout(a);
 		const r = reduce(this.state, a, this.now());
 		if (r.state === this.state && r.events.length === 0) return;
 		this.state = r.state;
 		void this.saves.request();
 		r.events.forEach((event) => this.broker.broadcast({ kind: 'event', event }));
+		this.publish();
+	}
+
+	private setLayout(a: Extract<Action, { type: 'layout' }>): void {
+		this.meta.layouts = withLayout(this.meta.layouts, a.sport, a.view, a.columns);
+		void this.layoutSaves.request();
 		this.publish();
 	}
 
@@ -219,6 +230,7 @@ function startTimers(core: Core, log: Log, packMs: number): NodeJS.Timeout[] {
 		setInterval(() => {
 			if (core.getState().clock.runningSince !== null) void core.saves.request();
 			else core.saves.flushIfDirty();
+			core.layoutSaves.flushIfDirty();
 		}, SAVE_MS),
 		setInterval(() => core.broker.ping(), PING_MS),
 		setInterval(() => void core.flow.poll(), packMs),
@@ -253,7 +265,7 @@ export function createHub(o: HubOptions): Hub {
 		const srv = server;
 		server = null;
 		await closeServer(srv);
-		await core.saves.drain();
+		await Promise.all([core.saves.drain(), core.layoutSaves.drain()]);
 	}
 
 	return { start, stop, dispatch: (a) => core.dispatch(a), getState: () => core.getState(), onChange: (fn) => core.onChange(fn) };

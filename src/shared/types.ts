@@ -1,3 +1,4 @@
+import type { CardLayout, LayoutView, SavedLayouts } from './layout';
 import type { BaseballAction, BaseballEvent, BaseballPack, BaseballState } from './baseball/types';
 import type { FootballAction, FootballEvent, FootballPack, FootballState } from './football/types';
 import type { LowerKind, ShowContent, ShowState, SlateKind } from './show';
@@ -176,6 +177,7 @@ export type Action =
 	| { type: 'setAnnouncer'; name: string }
 	| { type: 'showStat'; form: StatForm; player: string; topic: string }
 	| { type: 'saveStats'; sport: Sport; rows: StatRow[] } | { type: 'clearStats' } | { type: 'autoCards'; value: boolean }
+	| { type: 'layout'; sport: Sport; view: LayoutView; columns: CardLayout | null } // null: back to the usual one
 	| VolleyballAction | BaseballAction | FootballAction;
 
 export type GameEvent =
@@ -194,6 +196,7 @@ export interface HubMeta {
 	pendingPack: { title: string } | null;
 	pendingSport: Sport | null;
 	packErrors: string[];
+	layouts: SavedLayouts; // where the control panel's cards are
 	build: string; // the version of the bug and control pages; a page open since before an update reloads
 }
 

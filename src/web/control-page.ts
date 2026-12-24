@@ -1,9 +1,12 @@
+import type { CardLayouts } from '../shared/layout';
 import type { Action, GameState, HubMessage, Sport } from '../shared/types';
 import { connect } from './client';
+import { arrangeBar } from './control/arrangebar';
+import { createBoard } from './control/board';
 import { h } from './control/dom';
 import { packBanner } from './control/pack';
 import { panelsFor } from './control/panels';
-import { ZONES, zoneOf, type PanelSet, type Zone } from './control/panelset';
+import type { PanelSet } from './control/panelset';
 
 const CLOCK_MS = 100;
 
@@ -19,24 +22,38 @@ const act = (a: Action): void => {
 	post(a);
 };
 const banner = packBanner(act);
-app.append(h('header', 'bar', h('h1', '', 'Scorebug Control'), status), banner.root);
 
 let set: PanelSet | null = null;
 let state: GameState | null = null;
 let up = false;
 let now: () => number = Date.now;
 
-const board = h('div', 'board');
-const zones = new Map<Zone, HTMLElement>(ZONES.map((z) => [z, h('div', `zone z-${z}`)]));
-board.append(...zones.values());
-app.append(board);
+const board = createBoard((view, columns) => {
+	if (!set) return;
+	movedAt = Date.now();
+	post({ type: 'layout', sport: set.sport, view, columns });
+});
+const tools = arrangeBar((on) => board.setArranging(on), () => board.reset());
+app.append(h('header', 'bar', h('h1', '', 'Scorebug Control'), tools, status), banner.root, board.root);
 
-function panelsForSport(sport: Sport): PanelSet {
+// the hub sends the layout with every message. Only a changed one counts, and none right after a move made here: the
+// messages on their way still have the layout from before it
+const SETTLE_MS = 1000;
+let movedAt = 0;
+let seenLayout: string | null = null;
+function showLayout(saved: CardLayouts | undefined): void {
+	const text = JSON.stringify(saved ?? {});
+	if (text === seenLayout || Date.now() - movedAt < SETTLE_MS) return;
+	seenLayout = text;
+	board.setSaved(saved);
+}
+
+function panelsForSport(sport: Sport, saved: CardLayouts | undefined): PanelSet {
 	if (set?.sport === sport) return set;
-	set?.panels.forEach((p) => p.root.remove());
 	const next = panelsFor(sport, act);
-	for (const p of next.panels) zones.get(zoneOf(p.root))?.append(p.root);
-	board.dataset.sport = sport;
+	board.root.dataset.sport = sport;
+	board.show(next.panels, saved);
+	seenLayout = JSON.stringify(saved ?? {});
 	set = next;
 	return next;
 }
@@ -49,8 +66,10 @@ function showStatus(): void {
 function onMessage(m: HubMessage): void {
 	if (m.kind !== 'state') return;
 	const s = m.state;
-	const cards = panelsForSport(s.sport);
+	const saved = m.meta.layouts[s.sport];
+	const cards = panelsForSport(s.sport, saved);
 	state = s;
+	showLayout(saved);
 	cards.panels.forEach((p) => p.update(s));
 	banner.update(m.meta, s.sport);
 	cards.clock?.tick(now());

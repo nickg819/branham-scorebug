@@ -1,3 +1,4 @@
+import { COLUMNS, type CardLayout, type LayoutView } from '../../shared/layout';
 import type { GameState, Sport } from '../../shared/types';
 import type { ClockPanel, Panel } from './dom';
 
@@ -6,20 +7,31 @@ export interface PanelSet {
 	sport: Sport;
 	panels: Panel<GameState>[];
 	clock: ClockPanel<GameState> | null;
-	showZone?: Zone; // where Broadcast goes when the middle column is taken
+	// where Broadcast and Stream check go when their usual columns, the middle and the left, are full
+	showColumn?: Column;
+	streamColumn?: Column;
 }
 
-// where a card sits on the board: the bug and clock in the middle, a team on each side (Branham on the right, as on
-// the bug), and the rest of the game in three columns below, each stacking its own cards. A card with no zone goes in
-// the left one. The order here is also the order down a narrow dock and the keyboard order.
-export const ZONES = ['center', 'away', 'home', 'left', 'middle', 'right'] as const;
-export type Zone = (typeof ZONES)[number];
+// a card's usual column on a wide screen: the bug and clock in the middle, a team on each side (Branham on the right,
+// as on the bug). The order of the cards in a set is their order in a column and down a narrow dock.
+const COLUMN_NAMES = ['left', 'middle', 'right'] as const;
+export type Column = (typeof COLUMN_NAMES)[number];
 
-export const zoneOf = (root: HTMLElement): Zone => (root.dataset.zone as Zone | undefined) ?? 'left';
-
-export function zone<P extends { root: HTMLElement }>(z: Zone, p: P): P {
-	p.root.dataset.zone = z;
+// names a card, so a saved layout can find it again, and gives it its usual column. Keep the names: layouts use them
+export function place<P extends { root: HTMLElement }>(column: Column, id: string, p: P): P {
+	p.root.dataset.card = id;
+	p.root.dataset.column = column;
 	return p;
+}
+
+export const cardId = (root: HTMLElement): string => root.dataset.card ?? '';
+
+// the layout before anyone moves a card
+export function usualLayout(panels: { root: HTMLElement }[], view: LayoutView): CardLayout {
+	const ids = (roots: HTMLElement[]): string[] => roots.map(cardId);
+	const roots = panels.map((p) => p.root);
+	if (COLUMNS[view] === 1) return [ids(roots)];
+	return COLUMN_NAMES.map((name) => ids(roots.filter((r) => r.dataset.column === name)));
 }
 
 // a sport's panel takes only that sport's state

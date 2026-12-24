@@ -6,7 +6,7 @@ import type { Panel, Post } from './dom';
 import { footballPanels } from './football/panels';
 import { foulsPanel, resetPanel } from './game';
 import { notePanel } from './note';
-import { clockForSport, forSport, zone, zoneOf, type PanelSet } from './panelset';
+import { cardId, clockForSport, forSport, place, type PanelSet } from './panelset';
 import { settingsPanel } from './settings';
 import { showPanel } from './show';
 import { soccerClockPanel } from './soccer/clock';
@@ -23,20 +23,25 @@ const isBasketball = (s: GameState): s is BasketballState => s.sport === 'basket
 const isSoccer = (s: GameState): s is SoccerState => s.sport === 'soccer';
 
 function basketball(post: Post): PanelSet {
-	const clock = zone('center', clockForSport(isBasketball, clockPanel(post)));
+	const clock = place('middle', 'clock', clockForSport(isBasketball, clockPanel(post)));
+	const bp = (p: Panel<BasketballState>): Panel<GameState> => forSport(isBasketball, p);
 	const panels = [
-		zone('center', topPanel(post)), clock, zone('away', forSport(isBasketball, teamCard('away', post))), zone('home', forSport(isBasketball, teamCard('home', post))),
-		forSport(isBasketball, foulsPanel(post)), notePanel(post), zone('right', forSport(isBasketball, settingsPanel(post))), zone('right', resetPanel(post)),
+		place('middle', 'bug', topPanel(post)), clock,
+		place('left', 'away', bp(teamCard('away', post))), place('right', 'home', bp(teamCard('home', post))),
+		place('left', 'fouls', bp(foulsPanel(post))), place('left', 'note', notePanel(post)),
+		place('right', 'rules', bp(settingsPanel(post))), place('right', 'reset', resetPanel(post)),
 	];
 	return { sport: 'basketball', panels, clock };
 }
 
 function soccer(post: Post): PanelSet {
-	const clock = zone('center', clockForSport(isSoccer, soccerClockPanel(post)));
+	const clock = place('middle', 'clock', clockForSport(isSoccer, soccerClockPanel(post)));
 	const sp = (p: Panel<SoccerState>): Panel<GameState> => forSport(isSoccer, p);
 	const panels = [
-		zone('center', topPanel(post)), clock, zone('away', sp(soccerTeamCard('away', post))), zone('home', sp(soccerTeamCard('home', post))), sp(soccerHint()),
-		sp(shootoutPanel()), notePanel(post), zone('right', sp(soccerRulesPanel(post))), zone('right', resetPanel(post, 'soccer')),
+		place('middle', 'bug', topPanel(post)), clock,
+		place('left', 'away', sp(soccerTeamCard('away', post))), place('right', 'home', sp(soccerTeamCard('home', post))),
+		place('left', 'tip', sp(soccerHint())), place('left', 'shootout', sp(shootoutPanel())), place('left', 'note', notePanel(post)),
+		place('right', 'rules', sp(soccerRulesPanel(post))), place('right', 'reset', resetPanel(post, 'soccer')),
 	];
 	return { sport: 'soccer', panels, clock };
 }
@@ -45,13 +50,11 @@ const SETS: Record<Sport, (post: Post) => PanelSet> = {
 	basketball, soccer, volleyball: volleyballPanels, baseball: baseballPanels, football: footballPanels,
 };
 
-// the dock's cards for a sport, top to bottom; Stream check goes under the note bar in its column, then Broadcast and
-// Player stats, or all three last in a sport with no note bar
+// the dock's cards for a sport, top to bottom; Stream check, Broadcast and Player stats go after the note bar, or last
 export function panelsFor(sport: Sport, post: Post): PanelSet {
 	const set = SETS[sport](post);
-	const note = set.panels.find((p) => p.root.dataset.panel === 'note');
-	const at = note ? set.panels.indexOf(note) + 1 : set.panels.length;
-	const under = set.showZone ?? 'middle';
-	const added = [zone(note ? zoneOf(note.root) : under, streamPanel()), zone(under, showPanel(post)), ...(topicsOf(sport).length ? [zone('right', statsPanel(post, sport))] : [])];
+	const at = set.panels.findIndex((p) => cardId(p.root) === 'note') + 1 || set.panels.length;
+	const added = [place(set.streamColumn ?? 'left', 'stream', streamPanel()), place(set.showColumn ?? 'middle', 'broadcast', showPanel(post))];
+	if (topicsOf(sport).length) added.push(place('right', 'stats', statsPanel(post, sport)));
 	return { ...set, panels: [...set.panels.slice(0, at), ...added, ...set.panels.slice(at)] };
 }

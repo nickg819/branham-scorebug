@@ -13,12 +13,14 @@ export interface SavedState {
 const FILE = 'state.json';
 
 // temp file plus rename, so a crash mid-write never leaves a half file
-export async function saveState(dir: string, s: GameState, now: number): Promise<void> {
+export async function writeJson(dir: string, file: string, value: unknown): Promise<void> {
 	await mkdir(dir, { recursive: true });
-	const tmp = path.join(dir, `${FILE}.tmp`);
-	await writeFile(tmp, JSON.stringify({ savedAt: now, state: s }), 'utf8');
-	await rename(tmp, path.join(dir, FILE));
+	const tmp = path.join(dir, `${file}.tmp`);
+	await writeFile(tmp, JSON.stringify(value), 'utf8');
+	await rename(tmp, path.join(dir, file));
 }
+
+export const saveState = (dir: string, s: GameState, now: number): Promise<void> => writeJson(dir, FILE, { savedAt: now, state: s });
 
 function isSaved(v: unknown): v is SavedState {
 	if (typeof v !== 'object' || v === null) return false;

@@ -3,7 +3,7 @@ import type { GameState } from '../../../shared/types';
 import { h, type Panel, type Post } from '../dom';
 import { resetPanel } from '../game';
 import { notePanel } from '../note';
-import { clockForSport, forSport, zone, type PanelSet } from '../panelset';
+import { clockForSport, forSport, place, type PanelSet } from '../panelset';
 import { topPanel } from '../top';
 import { ballPanel } from './ball';
 import { footballClockPanel } from './clock';
@@ -17,13 +17,14 @@ const fb = (p: Panel<FootballState>): Panel<GameState> => forSport(isFootball, p
 const HINT = 'Player is used by the next score or try, then cleared. Safety scores 2 for the team that made it.';
 
 export function footballPanels(post: Post): PanelSet {
-	const clock = zone('center', clockForSport(isFootball, footballClockPanel(post)));
+	const clock = place('middle', 'clock', clockForSport(isFootball, footballClockPanel(post)));
 	const hint: Panel<GameState> = { root: h('p', 'hint team-hint', HINT), update: () => undefined };
 	const teams = { away: footballTeamCard('away', post), home: footballTeamCard('home', post) };
 	const ball = ballPanel({ players: { away: teams.away.player, home: teams.home.player } }, post);
 	const panels = [
-		zone('center', topPanel(post)), clock, fb(ball), zone('middle', fb(flagPanel(post))), zone('away', fb(teams.away)), zone('home', fb(teams.home)), zone('middle', hint),
-		zone('middle', notePanel(post)), zone('right', fb(footballRulesPanel(post))), zone('right', resetPanel(post, 'football')),
+		place('middle', 'bug', topPanel(post)), clock, place('left', 'away', fb(teams.away)), place('right', 'home', fb(teams.home)),
+		place('left', 'ball', fb(ball)), place('middle', 'flag', fb(flagPanel(post))), place('left', 'tip', hint), place('middle', 'note', notePanel(post)),
+		place('right', 'rules', fb(footballRulesPanel(post))), place('right', 'reset', resetPanel(post, 'football')),
 	];
-	return { sport: 'football', panels, clock, showZone: 'right' };
+	return { sport: 'football', panels, clock, showColumn: 'right', streamColumn: 'right' };
 }

@@ -12,7 +12,7 @@ class FakeRes extends EventEmitter {
 	end() { this.emit('close'); }
 }
 
-const first: HubMessage = { kind: 'state', state: packToGame(DEFAULT_PACK), meta: { serverNow: 1, pendingPack: null, pendingSport: null, packErrors: [], build: '' } };
+const first: HubMessage = { kind: 'state', state: packToGame(DEFAULT_PACK), meta: { serverNow: 1, pendingPack: null, pendingSport: null, packErrors: [], layouts: {}, build: '' } };
 const join = (b: ReturnType<typeof createBroker>) => {
 	const req = new EventEmitter();
 	const res = new FakeRes();

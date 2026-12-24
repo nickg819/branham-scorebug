@@ -2,25 +2,32 @@
   --ink: #0e0f13; --bonus: #f5c518; --card-yellow: #f7d117; --card-red: #e0262f;
   --desk: #111216; --plate: #1a1b20; --module: #23242b; --rule: #32343d; --text: #e9e9ee; --muted: #a3a5b3;
   --key: #3d3f4b; --key-top: #4a4d5b; --key-edge: #16171b; --lcd: #0a0b0d; --lcd-ink: #ffcc33;
-  --key-h: 36px; --gap: 8px;
+  --key-h: 36px; --gap: 8px; --space: 10px; /* --space: between cards, every way */
 }
 [hidden] { display: none !important; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { background: var(--desk); color: var(--text); font-family: "Barlow Condensed", "Arial Narrow", sans-serif; }
 ::selection { background: var(--bonus); color: var(--ink); }
-#app { display: grid; gap: 10px; padding: 10px; min-width: 0; }
+#app { display: grid; gap: var(--space); padding: var(--space); min-width: 0; }
 
 /* header strip: name on the left, connection light on the right */
-.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 2px 4px; }
+.bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; padding: 2px 2px 4px; }
 h1 { font-size: 22px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
 .status { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 700; letter-spacing: .5px; color: #6fcf97; }
 .status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px 1px color-mix(in srgb, currentColor 55%, transparent); }
 .status.down { color: var(--bonus); }
 
-/* the board: zones stack down a narrow dock; on a laptop the teams sit beside the clock */
-.board { display: grid; gap: 10px; min-width: 0; }
-.zone { display: grid; gap: 10px; align-content: start; min-width: 0; }
-.zone:empty { display: none; }
+/* the board: one column in a narrow dock, three on a laptop; each column stacks its own cards with the same space between */
+.board { display: grid; gap: var(--space); align-items: start; min-width: 0; }
+.col { display: grid; gap: var(--space); align-content: start; min-width: 0; }
+
+/* Move cards: a card is grabbed anywhere, and a dashed outline shows where it will snap */
+.arrange { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-left: auto; min-width: 0; }
+.arranging [data-card] { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; outline: 2px dashed #5a5d6c; outline-offset: -2px; border-radius: 10px; }
+.arranging [data-card] > * { pointer-events: none; }
+.arranging [data-card]:focus-visible { outline: 2px solid var(--bonus); }
+.arranging .dragging { position: fixed; z-index: 10; cursor: grabbing; opacity: .92; outline: 2px solid var(--bonus); box-shadow: 0 12px 30px rgba(0,0,0,.6); }
+.slot { border: 2px dashed var(--bonus); border-radius: 10px; background: color-mix(in srgb, var(--bonus) 10%, transparent); }
 
 /* each card is a module on the board's faceplate */
 .card { background: var(--module); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px 12px; display: grid; gap: var(--gap); min-width: 0;
@@ -30,7 +37,7 @@ h1 { font-size: 22px; font-weight: 800; letter-spacing: .5px; text-transform: up
 summary { cursor: pointer; }
 details[open] summary { margin-bottom: 8px; }
 .team-h { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.z-away .card h2, .z-home .card h2 { font-size: 18px; color: var(--text); letter-spacing: 1px; }
+.team h2 { font-size: 18px; color: var(--text); letter-spacing: 1px; }
 .sw { width: 16px; height: 16px; border-radius: 4px; flex: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
 .tname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -83,14 +90,9 @@ input:focus-visible, button:focus-visible, select:focus-visible, summary:focus-v
 
 /* a laptop screen: the board spreads out, with bigger keys */
 @media (min-width: 1000px) {
-  :root { --key-h: 48px; --gap: 10px; }
-  #app { padding: 14px 18px 24px; gap: 14px; max-width: 1680px; margin: 0 auto; }
-  .board { grid-template-columns: minmax(0, 1fr) minmax(380px, 1.05fr) minmax(0, 1fr); grid-template-areas: "away center home" "left middle right"; gap: 14px; }
-  .z-center { grid-area: center; } .z-away { grid-area: away; } .z-home { grid-area: home; }
-  /* below them, three columns that each stack their own cards, so a tall card leaves no gap beside it; tips go last */
-  .z-left { grid-area: left; } .z-middle { grid-area: middle; } .z-right { grid-area: right; }
-  .z-left, .z-middle, .z-right { gap: 14px; }
-  .zone > .hint { order: 1; }
+  :root { --key-h: 48px; --gap: 10px; --space: 14px; }
+  #app { max-width: 1680px; margin: 0 auto; }
+  .board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .card { padding: 12px 14px 14px; }
   button, select { font-size: 19px; padding: 0 15px; }
   .steps button { min-width: 48px; }
@@ -107,7 +109,8 @@ input:focus-visible, button:focus-visible, select:focus-visible, summary:focus-v
 .settings { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; font-size: 16px; color: #c9cad3; margin-bottom: 8px; }
 .settings .field { justify-content: flex-end; }
 
-.banners { display: grid; gap: 8px; }
+.banners { display: grid; gap: var(--space); }
+.banners:empty { display: none; }
 .banner { background: #1d3a5f; border: 1px solid #3f78b8; border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; font-size: 17px; font-weight: 600; }
 .banner.bad { background: #4a3a14; border-color: #b8923f; }
 .banner ul { padding-left: 18px; font-weight: 500; font-size: 15px; }
