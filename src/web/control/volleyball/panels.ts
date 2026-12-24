@@ -22,7 +22,7 @@ export function volleyballPanels(post: Post): PanelSet {
 	const vp = (p: Panel<VolleyballState>): Panel<GameState> => forSport(isVolleyball, p);
 	const panels = [
 		zone('center', topPanel(post)), clock, zone('away', vp(volleyballTeamCard('away', post))), zone('home', vp(volleyballTeamCard('home', post))), vp(hintPanel()),
-		notePanel(post), zone('rare', vp(volleyballRulesPanel(post))), zone('rare', resetPanel(post, 'volleyball')),
+		notePanel(post), zone('right', vp(volleyballRulesPanel(post))), zone('right', resetPanel(post, 'volleyball')),
 	];
 	return { sport: 'volleyball', panels, clock };
 }

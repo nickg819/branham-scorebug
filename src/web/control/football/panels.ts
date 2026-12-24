@@ -22,8 +22,8 @@ export function footballPanels(post: Post): PanelSet {
 	const teams = { away: footballTeamCard('away', post), home: footballTeamCard('home', post) };
 	const ball = ballPanel({ players: { away: teams.away.player, home: teams.home.player } }, post);
 	const panels = [
-		zone('center', topPanel(post)), clock, fb(ball), fb(flagPanel(post)), zone('away', fb(teams.away)), zone('home', fb(teams.home)), hint,
-		notePanel(post), zone('rare', fb(footballRulesPanel(post))), zone('rare', resetPanel(post, 'football')),
+		zone('center', topPanel(post)), clock, fb(ball), zone('middle', fb(flagPanel(post))), zone('away', fb(teams.away)), zone('home', fb(teams.home)), zone('middle', hint),
+		zone('middle', notePanel(post)), zone('right', fb(footballRulesPanel(post))), zone('right', resetPanel(post, 'football')),
 	];
-	return { sport: 'football', panels, clock };
+	return { sport: 'football', panels, clock, showZone: 'right' };
 }

@@ -25,7 +25,7 @@ function basketball(post: Post): PanelSet {
 	const clock = zone('center', clockForSport(isBasketball, clockPanel(post)));
 	const panels = [
 		zone('center', topPanel(post)), clock, zone('away', forSport(isBasketball, teamCard('away', post))), zone('home', forSport(isBasketball, teamCard('home', post))),
-		forSport(isBasketball, foulsPanel(post)), notePanel(post), zone('rare', forSport(isBasketball, settingsPanel(post))), zone('rare', resetPanel(post)),
+		forSport(isBasketball, foulsPanel(post)), notePanel(post), zone('right', forSport(isBasketball, settingsPanel(post))), zone('right', resetPanel(post)),
 	];
 	return { sport: 'basketball', panels, clock };
 }
@@ -35,7 +35,7 @@ function soccer(post: Post): PanelSet {
 	const sp = (p: Panel<SoccerState>): Panel<GameState> => forSport(isSoccer, p);
 	const panels = [
 		zone('center', topPanel(post)), clock, zone('away', sp(soccerTeamCard('away', post))), zone('home', sp(soccerTeamCard('home', post))), sp(soccerHint()),
-		sp(shootoutPanel()), notePanel(post), zone('rare', sp(soccerRulesPanel(post))), zone('rare', resetPanel(post, 'soccer')),
+		sp(shootoutPanel()), notePanel(post), zone('right', sp(soccerRulesPanel(post))), zone('right', resetPanel(post, 'soccer')),
 	];
 	return { sport: 'soccer', panels, clock };
 }
@@ -49,6 +49,6 @@ export function panelsFor(sport: Sport, post: Post): PanelSet {
 	const set = SETS[sport](post);
 	const panels = [...set.panels];
 	const note = panels.findIndex((p) => p.root.dataset.panel === 'note');
-	panels.splice(note < 0 ? panels.length : note + 1, 0, showPanel(post), ...(topicsOf(sport).length ? [statsPanel(post, sport)] : []));
+	panels.splice(note < 0 ? panels.length : note + 1, 0, zone(set.showZone ?? 'middle', showPanel(post)), ...(topicsOf(sport).length ? [zone('right', statsPanel(post, sport))] : []));
 	return { ...set, panels };
 }

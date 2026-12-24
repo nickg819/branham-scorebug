@@ -85,12 +85,12 @@ input:focus-visible, button:focus-visible, select:focus-visible, summary:focus-v
 @media (min-width: 1000px) {
   :root { --key-h: 48px; --gap: 10px; }
   #app { padding: 14px 18px 24px; gap: 14px; max-width: 1680px; margin: 0 auto; }
-  .board { grid-template-columns: minmax(0, 1fr) minmax(380px, 1.05fr) minmax(0, 1fr); grid-template-areas: "away center home" "deck deck deck" "rare rare rare"; gap: 14px; }
+  .board { grid-template-columns: minmax(0, 1fr) minmax(380px, 1.05fr) minmax(0, 1fr); grid-template-areas: "away center home" "left middle right"; gap: 14px; }
   .z-center { grid-area: center; } .z-away { grid-area: away; } .z-home { grid-area: home; }
-  /* the lower modules sit three across, like a console's lower deck; tips go under them */
-  .z-deck { grid-area: deck; } .z-rare { grid-area: rare; }
-  .z-deck, .z-rare { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
-  .z-deck > .hint { grid-column: 1 / -1; order: 1; }
+  /* below them, three columns that each stack their own cards, so a tall card leaves no gap beside it; tips go last */
+  .z-left { grid-area: left; } .z-middle { grid-area: middle; } .z-right { grid-area: right; }
+  .z-left, .z-middle, .z-right { gap: 14px; }
+  .zone > .hint { order: 1; }
   .card { padding: 12px 14px 14px; }
   button, select { font-size: 19px; padding: 0 15px; }
   .steps button { min-width: 48px; }

@@ -15,7 +15,7 @@ export class FakeEl {
 	kids: Array<FakeEl | string> = [];
 	attrs = new Map<string, string>();
 	listeners = new Map<string, Listener[]>();
-	classList = { add: (): void => {}, remove: (): void => {}, toggle: (): void => {}, contains: (): boolean => false };
+	classList = { add: (c: string): void => { this.className = `${this.className} ${c}`.trim(); }, remove: (): void => {}, toggle: (): void => {}, contains: (): boolean => false };
 	constructor(public tag: string) {}
 	append(...kids: Array<FakeEl | string>): void { this.kids.push(...kids); }
 	prepend(...kids: Array<FakeEl | string>): void { this.kids.unshift(...kids); }
@@ -26,6 +26,8 @@ export class FakeEl {
 	addEventListener(type: string, fn: Listener): void { this.listeners.set(type, [...(this.listeners.get(type) ?? []), fn]); }
 	fire(type: string, e: { key?: string } = {}): void { this.listeners.get(type)?.forEach((fn) => fn(e)); }
 	text(): string { return this.kids.map((k) => (typeof k === 'string' ? k : k.text())).join('') || this.textContent; }
+	querySelectorAll(tag: string): FakeEl[] { return this.all().filter((e) => e.tag === tag); }
+	querySelector(tag: string): FakeEl | null { return this.querySelectorAll(tag)[0] ?? null; }
 	all(): FakeEl[] { return this.kids.flatMap((k) => (typeof k === 'string' ? [] : [k, ...k.all()])); }
 }
 

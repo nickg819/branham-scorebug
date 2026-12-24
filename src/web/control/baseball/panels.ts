@@ -22,7 +22,7 @@ export function baseballPanels(post: Post): PanelSet {
 	const panels = [
 		zone('center', topPanel(post)), zone('center', bb(inningPanel(post))), zone('center', bb(pitchPanel(post))), bb(playPanel(post)),
 		zone('away', bb(baseballTeamCard('away', post))), zone('home', bb(baseballTeamCard('home', post))), bb(linePanel(post)),
-		notePanel(post), zone('rare', bb(baseballRulesPanel(post))), zone('rare', resetPanel(post, 'baseball')),
+		notePanel(post), zone('right', bb(baseballRulesPanel(post))), zone('right', resetPanel(post, 'baseball')),
 	];
 	return { sport: 'baseball', panels, clock: null };
 }
