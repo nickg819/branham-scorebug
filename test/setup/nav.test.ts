@@ -21,6 +21,13 @@ describe('site navigation', () => {
 		expect(page('index.html')).toContain('<h1>Setup guide</h1>');
 		expect(page('guide.html')).toContain('content="0; url=index.html"');
 	});
+	it('puts the same game links at the top of the setup guide and Game setup', () => {
+		const links = ['index.html', 'game-setup.html'].map((f) => /<\/h1>\s*<p[^>]*>[^<]*<\/p>\s*(<section class="g-links"[\s\S]*?<\/section>)/.exec(page(f))?.[1] ?? '');
+		expect(links[0]).toBe(links[1]);
+		const hrefs = [...links[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+		expect(hrefs).toEqual(['http://127.0.0.1:41530/control', 'http://127.0.0.1:41530/bug', 'checklist.html', 'running.html']);
+		expect(links[0]).toContain('only on the computer that runs the stream');
+	});
 	it('covers Production Truck in its own section, marked as untested', () => {
 		const truck = /<section class="g-group" id="production-truck"[\s\S]*?\n  <\/section>\n\n  <section class="g-card">\n    <h2>/.exec(page('index.html'))?.[0] ?? '';
 		expect(truck).toContain('have not been tested on a Mac or in Production Truck yet.');
