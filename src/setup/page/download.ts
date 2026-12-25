@@ -10,11 +10,19 @@ import { logoJobs } from './pending';
 import { btn, note, noteList } from './ui';
 
 const HOW = 'Unzip it, then drag the Branham Scorebug Game folder into Documents and choose Replace.';
+const CONTROL_URL = 'http://127.0.0.1:41530/control';
 const REVOKE_MS = 10000;
 
 export interface DownloadCard {
 	root: HTMLElement;
 	update(m: SetupModel): void;
+}
+
+// the winter look is a switch in the control panel, not part of the game pack
+function winterStep(): HTMLElement {
+	const panel = Object.assign(h('a', '', 'control panel'), { href: CONTROL_URL, target: '_blank', rel: 'noopener' });
+	return h('p', 's-how', h('strong', '', 'Optional, winter theme:'), ' for falling snow and frosted logos, open the ', panel,
+		' after you load the game and set ', h('strong', '', 'Theme'), ' to ', h('strong', '', 'Winter'), ' on the top card.');
 }
 
 function save(bytes: Uint8Array, name: string): void {
@@ -41,7 +49,7 @@ class Card implements DownloadCard {
 	private readonly go = btn('Download game pack', () => void this.download(), 's-primary s-big');
 
 	constructor(private readonly form: HTMLFormElement, private readonly onSaved: () => void) {
-		this.root = h('section', 's-card s-download', h('h2', '', 'Download'), this.fileName, this.go, h('p', 's-how', HOW), this.status);
+		this.root = h('section', 's-card s-download', h('h2', '', 'Download'), this.fileName, this.go, h('p', 's-how', HOW), winterStep(), this.status);
 	}
 
 	update(m: SetupModel): void {
