@@ -25,6 +25,7 @@ export interface ScoreBug {
 	readonly sport: Sport;
 	readonly design: Design;
 	readonly onScreen: boolean;
+	readonly root: HTMLElement;
 	render(s: GameState, now: number): void;
 	play(e: GameEvent, s: GameState): void;
 	tick(now: number): void;

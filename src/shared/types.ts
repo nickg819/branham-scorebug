@@ -176,7 +176,7 @@ export type Action =
 	| { type: 'addMessage'; text: string; show: boolean } | { type: 'removeMessage'; index: number }
 	| { type: 'setAnnouncer'; name: string }
 	| { type: 'showStat'; form: StatForm; player: string; topic: string }
-	| { type: 'saveStats'; sport: Sport; rows: StatRow[] } | { type: 'clearStats' } | { type: 'autoCards'; value: boolean }
+	| { type: 'saveStats'; sport: Sport; rows: StatRow[] } | { type: 'clearStats' } | { type: 'autoCards'; value: boolean } | { type: 'winter'; value: boolean }
 	| { type: 'layout'; sport: Sport; view: LayoutView; columns: CardLayout | null } // null: back to the usual one
 	| VolleyballAction | BaseballAction | FootballAction;
 

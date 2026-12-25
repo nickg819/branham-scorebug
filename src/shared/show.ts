@@ -54,7 +54,8 @@ export interface DueCard {
 }
 
 // next holds the message and sponsor the next press shows; stat is the player graphic on screen.
-// autoCards lets a sport bring its break and final cards up by itself (volleyball)
+// autoCards lets a sport bring its break and final cards up by itself (volleyball);
+// winter puts falling snow and frosted logos on the bug
 export interface ShowState {
 	slate: SlateKind | null;
 	lower: LowerThird | null;
@@ -64,12 +65,13 @@ export interface ShowState {
 	stats: Partial<Record<Sport, StatBook>>;
 	autoCards: boolean;
 	due: DueCard | null;
+	winter: boolean;
 }
 
 export const EMPTY_CONTENT: ShowContent = { announcer: '', startAt: null, messages: [], sponsors: [] };
 
 export const freshShow = (content: ShowContent = EMPTY_CONTENT): ShowState =>
-	({ slate: null, lower: null, next: { message: 0, sponsor: 0 }, content, stat: null, stats: {}, autoCards: true, due: null });
+	({ slate: null, lower: null, next: { message: 0, sponsor: 0 }, content, stat: null, stats: {}, autoCards: true, due: null, winter: false });
 
 const BREAK_TITLE: Partial<Record<Sport, string>> = { volleyball: 'BETWEEN SETS', baseball: 'BREAK' };
 
@@ -104,6 +106,8 @@ export function cueCard(s: ShowState, kind: 'halftime' | 'final' | null, now: nu
 }
 
 export const setAutoCards = (s: ShowState, on: boolean): ShowState => (s.autoCards === on ? s : { ...s, autoCards: on, due: null });
+
+export const setWinter = (s: ShowState, on: boolean): ShowState => (s.winter === on ? s : { ...s, winter: on });
 
 // the announcer toggles; a message or sponsor shows the next one in the list, and the one after is next
 export function showLower(s: ShowState, kind: LowerKind, now: number): ShowState {
@@ -169,7 +173,10 @@ export const dropStatLine = (prev: ShowState, next: ShowState): ShowState =>
 // a reset or a restored game keeps the content and the place in each list, with nothing on screen
 export const quietShow = (s: ShowState): ShowState => ({ ...s, slate: null, lower: null, stat: null, due: null });
 
-// a state saved before 1.7 has no stats, and one before 1.8 no automatic cards
+// a new game pack brings its own content; season stats and the switches stay
+export const newGameShow = (prev: ShowState, fresh: ShowState): ShowState => ({ ...quietShow(prev), content: fresh.content, next: fresh.next });
+
+// a state saved before 1.7 has no stats, one before 1.8 no automatic cards, and one before 1.11 no winter theme
 export const restoreShow = (s: ShowState | undefined): ShowState => ({ ...freshShow(), ...s, lower: null, stat: null, due: null });
 
 function checkLine(v: unknown, path: string, max: number, errors: string[]): string {

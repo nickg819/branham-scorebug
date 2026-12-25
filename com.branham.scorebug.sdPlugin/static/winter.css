@@ -1,0 +1,16 @@
+/* Winter theme, on top of any sport and design. winter.ts adds one .snow canvas to each team's plate or row.
+   The snow falls behind every name, score and logo, so nothing gets harder to read. */
+
+.snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; animation: snow-in .8s ease-out; }
+.c-plate > .snow { height: calc(100% + 5px); } /* the plate color fills its bottom border too */
+.bug.winter .b-row { isolation: isolate; }
+/* :where() adds no weight, so a piece with a place of its own, such as the rising +2, keeps it */
+:where(.bug.winter .b-row > :not(.snow, .chip), .bug.winter .b-row .logo) { position: relative; z-index: 1; }
+.b-row.top > .snow { border-top-left-radius: 4px; }
+.b-row.bottom > .snow { border-bottom-left-radius: 4px; }
+
+/* the initials circle has no picture to frost, so it takes the frost as a layer; --frost is drawn in frost.ts */
+.bug.winter .logo.mono { position: relative; }
+.bug.winter .logo.mono::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--frost) center / 100% 100%; }
+
+@keyframes snow-in { from { opacity: 0; } }

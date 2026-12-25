@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { packToGame, parseGamePack } from '../shared/gamepack';
 import { IDLE_GAME } from '../shared/idle';
-import { quietShow } from '../shared/show';
+import { newGameShow, quietShow } from '../shared/show';
 import type { GamePack, GameState, HubMeta, Sport } from '../shared/types';
 import { copyPackIn, findPack, type FoundPack, type SwapFs } from './packwatch';
 
@@ -97,7 +97,7 @@ async function swapAndReplace(d: FlowDeps, st: FlowState, f: FoundPack, pack: Ga
 	d.meta.packErrors = [];
 	const next = packGame(pack, f.hash);
 	const now = d.current();
-	d.replaceState({ ...next, visible: now.visible, show: { ...next.show, stats: now.show.stats, autoCards: now.show.autoCards } }); // season stats and the cards' switch outlast a game
+	d.replaceState({ ...next, visible: now.visible, show: newGameShow(now.show, next.show) });
 }
 
 // loads only the pack the operator was shown; a changed pack re-prompts instead

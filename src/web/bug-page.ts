@@ -6,6 +6,7 @@ import { PageFlow, reconcile } from './bug/flow';
 import { playHorn } from './bug/horn';
 import { loadFonts } from './fonts';
 import { ShowLayer } from './show/layer';
+import { WinterTheme } from './bug/winter';
 
 const SHINE_MS = 25000;
 const CLOCK_MS = 100;
@@ -13,6 +14,7 @@ const CLOCK_MS = 100;
 const stage = must('#stage');
 const flow = new PageFlow();
 const show = new ShowLayer(stage);
+const winter = new WinterTheme();
 let bug: ScoreBug | null = null;
 let state: GameState | null = null;
 let frozenAt: number | null = null; // hub down: the clock holds its last frame
@@ -30,6 +32,7 @@ function onState(s: GameState): void {
 	}
 	const b = bug;
 	b.render(s, now());
+	winter.apply(s.show.winter ? b.root : null);
 	show.render(s, now());
 	events.forEach((e) => b.play(e, s));
 	const fix = first ? null : reconcile(s.visible, b.onScreen);
